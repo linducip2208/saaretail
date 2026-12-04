@@ -23,11 +23,17 @@ class IndexNowSubmit extends Command
             return 0;
         }
 
+        $tenant = \App\Support\Saas\TenantContext::get();
+
         if ($this->option('new')) {
             $this->info('Scanning URLs for new IndexNow submission...');
-            $pages = app(PseoService::class)->getAllPages();
-            $urls = array_map(fn (array $page) => url($page['url']), $pages);
-            $urls = array_merge($urls, BlogPost::published()->pluck('slug')->map(fn ($slug) => url('/blog/'.$slug))->all());
+            if ($tenant) {
+                $urls = $this->tenantUrls($tenant);
+            } else {
+                $pages = app(PseoService::class)->getAllPages();
+                $urls = array_map(fn (array $page) => url($page['url']), $pages);
+                $urls = array_merge($urls, BlogPost::published()->pluck('slug')->map(fn ($slug) => url('/blog/'.$slug))->all());
+            }
             $this->info('Using generated sitemap pages...');
             $result = $service->submitNewOnly($urls);
             $this->info("New URLs submitted: {$result['submitted']}");
@@ -35,7 +41,7 @@ class IndexNowSubmit extends Command
         }
 
         $this->info('Submitting default URLs to IndexNow...');
-        $urls = [
+        $urls = $tenant ? $this->tenantUrls($tenant) : [
             config('app.url') . '/',
             config('app.url') . '/docs',
             config('app.url') . '/blog',
@@ -51,5 +57,35 @@ class IndexNowSubmit extends Command
         }
 
         return 0;
+    }
+
+    /**
+     * URL publik milik tenant (domain primer + konten CMS tenant yang
+     * published). Dipakai saat command jalan dalam konteks tenant
+     * (mis. via saas:for-each-tenant).
+     *
+     * @return list<string>
+     */
+    public function tenantUrls(\App\Models\Saas\Tenant $tenant): array
+    {
+        // Domain dibaca di CENTRAL sebelum switch (model central mengikuti
+        // koneksi default saat testing).
+        $domain = $tenant->domains()->where('is_primary', true)->value('domain')
+            ?: $tenant->slug.'.'.config('saas.central_domain');
+        $base = 'https://'.strtolower((string) $domain);
+        $db = app(\App\Services\Saas\TenantDatabaseManager::class);
+        $db->useTenant($tenant);
+        try {
+            $urls = [$base.'/', $base.'/blog', $base.'/faq', $base.'/contact'];
+            foreach (\App\Models\CmsPage::published()->pluck('slug') as $slug) {
+                $urls[] = $base.'/halaman/'.$slug;
+            }
+            foreach (\App\Models\CmsArticle::published()->pluck('slug') as $slug) {
+                $urls[] = $base.'/artikel/'.$slug;
+            }
+            return array_values(array_unique($urls));
+        } finally {
+            $db->restoreCentral();
+        }
     }
 }

@@ -53,6 +53,25 @@ class TenantLifecycleTest extends SaasTestCase
         $this->assertNull(\App\Support\Saas\TenantContext::get());
     }
 
+    public function test_indexnow_tenant_urls_use_primary_domain(): void
+    {
+        $tenant = $this->makeTenant('toko_seo');
+        $db = app(\App\Services\Saas\TenantDatabaseManager::class);
+        $db->useTenant($tenant->fresh());
+        try {
+            \App\Models\CmsPage::create([
+                'title' => 'Tentang', 'slug' => 'tentang', 'content' => 'x',
+                'status' => 'published', 'published_at' => now()->subHour(),
+            ]);
+        } finally {
+            $db->restoreCentral();
+        }
+        $cmd = new \App\Console\Commands\IndexNowSubmit();
+        $urls = $cmd->tenantUrls($tenant->fresh());
+        $this->assertContains('https://toko_seo.pos-retail.test/', $urls);
+        $this->assertContains('https://toko_seo.pos-retail.test/halaman/tentang', $urls);
+    }
+
     public function test_superadmin_panel_pages_render(): void
     {
         $super = $this->makeSuperadmin();

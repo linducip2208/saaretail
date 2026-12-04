@@ -32,10 +32,10 @@ Provisioning least-privilege via procedure DEFINER-root.
 
 ## Hasil uji
 
-- `php artisan test`: **445 passed / 0 failed / 1915 assertions**
-  (414 baseline + 31 SaaS: registrasi, provisioning, failure-recovery,
+- `php artisan test`: **446 passed / 0 failed / 1917 assertions**
+  (414 baseline + 32 SaaS: registrasi, provisioning, failure-recovery,
   isolasi, langganan, billing/HMAC/Midtrans, lifecycle, panel, rotasi,
-  enkripsi backup, prefix media).
+  enkripsi backup, prefix media, SEO tenant).
 - Isolasi MySQL manual: user tenant hanya melihat DB-nya; central dan
   pos_retail diblokir.
 - `saas:health`, rotasi kredensial, backup `--encrypt` + restore, dan

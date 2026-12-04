@@ -4,6 +4,17 @@ Base URL: `{APP_URL}/api/v1`. Semua endpoint kasir memakai guard
 `auth:api` (Sanctum Bearer) + throttle `120/menit`.
 Setiap response membawa header `X-Request-ID` untuk pelacakan log.
 
+## Resolusi tenant (SaaS database-per-tenant)
+
+- Aplikasi Flutter/tenan menunjuk ke domain tenant
+  (`{slug}.pos-retail.test` atau domain kustom terdaftar) — koneksi database
+  di-resolve server-side dari host. `tenant_id` dari client diabaikan.
+- Klien tepercaya (integrasi server-ke-server) dapat memakai header
+  `X-Tenant-Slug`. Host tak dikenal = konteks central (bukan tenant lain).
+- Webhook billing: `POST /api/v1/webhooks/saas/{provider}` —
+  `midtrans` (SHA512 `order_id+status_code+gross_amount+MIDTRANS_SERVER_KEY`)
+  atau HMAC-SHA256 generik (`X-Saas-Signature`, `SAAS_WEBHOOK_SECRET`).
+
 ## Konvensi
 
 - Format sukses list: `{ "data": [...] }`, products/customers: `{ "data": [...], "meta": {...} }`

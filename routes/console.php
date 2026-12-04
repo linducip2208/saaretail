@@ -23,6 +23,8 @@ Schedule::command('pos:cloud-backup')->dailyAt('03:00'); // arsip central
 Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('01:30');
 Schedule::command('seo:indexnow')->dailyAt('02:45')->withoutOverlapping();
 Schedule::command('seo:google-index')->dailyAt('03:00')->withoutOverlapping();
+// SEO per tenant (domain primer + konten CMS published masing-masing tenant).
+Schedule::command('saas:for-each-tenant seo:indexnow')->weeklyOn(0, '02:30');
 Schedule::command('saas:for-each-tenant pos:birthday-rewards')->dailyAt('08:30');
 Schedule::command('saas:for-each-tenant pos:update-promos')->hourly();
 Schedule::command('saas:for-each-tenant pos:send-daily-report')->dailyAt('07:00');

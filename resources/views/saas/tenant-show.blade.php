@@ -22,6 +22,11 @@
 <select name="plan_slug">@foreach(\App\Models\Saas\Plan::where('active', true)->get() as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select>
 <select name="billing_cycle"><option value="monthly">Bulanan</option><option value="yearly">Tahunan</option></select>
 <button class="btn sec" type="submit">Simpan langganan</button></form></div>
+<div class="card"><h2>Status backup</h2>
+@php($backups = array_slice(array_reverse(glob(storage_path('app/backups/'.$tenant->slug.'/*.sql.gz*')) ?: []), 0, 5))
+@if(empty($backups))<p class="mut">Belum ada backup. Jalankan <code>php artisan saas:backup-tenant {{ $tenant->slug }}</code>.</p>
+@else<table><tr><th>File</th><th>Ukuran</th><th>Waktu</th></tr>
+@foreach($backups as $b)<tr><td><code>{{ basename($b) }}</code></td><td class="mut">{{ number_format(filesize($b)) }} byte</td><td class="mut">{{ date('Y-m-d H:i', filemtime($b)) }}</td></tr>@endforeach</table>@endif</div>
 <div class="card"><h2>Provisioning</h2>
 @foreach($tenant->provisioningJobs as $j)
 <p><strong>Job {{ $j->id }}</strong> — <span class="badge">{{ $j->status }}</span> <span class="mut">{{ $j->last_error }}</span></p>

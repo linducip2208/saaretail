@@ -3,6 +3,8 @@
 
 > **DOKUMEN HISTORIS** — PRD awal era panel Filament. Implementasi berjalan
 > memakai UI tunggal Tillora (`/app`); panel Filament dihapus penuh (v2.13.0).
+> Evolusi SaaS database-per-tenant: `docs/SAAS_FINAL_AUDIT.md`,
+> `docs/SAAS_IMPLEMENTATION_PLAN.md`, `docs/FINAL_RELEASE_REPORT.md`.
 
 ---
 

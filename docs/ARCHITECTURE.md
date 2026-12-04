@@ -2,7 +2,9 @@
 
 > **DOKUMEN HISTORIS** — menggambarkan arsitektur era panel Filament (pra-v2.13.0).
 > Panel, provider, dan paket composer Filament sudah dihapus penuh; UI tunggal
-> kini Tillora (`/app`). Jangan dipakai sebagai referensi implementasi berjalan;
+> kini Tillora (`/app`). Evolusi SaaS database-per-tenant: `docs/DATABASE_PER_TENANT.md`,
+> `docs/TENANT_ISOLATION.md`, `docs/SAAS_IMPLEMENTATION_PLAN.md`.
+> Jangan dipakai sebagai referensi implementasi berjalan;
 > lihat `README.md`, `docs/API.md`, dan `docs/DEPLOYMENT.md`.
 
 Sistem Point-of-Sale Retail lengkap: **Laravel 13 + Filament 5.6 + Blade + Tailwind (Admin)** + **Flutter (Android Kasir)** + **MySQL** + **Sanctum API**.
