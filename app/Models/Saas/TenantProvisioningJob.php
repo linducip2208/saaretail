@@ -17,4 +17,9 @@ class TenantProvisioningJob extends SaasModel
     {
         return $this->hasMany(TenantProvisioningLog::class, 'provisioning_job_id');
     }
+
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
 }

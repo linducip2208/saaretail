@@ -61,6 +61,29 @@ class ProvisioningTest extends SaasTestCase
         }
     }
 
+    public function test_provisioning_failure_never_activates_tenant(): void
+    {
+        // Simulasi kegagalan: identifier database tidak aman → checkIdentifier
+        // melempar sebelum CREATE; tenant tetap pending, job failed, DB dibersihkan.
+        $tenant = \App\Models\Saas\Tenant::create([
+            'company_name' => 'Gagal', 'slug' => 'toko_fail',
+            'database_name' => 'not-a-valid`name',
+            'database_username_enc' => \Illuminate\Support\Facades\Crypt::encryptString('rt_x_user'),
+            'database_password_enc' => \Illuminate\Support\Facades\Crypt::encryptString('secret'),
+            'status' => 'pending', 'subscription_status' => 'trial',
+        ]);
+        $job = \App\Models\Saas\TenantProvisioningJob::create(['tenant_id' => $tenant->getKey(), 'status' => 'queued']);
+
+        try {
+            app(\App\Services\Saas\TenantProvisioner::class)->provision($tenant->getKey(), $job->getKey());
+            $this->fail('Provisioning seharusnya melempar.');
+        } catch (\Throwable) {
+        }
+        $this->assertEquals('pending', $tenant->fresh()->status);
+        $this->assertEquals('failed', $job->fresh()->status);
+        $this->assertNotEmpty($job->fresh()->last_error);
+    }
+
     public function test_queue_job_restores_central_context(): void
     {
         $this->makeTenant('toko_ctx');

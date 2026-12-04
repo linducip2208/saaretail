@@ -18,3 +18,13 @@ suspended/cancelled) → `subscription_invoices` → `subscription_payments`
   instalasi tunggal legacy tidak terdampak.
 - Suspend (`POST /saas/tenants/{id}/suspend`) menonaktifkan akses tanpa
   menghapus data; reaktivasi mengembalikan periode.
+
+## Integrasi gateway produksi (checklist)
+
+1. Di dashboard provider: daftarkan webhook
+   `https://saas-domain/api/v1/webhooks/saas/{provider}`.
+2. Isi `SAAS_WEBHOOK_SECRET` di `.env` produksi (HMAC-SHA256 atas raw body,
+   header `X-Saas-Signature`). Tanpa secret, semua webhook ditolak 401.
+3. Payload: `{invoice_number, reference, amount, status}` — `status: paid`
+   melunasi + memperpanjang; amount harus sama persis (selisih → 422).
+4. Verifikasi manual tetap tersedia di `/saas/billing` untuk transfer bank.

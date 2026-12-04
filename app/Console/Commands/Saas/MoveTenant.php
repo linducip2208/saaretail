@@ -78,7 +78,7 @@ class MoveTenant extends Command
         }
 
         // 4. Cutover: update registry + koneksi. UUID/domain/langganan dipertahankan.
-        DB::transaction(function () use ($tenant, $target, $dbName, $user) {
+        DB::transaction(function () use ($tenant, $target, $dbName, $user, $tgtCount) {
             $tenant->update(['database_server_id' => $target->getKey()]);
             TenantDatabaseConnection::updateOrCreate(
                 ['tenant_id' => $tenant->getKey()],

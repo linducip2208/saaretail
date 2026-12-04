@@ -162,6 +162,8 @@ class TenantProvisioner
 
     private function createDatabase(Tenant $tenant): void
     {
+        // Identifier divalidasi di semua driver (fail-closed; cegah traversal).
+        $this->checkIdentifier($tenant->database_name);
         if ($this->db->isSqliteMode()) {
             $dir = database_path('tenants');
             if (! is_dir($dir)) {
@@ -180,6 +182,7 @@ class TenantProvisioner
         $this->checkIdentifier($tenant->database_name);
         $user = Crypt::decryptString($tenant->database_username_enc);
         $pass = Crypt::decryptString($tenant->database_password_enc);
+        $this->checkIdentifier($user);
         $this->checkIdentifier($user);
         $pdo = $this->provisionPdo();
         $stmt = $pdo->prepare('CALL saas_central.saas_provision_tenant(?, ?, ?)');
