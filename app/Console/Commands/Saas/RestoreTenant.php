@@ -26,6 +26,16 @@ class RestoreTenant extends Command
             $this->error('File backup tidak valid/tidak ditemukan.');
             return self::FAILURE;
         }
+        $isEnc = str_ends_with($file, '.enc');
+        $workFile = $file;
+        if ($isEnc) {
+            try {
+                $workFile = \App\Support\Saas\BackupCrypto::decryptToTemp($file);
+            } catch (\Throwable $e) {
+                $this->error($e->getMessage());
+                return self::FAILURE;
+            }
+        }
         if (! $this->option('force')) {
             $this->error('Restore menimpa database tenant. Ulangi dengan --force bila yakin.');
             return self::FAILURE;
@@ -33,15 +43,18 @@ class RestoreTenant extends Command
 
         if ($db->isSqliteMode()) {
             $dest = database_path('tenants/'.$tenant->database_name.'.sqlite');
-            $raw = gzdecode(file_get_contents($file));
+            $raw = gzdecode(file_get_contents($workFile));
             if ($raw === false) {
                 $this->error('Backup korup (bukan gzip valid).');
+                if ($isEnc) {
+                    @unlink($workFile);
+                }
                 return self::FAILURE;
             }
             file_put_contents($dest, $raw);
         } else {
             $tmp = tempnam(sys_get_temp_dir(), 'rs_').'.sql';
-            $raw = gzdecode(file_get_contents($file));
+            $raw = gzdecode(file_get_contents($workFile));
             if ($raw === false) {
                 $this->error('Backup korup (bukan gzip valid).');
                 return self::FAILURE;
@@ -68,10 +81,16 @@ class RestoreTenant extends Command
                 && \Illuminate\Support\Facades\DB::connection('tenant')->getSchemaBuilder()->hasTable('orders');
             if (! $ok) {
                 $this->error('Verifikasi gagal: tabel inti hilang setelah restore.');
+                if ($isEnc) {
+                    @unlink($workFile);
+                }
                 return self::FAILURE;
             }
         } finally {
             $db->restoreCentral();
+        }
+        if ($isEnc) {
+            @unlink($workFile);
         }
         SaasAuditLog::create(['tenant_id' => $tenant->getKey(), 'action' => 'tenant.restored', 'detail' => 'Restore dari '.basename($file).' terverifikasi.']);
         $this->info('Restore OK dan terverifikasi: '.$tenant->slug);
@@ -80,7 +99,10 @@ class RestoreTenant extends Command
 
     private function latestBackup(string $slug): ?string
     {
-        $files = glob(storage_path('app/backups/'.$slug.'/*.sql.gz')) ?: [];
+        $files = array_merge(
+            glob(storage_path('app/backups/'.$slug.'/*.sql.gz')) ?: [],
+            glob(storage_path('app/backups/'.$slug.'/*.sql.gz.enc')) ?: [],
+        );
         if (! $files) {
             return null;
         }

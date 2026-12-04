@@ -16,7 +16,11 @@ class EnsureTenantActive
     public function handle(Request $request, Closure $next): Response
     {
         $tenant = TenantContext::get() ?? $request->attributes->get('tenant');
-        if (! $tenant || $tenant->status !== 'active') {
+        // Tanpa konteks tenant (central/instalasi tunggal): lolos.
+        if (! $tenant) {
+            return $next($request);
+        }
+        if ($tenant->status !== 'active') {
             abort(404);
         }
         return $next($request);

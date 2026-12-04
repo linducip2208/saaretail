@@ -33,6 +33,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'saas.subscription' => \App\Http\Middleware\Saas\CheckSubscription::class,
         ]);
 
+        // Penegakan tenant: hanya berpengaruh saat konteks tenant aktif
+        // (central/instalasi tunggal lolos). Suspended → 404; langganan
+        // mati → 402; data tidak dihapus.
+        $middleware->append(\App\Http\Middleware\Saas\EnsureTenantActive::class);
+        $middleware->append(\App\Http\Middleware\Saas\CheckSubscription::class);
+
         // API juga wajib lisensi (Flutter/POS mobile). Webhook dikecualikan
         // di dalam middleware agar callback pembayaran tidak menggantung.
         $middleware->api(prepend: [

@@ -19,7 +19,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 - Langganan & billing: trial, invoice manual, verifikasi pembayaran,
   webhook HMAC-SHA256. Panel superadmin `/saas` (guard terpisah).
 - Backup/restore per tenant, pindah server, `saas:for-each-tenant` untuk
-  scheduler sadar-tenant, 26 tes SaaS baru. Suite: 440/440 hijau.
+  scheduler sadar-tenant, rotasi kredensial, enkripsi backup, isolasi file
+  upload per tenant, 29 tes SaaS baru. Suite: 443/443 hijau.
 
 ## [2.14.0] - 2026-12-04
 

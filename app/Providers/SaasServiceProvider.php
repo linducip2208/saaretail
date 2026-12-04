@@ -9,6 +9,7 @@ use App\Console\Commands\Saas\EnsureTenantOwner;
 use App\Console\Commands\Saas\ForEachTenant;
 use App\Console\Commands\Saas\HealthCheck;
 use App\Console\Commands\Saas\RestoreTenant;
+use App\Console\Commands\Saas\RotateTenantCredentials;
 use App\Console\Commands\Saas\MigrateCentral;
 use App\Console\Commands\Saas\MoveTenant;
 use App\Console\Commands\Saas\ProvisionTenant;
@@ -50,6 +51,7 @@ class SaasServiceProvider extends ServiceProvider
                 TenantMigrate::class,
                 HealthCheck::class,
                 RestoreTenant::class,
+                RotateTenantCredentials::class,
                 BackupTenant::class,
                 MoveTenant::class,
             ]);

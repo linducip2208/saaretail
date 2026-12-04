@@ -44,10 +44,16 @@ class MediaService
 
         $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'bin');
         $name = date('Ymd-His').'-'.Str::random(8).'.'.$ext;
-        $path = "cms/{$folder}/{$name}";
+        // Isolasi storage antar tenant: file tenant ber-prefix t/{slug}/.
+        // Instalasi tunggal/central tanpa prefix (kompatibel mundur).
+        $slug = \App\Support\Saas\TenantContext::get()?->slug;
+        $base = ($slug && \App\Services\Saas\TenantProvisioner::validSlug($slug))
+            ? "t/{$slug}/cms/{$folder}"
+            : "cms/{$folder}";
+        $path = "{$base}/{$name}";
 
-        return DB::transaction(function () use ($file, $folder, $userId, $alt, $name) {
-            $stored = Storage::disk('public')->putFileAs("cms/{$folder}", $file, $name);
+        return DB::transaction(function () use ($file, $folder, $userId, $alt, $name, $base) {
+            $stored = Storage::disk('public')->putFileAs($base, $file, $name);
             $width = $height = null;
 
             if (str_starts_with((string) $file->getMimeType(), 'image/') && $file->getMimeType() !== 'image/svg+xml') {

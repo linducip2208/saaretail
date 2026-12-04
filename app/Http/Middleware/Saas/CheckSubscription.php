@@ -19,7 +19,11 @@ class CheckSubscription
     public function handle(Request $request, Closure $next): Response
     {
         $tenant = TenantContext::get() ?? $request->attributes->get('tenant');
-        if ($tenant && ! $this->entitlements->subscriptionActive($tenant)) {
+        // Tanpa konteks tenant (central/instalasi tunggal): lolos.
+        if (! $tenant) {
+            return $next($request);
+        }
+        if (! $this->entitlements->subscriptionActive($tenant)) {
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['message' => 'Langganan tidak aktif. Hubungi pemilik tenant.', 'code' => 'SUBSCRIPTION_INACTIVE'], 402);
             }

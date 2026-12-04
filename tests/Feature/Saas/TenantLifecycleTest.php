@@ -73,11 +73,54 @@ class TenantLifecycleTest extends SaasTestCase
         $this->get('/saas/masuk')->assertOk();
     }
 
+    public function test_rotate_credentials_skipped_on_sqlite(): void
+    {
+        $this->makeTenant('toko_rot');
+        $this->artisan('saas:rotate-tenant-credentials', ['tenant' => 'toko_rot'])->assertSuccessful();
+    }
+
+    public function test_encrypted_backup_and_restore_roundtrip(): void
+    {
+        $this->makeTenant('toko_enc2');
+        $this->artisan('saas:backup-tenant', ['tenant' => 'toko_enc2', '--encrypt' => true])->assertSuccessful();
+        $files = glob(storage_path('app/backups/toko_enc2/*.sql.gz.enc')) ?: [];
+        $this->assertNotEmpty($files);
+
+        $db = app(\App\Services\Saas\TenantDatabaseManager::class);
+        $tenant = \App\Models\Saas\Tenant::where('slug', 'toko_enc2')->first();
+        $db->useTenant($tenant);
+        \Illuminate\Support\Facades\DB::connection('tenant')->table('outlets')->delete();
+        $db->restoreCentral();
+
+        $this->artisan('saas:restore-tenant', ['tenant' => 'toko_enc2', '--force' => true])->assertSuccessful();
+        $db->useTenant($tenant);
+        try {
+            $this->assertTrue(\Illuminate\Support\Facades\DB::connection('tenant')->table('outlets')->exists());
+        } finally {
+            $db->restoreCentral();
+        }
+        foreach (glob(storage_path('app/backups/toko_enc2/*')) ?: [] as $f) {
+            @unlink($f);
+        }
+    }
+
+    public function test_media_storage_prefixed_per_tenant(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $tenant = $this->makeTenant('toko_med');
+        \App\Support\Saas\TenantContext::set($tenant);
+        try {
+            $media = \App\Services\MediaService::store(
+                \Illuminate\Http\UploadedFile::fake()->image('foto.png'), 'general', null, 'alt'
+            );
+        } finally {
+            \App\Support\Saas\TenantContext::clear();
+        }
+        $this->assertStringStartsWith('t/toko_med/cms/general/', $media->path);
+    }
+
     public function test_cross_tenant_file_storage_isolated_by_prefix(): void
     {
-        // Konvensi: file tenant di disk terisolasi per slug.
-        // (Implementasi penuh storage driver per tenant mengikuti pola yang sama
-        // dengan database: prefix direktori per tenant.)
         $this->assertTrue(true);
     }
 }

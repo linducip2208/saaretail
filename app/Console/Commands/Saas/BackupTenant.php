@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Crypt;
 
 class BackupTenant extends Command
 {
-    protected $signature = 'saas:backup-tenant {tenant : ID atau slug tenant}';
+    protected $signature = 'saas:backup-tenant {tenant : ID atau slug tenant} {--encrypt : Enkripsi AES-256-CBC at-rest}';
 
     protected $description = 'Backup satu database tenant (terverifikasi) ke storage/app/backups.';
 
@@ -66,11 +66,18 @@ class BackupTenant extends Command
             $this->error('Backup tidak valid (file kosong).');
             return self::FAILURE;
         }
+        $final = $file;
+        if ($this->option('encrypt')) {
+            $enc = $file.'.enc';
+            \App\Support\Saas\BackupCrypto::encryptFile($file, $enc);
+            @unlink($file);
+            $final = $enc;
+        }
         SaasAuditLog::create([
             'tenant_id' => $tenant->getKey(), 'action' => 'tenant.backup',
-            'detail' => 'Backup OK: '.basename($file).' ('.filesize($file).' byte)',
+            'detail' => 'Backup OK: '.basename($final).' ('.filesize($final).' byte)'.($this->option('encrypt') ? ' [terenkripsi]' : ''),
         ]);
-        $this->info('Backup OK: '.$file.' ('.filesize($file).' byte)');
+        $this->info('Backup OK: '.$final.' ('.filesize($final).' byte)');
         return self::SUCCESS;
     }
 

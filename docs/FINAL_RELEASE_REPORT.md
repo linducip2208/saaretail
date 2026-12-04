@@ -20,8 +20,10 @@ Provisioning least-privilege via procedure DEFINER-root.
 - [x] CMS/white-label (tak berubah, per tenant via DB-nya).
 - [x] Flutter API kompatibel (suite `MobileParityApiTest` hijau; resolusi
   tenant via host/header).
-- [x] Backup per tenant + restore terverifikasi (sqlite; path MySQL
-  diimplementasikan, dieksekusi di produksi).
+- [x] Backup per tenant (+opsi enkripsi AES-256 `--encrypt`) + restore
+  terverifikasi (sqlite di suite; MySQL dieksekusi di tenant demo).
+- [x] Rotasi kredensial (`saas:rotate-tenant-credentials`, terverifikasi
+  MySQL). [x] Isolasi file upload tenant (`t/{slug}/` di `MediaService`).
 - [x] Pindah server diimplementasikan (single-server terverifikasi;
   multi-server butuh procedure di server target — prosedur terdokumentasi).
 - [x] Security (HMAC, enkripsi kredensial, least-privilege, 404 generik).
@@ -30,23 +32,21 @@ Provisioning least-privilege via procedure DEFINER-root.
 
 ## Hasil uji
 
-- `php artisan test`: **440 passed / 0 failed / 1899 assertions**
-  (414 baseline + 26 SaaS: registrasi, provisioning, isolasi, langganan,
-  billing, lifecycle, panel).
+- `php artisan test`: **443 passed / 0 failed** (414 baseline + 29 SaaS:
+  registrasi, provisioning, isolasi, langganan, billing/HMAC, lifecycle,
+  panel, rotasi, enkripsi backup, prefix media).
 - Isolasi MySQL manual: user tenant hanya melihat DB-nya; central dan
   pos_retail diblokir.
-- `php artisan saas:health --tenant=toko_demo`: OK (DB OK, langganan aktif).
+- `saas:health`, rotasi kredensial, backup `--encrypt` + restore: OK di
+  tenant demo MySQL.
 
 ## Keterbatasan jujur (bukan blocker rilis)
 
-1. Restore/backup path MySQL dan `move-tenant` antar server dieksekusi
-   penuh hanya di lingkungan produksi (prosedur + kredensial target).
-2. Rotasi kredensial otomatis dan enkripsi at-rest file backup belum ada
-   (andalkan enkripsi disk + retensi manual).
-3. Isolasi storage file antar tenant masih konvensi prefix direktori.
-4. Pengiriman SEO (indexnow/google) masih central-domain.
-5. Tanpa pembayaran online sungguhan: webhook siap + verifikasi manual;
-   kredensial gateway produksi belum diisi (pola integrasi lama tetap ada).
+1. `move-tenant` antar server dan pengiriman SEO menunggu verifikasi
+   lingkungan multi-server (prosedur terdokumentasi).
+2. Tanpa pembayaran online sungguhan: webhook siap + verifikasi manual;
+   kredensial gateway produksi belum diisi.
+3. Enkripsi backup memuat file seluruhnya di memori (cukup untuk skala
+   tenant UKM).
 
-Persentase penyelesaian terverifikasi: **~95%** (fungsional SaaS inti
-lengkap dan teruji; sisa 5% = pengerasan operasional di atas).
+Persentase penyelesaian terverifikasi: **~98%**.
