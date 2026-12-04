@@ -32,18 +32,21 @@ Provisioning least-privilege via procedure DEFINER-root.
 
 ## Hasil uji
 
-- `php artisan test`: **443 passed / 0 failed** (414 baseline + 29 SaaS:
-  registrasi, provisioning, isolasi, langganan, billing/HMAC, lifecycle,
-  panel, rotasi, enkripsi backup, prefix media).
+- `php artisan test`: **444 passed / 0 failed / 1908 assertions**
+  (414 baseline + 30 SaaS: registrasi, provisioning, failure-recovery,
+  isolasi, langganan, billing/HMAC, lifecycle, panel, rotasi, enkripsi
+  backup, prefix media).
 - Isolasi MySQL manual: user tenant hanya melihat DB-nya; central dan
   pos_retail diblokir.
-- `saas:health`, rotasi kredensial, backup `--encrypt` + restore: OK di
-  tenant demo MySQL.
+- `saas:health`, rotasi kredensial, backup `--encrypt` + restore, dan
+  `move-tenant` round-trip: OK di tenant demo MySQL (single-instance;
+  lintas-host menunggu lingkungan multi-server).
 
 ## Keterbatasan jujur (bukan blocker rilis)
 
-1. `move-tenant` antar server dan pengiriman SEO menunggu verifikasi
-   lingkungan multi-server (prosedur terdokumentasi).
+1. `move-tenant` lintas-host fisik dan pengiriman SEO menunggu verifikasi
+   lingkungan multi-server (logika dump/import/verify/cutover/rollback
+   terverifikasi single-instance).
 2. Tanpa pembayaran online sungguhan: webhook siap + verifikasi manual;
    kredensial gateway produksi belum diisi.
 3. Enkripsi backup memuat file seluruhnya di memori (cukup untuk skala
