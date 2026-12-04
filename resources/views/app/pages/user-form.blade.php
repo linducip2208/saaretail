@@ -1,0 +1,63 @@
+@extends('app.layout')
+@section('title','Ubah Pengguna')
+
+@section('content')
+<div class="page-header">
+    <div>
+        <nav aria-label="Breadcrumb"><ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/app"><i class="bi bi-house-door"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('team.users') }}">Users & tim</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $user->name }}</li>
+        </ol></nav>
+        <h1 class="page-title">Ubah pengguna</h1>
+    </div>
+</div>
+
+@if($errors->any())
+<div class="alert-strip is-danger mb-4"><i class="bi bi-exclamation-triangle"></i><span class="small">{{ $errors->first() }}</span></div>
+@endif
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ route('team.users.update', $user) }}">
+            @csrf @method('PUT')
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Nama *</label>
+                    <input name="name" class="form-control" value="{{ old('name', $user->name) }}" maxlength="255" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Email *</label>
+                    <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" maxlength="255" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Password baru (kosongkan = tetap)</label>
+                    <input type="password" name="password" class="form-control" minlength="8">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Role *</label>
+                    <select name="role" class="form-select">
+                        @foreach($roles as $r)
+                        <option value="{{ $r->slug }}" {{ old('role', $user->role) === $r->slug ? 'selected' : '' }}>{{ $r->name }}</option>
+                        @endforeach
+                    </select>
+                    <div class="form-text">Pivot hak akses ikut disinkronkan otomatis.</div>
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label class="form-label">Outlet</label>
+                    <div class="d-flex flex-wrap gap-3">
+                        @php $mine = old('outlet_ids', $user->outlets->pluck('id')->all()); @endphp
+                        @foreach($outlets as $o)
+                        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1" name="outlet_ids[]" value="{{ $o->id }}" {{ in_array($o->id, (array) $mine) ? 'checked' : '' }}>{{ $o->code }} — {{ $o->name }}</label>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Simpan pengguna</button>
+            <a href="{{ route('team.users') }}" class="btn btn-light">Batal</a>
+        </form>
+    </div>
+</div>
+@endsection
