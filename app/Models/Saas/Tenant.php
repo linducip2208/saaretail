@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Models\Saas;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+
+
+class Tenant extends SaasModel
+{
+    use HasUuids;
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'company_name', 'slug', 'owner_email', 'owner_name', 'owner_saas_user_id', 'database_server_id',
+        'database_name', 'database_username_enc', 'database_password_enc',
+        'status', 'subscription_status', 'provisioned_at', 'suspended_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'provisioned_at' => 'datetime',
+            'suspended_at' => 'datetime',
+        ];
+    }
+
+    public function domains()
+    {
+        return $this->hasMany(TenantDomain::class, 'tenant_id');
+    }
+
+    public function connection()
+    {
+        return $this->hasOne(TenantDatabaseConnection::class, 'tenant_id');
+    }
+
+    public function provisioningJobs()
+    {
+        return $this->hasMany(TenantProvisioningJob::class, 'tenant_id');
+    }
+
+    public function statuses()
+    {
+        return $this->hasMany(TenantStatus::class, 'tenant_id');
+    }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class, 'tenant_id');
+    }
+
+    public function activeSubscription()
+    {
+        return $this->hasOne(Subscription::class, 'tenant_id')->whereIn('status', ['trial', 'active', 'past_due'])->latestOfMany();
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+}

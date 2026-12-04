@@ -177,6 +177,14 @@ class OpsController extends Controller
     {
         $this->need('create-master-data');
 
+        // Batas paket SaaS (hanya saat request bertenant; instalasi tunggal bebas).
+        if ($tenant = \App\Support\Saas\TenantContext::get()) {
+            $ent = app(\App\Services\Saas\EntitlementService::class);
+            if (! $ent->canAddOutlet($tenant, Outlet::count())) {
+                return back()->withErrors(['outlet' => 'Batas outlet paket Anda tercapai. Upgrade paket untuk menambah toko.'])->withInput();
+            }
+        }
+
         Outlet::create($this->outletData($request));
 
         return redirect('/app/stores-list')->with('success', 'Toko dibuat.');

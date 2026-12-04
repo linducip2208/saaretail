@@ -3,6 +3,24 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.15.0] - 2026-12-04
+
+### SaaS database-per-tenant (arsitektur baru, aditif)
+
+- Central SaaS (`saas_central`, 17 tabel): tenant, domain, server DB,
+  koneksi, provisioning jobs/logs, status, migrasi per tenant, saas_users/
+  roles, plans, subscriptions, invoices, payments, entitlements, usage,
+  audit. Database `pos_retail` tidak dipakai lagi.
+- Provisioning otomatis end-to-end (database + user MySQL khusus per tenant
+  via procedure DEFINER-root least-privilege; migrasi; seeder; owner;
+  health check; aktivasi). Tenant demo `toko_demo` ACTIVE terverifikasi.
+- Isolasi: resolver subdomain/domain/header, koneksi dinamis + purge,
+  guard tenant aktif/langganan, enforcement batas outlet/user per plan.
+- Langganan & billing: trial, invoice manual, verifikasi pembayaran,
+  webhook HMAC-SHA256. Panel superadmin `/saas` (guard terpisah).
+- Backup/restore per tenant, pindah server, `saas:for-each-tenant` untuk
+  scheduler sadar-tenant, 26 tes SaaS baru. Suite: 440/440 hijau.
+
 ## [2.14.0] - 2026-12-04
 
 ### Finalisasi (audit otonom penuh)

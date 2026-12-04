@@ -50,6 +50,10 @@ return [
             'driver' => 'session',
             'provider' => 'customers',
         ],
+        'saas' => [
+            'driver' => 'session',
+            'provider' => 'saas_users',
+        ],
     ],
 
     /*
@@ -77,6 +81,10 @@ return [
         'customers' => [
             'driver' => 'eloquent',
             'model' => App\Models\Customer::class,
+        ],
+        'saas_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Saas\SaasUser::class,
         ],
     ],
 

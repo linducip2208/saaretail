@@ -20,6 +20,11 @@ class RequirePair
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Request bertenant memakai langganan SaaS, bukan file lock lisensi.
+        if (\App\Support\Saas\TenantContext::get() || $request->attributes->get('tenant')) {
+            return $next($request);
+        }
+
         if ($this->shouldBypass($request)) {
             return $next($request);
         }

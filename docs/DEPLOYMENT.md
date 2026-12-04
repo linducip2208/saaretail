@@ -6,6 +6,45 @@
 Server referensi: `/var/www/pos-retail` — Nginx + PHP 8.3 FPM + Supervisor
 (lihat `AGENTS.md`). Panduan ini melengkapi, bukan menggantikan, runbook server.
 
+## Deploy SaaS database-per-tenant (v2.15.0+)
+
+Database `pos_retail` tidak dipakai lagi. Yang dipakai: `saas_central`
++ `retail_tenant_*`.
+
+```bash
+# 0. Siapkan database + user (sekali, sebagai root MySQL)
+mysql -u root <<'SQL'
+CREATE DATABASE IF NOT EXISTS saas_central CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'saas_central'@'localhost' IDENTIFIED BY '<KUAT>';
+GRANT ALL PRIVILEGES ON saas_central.* TO 'saas_central'@'localhost';
+CREATE USER IF NOT EXISTS 'saas_provisioner'@'localhost' IDENTIFIED BY '<KUAT-LAIN>';
+# provisioner HANYA boleh execute procedure (dibuat di bawah)
+SQL
+
+# 1. Deploy kode + env (CENTRAL_DB_*, PROVISION_DB_*, TENANT_DB_*, SAAS_* — lihat .env.example)
+git pull --rebase --autostash
+composer install --no-dev --optimize-autoloader
+php artisan saas:migrate-central --force
+php artisan db:seed --class=Database\\Seeders\\SaasSeeder --force
+php artisan saas:create-superadmin ops@perusahaan.id --name Ops
+
+# 2. Daftarkan procedure provisioning (SEBAGAI root, PER server MySQL —
+#    termasuk setiap server baru SEBELUM dipakai menampung tenant).
+#    Isi procedure: minta ke repo (skrip setup awal) atau salin dari
+#    `saas_central.saas_provision_tenant|saas_drop_tenant` via mysqldump
+#    --routines dari server pertama. Lalu:
+#    GRANT EXECUTE ON PROCEDURE saas_central.saas_provision_tenant TO 'saas_provisioner'@'localhost';
+#    GRANT EXECUTE ON PROCEDURE saas_central.saas_drop_tenant TO 'saas_provisioner'@'localhost';
+
+# 3. Worker antrean WAJIB jalan (provisioning + job tenant):
+#    php artisan queue:work --tries=3
+#    + scheduler: * * * * * php /var/www/pos-retail/artisan schedule:run
+```
+
+Wildcard DNS + TLS untuk subdomain tenant (`*.domain.id`) dan
+`SAAS_CENTRAL_DOMAIN` menunjuk ke instalasi ini. `APP_KEY` tidak boleh
+berubah setelah tenant dibuat (kredensial DB terenkripsi).
+
 ## Rilis versi baru (dari `main` yang sudah hijau)
 
 ```bash

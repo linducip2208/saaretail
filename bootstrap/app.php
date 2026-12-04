@@ -19,10 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
         // (web, api). Prioritas di atas middleware auth: instalasi belum
         // pairing langsung diarahkan ke wizard walau belum login.
         $middleware->prepend(\App\Http\Middleware\RequirePair::class);
+        // Resolusi tenant SaaS berjalan SEBELUM gate lisensi (prepend
+        // terakhir = paling awal) agar request bertenant memakai langganan.
+        $middleware->prepend(\App\Http\Middleware\Saas\ResolveTenant::class);
         $middleware->prependToPriorityList(
             \Illuminate\Auth\Middleware\Authenticate::class,
             \App\Http\Middleware\RequirePair::class,
         );
+
+        $middleware->alias([
+            'tenant.active' => \App\Http\Middleware\Saas\EnsureTenantActive::class,
+            'saas.admin' => \App\Http\Middleware\Saas\EnsureSaasAdmin::class,
+            'saas.subscription' => \App\Http\Middleware\Saas\CheckSubscription::class,
+        ]);
 
         // API juga wajib lisensi (Flutter/POS mobile). Webhook dikecualikan
         // di dalam middleware agar callback pembayaran tidak menggantung.
@@ -40,7 +49,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // (checkout langsung & PosOffline.syncQueue) sudah mengirim X-CSRF-TOKEN.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
+        // Tamu yang membuka panel SaaS diarahkan ke login SaaS (bukan /login toko).
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
+            if ($request->is('saas*')) {
+                return redirect()->guest('/saas/masuk');
+            }
+            return null;
+        });        $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->is('pos/*'),
         );
 

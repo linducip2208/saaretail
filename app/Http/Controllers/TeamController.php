@@ -51,6 +51,15 @@ class TeamController extends Controller
         ]);
 
         $role = Role::where('slug', $data['role'])->firstOrFail();
+
+        // Batas paket SaaS (hanya saat request bertenant; instalasi tunggal bebas).
+        if ($tenant = \App\Support\Saas\TenantContext::get()) {
+            $ent = app(\App\Services\Saas\EntitlementService::class);
+            if (! $ent->canAddUser($tenant, User::count())) {
+                return back()->withErrors(['user' => 'Batas pengguna paket Anda tercapai. Upgrade paket untuk menambah pengguna.'])->withInput();
+            }
+        }
+
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],

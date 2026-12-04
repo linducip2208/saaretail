@@ -5,6 +5,7 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+* .phpunit.result.cache
 /.codex
 /.cursor/
 /.idea
@@ -37,3 +38,6 @@ Thumbs.db
 
 tests/Browser/shots/
 tests/Browser/pixel.png
+
+# SaaS per-tenant sqlite (testing/dev) — jangan commit
+/database/tenants/*.sqlite

@@ -4,7 +4,7 @@
 
 | Lapisan | Perintah | Cakupan |
 |---|---|---|
-| PHP unit + feature | `php artisan test` | 414 tes, 0 failed, 0 risky (2026-12-04): CRUD per modul, permission per role, redirect `/admin`→`/app`, lisensi, CMS, API Flutter, POS, impor, isolasi outlet, split-bill, brand upload |
+| PHP unit + feature | `php artisan test` | 440 tes, 0 failed, 0 risky (2026-12-04): 414 baseline + 26 SaaS (registrasi, provisioning, isolasi A≠B, langganan, billing/HMAC, lifecycle, panel) |
 | Browser QA (Chrome asli) | `npm run qa:browser` | Login, dashboard website, CRUD halaman + RTE, pratinjau draf, upload media, brand/site, hapus-bersih, semua menu 200, logout; 0 JS error |
 | Lint PHP | `php -l <file>` | dijalankan per file yang diubah |
 | Frontend build | `npm run build` | Vite build harus hijau sebelum rilis |
@@ -25,6 +25,17 @@
   `console.error` / request gagal / HTTP ≥400 tak terduga = FAIL.
 - Catatan: pengecekan "draf terhapus → publik 404" dilakukan via Node
   (bukan console browser) agar tidak mengotori hitungan JS error.
+
+## Tes SaaS (database per tenant)
+
+- `tests/Feature/Saas/*`: `SaasTestCase` (RefreshDatabase + seed peran/server/
+  plan) memakai sqlite `:memory:` untuk central dan file
+  `database/tenants/*.sqlite` (git-ignored) per tenant — tanpa MySQL.
+- Jangan purge koneksi default saat testing (`TenantDatabaseManager`
+  melewati purge untuk sqlite `:memory:`) agar database tidak hilang antar tes.
+- Model central (`SaasModel`) memakai koneksi `central` di produksi dan
+  koneksi default saat testing.
+- Jalankan parsial: `php artisan test --filter=Saas`.
 
 ## Menambah test
 
