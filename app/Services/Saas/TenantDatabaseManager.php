@@ -32,10 +32,13 @@ class TenantDatabaseManager
                 'foreign_key_constraints' => true,
             ]);
         } else {
+            // Host/port mengikuti server milik tenant (wajib untuk multi-server),
+            // fallback ke config global bila server tidak terdaftar.
+            $server = $tenant->databaseServer;
             Config::set('database.connections.tenant', [
                 'driver' => 'mysql',
-                'host' => config('saas.tenant_db_host'),
-                'port' => config('saas.tenant_db_port'),
+                'host' => $server?->host ?: config('saas.tenant_db_host'),
+                'port' => $server?->port ?: config('saas.tenant_db_port'),
                 'database' => $tenant->database_name,
                 'username' => Crypt::decryptString($tenant->database_username_enc),
                 'password' => Crypt::decryptString($tenant->database_password_enc),

@@ -18,11 +18,11 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
   guard tenant aktif/langganan, enforcement batas outlet/user per plan.
 - Langganan & billing: trial, invoice manual, verifikasi pembayaran,
   webhook HMAC-SHA256. Panel superadmin `/saas` (guard terpisah).
-- Backup/restore per tenant, pindah server (round-trip terverifikasi),
-  `saas:for-each-tenant` untuk scheduler sadar-tenant, rotasi kredensial,
-  enkripsi backup, isolasi file upload per tenant, dashboard ops
-  (kesehatan server + provisioning gagal), 30 tes SaaS baru.
-  Suite: 444/444 hijau.
+- Backup/restore per tenant, pindah server lintas-instance terverifikasi
+  (3306↔3307), `saas:for-each-tenant` untuk scheduler sadar-tenant, rotasi
+  kredensial, enkripsi backup, isolasi file upload per tenant, adapter
+  webhook Midtrans (SHA512) + HMAC generik, dashboard ops, 31 tes SaaS baru.
+  Suite: 445/445 hijau.
 
 ## [2.14.0] - 2026-12-04
 

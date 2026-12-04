@@ -70,6 +70,11 @@ class BillingController extends Controller
      */
     public function webhook(Request $request, string $provider)
     {
+        // Adapter provider konkret (terverifikasi kriptografis).
+        if ($provider === 'midtrans') {
+            return $this->midtransWebhook($request);
+        }
+
         $secret = (string) config('saas.webhook_secret', '');
         $sig = (string) $request->header('X-Saas-Signature', '');
         if ($secret === '' || $sig === '') {
@@ -89,14 +94,54 @@ class BillingController extends Controller
         if (! $invoice || (int) $invoice->amount !== (int) $data['amount']) {
             return response()->json(['message' => 'Invoice tidak valid.'], 422);
         }
+        return $this->applyGatewayPayment($provider, $data, $request, $invoice);
+    }
+
+    /**
+     * Notifikasi Midtrans: signature_key = SHA512(order_id + status_code
+     * + gross_amount + serverKey). Butuh MIDTRANS_SERVER_KEY di env.
+     */
+    private function midtransWebhook(Request $request)
+    {
+        $serverKey = (string) config('saas.midtrans_server_key', '');
+        if ($serverKey === '') {
+            return response()->json(['message' => 'Provider nonaktif.'], 401);
+        }
+        $data = $request->validate([
+            'order_id' => 'required|string',
+            'status_code' => 'required|string',
+            'gross_amount' => 'required|string',
+            'signature_key' => 'required|string',
+            'transaction_status' => 'required|string',
+        ]);
+        $expected = hash('sha512', $data['order_id'].$data['status_code'].$data['gross_amount'].$serverKey);
+        if (! hash_equals($expected, strtolower($data['signature_key']))) {
+            return response()->json(['message' => 'Unauthorized.'], 401);
+        }
+        $paidStatuses = ['capture', 'settlement'];
+        $status = in_array($data['transaction_status'], $paidStatuses, true) ? 'paid' : 'failed';
+        return $this->applyGatewayPayment('midtrans', [
+            'invoice_number' => $data['order_id'],
+            'reference' => $data['order_id'].'/'.$data['status_code'],
+            'amount' => (int) $data['gross_amount'],
+            'status' => $status,
+        ], $request);
+    }
+
+    private function applyGatewayPayment(string $provider, array $data, Request $request, ?SubscriptionInvoice $preloaded = null)
+    {
+        $invoice = $preloaded ?? SubscriptionInvoice::where('number', $data['invoice_number'])->first();
+        if (! $invoice || (int) $invoice->amount !== (int) $data['amount']) {
+            return response()->json(['message' => 'Invoice tidak valid.'], 422);
+        }
         DB::transaction(function () use ($invoice, $data, $provider, $request) {
-            $payment = SubscriptionPayment::create([
+            SubscriptionPayment::create([
                 'subscription_invoice_id' => $invoice->getKey(),
                 'provider_code' => substr($provider, 0, 40),
                 'reference' => $data['reference'],
                 'amount' => $data['amount'],
                 'status' => $data['status'] === 'paid' ? 'verified' : 'failed',
-                'payload' => json_encode($request->except('signature')),
+                'payload' => json_encode($request->except(['signature', 'signature_key'])),
                 'verified_at' => $data['status'] === 'paid' ? now() : null,
             ]);
             if ($data['status'] === 'paid') {

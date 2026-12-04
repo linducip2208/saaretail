@@ -62,8 +62,10 @@ class RestoreTenant extends Command
             file_put_contents($tmp, $raw);
             $user = Crypt::decryptString($tenant->database_username_enc);
             $pass = Crypt::decryptString($tenant->database_password_enc);
+            $server = $tenant->databaseServer;
             $cmd = sprintf('mysql --host=%s --port=%s --user=%s --password=%s %s < %s 2>NUL',
-                escapeshellarg((string) config('saas.tenant_db_host')), escapeshellarg((string) config('saas.tenant_db_port')),
+                escapeshellarg((string) ($server?->host ?: config('saas.tenant_db_host'))),
+                escapeshellarg((string) ($server?->port ?: config('saas.tenant_db_port'))),
                 escapeshellarg($user), escapeshellarg($pass),
                 escapeshellarg($tenant->database_name), escapeshellarg($tmp));
             exec($cmd, $o, $code);

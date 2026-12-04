@@ -37,6 +37,11 @@ class Tenant extends SaasModel
         return $this->hasOne(TenantDatabaseConnection::class, 'tenant_id');
     }
 
+    public function databaseServer()
+    {
+        return $this->belongsTo(TenantDatabaseServer::class, 'database_server_id');
+    }
+
     public function provisioningJobs()
     {
         return $this->hasMany(TenantProvisioningJob::class, 'tenant_id');

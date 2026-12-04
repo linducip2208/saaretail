@@ -30,11 +30,12 @@ php artisan saas:create-superadmin ops@perusahaan.id --name Ops
 
 # 2. Daftarkan procedure provisioning (SEBAGAI root, PER server MySQL —
 #    termasuk setiap server baru SEBELUM dipakai menampung tenant).
-#    Isi procedure: minta ke repo (skrip setup awal) atau salin dari
-#    `saas_central.saas_provision_tenant|saas_drop_tenant` via mysqldump
-#    --routines dari server pertama. Lalu:
+#    File kanonis: docs/saas_procedures.sql
+#    mysql -h HOST -u root < docs/saas_procedures.sql
+#    PENTING: DROP+CREATE procedure menghapus GRANT — selalu re-grant:
 #    GRANT EXECUTE ON PROCEDURE saas_central.saas_provision_tenant TO 'saas_provisioner'@'localhost';
 #    GRANT EXECUTE ON PROCEDURE saas_central.saas_drop_tenant TO 'saas_provisioner'@'localhost';
+#    GRANT EXECUTE ON PROCEDURE saas_central.saas_rotate_tenant_password TO 'saas_provisioner'@'localhost';
 
 # 3. Worker antrean WAJIB jalan (provisioning + job tenant):
 #    php artisan queue:work --tries=3

@@ -85,6 +85,52 @@ class SubscriptionBillingTest extends SaasTestCase
         $this->assertEquals('active', Subscription::find($sub->getKey())->status);
     }
 
+    public function test_midtrans_webhook_signature_verified(): void
+    {
+        $tenant = $this->makeTenant('toko_md');
+        $sub = $tenant->activeSubscription;
+        config(['saas.midtrans_server_key' => 'MidtransUji123']);
+        $invoice = SubscriptionInvoice::create([
+            'subscription_id' => $sub->getKey(), 'number' => 'INV-MD-001',
+            'amount' => 99000, 'status' => 'pending', 'due_at' => now()->addDays(7),
+        ]);
+        $sig = hash('sha512', 'INV-MD-001' . '200' . '99000' . 'MidtransUji123');
+
+        // Tanpa server key → 401.
+        config(['saas.midtrans_server_key' => '']);
+        $this->postJson('/api/v1/webhooks/saas/midtrans', [
+            'order_id' => 'INV-MD-001', 'status_code' => '200', 'gross_amount' => '99000',
+            'signature_key' => $sig, 'transaction_status' => 'settlement',
+        ])->assertStatus(401);
+        config(['saas.midtrans_server_key' => 'MidtransUji123']);
+
+        // Signature salah → 401.
+        $this->postJson('/api/v1/webhooks/saas/midtrans', [
+            'order_id' => 'INV-MD-001', 'status_code' => '200', 'gross_amount' => '99000',
+            'signature_key' => str_repeat('0', 128), 'transaction_status' => 'settlement',
+        ])->assertStatus(401);
+
+        // Signature benar → lunas.
+        $this->postJson('/api/v1/webhooks/saas/midtrans', [
+            'order_id' => 'INV-MD-001', 'status_code' => '200', 'gross_amount' => '99000',
+            'signature_key' => $sig, 'transaction_status' => 'settlement',
+        ])->assertOk();
+        $this->assertEquals('paid', $invoice->fresh()->status);
+
+        // Status deny → tercatat failed, invoice tetap menunggu.
+        $invoice2 = SubscriptionInvoice::create([
+            'subscription_id' => $sub->getKey(), 'number' => 'INV-MD-002',
+            'amount' => 99000, 'status' => 'pending', 'due_at' => now()->addDays(7),
+        ]);
+        $sig2 = hash('sha512', 'INV-MD-002' . '202' . '99000' . 'MidtransUji123');
+        $this->postJson('/api/v1/webhooks/saas/midtrans', [
+            'order_id' => 'INV-MD-002', 'status_code' => '202', 'gross_amount' => '99000',
+            'signature_key' => $sig2, 'transaction_status' => 'deny',
+        ])->assertOk();
+        $this->assertEquals('pending', $invoice2->fresh()->status);
+        $this->assertEquals('failed', $invoice2->payments()->first()->status);
+    }
+
     public function test_webhook_hmac_verified_and_rejects_bad_signature(): void
     {
         $tenant = $this->makeTenant('toko_wh');

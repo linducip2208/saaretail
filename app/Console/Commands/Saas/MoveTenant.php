@@ -38,18 +38,25 @@ class MoveTenant extends Command
             return self::FAILURE;
         }
 
-        $srcPdo = $this->adminPdo(config('saas.provisioning.host'), config('saas.provisioning.port'));
+        $srcServer = $tenant->databaseServer;
+        $srcPdo = $this->adminPdo(
+            $srcServer?->host ?: config('saas.provisioning.host'),
+            $srcServer?->port ?: config('saas.provisioning.port')
+        );
         $tgtPdo = $this->adminPdo($target->host, $target->port);
         $dbName = $tenant->database_name;
         $this->check($dbName);
         $user = Crypt::decryptString($tenant->database_username_enc);
         $pass = Crypt::decryptString($tenant->database_password_enc);
 
-        // 1. Dump sumber memakai kredensial tenant (hak minimal, hanya DB-nya).
+        // 1. Dump sumber memakai kredensial tenant (hak minimal, hanya DB-nya),
+        //    menunjuk ke server sumber (bukan config global).
         $tmp = tempnam(sys_get_temp_dir(), 'mv_').'.sql';
         $dump = (new BackupTenant(''))->whichMysqldump() ?? 'mysqldump';
         $cmd = sprintf('%s --host=%s --port=%s --user=%s --password=%s --single-transaction --routines --events %s > %s 2>NUL',
-            escapeshellarg($dump), escapeshellarg((string) config('saas.tenant_db_host')), escapeshellarg((string) config('saas.tenant_db_port')),
+            escapeshellarg($dump),
+            escapeshellarg((string) ($srcServer?->host ?: config('saas.tenant_db_host'))),
+            escapeshellarg((string) ($srcServer?->port ?: config('saas.tenant_db_port'))),
             escapeshellarg($user), escapeshellarg($pass), escapeshellarg($dbName), escapeshellarg($tmp));
         exec($cmd, $o, $code);
         if ($code !== 0 || filesize($tmp) === 0) {

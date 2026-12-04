@@ -24,6 +24,9 @@ return [
     // Secret HMAC webhook billing (jangan di-log).
     'webhook_secret' => env('SAAS_WEBHOOK_SECRET', ''),
 
+    // Kunci verifikasi notifikasi Midtrans (kosong = provider midtrans nonaktif).
+    'midtrans_server_key' => env('MIDTRANS_SERVER_KEY', ''),
+
     // Batas global fallback bila plan tidak mendefinisikan.
     'defaults' => [
         'max_outlets' => 3,
