@@ -1,0 +1,46 @@
+# TODO — SaaS POS Retail
+
+## P0 — User & password ga bisa masuk (dilaporkan 2026-12-05)
+
+Gejala: login kasir (Flutter) ke tenant gagal.
+
+Penyebab yang teridentifikasi (SEBAGIAN DIPERBAIKI 2026-12-05):
+1. **Password owner tenant acak & tidak diketahui** — ✅ diperbaiki:
+   `saas:reset-tenant-owner-password {tenant} [--password=]` (+ tes).
+   Terbukti: reset → `POST /api/v1/login` + header `X-Tenant-Slug`
+   → 200 + token (asap_uji, diuji live via `artisan serve`).
+2. **Subdomain tenant tidak resolve di dev** — Windows tanpa wildcard.
+   → Solusi dev: tambah baris per tenant di `hosts` ATAU pakai URL kustom
+   + header `X-Tenant-Slug` (backend + Flutter sudah dukung).
+3. **Skema Flutter hardcoded https** — ✅ diperbaiki: field "URL kustom
+   (opsional)" di layar Pilih Toko (mendukung
+   `http://10.0.2.2:8000/api/v1` untuk emulator). Login di HP fisik tetap
+   butuh domain publik + TLS yang valid.
+4. **Brand-check selalu gagal** — ✅ diperbaiki: `/api/v1/brand` kini
+   mengirim `data.name` (alias), Flutter fallback ke `business_name`.
+   Terbukti live: `GET /api/v1/brand` → `data.name` terisi.
+
+Verifikasi login (acuan):
+```bash
+php artisan saas:reset-tenant-owner-password asap_uji --password=Rahasia123!
+php artisan serve --host=127.0.0.1 --port=8765
+curl -X POST http://127.0.0.1:8765/api/v1/login -H "X-Tenant-Slug: asap_uji" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"owner@asap.local","password":"Rahasia123!"}'
+# → 200 + token
+```
+
+## P1 — Fungsional
+
+- [ ] Flutter: layar khusus untuk code kuota (`TRANSACTION_LIMIT_REACHED` /
+      `STORAGE_LIMIT_REACHED`) — saat ini hanya pesan generik.
+- [ ] Panel plan: field `max_transactions_monthly` belum ada di form tambah
+      (hanya bisa null); form ubah belum bisa edit batas transaksi.
+- [ ] Uji HP fisik (lihat `docs/PHYSICAL_TEST_CHECKLIST.md` di repo Flutter).
+- [ ] Keystore rilis Android untuk `com.saaposretail.saapos`.
+
+## P2 — Operasional produksi
+
+- [ ] Isi `SAAS_WEBHOOK_SECRET` + `MIDTRANS_SERVER_KEY` (auto-billing).
+- [ ] Wildcard DNS `*.domain.id` + TLS; worker + scheduler prod.
+- [ ] Procedure `saas_procedures.sql` per server MySQL baru.

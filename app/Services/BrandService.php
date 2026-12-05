@@ -97,8 +97,12 @@ class BrandService
     /** Public-safe subset for the Flutter brand API (no secrets). */
     public static function toApiArray(): array
     {
+        $business = (string) self::get('business_name');
         return [
-            'business_name' => (string) self::get('business_name'),
+            'business_name' => $business,
+            // Alias untuk klien yang memakai kunci generik `name`
+            // (mis. layar "Cek toko" aplikasi kasir SaaS).
+            'name' => $business,
             'legal_name' => (string) (self::get('legal_name') ?? ''),
             'logo_url' => self::logoUrl(),
             'favicon_url' => self::faviconUrl(),

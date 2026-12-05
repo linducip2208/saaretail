@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.19.0] - 2026-12-05
+
+### Login tenant diperbaiki (P0 TODO)
+
+- Baru `saas:reset-tenant-owner-password {tenant} [--email=] [--password=]`:
+  pemulihan akses owner (password ditampilkan di console, tercatat di audit
+  tanpa nilainya) + tes (2).
+- `/api/v1/brand` mengirim `name` (alias `business_name`) — layar "Cek toko"
+  Flutter yang baca `data.name` kini akurat (terbukti live).
+- Panel plan: `max_storage_mb` nullable (sejajar transaksi) + field batas
+  transaksi di form tambah; toggle plan tanpa-batas tidak lagi 422.
+- Dokumen `docs/TODO.md` (P0→P2).
+- Terbukti live: reset → login 200 + token via `X-Tenant-Slug`.
+- Suite 461 hijau.
+
 ## [2.18.0] - 2026-12-05
 
 ### SaaS usage-metering (kuota plan ditutup loop-nya)

@@ -14,6 +14,7 @@ use App\Console\Commands\Saas\RotateTenantCredentials;
 use App\Console\Commands\Saas\MigrateCentral;
 use App\Console\Commands\Saas\MoveTenant;
 use App\Console\Commands\Saas\ProvisionTenant;
+use App\Console\Commands\Saas\ResetTenantOwnerPassword;
 use App\Console\Commands\Saas\TenantMigrate;
 use App\Console\Commands\Saas\TenantsList;
 use Illuminate\Support\ServiceProvider;
@@ -58,6 +59,7 @@ class SaasServiceProvider extends ServiceProvider
                 BackupTenant::class,
                 MoveTenant::class,
                 CollectUsage::class,
+                ResetTenantOwnerPassword::class,
             ]);
         }
 

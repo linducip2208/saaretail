@@ -25,7 +25,7 @@ class PlanController extends Controller
             'trial_days' => 'required|integer|min:0|max:90',
             'max_outlets' => 'required|integer|min:1',
             'max_users' => 'required|integer|min:1',
-            'max_storage_mb' => 'required|integer|min:0',
+            'max_storage_mb' => 'nullable|integer|min:0',
             'max_transactions_monthly' => 'nullable|integer|min:1',
         ]);
         Plan::create($data + ['active' => true]);
@@ -42,7 +42,7 @@ class PlanController extends Controller
             'trial_days' => 'required|integer|min:0|max:90',
             'max_outlets' => 'required|integer|min:1',
             'max_users' => 'required|integer|min:1',
-            'max_storage_mb' => 'required|integer|min:0',
+            'max_storage_mb' => 'nullable|integer|min:0',
             'max_transactions_monthly' => 'nullable|integer|min:1',
             'active' => 'nullable|boolean',
             'entitlements' => 'nullable|array',

@@ -11,7 +11,8 @@
 <label>Trial (hari)</label><input type="number" name="trial_days" value="14" required>
 <label>Maks outlet</label><input type="number" name="max_outlets" value="3" required>
 <label>Maks pengguna</label><input type="number" name="max_users" value="10" required>
-<label>Maks storage (MB)</label><input type="number" name="max_storage_mb" value="1024" required>
+<label>Maks storage (MB, kosongkan = tanpa batas)</label><input type="number" name="max_storage_mb" value="1024" min="0">
+<label>Maks transaksi/bulan (kosongkan = tanpa batas)</label><input type="number" name="max_transactions_monthly" min="1">
 <button class="btn" type="submit">Tambah</button></form></div>
 @foreach($plans as $p)
 <div class="card"><h2>{{ $p->name }} <span class="badge {{ $p->active ? 'ok' : 'bad' }}">{{ $p->active ? 'aktif' : 'nonaktif' }}</span></h2>

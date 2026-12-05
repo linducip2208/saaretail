@@ -87,4 +87,31 @@ class UsageEntitlementTest extends SaasTestCase
         app(EntitlementService::class)->assertStorageAllowed($tenant->fresh(), 999999999);
         $this->assertTrue(true);
     }
+
+    public function test_brand_api_exposes_generic_name_key(): void
+    {
+        $this->getJson('/api/v1/brand')->assertOk()
+            ->assertJsonPath('data.business_name', \App\Services\BrandService::get('business_name'))
+            ->assertJsonPath('data.name', \App\Services\BrandService::get('business_name'));
+    }
+
+    public function test_plan_storage_cap_nullable_via_panel(): void
+    {
+        $super = $this->makeSuperadmin();
+        // Buat plan baru dengan storage tanpa batas.
+        $this->actingAs($super, 'saas')->post(route('saas.plans.store'), [
+            'slug' => 'unlim', 'name' => 'Unlimited', 'price_monthly' => 0,
+            'price_yearly' => 0, 'trial_days' => 14, 'max_outlets' => 1,
+            'max_users' => 1, 'max_storage_mb' => null,
+        ])->assertSessionHas('success');
+        $plan = \App\Models\Saas\Plan::where('slug', 'unlim')->firstOrFail();
+        $this->assertNull($plan->max_storage_mb);
+        // Toggle aktif/nonaktif pada plan tanpa batas tidak boleh 422.
+        $this->actingAs($super, 'saas')->patch(route('saas.plans.update', $plan->getKey()), [
+            'name' => 'Unlimited', 'price_monthly' => 0, 'price_yearly' => 0,
+            'trial_days' => 14, 'max_outlets' => 1, 'max_users' => 1,
+            'max_storage_mb' => null, 'active' => false,
+        ])->assertSessionHas('success');
+        $this->assertFalse($plan->fresh()->active);
+    }
 }
