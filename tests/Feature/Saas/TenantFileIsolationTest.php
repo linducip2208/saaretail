@@ -49,7 +49,8 @@ class TenantFileIsolationTest extends SaasTestCase
         // Global + membership agar otoritas sesi lolos.
         $global = \App\Models\Saas\GlobalUser::create(['name' => 'U', 'email' => 'up@toko.test', 'password' => 'password', 'email_verified_at' => now()]);
         \App\Models\Saas\TenantMembership::create(['tenant_id' => $tenant->getKey(), 'global_user_id' => $global->getKey(), 'role' => 'owner', 'active' => true, 'accepted_at' => now()]);
-        $this->post('/login', ['email' => 'up@toko.test', 'password' => 'password'])->assertRedirect('/app');
+        $this->post('/login', ['email' => 'up@toko.test', 'password' => 'password'])->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
 
         $login = $this->withHeader('X-Tenant-Slug', 'toko_fileapi')->postJson('/api/v1/login', [
             'email' => 'up@toko.test', 'password' => 'password',

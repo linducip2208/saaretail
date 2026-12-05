@@ -24,7 +24,7 @@ class TenantDatabaseManager
         TenantContext::set($tenant);
 
         if ($this->isSqliteMode()) {
-            $path = database_path('tenants/'.$tenant->database_name.'.sqlite');
+            $path = \App\Support\Saas\TenantPaths::file($tenant->database_name);
             Config::set('database.connections.tenant', [
                 'driver' => 'sqlite',
                 'database' => $path,

@@ -27,7 +27,7 @@ class BackupTenant extends Command
         $file = $dir.'/'.$tenant->database_name.'_'.$stamp.'.sql.gz';
 
         if ($db->isSqliteMode()) {
-            $src = database_path('tenants/'.$tenant->database_name.'.sqlite');
+            $src = \App\Support\Saas\TenantPaths::file($tenant->database_name);
             if (! file_exists($src)) {
                 $this->error('File sqlite tenant tidak ada.');
                 return self::FAILURE;

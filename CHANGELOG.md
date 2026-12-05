@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.22.2] - 2026-12-06
+
+### Suite SaaS anti-trampling (isolasi per-proses)
+
+- `TenantPaths` (`App\Support\Saas`): satu sumber path sqlite tenant,
+  honor `saas.tenant_sqlite_dir` (dipakai provisioner, manager koneksi,
+  backup/restore). Default tetap `database/tenants` (produksi tak berubah).
+- `SaasTestCase`: direktori sqlite per-PID (`sys temp/saas_tenants_test_*`);
+  run paralel (sesi lain/CI/watcher) tidak lagi saling hapus file
+  ("Database file does not exist" intermiten pada tes multi-tenant).
+- `createDatabase`: selalu mulai dari file segar (purge + hapus file basi)
+  agar migrasi tak kena "table already exists" dari run ter-interrupt.
+- Koreksi asersi PRG pada `TenantFileIsolationTest`
+  (`POST /login` → `/lanjut` → `/app`).
+
 ## [2.22.1] - 2026-12-06
 
 ### Panel plan bisa edit kuota (SaaS Core)

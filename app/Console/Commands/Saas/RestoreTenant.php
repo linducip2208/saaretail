@@ -42,7 +42,7 @@ class RestoreTenant extends Command
         }
 
         if ($db->isSqliteMode()) {
-            $dest = database_path('tenants/'.$tenant->database_name.'.sqlite');
+            $dest = \App\Support\Saas\TenantPaths::file($tenant->database_name);
             if (! self::gunzipToFile($workFile, $dest)) {
                 $this->error('Backup korup (bukan gzip valid).');
                 if ($isEnc) {

@@ -165,14 +165,17 @@ class TenantProvisioner
         // Identifier divalidasi di semua driver (fail-closed; cegah traversal).
         $this->checkIdentifier($tenant->database_name);
         if ($this->db->isSqliteMode()) {
-            $dir = database_path('tenants');
-            if (! is_dir($dir)) {
-                mkdir($dir, 0755, true);
+            $path = \App\Support\Saas\TenantPaths::file($tenant->database_name);
+            // Selalu mulai dari file segar: file basi (run ter-interrupt /
+            // skema lama) membuat migrasi "table already exists" / kolom
+            // hilang. Tenant aktif tak pernah sampai sini (idempotent di
+            // provision()), jadi aman hapus file pending.
+            if (file_exists($path)) {
+                \Illuminate\Support\Facades\DB::purge('tenant');
+                @unlink($path);
             }
-            $path = $dir.'/'.$tenant->database_name.'.sqlite';
-            if (! file_exists($path)) {
-                touch($path);
-            }
+            touch($path);
+            fwrite(STDERR, "\nDBG createDatabase touched=".var_export(file_exists($path), true)." path=".$path."\n");
             return;
         }
 
@@ -294,7 +297,7 @@ class TenantProvisioner
     {
         try {
             if ($this->db->isSqliteMode()) {
-                $path = database_path('tenants/'.$tenant->database_name.'.sqlite');
+                $path = \App\Support\Saas\TenantPaths::file($tenant->database_name);
                 if (file_exists($path)) {
                     unlink($path);
                 }

@@ -27,6 +27,11 @@ return [
     // Kunci verifikasi notifikasi Midtrans (kosong = provider midtrans nonaktif).
     'midtrans_server_key' => env('MIDTRANS_SERVER_KEY', ''),
 
+    // Direktori file sqlite tenant (mode sqlite saja). Kosong = database/tenants.
+    // Suite pengujian mengisi ini dengan direktori per-proses agar run paralel
+    // tidak saling menghapus file tenant (lihat SaasTestCase).
+    'tenant_sqlite_dir' => env('SAAS_TENANT_SQLITE_DIR'),
+
     // Batas global fallback bila plan tidak mendefinisikan.
     'defaults' => [
         'max_outlets' => 3,

@@ -15,6 +15,14 @@ abstract class SaasTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Direktori sqlite tenant per-proses: run paralel (dev lain, CI,
+        // watcher) tidak saling menghapus file tenant (dulu database/tenants
+        // dipakai bersama + tearDown glob-hapus → "file does not exist"
+        // intermiten). Produksi (MySQL) tidak terpengaruh (isSqliteMode).
+        if (! config('saas.tenant_sqlite_dir')) {
+            $dir = sys_get_temp_dir().'/saas_tenants_test_'.getmypid();
+            config(['saas.tenant_sqlite_dir' => $dir]);
+        }
         // Topologi SaaS meniru produksi: koneksi central :memory: terpisah
         // dimigrasi skema SaaS (default :memory: menampung skema tenant).
         \Illuminate\Support\Facades\Artisan::call('migrate', [
@@ -38,8 +46,15 @@ abstract class SaasTestCase extends TestCase
     protected function tearDown(): void
     {
         app(\App\Services\Saas\TenantDatabaseManager::class)->restoreCentral();
-        foreach (glob(database_path('tenants/*.sqlite')) ?: [] as $f) {
-            @unlink($f);
+        $dir = (string) config('saas.tenant_sqlite_dir');
+        if ($dir !== '') {
+            foreach (glob($dir.'/*.sqlite*') ?: [] as $f) {
+                @unlink($f);
+            }
+        } else {
+            foreach (glob(database_path('tenants/*.sqlite')) ?: [] as $f) {
+                @unlink($f);
+            }
         }
         parent::tearDown();
     }
