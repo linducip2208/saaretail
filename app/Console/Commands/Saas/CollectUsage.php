@@ -4,6 +4,7 @@ namespace App\Console\Commands\Saas;
 
 use App\Models\Saas\SaasAuditLog;
 use App\Models\Saas\Tenant;
+use App\Models\Saas\TenantUserIndex;
 use App\Models\Saas\UsageMetric;
 use App\Services\Saas\EntitlementService;
 use App\Services\Saas\TenantDatabaseManager;
@@ -53,10 +54,38 @@ class CollectUsage extends Command
                     ['value' => $value]
                 );
             }
+            $this->syncUserDirectory($tenant);
             $count++;
         }
         SaasAuditLog::create(['action' => 'usage.collected', 'detail' => "Snapshot usage {$count} tenant periode {$period}."]);
         $this->info("Usage terkumpul: {$count} tenant.");
         return self::SUCCESS;
+    }
+
+    /**
+     * Sinkron direktori email → tenant (dipakai login satu domain).
+     * Hanya dipanggil setelah koleksi metrik sukses agar entri basi
+     * tidak terhapus saat tenant bermasalah.
+     */
+    private function syncUserDirectory(Tenant $tenant): void
+    {
+        $db = app(TenantDatabaseManager::class);
+        $db->useTenant($tenant);
+        try {
+            $rows = DB::connection('tenant')->table('users')->select('email', 'name', 'role', 'active')->get();
+        } finally {
+            $db->restoreCentral();
+        }
+        $emails = [];
+        foreach ($rows as $row) {
+            $emails[] = strtolower($row->email);
+            TenantUserIndex::updateOrCreate(
+                ['tenant_id' => $tenant->getKey(), 'email' => strtolower($row->email)],
+                ['name' => $row->name, 'role' => $row->role, 'active' => (bool) $row->active, 'last_seen_at' => now()]
+            );
+        }
+        TenantUserIndex::where('tenant_id', $tenant->getKey())
+            ->when(! empty($emails), fn ($q) => $q->whereNotIn('email', $emails), fn ($q) => $q->whereRaw('1 = 0'))
+            ->delete();
     }
 }

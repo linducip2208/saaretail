@@ -3,6 +3,23 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.20.0] - 2026-12-05
+
+### Login satu domain (tanpa subdomain per tenant)
+
+- Hapus kebutuhan kode toko manual: POST /login cukup email + password.
+  Backend mencari toko pemilik email via direktori pusat `tenant_user_index`
+  (baru, migrasi `000010`), pindai tenant bila direktori basi (batas 100),
+  lalu fallback database tunggal legacy. Pesan gagal selalu generik.
+- Cookie httpOnly `tenant_slug` di-set saat login; `ResolveTenant` membaca
+  cookie (dekripsi dua mode + strip prefix) sebagai fallback resolusi
+  setelah subdomain & header `X-Tenant-Slug`. Logout menghapus cookie.
+- Form /login: field kode toko dihapus; banner "Masuk ke toko: X" bila
+  konteks tenant sudah ada (subdomain/cookie).
+- Baru `TenantWebLoginTest` (5): resolusi otomatis, email ganda di 2 tenant,
+  pindai saat direktori basi, tanpa bocor nama toko, kompatibilitas slug.
+  Suite 466 hijau. Terbukti live: apex → /app + cookie terset.
+
 ## [2.19.0] - 2026-12-05
 
 ### Login tenant diperbaiki (P0 TODO)

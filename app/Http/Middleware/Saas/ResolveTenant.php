@@ -21,6 +21,39 @@ class ResolveTenant
 {
     public function __construct(private TenantDatabaseManager $db) {}
 
+    /**
+     * Baca slug tenant dari cookie. Middleware ini berjalan global (sebelum
+     * EncryptCookies grup web), sehingga nilai web masih terenkripsi:
+     * coba dekripsi dulu, fallback ke plain (test / klien non-browser).
+     */
+    private function cookieSlug(Request $request): ?string
+    {
+        $raw = $request->cookies->get('tenant_slug');
+        if (! is_string($raw) || $raw === '') {
+            return null;
+        }
+        // Cookie terenkripsi: coba kedua mode serialize (browser vs test),
+        // lalu buang prefix CookieValuePrefix seperti EncryptCookies.
+        $keys = app('encrypter')->getAllKeys();
+        foreach ([true, false] as $unserialize) {
+            try {
+                $decrypted = app('encrypter')->decrypt($raw, $unserialize);
+                if (is_string($decrypted) && trim($decrypted) !== '') {
+                    // Buang prefix bila ada; tanpa prefix pakai apa adanya.
+                    $clean = \Illuminate\Cookie\CookieValuePrefix::validate('tenant_slug', $decrypted, $keys)
+                        ?? $decrypted;
+                    $clean = strtolower(trim((string) $clean));
+                    if ($clean !== '') {
+                        return $clean;
+                    }
+                }
+            } catch (\Throwable) {
+            }
+        }
+        $plain = strtolower(trim($raw));
+        return $plain !== '' ? $plain : null;
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $host = strtolower(preg_replace('/:\d+$/', '', (string) $request->getHost()));
@@ -39,6 +72,19 @@ class ResolveTenant
         } catch (\Throwable) {
             // Tabel SaaS belum ada (mis. testing sqlite fresh): anggap central.
             $tenant = null;
+        }
+
+        if (! $tenant && ($cookieSlug = $this->cookieSlug($request))) {
+            // Mode satu domain (tanpa subdomain per tenant): pilihan toko
+            // tersimpan di cookie httpOnly saat login. Subdomain & header
+            // tetap didahulukan bila ada (kompatibel mundur).
+            if (\App\Services\Saas\TenantProvisioner::validSlug($cookieSlug)) {
+                try {
+                    $tenant = \App\Models\Saas\Tenant::where('slug', $cookieSlug)->first();
+                } catch (\Throwable) {
+                    $tenant = null;
+                }
+            }
         }
 
         if ($tenant) {

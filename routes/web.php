@@ -284,22 +284,123 @@ Route::get('/tax-invoice/{taxInvoice}/pdf', function (TaxInvoice $taxInvoice) {
 })->name('tax-invoice.pdf')->middleware('auth');
 
 Route::get('/login', function () {
-    return auth()->check() ? redirect('/app') : view('auth.login');
+    if (auth()->check()) {
+        return redirect('/app');
+    }
+    return view('auth.login', [
+        'currentTenant' => \App\Support\Saas\TenantContext::get()?->slug,
+    ]);
 })->name('login');
 
 Route::post('/login', function (\Illuminate\Http\Request $request) {
     $credentials = $request->validate([
         'email' => ['required', 'email'],
         'password' => ['required', 'string'],
+        'tenant_slug' => ['nullable', 'string', 'max:32'],
     ]);
+    $email = strtolower(trim((string) $credentials['email']));
+    $password = (string) $credentials['password'];
+    $remember = $request->boolean('remember');
+    $db = app(\App\Services\Saas\TenantDatabaseManager::class);
+    $invalid = fn () => back()->withErrors(['email' => 'Kredensial tidak valid.'])->withInput($request->only('email'));
 
-    $credentials['active'] = true;
-    if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-        return back()->withErrors(['email' => 'Kredensial tidak valid.'])->withInput($request->only('email'));
+    // 1. Jalur eksplisit (kompatibel mundur): kode toko menentukan database.
+    $tenant = null;
+    $attempted = false;
+    if (! empty($credentials['tenant_slug'])) {
+        $slug = strtolower(trim((string) $credentials['tenant_slug']));
+        $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->where('status', 'active')->first();
+        if (! $tenant) {
+            return $invalid();
+        }
+        $db->useTenant($tenant);
+    }
+
+    // 2. Tanpa konteks tenant (subdomain/cookie): cari toko pemilik email
+    // lewat direktori pusat, coba satu per satu. Pesan gagal selalu generik
+    // agar tidak membocorkan daftar toko.
+    if (! $tenant && ! \App\Support\Saas\TenantContext::get()) {
+        $candidates = collect();
+        try {
+            $candidates = \App\Models\Saas\Tenant::where('status', 'active')
+                ->whereIn('id', \App\Models\Saas\TenantUserIndex::where('email', $email)->pluck('tenant_id'))
+                ->get();
+            if ($candidates->isEmpty() && \App\Models\Saas\Tenant::query()->exists()) {
+                // Direktori basi/kosong (user baru sebelum collect-usage):
+                // pindai tenant aktif (dibatasi 100) cari pemilik email.
+                foreach (\App\Models\Saas\Tenant::where('status', 'active')->orderByDesc('provisioned_at')->limit(100)->get() as $scanned) {
+                    $db->useTenant($scanned);
+                    try {
+                        if (\Illuminate\Support\Facades\DB::connection('tenant')->table('users')->where('email', $email)->exists()) {
+                            $candidates->push($scanned);
+                        }
+                    } catch (\Throwable) {
+                    } finally {
+                        $db->restoreCentral();
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            $candidates = collect();
+        }
+        foreach ($candidates as $candidate) {
+            $db->useTenant($candidate);
+            try {
+                if (Auth::attempt(['email' => $email, 'password' => $password, 'active' => true], $remember)) {
+                    $tenant = $candidate;
+                    $attempted = true;
+                    break;
+                }
+            } catch (\Throwable) {
+            } finally {
+                if (! $tenant) {
+                    $db->restoreCentral();
+                }
+            }
+        }
+        // Tanpa kandidat (atau instalasi tunggal legacy): coba database default.
+        if (! $tenant && $candidates->isEmpty()) {
+            if (Auth::attempt(['email' => $email, 'password' => $password, 'active' => true], $remember)) {
+                $request->session()->regenerate();
+                return redirect()->intended('/app');
+            }
+            return $invalid();
+        }
+        if (! $tenant) {
+            return $invalid();
+        }
+    }
+
+    // 3. Jalur konteks tenant (subdomain/cookie) atau slug eksplisit:
+    // kredensial diperiksa pada koneksi yang sudah di-switch.
+    if (! $attempted) {
+        if (! Auth::attempt(['email' => $email, 'password' => $password, 'active' => true], $remember)) {
+            return $invalid();
+        }
+    }
+
+    // Sinkron direktori agar login berikutnya cepat (oportunistik).
+    if ($tenant) {
+        try {
+            $user = Auth::user();
+            if ($user) {
+                \App\Models\Saas\TenantUserIndex::updateOrCreate(
+                    ['tenant_id' => $tenant->getKey(), 'email' => $email],
+                    ['name' => $user->name ?? null, 'role' => $user->role ?? null, 'active' => (bool) ($user->active ?? true), 'last_seen_at' => now()]
+                );
+            }
+        } catch (\Throwable) {
+        }
     }
 
     $request->session()->regenerate();
-    return redirect()->intended('/app');
+    $redirect = redirect()->intended('/app');
+    if ($tenant) {
+        // Ingat pilihan toko untuk request berikutnya (dibaca ResolveTenant).
+        $redirect->withCookie(cookie('tenant_slug', $tenant->slug, 525600));
+    }
+
+    return $redirect;
 })->middleware('throttle:10,1');
 
 // Single UI Tillora: satu mekanisme logout untuk guard web.

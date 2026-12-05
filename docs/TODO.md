@@ -1,8 +1,22 @@
 # TODO — SaaS POS Retail
 
-## P0 — User & password ga bisa masuk (dilaporkan 2026-12-05)
+## P0 — User & password ga bisa masuk (SELESAI 2026-12-05, v2.19.0–v2.20.0)
 
-Gejala: login kasir (Flutter) ke tenant gagal.
+Login web kini SATU DOMAIN, cukup email + password (tanpa kode toko,
+tanpa subdomain): backend mencari toko via direktori pusat
+(`tenant_user_index`, migrasi `000010`, sinkron harian
+`saas:collect-usage` + oportunistik saat login), pindai bila basi, lalu
+fallback database tunggal. Cookie `tenant_slug` mengingat pilihan toko.
+Terbukti live: apex → `/app` + cookie terset.
+
+Akun demo dev (tenant `asap_uji` + `toko_demo`, password `password`):
+owner/manager/admin/kasir/gudang `@pos-retail.test`; owner asli
+`owner@asap.local` (Rahasia123!) & `owner@tokodemo.test` (reset bila perlu);
+superadmin `/saas/masuk`: `superadmin@pos-retail.test` / `password`.
+
+Rincian perbaikan sebelumnya:
+
+Gejala awal: login kasir (Flutter) ke tenant gagal.
 
 Penyebab yang teridentifikasi (SEBAGIAN DIPERBAIKI 2026-12-05):
 1. **Password owner tenant acak & tidak diketahui** — ✅ diperbaiki:

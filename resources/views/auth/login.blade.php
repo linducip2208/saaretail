@@ -81,6 +81,9 @@
             <div class="w-full max-w-md">
                 <h1 class="text-4xl font-extrabold text-slate-900 mb-2">Masuk</h1>
                 <p class="text-slate-500 mb-8">Akun dibuatkan oleh owner/admin via menu Users &amp; Tim.</p>
+                @if(!empty($currentTenant))
+                    <div class="mb-6 p-3 bg-[#206bc4]/8 border border-[#206bc4]/25 rounded-xl text-sm text-slate-700">Masuk ke toko: <span class="font-bold">{{ $currentTenant }}</span></div>
+                @endif
 
                 @if(session('status'))
                     <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl text-sm text-green-800">{{ session('status') }}</div>
