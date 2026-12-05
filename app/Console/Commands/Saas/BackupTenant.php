@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Crypt;
 
 class BackupTenant extends Command
 {
-    protected $signature = 'saas:backup-tenant {tenant : ID atau slug tenant} {--encrypt : Enkripsi AES-256-CBC at-rest}';
+    protected $signature = 'saas:backup-tenant {tenant : ID atau slug tenant} {--encrypt : Enkripsi streaming at-rest (secretstream)} {--keep=14 : Pertahankan N file backup terbaru per tenant}';
 
     protected $description = 'Backup satu database tenant (terverifikasi) ke storage/app/backups.';
 
@@ -32,8 +32,30 @@ class BackupTenant extends Command
                 $this->error('File sqlite tenant tidak ada.');
                 return self::FAILURE;
             }
+            // Streaming copy (constant-memory) agar backup tenant besar
+            // tidak memuat seluruh DB ke RAM.
+            $in = fopen($src, 'rb');
             $gz = gzopen($file, 'wb');
-            gzwrite($gz, file_get_contents($src));
+            if ($in === false || $gz === false) {
+                if ($in !== false) {
+                    fclose($in);
+                }
+                $this->error('Backup gagal dibuka (I/O).');
+                return self::FAILURE;
+            }
+            while (! feof($in)) {
+                $chunk = fread($in, 1048576);
+                if ($chunk === false) {
+                    fclose($in);
+                    gzclose($gz);
+                    $this->error('Backup gagal dibaca.');
+                    return self::FAILURE;
+                }
+                if ($chunk !== '') {
+                    gzwrite($gz, $chunk);
+                }
+            }
+            fclose($in);
             gzclose($gz);
         } else {
             $dump = $this->whichMysqldump();
@@ -78,8 +100,25 @@ class BackupTenant extends Command
             'tenant_id' => $tenant->getKey(), 'action' => 'tenant.backup',
             'detail' => 'Backup OK: '.basename($final).' ('.filesize($final).' byte)'.($this->option('encrypt') ? ' [terenkripsi]' : ''),
         ]);
+        $this->pruneOldBackups($tenant->slug, (int) $this->option('keep'));
         $this->info('Backup OK: '.$final.' ('.filesize($final).' byte)');
         return self::SUCCESS;
+    }
+
+    private function pruneOldBackups(string $slug, int $keep): void
+    {
+        $keep = max(1, $keep);
+        $files = array_merge(
+            glob(storage_path('app/backups/'.$slug.'/*.sql.gz')) ?: [],
+            glob(storage_path('app/backups/'.$slug.'/*.sql.gz.enc')) ?: [],
+        );
+        if (count($files) <= $keep) {
+            return;
+        }
+        usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a));
+        foreach (array_slice($files, $keep) as $old) {
+            @unlink($old);
+        }
     }
 
     public function whichMysqldump(): ?string

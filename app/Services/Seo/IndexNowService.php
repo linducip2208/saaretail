@@ -19,7 +19,24 @@ class IndexNowService
     public function __construct()
     {
         $this->key = (string) @file_get_contents(public_path('indexnow-key.txt'));
-        $this->keyLocation = config('app.url') . '/indexnow-key.txt';
+        $tenant = \App\Support\Saas\TenantContext::get();
+        $domain = $tenant ? $this->tenantDomain($tenant) : null;
+        $host = $domain ?: (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+        $this->keyLocation = $domain ? 'https://'.$domain.'/indexnow-key.txt' : config('app.url').'/indexnow-key.txt';
+        $this->host = $host;
+    }
+
+    private ?string $host = null;
+
+    private function tenantDomain(\App\Models\Saas\Tenant $tenant): ?string
+    {
+        try {
+            $domain = $tenant->domains()->where('is_primary', true)->value('domain');
+        } catch (\Throwable) {
+            $domain = null;
+        }
+
+        return $domain ? strtolower((string) $domain) : null;
     }
 
     public function submit(array $urls): array
@@ -27,7 +44,7 @@ class IndexNowService
         if (empty($urls)) return ['success' => false, 'message' => 'No URLs provided'];
 
         $payload = [
-            'host' => parse_url(config('app.url'), PHP_URL_HOST),
+            'host' => $this->host ?: parse_url((string) config('app.url'), PHP_URL_HOST),
             'key' => $this->key,
             'keyLocation' => $this->keyLocation,
             'urlList' => $urls,
@@ -65,7 +82,9 @@ class IndexNowService
 
     public function submitNewOnly(array $urls): array
     {
-        $lastSubmit = cache('indexnow_last_submit', []);
+        // Cache per-host agar tenant A/B tidak saling menelan dedup.
+        $cacheKey = 'indexnow_last_submit_'.preg_replace('/[^a-z0-9.-]/i', '_', (string) ($this->host ?: 'central'));
+        $lastSubmit = cache($cacheKey, []);
         $newUrls = array_diff($urls, $lastSubmit);
 
         if (empty($newUrls)) {
@@ -78,7 +97,7 @@ class IndexNowService
         if (count($allSubmitted) > 50000) {
             $allSubmitted = array_slice($allSubmitted, -50000);
         }
-        cache(['indexnow_last_submit' => $allSubmitted], now()->addYear());
+        cache([$cacheKey => $allSubmitted], now()->addYear());
 
         return $result;
     }

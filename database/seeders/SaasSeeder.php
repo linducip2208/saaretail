@@ -13,6 +13,7 @@ class SaasSeeder extends Seeder
     public function run(): void
     {
         SaasRole::firstOrCreate(['slug' => 'superadmin'], ['name' => 'Superadmin SaaS']);
+        SaasRole::firstOrCreate(['slug' => 'customer'], ['name' => 'Pelanggan SaaS']);
         SaasRole::firstOrCreate(['slug' => 'billing'], ['name' => 'Billing SaaS']);
 
         TenantDatabaseServer::firstOrCreate(

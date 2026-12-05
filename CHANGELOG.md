@@ -3,6 +3,40 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.17.0] - 2026-12-05
+
+### SaaS siap jual (operasional Paket B)
+
+- `/daftar` diperketat: validasi slug `^[a-z0-9][a-z0-9_]{2,31}$` + unik di
+  central, normalisasi lowercase otomatis; halaman register kini halaman
+  jualan (kartu 3 plan + limit outlet/user/transaksi/storage + trial + FAQ alur).
+- `SaasSeeder` kanonis: roles superadmin + customer + billing; 3 plan
+  starter/pro/business + 8 entitlement fitur.
+- Baru `saas:launch-check [--json]`: pre-flight 10 item (APP_KEY, central +
+  tabel, plans + trial plan, server aktif, roles, queue, mail, secrets
+  billing, domain, storage, provisioner). FAIL = belum boleh jual;
+  WARN = boleh soft-launch invoice manual.
+- Dokumen baru `docs/SAAS_LAUNCH_CHECKLIST.md` (runbook 5 menit → produksi).
+- Tes baru `LaunchCheckTest` (3): launch-check hijau di test env, JSON 0 fail,
+  slug buruk ditolak + uppercase dinormalisasi.
+
+## [2.16.0] - 2026-12-05
+
+### SaaS hardening (Paket B siap jual)
+
+- Backup terenkripsi format v2 streaming (`SBS2` + secretstream
+  XChaCha20-Poly1305, constant-memory); backup/restore sqlite & gunzip kini
+  streaming 1 MB (tidak lagi `file_get_contents`/`gzdecode` full-memory).
+  Dekripsi v1 legacy tetap didukung (backward-compatible).
+- Retensi otomatis: `saas:backup-tenant --keep=14` (default 14 file terbaru
+  per tenant, termasuk `.enc`).
+- SEO per-tenant: `IndexNowService` memakai domain primer tenant
+  (`TenantContext`) untuk `host`/`keyLocation`; cache `submitNewOnly`
+  di-scope per-host agar tenant A/B tidak saling menelan dedup.
+  Jadwal `saas:for-each-tenant seo:indexnow` mingguan tetap.
+- Tes baru `BackupStreamingTest` (3): roundtrip multi-chunk >140 KB,
+  kompatibilitas v1, host SEO per-tenant. Suite SaaS 35/35 hijau.
+
 ## [2.15.0] - 2026-12-04
 
 ### SaaS database-per-tenant (arsitektur baru, aditif)

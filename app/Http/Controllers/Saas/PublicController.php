@@ -23,13 +23,19 @@ class PublicController extends Controller
 
     public function register(Request $request, TenantProvisioner $provisioner)
     {
+        $request->merge(['slug' => strtolower(trim((string) $request->input('slug', '')))]);
         $data = $request->validate([
             'company_name' => 'required|string|max:150',
-            'slug' => 'required|string|max:32',
+            'slug' => [
+                'required', 'string', 'max:32', 'unique:tenants,slug',
+                'regex:/^[a-z0-9][a-z0-9_]{2,31}$/',
+            ],
             'owner_name' => 'required|string|max:150',
             'owner_email' => 'required|email|max:190',
             'password' => 'required|string|min:8|max:100',
             'plan_slug' => 'required|exists:plans,slug',
+        ], [
+            'slug.regex' => 'Slug hanya huruf kecil/angka/underscore, 3-32 karakter, diawali huruf/angka.',
         ]);
 
         $tenant = DB::transaction(function () use ($data, $provisioner) {

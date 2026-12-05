@@ -2,11 +2,14 @@
 
 ## Backup
 
-- Per tenant: `php artisan saas:backup-tenant {slug}` (mysqldump
-  `--single-transaction` kredensial tenant; sqlite: copy + gzip) →
-  `storage/app/backups/{slug}/{db}_{ts}.sql.gz`; file kosong ditolak;
-  tercatat di audit. Terjadwal mingguan via
-  `saas:for-each-tenant saas:backup-tenant`.
+- Per tenant: `php artisan saas:backup-tenant {slug} [--encrypt] [--keep=14]`
+  (mysqldump `--single-transaction` kredensial tenant; sqlite: copy + gzip
+  streaming 1 MB) → `storage/app/backups/{slug}/{db}_{ts}.sql.gz`;
+  file kosong ditolak; tercatat di audit. Opsi `--encrypt` memakai format
+  v2 streaming (`SBS2` + secretstream XChaCha20-Poly1305, constant-memory;
+  backup v1 lama tetap bisa di-restore). Retensi otomatis: hanya N file
+  terbaru dipertahankan (default 14).
+- Terjadwal mingguan via `saas:for-each-tenant saas:backup-tenant`.
 - Central: `pos:backup-database` harian (tetap).
 
 ## Restore

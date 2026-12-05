@@ -43,23 +43,19 @@ class RestoreTenant extends Command
 
         if ($db->isSqliteMode()) {
             $dest = database_path('tenants/'.$tenant->database_name.'.sqlite');
-            $raw = gzdecode(file_get_contents($workFile));
-            if ($raw === false) {
+            if (! self::gunzipToFile($workFile, $dest)) {
                 $this->error('Backup korup (bukan gzip valid).');
                 if ($isEnc) {
                     @unlink($workFile);
                 }
                 return self::FAILURE;
             }
-            file_put_contents($dest, $raw);
         } else {
             $tmp = tempnam(sys_get_temp_dir(), 'rs_').'.sql';
-            $raw = gzdecode(file_get_contents($workFile));
-            if ($raw === false) {
+            if (! self::gunzipToFile($workFile, $tmp)) {
                 $this->error('Backup korup (bukan gzip valid).');
                 return self::FAILURE;
             }
-            file_put_contents($tmp, $raw);
             $user = Crypt::decryptString($tenant->database_username_enc);
             $pass = Crypt::decryptString($tenant->database_password_enc);
             $server = $tenant->databaseServer;
@@ -110,5 +106,45 @@ class RestoreTenant extends Command
         }
         usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a));
         return $files[0];
+    }
+
+    /**
+     * Gunzip streaming (constant-memory): mengembalikan false bila bukan
+     * gzip valid / terpotong, tanpa memuat seluruh file ke RAM.
+     */
+    private static function gunzipToFile(string $src, string $dest): bool
+    {
+        $gz = @gzopen($src, 'rb');
+        if ($gz === false) {
+            return false;
+        }
+        $out = @fopen($dest, 'wb');
+        if ($out === false) {
+            gzclose($gz);
+            return false;
+        }
+        $ok = true;
+        $wrote = 0;
+        while (! gzeof($gz)) {
+            $chunk = gzread($gz, 1048576);
+            if ($chunk === false) {
+                $ok = false;
+                break;
+            }
+            if ($chunk !== '') {
+                $wrote += strlen($chunk);
+                if (fwrite($out, $chunk) === false) {
+                    $ok = false;
+                    break;
+                }
+            }
+        }
+        gzclose($gz);
+        fclose($out);
+        if (! $ok || $wrote === 0) {
+            return false;
+        }
+
+        return true;
     }
 }
