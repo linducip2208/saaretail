@@ -22,6 +22,10 @@
 <select name="plan_slug">@foreach(\App\Models\Saas\Plan::where('active', true)->get() as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select>
 <select name="billing_cycle"><option value="monthly">Bulanan</option><option value="yearly">Tahunan</option></select>
 <button class="btn sec" type="submit">Simpan langganan</button></form></div>
+<div class="card"><h2>Pemakaian vs batas plan</h2>
+<table><tr><th>Metrik</th><th>Pakai</th><th>Batas</th><th>Status</th></tr>
+@foreach($report as $r)<tr><td>{{ $r['label'] }}</td><td>{{ $r['value'] }}</td><td class="mut">{{ $r['limit'] }}</td><td>{{ $r['over'] ? '⚠ lewat batas' : 'OK' }}</td></tr>@endforeach</table>
+<p class="mut">Snapshot harian <code>saas:collect-usage</code> (01:15). Transaksi & storage ditegakkan otomatis (402); outlet & user ditolak saat tambah.</p></div>
 <div class="card"><h2>Status backup</h2>
 @php($backups = array_slice(array_reverse(glob(storage_path('app/backups/'.$tenant->slug.'/*.sql.gz*')) ?: []), 0, 5))
 @if(empty($backups))<p class="mut">Belum ada backup. Jalankan <code>php artisan saas:backup-tenant {{ $tenant->slug }}</code>.</p>

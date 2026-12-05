@@ -55,6 +55,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // (checkout langsung & PosOffline.syncQueue) sudah mengirim X-CSRF-TOKEN.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Kuota SaaS: API/POS/JSON → 402 + code kuota (konsumsi Flutter);
+        // web Tillora → kembali dengan pesan error.
+        $exceptions->render(function (\App\Exceptions\Saas\QuotaExceededException $e, Request $request) {
+            if ($request->is('api/*') || $request->is('pos/*') || $request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage(), 'code' => $e->quotaCode], 402);
+            }
+            return back()->withErrors(['quota' => $e->getMessage()]);
+        });
         // Tamu yang membuka panel SaaS diarahkan ke login SaaS (bukan /login toko).
         $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
             if ($request->is('saas*')) {

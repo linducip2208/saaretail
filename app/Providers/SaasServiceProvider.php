@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Console\Commands\Saas\BackupTenant;
+use App\Console\Commands\Saas\CollectUsage;
 use App\Console\Commands\Saas\CreateSuperadmin;
 use App\Console\Commands\Saas\CreateTenant;
 use App\Console\Commands\Saas\EnsureTenantOwner;
@@ -27,7 +28,9 @@ class SaasServiceProvider extends ServiceProvider
         );
         $this->app->singleton(
             \App\Services\Saas\EntitlementService::class,
-            fn () => new \App\Services\Saas\EntitlementService
+            fn ($app) => new \App\Services\Saas\EntitlementService(
+                $app->make(\App\Services\Saas\TenantDatabaseManager::class)
+            )
         );
         $this->app->singleton(
             \App\Services\Saas\TenantProvisioner::class,
@@ -54,6 +57,7 @@ class SaasServiceProvider extends ServiceProvider
                 RotateTenantCredentials::class,
                 BackupTenant::class,
                 MoveTenant::class,
+                CollectUsage::class,
             ]);
         }
 

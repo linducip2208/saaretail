@@ -32,7 +32,8 @@ class TenantController extends Controller
         $tenant->load(['domains', 'connection', 'subscriptions.plan', 'subscriptions.invoices.payments', 'provisioningJobs.logs', 'statuses']);
         $migrations = \App\Models\Saas\TenantMigrationStatus::where('tenant_id', $tenant->getKey())->orderBy('migration')->get();
         $usage = \App\Models\Saas\UsageMetric::where('tenant_id', $tenant->getKey())->orderByDesc('period')->limit(20)->get();
-        return view('saas.tenant-show', compact('tenant', 'migrations', 'usage'));
+        $report = app(\App\Services\Saas\EntitlementService::class)->usageReport($tenant);
+        return view('saas.tenant-show', compact('tenant', 'migrations', 'usage', 'report'));
     }
 
     public function retry(Tenant $tenant)

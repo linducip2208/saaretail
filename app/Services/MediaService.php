@@ -42,6 +42,11 @@ class MediaService
         abort_unless(in_array($file->getMimeType(), self::ALLOWED_MIMES, true), 422, 'Tipe file tidak diizinkan.');
         abort_if($file->getSize() > self::MAX_SIZE_KB * 1024, 422, 'Ukuran file maksimal 5 MB.');
 
+        // Kuota storage SaaS (402 bila penuh); instalasi tunggal lolos.
+        if ($tenant = \App\Support\Saas\TenantContext::get()) {
+            app(\App\Services\Saas\EntitlementService::class)->assertStorageAllowed($tenant, (int) $file->getSize());
+        }
+
         $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'bin');
         $name = date('Ymd-His').'-'.Str::random(8).'.'.$ext;
         // Isolasi storage antar tenant: file tenant ber-prefix t/{slug}/.

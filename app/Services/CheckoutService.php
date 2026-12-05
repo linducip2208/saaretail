@@ -39,6 +39,10 @@ class CheckoutService
             if ($outletId <= 0) {
                 throw ValidationException::withMessages(['outlet_id' => 'Outlet wajib diisi.']);
             }
+            // Kuota SaaS: tanpa konteks tenant (instalasi tunggal) lolos.
+            if ($tenant = \App\Support\Saas\TenantContext::get()) {
+                app(\App\Services\Saas\EntitlementService::class)->assertTransactionAllowed($tenant);
+            }
             if (empty($payload['items']) || ! is_array($payload['items'])) {
                 throw ValidationException::withMessages(['items' => 'Keranjang masih kosong.']);
             }

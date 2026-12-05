@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.18.0] - 2026-12-05
+
+### SaaS usage-metering (kuota plan ditutup loop-nya)
+
+- `EntitlementService`: hitung transaksi bulanan, cap transaksi/storage,
+  `assertTransactionAllowed` / `assertStorageAllowed` (context-aware: tanpa
+  switch koneksi di tengah request tenant), `usageReport()` untuk panel.
+- `QuotaExceededException` (402 + code `TRANSACTION_LIMIT_REACHED` /
+  `STORAGE_LIMIT_REACHED`): API/POS/JSON dapat envelope code (konsumsi
+  Flutter), web Tillora kembali dengan error validasi.
+- Enforcement: `CheckoutService` menolak order baru saat cap transaksi
+  tercapai; `MediaService::store` menolak upload saat storage penuh.
+  Instalasi tunggal tanpa konteks tenant lolos (kompatibel mundur).
+- Baru `saas:collect-usage [--tenant=]` (snapshot users/outlet/transaksi/
+  storage per bulan, idempoten) + jadwal harian 01:15.
+- Migrasi central `000009`: `plans.max_storage_mb` nullable (= tanpa batas,
+  sejajar `max_transactions_monthly`).
+- Panel tenant: kartu "Pemakaian vs batas plan" di `tenant-show`.
+- Tes baru `UsageEntitlementTest` (5): snapshot 4 metrik + idempoten,
+  blokir checkout di cap, unlimited lolos, blokir storage. Suite 457 hijau.
+
 ## [2.17.0] - 2026-12-05
 
 ### SaaS siap jual (operasional Paket B)
