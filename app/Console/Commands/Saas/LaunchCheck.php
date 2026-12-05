@@ -101,7 +101,7 @@ class LaunchCheck extends Command
         // 9. Domain + storage.
         $central = (string) config('saas.central_domain');
         $add('Central domain', $central !== '' && $central !== 'pos-retail.test' || app()->environment('local', 'testing') ? 'OK' : 'WARN', $central.' — wildcard *.'.$central.' + TLS wajib di prod');
-        foreach (['backups' => storage_path('app/backups'), 'tenants-sqlite' => database_path('tenants')] as $label => $path) {
+        foreach (['backups' => storage_path('app/backups'), 'tenants-sqlite' => (string) (config('saas.tenant_sqlite_dir') ?: database_path('tenants'))] as $label => $path) {
             if (! is_dir($path)) {
                 @mkdir($path, 0755, true);
             }

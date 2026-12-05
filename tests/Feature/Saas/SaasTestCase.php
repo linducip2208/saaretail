@@ -46,15 +46,9 @@ abstract class SaasTestCase extends TestCase
     protected function tearDown(): void
     {
         app(\App\Services\Saas\TenantDatabaseManager::class)->restoreCentral();
-        $dir = (string) config('saas.tenant_sqlite_dir');
-        if ($dir !== '') {
-            foreach (glob($dir.'/*.sqlite*') ?: [] as $f) {
-                @unlink($f);
-            }
-        } else {
-            foreach (glob(database_path('tenants/*.sqlite')) ?: [] as $f) {
-                @unlink($f);
-            }
+        // Bersihkan hanya direktori sqlite milik proses ini (TenantPaths).
+        foreach (glob(\App\Support\Saas\TenantPaths::dir().'/*.sqlite*') ?: [] as $f) {
+            @unlink($f);
         }
         parent::tearDown();
     }

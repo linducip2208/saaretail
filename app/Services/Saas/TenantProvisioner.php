@@ -175,7 +175,6 @@ class TenantProvisioner
                 @unlink($path);
             }
             touch($path);
-            fwrite(STDERR, "\nDBG createDatabase touched=".var_export(file_exists($path), true)." path=".$path."\n");
             return;
         }
 
