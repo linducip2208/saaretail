@@ -15,7 +15,10 @@
       header asing → 403. Flutter: pemilih toko + header opsional.
 - [x] Isolasi file upload per tenant (`TenantFiles::dir('t/{slug}/...')`).
 - [x] Kanonis URL: `/register` → `/daftar`; `/platform/*` → `/saas/*`.
-- [ ] Fase 2: audit modul retail menyeluruh + browser QA 3 viewport.
+- [x] Fase 2: browser QA 9/9 hijau di 3 viewport (desktop/tablet/mobile,
+      `tests/Browser/tillora-qa.js` + `qa-{tablet,mobile}.log`); suite penuh
+      488/488 hijau pasca isolasi sqlite per-proses (`TenantPaths`).
+- [ ] Fase 2 sisa: audit modul retail menyeluruh per PRD.
 - [ ] Fase 3: audit keamanan menyeluruh (IDOR, upload, secrets).
 - [ ] Fase 4: gateway produksi (butuh kredensial), keystore, uji HP fisik.
 
