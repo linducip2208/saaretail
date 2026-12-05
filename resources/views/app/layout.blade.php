@@ -117,6 +117,7 @@
                         <div class="profile-links">
                             <a class="dropdown-item" href="{{ url('/app') }}"><i class="bi bi-speedometer2"></i>Retail dashboard</a>
                             <a class="dropdown-item" href="{{ url('/pos') }}"><i class="bi bi-upc-scan"></i>Buka POS</a>
+                            <a class="dropdown-item" href="{{ route('central.mfa.manage') }}"><i class="bi bi-shield-lock"></i>Keamanan &amp; MFA</a>
                             <form method="POST" action="{{ url('/logout') }}" class="d-inline">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i>Keluar</button></form>
                         </div>
                     </div>

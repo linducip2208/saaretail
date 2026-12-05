@@ -6,12 +6,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Login satu domain: cukup email + password, sistem yang mencari tokonya
- * (direktori pusat → pindai → database tunggal legacy).
+ * Login global satu domain: email + password → identitas pusat →
+ * otomatis masuk (1 toko) atau pilih toko (>1).
  */
 class TenantWebLoginTest extends SaasTestCase
 {
-    private function createTenantUser(string $slug, string $email, string $password = 'password'): void
+    private function makeTenantUser(string $slug, string $email, string $password = 'password'): void
     {
         $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->firstOrFail();
         $db = app(\App\Services\Saas\TenantDatabaseManager::class);
@@ -27,37 +27,7 @@ class TenantWebLoginTest extends SaasTestCase
         }
     }
 
-    public function test_login_resolves_tenant_by_email_without_slug(): void
-    {
-        $this->makeTenant('toko_autologin');
-        $this->createTenantUser('toko_autologin', 'kasir@toko.test');
-        $this->artisan('saas:collect-usage', ['--tenant' => 'toko_autologin'])->assertSuccessful();
-
-        $response = $this->post('/login', [
-            'email' => 'kasir@toko.test', 'password' => 'password',
-        ]);
-        $response->assertRedirect('/app');
-        $this->assertAuthenticated();
-        $response->assertCookie('tenant_slug', 'toko_autologin');
-    }
-
-    public function test_same_email_in_two_tenants_lands_in_correct_one(): void
-    {
-        $prov = app(\App\Services\Saas\TenantProvisioner::class);
-        $prov->createTenant('Toko A', 'toko_mta', 'sama@toko.test', 'starter');
-        $prov->createTenant('Toko B', 'toko_mtb', 'sama@toko.test', 'starter');
-        // Owner di-seed dengan password acak — samakan per tenant untuk uji.
-        $this->setTenantPassword('toko_mta', 'sama@toko.test', 'password-a');
-        $this->setTenantPassword('toko_mtb', 'sama@toko.test', 'password-b');
-        $this->artisan('saas:collect-usage')->assertSuccessful();
-
-        $this->post('/login', ['email' => 'sama@toko.test', 'password' => 'password-b'])
-            ->assertRedirect('/app')
-            ->assertCookie('tenant_slug', 'toko_mtb');
-        $this->assertAuthenticated();
-    }
-
-    private function setTenantPassword(string $slug, string $email, string $password): void
+    private function setTenantPassword(string $slug, string $email, string $password = 'password'): void
     {
         $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->firstOrFail();
         $db = app(\App\Services\Saas\TenantDatabaseManager::class);
@@ -71,38 +41,145 @@ class TenantWebLoginTest extends SaasTestCase
         }
     }
 
-    public function test_login_scans_when_directory_is_stale(): void
+    private function central(string $email, string $password = 'password'): \App\Models\Saas\GlobalUser
     {
-        $this->makeTenant('toko_scan');
-        $this->createTenantUser('toko_scan', 'baru@toko.test');
-        // Direktori kosong (user dibuat setelah collect-usage terakhir).
-        $this->assertDatabaseMissing('tenant_user_index', ['email' => 'baru@toko.test']);
+        return \App\Models\Saas\GlobalUser::create([
+            'name' => 'Uji', 'email' => $email, 'password' => $password,
+            'email_verified_at' => now(),
+        ]);
+    }
 
-        $this->post('/login', ['email' => 'baru@toko.test', 'password' => 'password'])
+    private function membership(string $slug, \App\Models\Saas\GlobalUser $user, string $role = 'kasir'): void
+    {
+        $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->firstOrFail();
+        \App\Models\Saas\TenantMembership::create([
+            'tenant_id' => $tenant->getKey(), 'global_user_id' => $user->getKey(),
+            'role' => $role, 'active' => true, 'accepted_at' => now(),
+        ]);
+    }
+
+    public function test_login_single_membership_auto_enters_tenant(): void
+    {
+        $this->makeTenant('toko_auto');
+        $this->makeTenantUser('toko_auto', 'kasir@toko.test');
+        $user = $this->central('kasir@toko.test');
+        $this->membership('toko_auto', $user);
+
+        $response = $this->post('/login', ['email' => 'kasir@toko.test', 'password' => 'password']);
+        $response->assertRedirect('/app');
+        $response->assertCookie('tenant_slug', 'toko_auto');
+        $this->assertAuthenticated();
+        $this->assertEquals(
+            \App\Models\Saas\Tenant::where('slug', 'toko_auto')->first()->getKey(),
+            session('tenant_id')
+        );
+    }
+
+    public function test_login_multi_membership_shows_picker(): void
+    {
+        $prov = app(\App\Services\Saas\TenantProvisioner::class);
+        $prov->createTenant('Toko A', 'toko_ma', 'sama@toko.test', 'starter');
+        $prov->createTenant('Toko B', 'toko_mb', 'sama@toko.test', 'starter');
+        $this->setTenantPassword('toko_ma', 'sama@toko.test');
+        $this->setTenantPassword('toko_mb', 'sama@toko.test');
+        $user = $this->central('sama@toko.test');
+        $this->membership('toko_ma', $user);
+        $this->membership('toko_mb', $user);
+
+        $this->post('/login', ['email' => 'sama@toko.test', 'password' => 'password'])
+            ->assertOk()
+            ->assertSee('Toko A', false)
+            ->assertSee('Toko B', false);
+        $this->assertAuthenticated('central');
+        $this->assertGuest();
+
+        $tenantA = \App\Models\Saas\Tenant::where('slug', 'toko_ma')->firstOrFail();
+        $this->post('/pilih-toko', ['tenant_id' => $tenantA->getKey()])
             ->assertRedirect('/app')
-            ->assertCookie('tenant_slug', 'toko_scan');
+            ->assertCookie('tenant_slug', 'toko_ma');
         $this->assertAuthenticated();
     }
 
-    public function test_unknown_email_gives_no_tenant_info(): void
+    public function test_picker_enters_chosen_tenant_only(): void
+    {
+        $prov = app(\App\Services\Saas\TenantProvisioner::class);
+        $prov->createTenant('Toko A', 'toko_pa', 'pilih@toko.test', 'starter');
+        $prov->createTenant('Toko B', 'toko_pb', 'pilih@toko.test', 'starter');
+        $this->setTenantPassword('toko_pa', 'pilih@toko.test');
+        $this->setTenantPassword('toko_pb', 'pilih@toko.test');
+        $user = $this->central('pilih@toko.test');
+        $this->membership('toko_pa', $user);
+        // B: tanpa membership — tidak boleh dimasuki.
+
+        $this->post('/login', ['email' => 'pilih@toko.test', 'password' => 'password'])
+            ->assertRedirect('/app');
+        $this->assertAuthenticated();
+        // Mencoba masuk toko B tanpa membership → ditolak, sesi toko A utuh.
+        $tenantB = \App\Models\Saas\Tenant::where('slug', 'toko_pb')->firstOrFail();
+        $this->post('/pilih-toko', ['tenant_id' => $tenantB->getKey()])
+            ->assertSessionHasErrors('tenant');
+        $this->assertAuthenticated();
+    }
+
+    public function test_lazy_migration_from_legacy_tenant_password(): void
+    {
+        $this->makeTenant('toko_lama');
+        $this->makeTenantUser('toko_lama', 'lama@toko.test', 'rahasia-lama');
+        $this->assertNull(\App\Models\Saas\GlobalUser::where('email', 'lama@toko.test')->first());
+
+        $this->post('/login', ['email' => 'lama@toko.test', 'password' => 'rahasia-lama'])
+            ->assertRedirect('/app');
+        $this->assertAuthenticated();
+        $global = \App\Models\Saas\GlobalUser::where('email', 'lama@toko.test')->firstOrFail();
+        $this->assertTrue($global->hasVerifiedEmail());
+        $this->assertNotNull(\App\Models\Saas\TenantMembership::where('global_user_id', $global->getKey())->first());
+    }
+
+    public function test_unknown_email_gives_generic_error(): void
     {
         $this->makeTenant('toko_rahasia');
-        $response = $this->post('/login', [
-            'email' => 'asing@x.test', 'password' => 'password',
-        ]);
-        $response->assertSessionHasErrors('email');
-        $response->assertDontSee('toko_rahasia');
+        $this->post('/login', ['email' => 'asing@x.test', 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertGuest('central');
+    }
+
+    public function test_lockout_after_repeated_failures(): void
+    {
+        $this->makeTenant('toko_kunci');
+        $this->makeTenantUser('toko_kunci', 'kunci@toko.test', 'benar123');
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', ['email' => 'kunci@toko.test', 'password' => 'salah']);
+        }
+        // Upaya ke-6 dengan password BENAR tetap ditolak (terkunci).
+        $this->post('/login', ['email' => 'kunci@toko.test', 'password' => 'benar123'])
+            ->assertSessionHasErrors('email');
         $this->assertGuest();
     }
 
-    public function test_explicit_slug_still_works_for_backward_compat(): void
+    public function test_suspended_global_user_cannot_login(): void
     {
-        $this->makeTenant('toko_eksplisit');
-        $this->createTenantUser('toko_eksplisit', 'kasir@toko.test');
-        $this->post('/login', [
-            'email' => 'kasir@toko.test', 'password' => 'password',
-            'tenant_slug' => 'toko_eksplisit',
-        ])->assertRedirect('/app');
-        $this->assertAuthenticated();
+        $this->makeTenant('toko_sus2');
+        $this->makeTenantUser('toko_sus2', 'sus@toko.test');
+        $user = $this->central('sus@toko.test');
+        $user->forceFill(['active' => false])->save();
+        $this->membership('toko_sus2', $user);
+
+        $this->post('/login', ['email' => 'sus@toko.test', 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_unverified_user_sees_verification_notice(): void
+    {
+        $this->makeTenant('toko_unver');
+        $this->makeTenantUser('toko_unver', 'unver@toko.test');
+        $user = \App\Models\Saas\GlobalUser::create([
+            'name' => 'Unver', 'email' => 'unver@toko.test', 'password' => 'password',
+        ]);
+        $this->membership('toko_unver', $user);
+
+        $this->post('/login', ['email' => 'unver@toko.test', 'password' => 'password'])
+            ->assertRedirect(route('central.verification.notice'));
     }
 }

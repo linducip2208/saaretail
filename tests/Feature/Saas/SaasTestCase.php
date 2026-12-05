@@ -15,8 +15,14 @@ abstract class SaasTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // Skema central sudah ikut RefreshDatabase via loadMigrationsFrom;
-        // di sini hanya seed data acuan.
+        // Topologi SaaS meniru produksi: koneksi central :memory: terpisah
+        // dimigrasi skema SaaS (default :memory: menampung skema tenant).
+        \Illuminate\Support\Facades\Artisan::call('migrate', [
+            '--database' => 'central',
+            '--path' => 'database/saas-migrations',
+            '--force' => true,
+        ]);
+        // Skema tenant + data acuan.
         SaasRole::firstOrCreate(['slug' => 'superadmin'], ['name' => 'Superadmin']);
         SaasRole::firstOrCreate(['slug' => 'customer'], ['name' => 'Pelanggan']);
         TenantDatabaseServer::firstOrCreate(['name' => 'test-server'], [

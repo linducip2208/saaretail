@@ -29,6 +29,10 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <!-- Topologi SaaS di testing meniru produksi: koneksi central
+             terpisah (own :memory:) dan dimigrasi skema SaaS. -->
+        <env name="CENTRAL_DB_CONNECTION" value="sqlite"/>
+        <env name="CENTRAL_DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

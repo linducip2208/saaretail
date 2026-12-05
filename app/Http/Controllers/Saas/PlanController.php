@@ -17,7 +17,7 @@ class PlanController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'slug' => 'required|string|max:60|unique:plans,slug',
+            'slug' => 'required|string|max:60|unique:central.plans,slug',
             'name' => 'required|string|max:150',
             'description' => 'nullable|string|max:1000',
             'price_monthly' => 'required|integer|min:0',

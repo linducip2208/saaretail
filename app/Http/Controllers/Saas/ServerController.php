@@ -17,7 +17,7 @@ class ServerController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:100|unique:tenant_database_servers,name',
+            'name' => 'required|string|max:100|unique:central.tenant_database_servers,name',
             'host' => 'required|string|max:190',
             'port' => 'required|integer|min:1|max:65535',
             'capacity' => 'nullable|integer|min:1',

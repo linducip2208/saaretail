@@ -14,15 +14,13 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class SaasModel extends Model
 {
+    /**
+     * Selalu koneksi central — JANGAN PERNAH ikut ter-switch ke database
+     * tenant, baik di produksi maupun testing. Suite pengujian meniru
+     * topologi produksi: central :memory: dimigrasi terpisah.
+     */
     public function getConnectionName()
     {
-        if (app()->runningUnitTests()) {
-            return null;
-        }
-        $driver = config('database.connections.central.database');
-        if ($driver === ':memory:' || config('database.default') === 'sqlite') {
-            return null;
-        }
         return 'central';
     }
 }

@@ -31,7 +31,7 @@ class ProvisioningTest extends SaasTestCase
     public function test_database_credentials_encrypted_at_rest(): void
     {
         $tenant = $this->makeTenant('toko_enc');
-        $raw = \Illuminate\Support\Facades\DB::table('tenants')->where('id', $tenant->getKey())->first();
+        $raw = \Illuminate\Support\Facades\DB::connection('central')->table('tenants')->where('id', $tenant->getKey())->first();
         $this->assertStringNotContainsString('rt_', (string) $raw->database_username_enc);
         $this->assertStringNotContainsString('rt_', (string) $raw->database_password_enc);
         $dec = \Illuminate\Support\Facades\Crypt::decryptString($raw->database_password_enc);

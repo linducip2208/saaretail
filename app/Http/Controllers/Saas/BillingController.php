@@ -24,7 +24,7 @@ class BillingController extends Controller
     public function storeInvoice(Request $request)
     {
         $data = $request->validate([
-            'subscription_id' => 'required|exists:subscriptions,id',
+            'subscription_id' => 'required|exists:central.subscriptions,id',
             'amount' => 'required|integer|min:1',
             'due_days' => 'required|integer|min:1|max:60',
         ]);

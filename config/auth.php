@@ -54,6 +54,10 @@ return [
             'driver' => 'session',
             'provider' => 'saas_users',
         ],
+        'central' => [
+            'driver' => 'session',
+            'provider' => 'global_users',
+        ],
     ],
 
     /*
@@ -86,6 +90,10 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\Saas\SaasUser::class,
         ],
+        'global_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Saas\GlobalUser::class,
+        ],
     ],
 
     /*
@@ -111,6 +119,13 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+        'global_users' => [
+            'provider' => 'global_users',
+            'table' => 'global_password_resets',
+            'connection' => 'central',
             'expire' => 60,
             'throttle' => 60,
         ],

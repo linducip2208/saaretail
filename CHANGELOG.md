@@ -3,6 +3,37 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.21.0] - 2026-12-06
+
+### Identitas pusat SaaS (satu login, tanpa kode toko)
+
+- Baru: `global_users` + `tenant_memberships` + `tenant_invitations` +
+  `global_password_resets` (migrasi `000011`); model + guard `central` +
+  broker password terpisah.
+- `POST /login` hanya butuh email + password: verifikasi identitas pusat,
+  migrasi-malas akun lama (password dicek per tenant, membership dibuat),
+  lockout brute-force, suspend, verifikasi email, tantangan MFA,
+  masuk otomatis (1 toko) atau pemilih toko (`/pilih-toko`).
+- Otoritas tenant web = sesi + membership tervalidasi
+  (`EnsureTenantSession`): cookie/subdomain/header hanya hint kompatibel.
+  Tanpa membership = tendang ke pilih-toko/login (fail-closed).
+- Undangan anggota (`/app/team/undangan` + `/undangan/{token}`):
+  buat/batalkan, terima akun baru (password + verifikasi otomatis) atau
+  akun lama (masuk dulu), membership + akun operasional + role pivot.
+- Verifikasi email (tautan 24 jam), lupa password (broker terpisah),
+  MFA TOTP tanpa dependensi (±1 langkah, 8 kode pemulihan sekali pakai),
+  kelola di `/mfa/kelola` (tautan "Keamanan & MFA" di menu profil),
+  keluar dari semua perangkat (cabut semua token API),
+  audit `auth.*` per peristiwa.
+- API `POST /api/v1/login` kompatibel mundur: 1 tenant → `{token, user}`;
+  multi-tenant tanpa petunjuk → `409 MULTIPLE_TENANTS + tenants`;
+  header `X-Tenant-Slug` asing → 403 `TENANT_FORBIDDEN`.
+- Registrasi `/daftar` membuat/mendaftar-ulang identitas pusat +
+  membership owner + verifikasi email.
+- Panel plan: `max_storage_mb` nullable; form tambah batas transaksi.
+- Tes: TotpTest (vektor RFC 6238) + CentralSecurityTest + CentralApiAuthTest
+  + TenantWebLoginTest; suite 476+ hijau.
+
 ## [2.20.0] - 2026-12-05
 
 ### Login satu domain (tanpa subdomain per tenant)

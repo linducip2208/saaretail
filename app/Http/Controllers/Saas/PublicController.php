@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\ValidationException;
 
 class PublicController extends Controller
 {
@@ -27,13 +28,13 @@ class PublicController extends Controller
         $data = $request->validate([
             'company_name' => 'required|string|max:150',
             'slug' => [
-                'required', 'string', 'max:32', 'unique:tenants,slug',
+                'required', 'string', 'max:32', 'unique:central.tenants,slug',
                 'regex:/^[a-z0-9][a-z0-9_]{2,31}$/',
             ],
             'owner_name' => 'required|string|max:150',
             'owner_email' => 'required|email|max:190',
             'password' => 'required|string|min:8|max:100',
-            'plan_slug' => 'required|exists:plans,slug',
+            'plan_slug' => 'required|exists:central.plans,slug',
         ], [
             'slug.regex' => 'Slug hanya huruf kecil/angka/underscore, 3-32 karakter, diawali huruf/angka.',
         ]);
@@ -52,6 +53,27 @@ class PublicController extends Controller
                 $data['company_name'], $data['slug'], $data['owner_email'], $data['plan_slug']
             );
             $tenant->update(['owner_saas_user_id' => $user->getKey(), 'owner_name' => $data['owner_name']]);
+
+            // Identitas pusat: pakai ulang bila email sudah ada (cocokkan
+            // password), atau buat baru. Membership owner selalu dipastikan.
+            $global = \App\Models\Saas\GlobalUser::where('email', strtolower($data['owner_email']))->first();
+            if ($global) {
+                if (! Hash::check($data['password'], $global->password)) {
+                    throw ValidationException::withMessages(['owner_email' => 'Email ini sudah terdaftar. Masuk dulu, lalu buat tenant dari dashboard.']);
+                }
+            } else {
+                $global = \App\Models\Saas\GlobalUser::create([
+                    'name' => $data['owner_name'], 'email' => strtolower($data['owner_email']),
+                    'password' => $data['password'],
+                ]);
+            }
+            \App\Models\Saas\TenantMembership::firstOrCreate(
+                ['tenant_id' => $tenant->getKey(), 'global_user_id' => $global->getKey()],
+                ['role' => 'owner', 'active' => true, 'accepted_at' => now()]
+            );
+            if (! $global->hasVerifiedEmail()) {
+                \App\Http\Controllers\CentralVerifyController::sendVerification($global);
+            }
             return $tenant;
         });
 

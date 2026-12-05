@@ -72,7 +72,7 @@ class TenantController extends Controller
     public function changeSubscription(Request $request, Tenant $tenant)
     {
         $this->authorizeSuper($tenant);
-        $data = $request->validate(['plan_slug' => 'required|exists:plans,slug', 'billing_cycle' => 'required|in:monthly,yearly']);
+        $data = $request->validate(['plan_slug' => 'required|exists:central.plans,slug', 'billing_cycle' => 'required|in:monthly,yearly']);
         $plan = Plan::where('slug', $data['plan_slug'])->firstOrFail();
         DB::transaction(function () use ($tenant, $plan, $data) {
             Subscription::where('tenant_id', $tenant->getKey())->whereIn('status', ['trial', 'active', 'past_due'])->update(['status' => 'cancelled', 'cancelled_at' => now()]);

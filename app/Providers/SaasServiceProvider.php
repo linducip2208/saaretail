@@ -39,6 +39,12 @@ class SaasServiceProvider extends ServiceProvider
                 $app->make(\App\Services\Saas\TenantDatabaseManager::class)
             )
         );
+        $this->app->singleton(
+            \App\Services\Saas\CentralAuthService::class,
+            fn ($app) => new \App\Services\Saas\CentralAuthService(
+                $app->make(\App\Services\Saas\TenantDatabaseManager::class)
+            )
+        );
     }
 
     public function boot(): void

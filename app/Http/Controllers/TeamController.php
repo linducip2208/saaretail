@@ -20,6 +20,33 @@ class TeamController extends Controller
         abort_unless((bool) auth()->user()?->hasPermission($perm), 403);
     }
 
+    /**
+     * Sinkron identitas pusat + keanggotaan dari user operasional.
+     * Hanya berjalan dalam konteks tenant (instalasi tunggal dilewati).
+     */
+    private function syncIdentity(\App\Models\User $user, ?string $plainPassword = null): void
+    {
+        $tenant = \App\Support\Saas\TenantContext::get();
+        if (! $tenant) {
+            return;
+        }
+        try {
+            $attrs = ['name' => $user->name, 'active' => (bool) $user->active];
+            if ($plainPassword !== null && $plainPassword !== '') {
+                $attrs['password'] = $plainPassword;
+            }
+            $global = \App\Models\Saas\GlobalUser::firstOrCreate(
+                ['email' => strtolower((string) $user->email)], $attrs
+            );
+            \App\Models\Saas\TenantMembership::updateOrCreate(
+                ['tenant_id' => $tenant->getKey(), 'global_user_id' => $global->getKey()],
+                ['role' => $user->role ?: 'kasir', 'active' => (bool) $user->active, 'accepted_at' => now()]
+            );
+            app(\App\Services\Saas\CentralAuthService::class)->syncDirectory($tenant, (string) $user->email);
+        } catch (\Throwable) {
+        }
+    }
+
     // ── Daftar + tambah pengguna ───────────────────────────────
 
     public function users(Request $request)
@@ -69,6 +96,7 @@ class TeamController extends Controller
         ]);
         $user->roles()->sync([$role->id]);
         $user->outlets()->sync($data['outlet_ids'] ?? []);
+        $this->syncIdentity($user->fresh(), $data['password']);
 
         return back()->with('success', 'Pengguna "'.$user->name.'" dibuat.');
     }
@@ -121,6 +149,7 @@ class TeamController extends Controller
         }
 
         $user->update(['active' => ! $user->active]);
+        $this->syncIdentity($user->fresh());
 
         return back()->with('success', 'Status "'.$user->name.'" diubah.');
     }
@@ -131,8 +160,16 @@ class TeamController extends Controller
 
         abort_if((int) $user->id === (int) auth()->id(), 422, 'Tidak bisa menghapus akun sendiri.');
         $name = $user->name;
+        $email = $user->email;
         if (! $user->delete()) {
             return back()->withErrors(['user' => 'Pengguna ini tidak boleh dihapus (owner aktif terakhir).']);
+        }
+        try {
+            if ($tenant = \App\Support\Saas\TenantContext::get()) {
+                \App\Models\Saas\TenantMembership::where('tenant_id', $tenant->getKey())
+                    ->whereHas('user', fn ($q) => $q->where('email', $email))->delete();
+            }
+        } catch (\Throwable) {
         }
 
         return redirect()->route('team.users')->with('success', 'Pengguna "'.$name.'" dihapus.');

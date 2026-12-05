@@ -418,6 +418,10 @@
                                         <span class="mega-icon"><i class="bi bi-person-gear"></i></span>
                                         <span class="mega-text"><strong>Users & tim</strong><span>Kelola pengguna & akses</span></span>
                                     </a>
+                                    <a class="mega-link" href="/app/team/undangan">
+                                        <span class="mega-icon"><i class="bi bi-envelope-plus"></i></span>
+                                        <span class="mega-text"><strong>Undangan tim</strong><span>Undang via email</span></span>
+                                    </a>
                                     <a class="mega-link" href="/app/team/roles">
                                         <span class="mega-icon"><i class="bi bi-key"></i></span>
                                         <span class="mega-text"><strong>Hak akses role</strong><span>Matriks permission</span></span>

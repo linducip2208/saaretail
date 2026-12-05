@@ -283,133 +283,64 @@ Route::get('/tax-invoice/{taxInvoice}/pdf', function (TaxInvoice $taxInvoice) {
     return $pdf->download('faktur-pajak-'.$taxInvoice->invoice_number.'.pdf');
 })->name('tax-invoice.pdf')->middleware('auth');
 
-Route::get('/login', function () {
-    if (auth()->check()) {
-        return redirect('/app');
+Route::get('/login', [App\Http\Controllers\CentralAuthController::class, 'showLogin'])->name('login');
+
+Route::post('/login', [App\Http\Controllers\CentralAuthController::class, 'login'])->middleware('throttle:10,1');
+
+// Pemilihan toko pasca-login (multi-membership).
+Route::get('/pilih-toko', function () {
+    if (! Auth::guard('central')->check()) {
+        return redirect('/login');
     }
-    return view('auth.login', [
-        'currentTenant' => \App\Support\Saas\TenantContext::get()?->slug,
-    ]);
-})->name('login');
+    return app(App\Http\Controllers\CentralAuthController::class)->lanjut(request());
+})->name('tenant.pick');
+Route::post('/pilih-toko', [App\Http\Controllers\CentralAuthController::class, 'pick'])->middleware('throttle:10,1')->name('tenant.pick.store');
 
-Route::post('/login', function (\Illuminate\Http\Request $request) {
-    $credentials = $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required', 'string'],
-        'tenant_slug' => ['nullable', 'string', 'max:32'],
-    ]);
-    $email = strtolower(trim((string) $credentials['email']));
-    $password = (string) $credentials['password'];
-    $remember = $request->boolean('remember');
-    $db = app(\App\Services\Saas\TenantDatabaseManager::class);
-    $invalid = fn () => back()->withErrors(['email' => 'Kredensial tidak valid.'])->withInput($request->only('email'));
+// Lanjutan terpadu pasca-login/MFA/verifikasi.
+Route::get('/lanjut', [App\Http\Controllers\CentralAuthController::class, 'lanjut'])->name('tenant.continue');
 
-    // 1. Jalur eksplisit (kompatibel mundur): kode toko menentukan database.
-    $tenant = null;
-    $attempted = false;
-    if (! empty($credentials['tenant_slug'])) {
-        $slug = strtolower(trim((string) $credentials['tenant_slug']));
-        $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->where('status', 'active')->first();
-        if (! $tenant) {
-            return $invalid();
-        }
-        $db->useTenant($tenant);
-    }
+// Verifikasi email identitas pusat.
+Route::get('/verifikasi-email', [App\Http\Controllers\CentralVerifyController::class, 'notice'])->name('central.verification.notice');
+Route::post('/verifikasi-email/kirim', [App\Http\Controllers\CentralVerifyController::class, 'resend'])->middleware('throttle:6,1')->name('central.verification.send');
+Route::get('/verifikasi-email/{id}/{hash}', [App\Http\Controllers\CentralVerifyController::class, 'verify'])->middleware('signed')->name('central.verification.verify');
 
-    // 2. Tanpa konteks tenant (subdomain/cookie): cari toko pemilik email
-    // lewat direktori pusat, coba satu per satu. Pesan gagal selalu generik
-    // agar tidak membocorkan daftar toko.
-    if (! $tenant && ! \App\Support\Saas\TenantContext::get()) {
-        $candidates = collect();
-        try {
-            $candidates = \App\Models\Saas\Tenant::where('status', 'active')
-                ->whereIn('id', \App\Models\Saas\TenantUserIndex::where('email', $email)->pluck('tenant_id'))
-                ->get();
-            if ($candidates->isEmpty() && \App\Models\Saas\Tenant::query()->exists()) {
-                // Direktori basi/kosong (user baru sebelum collect-usage):
-                // pindai tenant aktif (dibatasi 100) cari pemilik email.
-                foreach (\App\Models\Saas\Tenant::where('status', 'active')->orderByDesc('provisioned_at')->limit(100)->get() as $scanned) {
-                    $db->useTenant($scanned);
-                    try {
-                        if (\Illuminate\Support\Facades\DB::connection('tenant')->table('users')->where('email', $email)->exists()) {
-                            $candidates->push($scanned);
-                        }
-                    } catch (\Throwable) {
-                    } finally {
-                        $db->restoreCentral();
-                    }
-                }
-            }
-        } catch (\Throwable) {
-            $candidates = collect();
-        }
-        foreach ($candidates as $candidate) {
-            $db->useTenant($candidate);
-            try {
-                if (Auth::attempt(['email' => $email, 'password' => $password, 'active' => true], $remember)) {
-                    $tenant = $candidate;
-                    $attempted = true;
-                    break;
-                }
-            } catch (\Throwable) {
-            } finally {
-                if (! $tenant) {
-                    $db->restoreCentral();
-                }
-            }
-        }
-        // Tanpa kandidat (atau instalasi tunggal legacy): coba database default.
-        if (! $tenant && $candidates->isEmpty()) {
-            if (Auth::attempt(['email' => $email, 'password' => $password, 'active' => true], $remember)) {
-                $request->session()->regenerate();
-                return redirect()->intended('/app');
-            }
-            return $invalid();
-        }
-        if (! $tenant) {
-            return $invalid();
-        }
-    }
+// MFA/TOTP identitas pusat.
+Route::get('/mfa', [App\Http\Controllers\CentralMfaController::class, 'challenge'])->name('central.mfa.challenge');
+Route::post('/mfa', [App\Http\Controllers\CentralMfaController::class, 'verify'])->middleware('throttle:10,1')->name('central.mfa.verify');
+Route::get('/mfa/kelola', [App\Http\Controllers\CentralMfaController::class, 'manage'])->middleware('auth:central')->name('central.mfa.manage');
+Route::post('/mfa/aktifkan', [App\Http\Controllers\CentralMfaController::class, 'enable'])->middleware('auth:central')->name('central.mfa.enable');
+Route::post('/mfa/nonaktifkan', [App\Http\Controllers\CentralMfaController::class, 'disable'])->middleware('auth:central')->name('central.mfa.disable');
+Route::post('/mfa/keluar-semua-perangkat', [App\Http\Controllers\CentralMfaController::class, 'logoutOthers'])->middleware('auth:central')->name('central.mfa.logout_others');
 
-    // 3. Jalur konteks tenant (subdomain/cookie) atau slug eksplisit:
-    // kredensial diperiksa pada koneksi yang sudah di-switch.
-    if (! $attempted) {
-        if (! Auth::attempt(['email' => $email, 'password' => $password, 'active' => true], $remember)) {
-            return $invalid();
-        }
-    }
+// Reset password identitas pusat.
+Route::get('/lupa-password', [App\Http\Controllers\CentralPasswordController::class, 'requestForm'])->middleware('guest:central')->name('central.password.request');
+Route::post('/lupa-password', [App\Http\Controllers\CentralPasswordController::class, 'sendLink'])->middleware('throttle:6,1')->name('central.password.email');
+Route::get('/atur-ulang-password/{token}', [App\Http\Controllers\CentralPasswordController::class, 'resetForm'])->middleware('guest:central')->name('central.password.reset');
+Route::post('/atur-ulang-password', [App\Http\Controllers\CentralPasswordController::class, 'reset'])->middleware('throttle:10,1')->name('central.password.update');
 
-    // Sinkron direktori agar login berikutnya cepat (oportunistik).
-    if ($tenant) {
-        try {
-            $user = Auth::user();
-            if ($user) {
-                \App\Models\Saas\TenantUserIndex::updateOrCreate(
-                    ['tenant_id' => $tenant->getKey(), 'email' => $email],
-                    ['name' => $user->name ?? null, 'role' => $user->role ?? null, 'active' => (bool) ($user->active ?? true), 'last_seen_at' => now()]
-                );
-            }
-        } catch (\Throwable) {
-        }
-    }
+// URL kanonis platform (panel superadmin SaaS) — implementasi tetap /saas.
+Route::redirect('/platform', '/saas', 301);
+Route::redirect('/platform/tenants', '/saas/tenants', 301);
+Route::redirect('/platform/billing', '/saas/billing', 301);
+Route::redirect('/platform/servers', '/saas/servers', 301);
+Route::redirect('/platform/plans', '/saas/plans', 301);
+Route::redirect('/platform/audit', '/saas/audit', 301);
 
-    $request->session()->regenerate();
-    $redirect = redirect()->intended('/app');
-    if ($tenant) {
-        // Ingat pilihan toko untuk request berikutnya (dibaca ResolveTenant).
-        $redirect->withCookie(cookie('tenant_slug', $tenant->slug, 525600));
-    }
-
-    return $redirect;
-})->middleware('throttle:10,1');
-
-// Single UI Tillora: satu mekanisme logout untuk guard web.
+// Undangan anggota toko (butuh login web; otorisasi create-sistem di controller).
+Route::middleware('auth')->group(function () {
+    Route::get('/app/team/undangan', [\App\Http\Controllers\TeamInvitationController::class, 'index'])->name('team.invitations');
+    Route::post('/app/team/undangan', [\App\Http\Controllers\TeamInvitationController::class, 'store'])->name('team.invitations.store');
+    Route::post('/app/team/undangan/{invitation}/batal', [\App\Http\Controllers\TeamInvitationController::class, 'revoke'])->name('team.invitations.revoke');
+});
+Route::get('/undangan/{token}', [\App\Http\Controllers\TeamInvitationController::class, 'acceptForm'])->name('invitations.accept');
+Route::post('/undangan/{token}', [\App\Http\Controllers\TeamInvitationController::class, 'accept'])->middleware('throttle:10,1')->name('invitations.accept.store');
 Route::post('/logout', function (\Illuminate\Http\Request $request) {
     Auth::logout();
+    Auth::guard('central')->logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
-    return redirect('/login');
+    return redirect('/login')->withoutCookie('tenant_slug');
 })->name('logout')->middleware('auth');
 
 Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'index'])->name('tillora.dashboard')->middleware('auth');
@@ -731,7 +662,7 @@ Route::post('/app/hold-orders', [App\Http\Controllers\RetailStoreController::cla
 Route::put('/app/profile', [App\Http\Controllers\RetailStoreController::class, 'profileUpdate'])->name('tillora.profile.update')->middleware('auth');
 Route::put('/app/settings', [App\Http\Controllers\RetailStoreController::class, 'settingsUpdate'])->name('tillora.settings.update')->middleware('auth');
 
-Route::redirect('/register', '/login')->name('register');
+Route::redirect('/register', '/daftar')->name('register');
 
 Route::get('/forgot-password', function () {
     return auth()->check() ? redirect('/app') : view('auth.forgot-password');

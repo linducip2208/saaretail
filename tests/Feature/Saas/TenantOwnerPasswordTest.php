@@ -17,7 +17,7 @@ class TenantOwnerPasswordTest extends SaasTestCase
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Rahasia123!', $hash));
         $this->assertDatabaseHas('saas_audit_logs', [
             'tenant_id' => $tenant->getKey(), 'action' => 'tenant.owner_password_reset',
-        ]);
+        ], 'central');
     }
 
     public function test_reset_rejects_short_password_and_unknown_user(): void

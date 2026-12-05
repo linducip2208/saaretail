@@ -45,6 +45,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RequirePairApi::class,
         ]);
 
+        // Otoritas tenant sesi untuk request web (setelah StartSession):
+        // sesi + membership tervalidasi. Berjalan setelah grup web.
+        $middleware->web(append: [
+            \App\Http\Middleware\Saas\EnsureTenantSession::class,
+        ]);
+
         // Single UI Tillora: halaman /admin/* (GET) dialihkan ke /app/*.
         // Didaftarkan global (append) agar berjalan SETELAH RequirePair,
         // sehingga instalasi belum pairing tetap ke /__pair dulu.
