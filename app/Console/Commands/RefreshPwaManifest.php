@@ -21,6 +21,15 @@ class RefreshPwaManifest extends Command
     public function handle(): int
     {
         $path = public_path('manifest.json');
+        // Suite pengujian menyimpan brand berkali-kali (warna acak per tes):
+        // tulis ke temp agar pohon kerja tidak kotor oleh manifest generasian
+        // tes. Struktur manifest asli tetap diuji dari file ter-commit.
+        if (app()->runningUnitTests()) {
+            $path = sys_get_temp_dir().'/manifest.test.json';
+            if (! file_exists($path)) {
+                @copy(public_path('manifest.json'), $path);
+            }
+        }
         if (! File::exists($path)) {
             $this->error('public/manifest.json tidak ditemukan.');
 
