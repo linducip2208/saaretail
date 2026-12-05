@@ -99,7 +99,7 @@ class PortalController extends Controller
         ]);
 
         $file = $request->file('proof_file');
-        $path = $file->store('payment-proofs/' . $customer->id, 'public');
+        $path = $file->store(\App\Support\Saas\TenantFiles::dir('payment-proofs/'.$customer->id), 'public');
 
         PaymentProof::create([
             'order_id' => $order->id,

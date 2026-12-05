@@ -48,7 +48,7 @@ class PlanController extends Controller
             'entitlements' => 'nullable|array',
             'entitlements.*' => 'string|max:60',
         ]);
-        $plan->update(collect($data)->except('entitlements')->all());
+        $plan->update(array_merge(collect($data)->except(['entitlements', 'active'])->all(), ['active' => $request->boolean('active')]));
         if ($request->has('entitlements')) {
             $keep = collect($data['entitlements']);
             foreach ($keep as $f) {

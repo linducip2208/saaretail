@@ -66,8 +66,8 @@ class TenantWebLoginTest extends SaasTestCase
         $this->membership('toko_auto', $user);
 
         $response = $this->post('/login', ['email' => 'kasir@toko.test', 'password' => 'password']);
-        $response->assertRedirect('/app');
-        $response->assertCookie('tenant_slug', 'toko_auto');
+        $response->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app')->assertCookie('tenant_slug', 'toko_auto');
         $this->assertAuthenticated();
         $this->assertEquals(
             \App\Models\Saas\Tenant::where('slug', 'toko_auto')->first()->getKey(),
@@ -87,11 +87,15 @@ class TenantWebLoginTest extends SaasTestCase
         $this->membership('toko_mb', $user);
 
         $this->post('/login', ['email' => 'sama@toko.test', 'password' => 'password'])
+            ->assertRedirect(route('tenant.continue'));
+        $this->assertAuthenticated('central');
+        $this->assertGuest();
+        // Lanjut → dialihkan ke pemilih toko (multi-membership).
+        $this->get('/lanjut')->assertRedirect(route('tenant.pick'));
+        $this->get(route('tenant.pick'))
             ->assertOk()
             ->assertSee('Toko A', false)
             ->assertSee('Toko B', false);
-        $this->assertAuthenticated('central');
-        $this->assertGuest();
 
         $tenantA = \App\Models\Saas\Tenant::where('slug', 'toko_ma')->firstOrFail();
         $this->post('/pilih-toko', ['tenant_id' => $tenantA->getKey()])
@@ -112,7 +116,8 @@ class TenantWebLoginTest extends SaasTestCase
         // B: tanpa membership — tidak boleh dimasuki.
 
         $this->post('/login', ['email' => 'pilih@toko.test', 'password' => 'password'])
-            ->assertRedirect('/app');
+            ->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
         $this->assertAuthenticated();
         // Mencoba masuk toko B tanpa membership → ditolak, sesi toko A utuh.
         $tenantB = \App\Models\Saas\Tenant::where('slug', 'toko_pb')->firstOrFail();
@@ -128,7 +133,8 @@ class TenantWebLoginTest extends SaasTestCase
         $this->assertNull(\App\Models\Saas\GlobalUser::where('email', 'lama@toko.test')->first());
 
         $this->post('/login', ['email' => 'lama@toko.test', 'password' => 'rahasia-lama'])
-            ->assertRedirect('/app');
+            ->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
         $this->assertAuthenticated();
         $global = \App\Models\Saas\GlobalUser::where('email', 'lama@toko.test')->firstOrFail();
         $this->assertTrue($global->hasVerifiedEmail());

@@ -1,4 +1,23 @@
-# TODO — SaaS POS Retail
+## MASTER EXECUTION — progres (2026-12-06, v2.22.0)
+
+- [x] Fase 1 Identitas pusat: `global_users` + `tenant_memberships` +
+      `tenant_invitations` + `global_password_resets` (migrasi 000011);
+      guard `central` + broker password terpisah; TOTP tanpa dependensi.
+- [x] Login satu domain PRG: email+password → `/lanjut` → auto-masuk/picker;
+      migrasi-malas akun lama; lockout; suspend; verifikasi email;
+      sesi tenant + cookie; otoritas sesi+membership (`EnsureTenantSession`
+      + cek suspend).
+- [x] Registrasi `/daftar` → identitas + membership owner + verifikasi.
+- [x] Undangan anggota (buat/batal/terima) + sinkron direktori.
+- [x] Lupa password + reset (broker central); MFA kelola/verifikasi;
+      keluar dari semua perangkat; audit auth.
+- [x] API login kompatibel: 1 tenant → token; multi → 409 + daftar;
+      header asing → 403. Flutter: pemilih toko + header opsional.
+- [x] Isolasi file upload per tenant (`TenantFiles::dir('t/{slug}/...')`).
+- [x] Kanonis URL: `/register` → `/daftar`; `/platform/*` → `/saas/*`.
+- [ ] Fase 2: audit modul retail menyeluruh + browser QA 3 viewport.
+- [ ] Fase 3: audit keamanan menyeluruh (IDOR, upload, secrets).
+- [ ] Fase 4: gateway produksi (butuh kredensial), keystore, uji HP fisik.
 
 ## P0 — User & password ga bisa masuk (SELESAI 2026-12-05, v2.19.0–v2.20.0)
 
@@ -48,8 +67,7 @@ curl -X POST http://127.0.0.1:8765/api/v1/login -H "X-Tenant-Slug: asap_uji" \
 
 - [ ] Flutter: layar khusus untuk code kuota (`TRANSACTION_LIMIT_REACHED` /
       `STORAGE_LIMIT_REACHED`) — saat ini hanya pesan generik.
-- [ ] Panel plan: field `max_transactions_monthly` belum ada di form tambah
-      (hanya bisa null); form ubah belum bisa edit batas transaksi.
+- [x] Panel plan: form tambah + ubah bisa edit batas transaksi/storage (v2.22.1).
 - [ ] Uji HP fisik (lihat `docs/PHYSICAL_TEST_CHECKLIST.md` di repo Flutter).
 - [ ] Keystore rilis Android untuk `com.saaposretail.saapos`.
 

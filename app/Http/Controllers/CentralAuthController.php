@@ -77,7 +77,8 @@ class CentralAuthController extends Controller
             $request->session()->put('central.mfa_id', $user->getKey());
             return redirect()->route('central.mfa.challenge');
         }
-        return $this->continueAfterAuth($request, $user);
+        // PRG: selalu redirect ke /lanjut agar refresh aman & URL jujur.
+        return redirect()->route('tenant.continue');
     }
 
     /** Titik lanjut tunggal: pasca-login, pasca-MFA, pasca-verifikasi. */
@@ -100,6 +101,23 @@ class CentralAuthController extends Controller
 
     private function continueAfterAuth(Request $request, GlobalUser $user)
     {
+        $memberships = $this->central->memberships($user->fresh());
+        if ($memberships->isEmpty()) {
+            return $this->enterLegacy($request, $user);
+        }
+        if ($memberships->count() === 1) {
+            return $this->enterTenant($request, $memberships->first()->fresh()->tenant, $user);
+        }
+        return redirect()->route('tenant.pick');
+    }
+
+    /** Layar pemilih toko (GET): daftar keanggotaan aktif milik user. */
+    public function showPicker(Request $request)
+    {
+        $user = Auth::guard('central')->user();
+        if (! $user) {
+            return redirect('/login');
+        }
         $memberships = $this->central->memberships($user->fresh());
         if ($memberships->isEmpty()) {
             return $this->enterLegacy($request, $user);

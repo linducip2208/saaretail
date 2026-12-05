@@ -3,6 +3,34 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.22.1] - 2026-12-06
+
+### Panel plan bisa edit kuota (SaaS Core)
+
+- Form ubah `/saas/plans` kini edit penuh: nama, harga, trial, maks outlet/
+  user/storage/transaksi + toggle aktif (sebelumnya hanya toggle, hidden
+  field). Controller pakai `array_merge` + `boolean('active')` agar
+  unchecked = nonaktif.
+- Daftar plan + halaman `/daftar` tampilkan batas transaksi/storage dengan
+  benar saat `null` (= tanpa batas); perbaiki `number_format(null)`.
+- Selaraskan `VERSION` (2.22.0 → 2.22.1; CHANGELOG sudah 2.22.0).
+
+## [2.22.0] - 2026-12-06
+
+### PRG login + isolasi file per tenant
+
+- `POST /login` kini selalu redirect (PRG) ke `/lanjut`: URL jujur,
+  refresh aman, alur MFA/verifikasi/picker konsisten. Perbaiki bug
+  `showPicker` yang redirect ke dirinya sendiri (loop 302) → kini
+  render `auth.pick-tenant`.
+- Isolasi upload per tenant: `TenantFiles::dir()` → `t/{slug}/...`
+  (produk, blog, settings, bukti pembayaran). Tanpa konteks = path
+  legacy. Tes `TenantFileIsolationTest` (3 tes).
+- `EnsureTenantSession`: tolak sesi bila akun pusat ditangguhkan.
+- Throttle `GET /pilih-toko` (30/menit); `POST /pilih-toko` tetap 10/menit.
+- QA browser diperbarui untuk alur PRG (`/lanjut` → `/pilih-toko` → `/app`).
+- Flutter: widget test pemilih toko (`tenant_picker_test.dart`) hijau.
+
 ## [2.21.0] - 2026-12-06
 
 ### Identitas pusat SaaS (satu login, tanpa kode toko)

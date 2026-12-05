@@ -70,13 +70,21 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + 
 page.on('requestfailed', (r) => errors.push('reqfail: ' + r.url().slice(0, 120)));
 page.on('response', (r) => { if (r.status() >= 400) errors.push('http-' + r.status() + ' ' + r.url().slice(0, 140)); });
 
-// 1. Login
+// 1. Login (identitas pusat; bila akun multi-toko → pilih toko pertama)
 await step(page, 'login owner -> /app', async () => {
   await page.goto(BASE + '/login', { waitUntil: 'networkidle0' });
   await page.waitForSelector('input[name=email]');
   await page.type('input[name=email]', 'owner@pos-retail.test');
   await page.type('input[name=password]', 'password');
   await clickAndNav(page, 'button[type=submit]');
+  if (page.url().includes('/pilih-toko') || page.url().includes('/lanjut')) {
+    const buttons = await page.$$('form[action*="pilih-toko"] button[type=submit]');
+    assert(buttons.length > 0, 'tidak ada tombol pilih toko');
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'networkidle0' }),
+      buttons[0].click(),
+    ]);
+  }
   assert(page.url().endsWith('/app'), 'tidak mendarat di /app: ' + page.url());
   await page.screenshot({ path: shot('01-dashboard.png', SHOTS) });
 });

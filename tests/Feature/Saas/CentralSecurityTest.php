@@ -188,7 +188,8 @@ class CentralSecurityTest extends SaasTestCase
         $this->membership('toko_sa', $user);
         // Login normal ke toko A.
         $this->post('/login', ['email' => 'sa@toko.test', 'password' => 'password'])
-            ->assertRedirect('/app');
+            ->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
         // Paksa sesi ke toko B (tanpa membership) → ditolak ke pilih-toko.
         session(['tenant_id' => \App\Models\Saas\Tenant::where('slug', 'toko_sb')->first()->getKey()]);
         $this->get('/app/team/users')->assertRedirect('/pilih-toko');
@@ -201,7 +202,8 @@ class CentralSecurityTest extends SaasTestCase
         $this->makeTenantUser('toko_lout', 'lout@toko.test');
         $user = $this->central('lout@toko.test');
         $this->membership('toko_lout', $user);
-        $this->post('/login', ['email' => 'lout@toko.test', 'password' => 'password'])->assertRedirect('/app');
+        $this->post('/login', ['email' => 'lout@toko.test', 'password' => 'password'])->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
         $this->assertAuthenticated();
         $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();
@@ -224,7 +226,8 @@ class CentralSecurityTest extends SaasTestCase
 
         // Masuk penuh via login pusat (sesi tenant, tanpa cookie manual).
         $this->post('/login', ['email' => 'admin@toko.test', 'password' => 'password'])
-            ->assertRedirect('/app');
+            ->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
 
         // Buat undangan sebagai owner (sesi login pusat masih aktif).
         $response = $this->post(route('team.invitations.store'), [

@@ -82,9 +82,15 @@ class EnsureTenantSession
 
     private function membershipValid(Tenant $tenant): bool
     {
-        // Identitas pusat adalah otoritas: user central wajib punya membership aktif.
+        // Identitas pusat adalah otoritas: user central wajib aktif, tidak
+        // ditangguhkan, dan punya membership aktif.
         $central = Auth::guard('central')->user();
         if ($central) {
+            if ($central->isSuspended()) {
+                Auth::guard('central')->logout();
+                Auth::logout();
+                return false;
+            }
             return TenantMembership::where('tenant_id', $tenant->getKey())
                 ->where('global_user_id', $central->getKey())
                 ->where('active', true)

@@ -176,7 +176,7 @@ class ProductController extends Controller
     protected function storeImage(Request $request, array $data, ?string $oldImage): ?string
     {
         if ($request->hasFile('image')) {
-            return $request->file('image')->store('products', 'public');
+            return $request->file('image')->store(\App\Support\Saas\TenantFiles::dir('products'), 'public');
         }
 
         if (! empty($data['image_base64'])) {
@@ -187,7 +187,7 @@ class ProductController extends Controller
             }
 
             [$extension, $binary] = $parsed;
-            $filename = 'products/'.uniqid('product_', true).'.'.$extension;
+            $filename = \App\Support\Saas\TenantFiles::dir('products').'/'.uniqid('product_', true).'.'.$extension;
             Storage::disk('public')->put($filename, $binary);
 
             return $filename;

@@ -12,7 +12,7 @@
 <p class="mut" style="margin:0 0 8px">Rp{{ number_format($p->price_yearly) }}/thn · trial {{ $p->trial_days }} hari</p>
 <ul class="mut" style="padding-left:18px;margin:0 0 8px">
 <li>Maks {{ $p->max_outlets }} outlet · {{ $p->max_users }} user</li>
-<li>{{ $p->max_transactions_monthly ? number_format($p->max_transactions_monthly).' transaksi/bln' : 'Transaksi tanpa batas plan' }} · {{ number_format($p->max_storage_mb) }} MB</li>
+<li>{{ $p->max_transactions_monthly ? number_format($p->max_transactions_monthly).' transaksi/bln' : 'Transaksi tanpa batas plan' }} · {{ $p->max_storage_mb !== null ? number_format($p->max_storage_mb).' MB' : 'Storage tanpa batas' }}</li>
 <li>POS, inventory, purchasing, CRM, loyalty, laporan, CMS, API Flutter</li>
 </ul>
 </div>

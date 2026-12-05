@@ -82,7 +82,7 @@ class WebsiteController extends Controller
                     $path = 'settings/' . date('Ymd-His') . '-' . \Illuminate\Support\Str::random(8) . '.svg';
                     Storage::disk('public')->put($path, $clean);
                 } else {
-                    $path = $request->file($input)->store('settings', 'public');
+                    $path = $request->file($input)->store(\App\Support\Saas\TenantFiles::dir('settings'), 'public');
                 }
                 // Tulis DB dulu, hapus file lama setelahnya (gagal tulis
                 // tidak boleh menghilangkan logo yang sedang tayang).
@@ -751,7 +751,7 @@ class WebsiteController extends Controller
 
         $data = $this->blogData($request);
         if ($request->hasFile('featured_image')) {
-            $data['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+            $data['featured_image'] = $request->file('featured_image')->store(\App\Support\Saas\TenantFiles::dir('blog'), 'public');
         }
         $data['author_id'] = auth()->id();
         BlogPost::create($data);
@@ -778,7 +778,7 @@ class WebsiteController extends Controller
             if ($post->featured_image && Storage::disk('public')->exists($post->featured_image)) {
                 Storage::disk('public')->delete($post->featured_image);
             }
-            $data['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+            $data['featured_image'] = $request->file('featured_image')->store(\App\Support\Saas\TenantFiles::dir('blog'), 'public');
         }
         $post->update($data);
 

@@ -288,12 +288,7 @@ Route::get('/login', [App\Http\Controllers\CentralAuthController::class, 'showLo
 Route::post('/login', [App\Http\Controllers\CentralAuthController::class, 'login'])->middleware('throttle:10,1');
 
 // Pemilihan toko pasca-login (multi-membership).
-Route::get('/pilih-toko', function () {
-    if (! Auth::guard('central')->check()) {
-        return redirect('/login');
-    }
-    return app(App\Http\Controllers\CentralAuthController::class)->lanjut(request());
-})->name('tenant.pick');
+Route::get('/pilih-toko', [App\Http\Controllers\CentralAuthController::class, 'showPicker'])->middleware('throttle:30,1')->name('tenant.pick');
 Route::post('/pilih-toko', [App\Http\Controllers\CentralAuthController::class, 'pick'])->middleware('throttle:10,1')->name('tenant.pick.store');
 
 // Lanjutan terpadu pasca-login/MFA/verifikasi.

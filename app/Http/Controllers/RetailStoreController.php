@@ -41,7 +41,7 @@ class RetailStoreController extends Controller
         $v['min_stock'] = $v['min_stock'] ?? 0;
 
         if ($request->hasFile('image')) {
-            $v['image'] = $request->file('image')->store('products', 'public');
+            $v['image'] = $request->file('image')->store(\App\Support\Saas\TenantFiles::dir('products'), 'public');
         } else {
             unset($v['image']);
         }
@@ -195,7 +195,7 @@ class RetailStoreController extends Controller
             if ($product->image && Storage::disk('public')->exists($product->image)) {
                 Storage::disk('public')->delete($product->image);
             }
-            $payload['image'] = $request->file('image')->store('products', 'public');
+            $payload['image'] = $request->file('image')->store(\App\Support\Saas\TenantFiles::dir('products'), 'public');
         }
 
         $product->update($payload);
