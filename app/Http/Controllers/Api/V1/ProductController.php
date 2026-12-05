@@ -211,6 +211,18 @@ class ProductController extends Controller
             return null;
         }
 
+        // Verifikasi konten benar-benar gambar (anti polyglot: label
+        // data:image/png berisi PHP/HTML tetap ditolak).
+        $info = @getimagesizefromstring($binary);
+        $typeOk = $info !== false && (
+            ($m[1] === 'jpeg' && $info[2] === IMAGETYPE_JPEG)
+            || ($m[1] === 'png' && $info[2] === IMAGETYPE_PNG)
+            || ($m[1] === 'webp' && $info[2] === IMAGETYPE_WEBP)
+        );
+        if (! $typeOk) {
+            return null;
+        }
+
         $extension = $m[1] === 'jpeg' ? 'jpg' : $m[1];
 
         return [$extension, $binary];

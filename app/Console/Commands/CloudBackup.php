@@ -32,24 +32,30 @@ class CloudBackup extends Command
         $filename = 'backup-' . now()->format('Ymd-His') . '.sql';
         $tmpPath = storage_path('app/' . $filename);
 
-        // Dump database
+        // Dump database (password via option-file 0600, bukan argv).
         $db = config('database.connections.mysql');
-        $command = sprintf(
-            'mysqldump -u%s -p%s -h%s -P%d %s > "%s" 2>&1',
-            escapeshellarg($db['username']),
-            escapeshellarg($db['password']),
-            escapeshellarg($db['host']),
-            $db['port'] ?? 3306,
-            escapeshellarg($db['database']),
-            $tmpPath
-        );
-
-        $output = null;
-        $exitCode = 0;
-        exec($command, $output, $exitCode);
+        $exitCode = \App\Support\Saas\MysqlCnf::with([
+            'host' => $db['host'] ?? '127.0.0.1', 'port' => $db['port'] ?? 3306,
+            'user' => $db['username'] ?? '', 'pass' => $db['password'] ?? '',
+        ], function (string $cnf) use ($db, $tmpPath) {
+            $command = sprintf(
+                'mysqldump --defaults-extra-file=%s %s > "%s" 2>%s',
+                escapeshellarg($cnf),
+                escapeshellarg($db['database']),
+                $tmpPath,
+                \App\Support\Saas\MysqlCnf::nullDevice()
+            );
+            $output = null;
+            $exitCode = 0;
+            exec($command, $output, $exitCode);
+            if ($exitCode !== 0) {
+                fwrite(STDERR, 'mysqldump failed: '.implode("\n", (array) $output)."\n");
+            }
+            return $exitCode;
+        });
 
         if ($exitCode !== 0) {
-            $this->error('mysqldump failed: ' . implode("\n", $output));
+            $this->error('mysqldump failed (lihat STDERR).');
             return self::FAILURE;
         }
 

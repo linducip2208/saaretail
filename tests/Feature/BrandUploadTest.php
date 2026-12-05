@@ -172,4 +172,30 @@ class BrandUploadTest extends TestCase
         $ok = SvgSanitizer::clean('<svg xmlns="http://www.w3.org/2000/svg"><rect width="5" height="5"/></svg>');
         $this->assertStringContainsString('<rect', (string) $ok);
     }
+
+    public function test_svg_dengan_ekstensi_png_palsu_tetap_disanitasi(): void
+    {
+        Storage::fake('public');
+
+        // Bypass klasik: konten SVG berbahaya, nama file logo.png.
+        // Deteksi berbasis KONTEN wajib mengarahkan ke sanitizer,
+        // bukan ke penyimpanan langsung (stored-XSS).
+        $evil = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><rect width="10" height="10"/></svg>';
+        $tmp = tempnam(sys_get_temp_dir(), 'spoof') . '.png';
+        file_put_contents($tmp, $evil);
+        $file = new UploadedFile($tmp, 'logo.png', 'image/png', null, true);
+
+        $this->actingAs($this->owner())->put(
+            route('website.brand.update'),
+            $this->payload() + ['logo' => $file]
+        )->assertRedirect();
+
+        $stored = (string) BrandService::get('primary_logo');
+        $this->assertStringEndsWith('.svg', $stored);
+        $content = (string) Storage::disk('public')->get($stored);
+        $this->assertStringNotContainsStringIgnoringCase('<script', $content);
+        $this->assertStringNotContainsStringIgnoringCase('onload', $content);
+        $this->assertStringContainsString('<rect', $content);
+        @unlink($tmp);
+    }
 }

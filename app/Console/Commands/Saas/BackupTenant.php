@@ -66,18 +66,25 @@ class BackupTenant extends Command
             $user = Crypt::decryptString($tenant->database_username_enc);
             $pass = Crypt::decryptString($tenant->database_password_enc);
             $server = $tenant->databaseServer;
-            $cmd = sprintf(
-                '%s --host=%s --port=%s --user=%s --password=%s --single-transaction --routines --events %s 2>NUL | gzip > %s',
-                escapeshellarg($dump),
-                escapeshellarg((string) ($server?->host ?: config('saas.tenant_db_host'))),
-                escapeshellarg((string) ($server?->port ?: config('saas.tenant_db_port'))),
-                escapeshellarg($user),
-                escapeshellarg($pass),
-                escapeshellarg($tenant->database_name),
-                escapeshellarg($file)
-            );
-            // Kredensial hanya hidup di proses anak, tidak ditulis ke log.
-            exec($cmd, $out, $code);
+            $conn = [
+                'host' => $server?->host ?: config('saas.tenant_db_host'),
+                'port' => $server?->port ?: config('saas.tenant_db_port'),
+                'user' => $user, 'pass' => $pass,
+            ];
+            // Password via option-file 0600 (bukan argv): tak terlihat di
+            // daftar proses. File cnf selalu dihapus (finally di helper).
+            $code = \App\Support\Saas\MysqlCnf::with($conn, function (string $cnf) use ($dump, $tenant, $file) {
+                $cmd = sprintf(
+                    '%s --defaults-extra-file=%s --single-transaction --routines --events %s 2>%s | gzip > %s',
+                    escapeshellarg($dump),
+                    escapeshellarg($cnf),
+                    escapeshellarg($tenant->database_name),
+                    \App\Support\Saas\MysqlCnf::nullDevice(),
+                    escapeshellarg($file)
+                );
+                exec($cmd, $out, $code);
+                return $code;
+            });
             if ($code !== 0) {
                 $this->error('mysqldump gagal (exit '.$code.').');
                 return self::FAILURE;

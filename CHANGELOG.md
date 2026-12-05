@@ -3,6 +3,29 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.22.3] - 2026-12-06
+
+### Audit keamanan Fase 3 (secrets + upload)
+
+- Secrets: password MySQL tak lagi lewat argv (`--password=` terlihat di
+  daftar proses) di `saas:backup-tenant`, `saas:restore-tenant`,
+  `saas:move-tenant`, `pos:backup-database`, `pos:cloud-backup`.
+  Baru `MysqlCnf::with()` (option-file 0600 + hapus-finally) +
+  `nullDevice()` lintas-OS (Windows `NUL`, selainnya `/dev/null`).
+  Tes `MysqlCnfTest` (3).
+- Upload: `MediaService` paksa ekstensi dari MIME sniffing (satu sumber
+  `MIME_EXTENSIONS`; `evil.php` berisi JPEG tersimpan `.jpg`).
+  `image_base64` produk verifikasi konten via `getimagesizefromstring`
+  (tolak polyglot label-png-berisi-PHP).
+- Brand: deteksi SVG dari konten (bukan ekstensi klien) — `logo.png`
+  berisi SVG kini tetap lewat `SvgSanitizer`; file SVG brand ikut prefix
+  tenant (`TenantFiles`). Tes spoof di `BrandUploadTest` + baru
+  `Saas\UploadSecurityTest` (2).
+- IDOR diaudit (tanpa perubahan): login API validasi membership
+  (`TENANT_FORBIDDEN`/`MULTIPLE_TENANTS`), token Sanctum per-DB tenant,
+  `authorizeOutlet` fail-closed, `CheckSubscription` 402 tanpa hapus data,
+  throttle login/API/webhook aktif.
+
 ## [2.22.2] - 2026-12-06
 
 ### Suite SaaS anti-trampling (isolasi per-proses)

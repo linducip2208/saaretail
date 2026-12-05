@@ -70,16 +70,19 @@ class WebsiteController extends Controller
 
         foreach (['logo' => 'primary_logo', 'secondary_logo' => 'secondary_logo', 'favicon' => 'favicon'] as $input => $key) {
             if ($request->hasFile($input)) {
-                $ext = strtolower($request->file($input)->getClientOriginalExtension());
                 $old = (string) (BrandService::get($key) ?? '');
-                if ($ext === 'svg') {
+                // Deteksi SVG dari KONTEN (finfo), bukan nama file: `logo.svg`
+                // berisi PNG aman-aman saja, tapi `logo.png` berisi SVG WAJIB
+                // lewat sanitizer (anti stored-XSS via ekstensi palsu).
+                $isSvg = strtolower((string) $request->file($input)->getMimeType()) === 'image/svg+xml';
+                if ($isSvg) {
                     // SVG disanitasi server-side sebelum disimpan (anti stored-XSS).
                     $raw = file_get_contents($request->file($input)->getRealPath());
                     $clean = \App\Support\SvgSanitizer::clean((string) $raw);
                     if ($clean === null) {
                         return back()->withErrors([$input => 'File SVG tidak valid atau mengandung konten berbahaya.'])->withInput();
                     }
-                    $path = 'settings/' . date('Ymd-His') . '-' . \Illuminate\Support\Str::random(8) . '.svg';
+                    $path = \App\Support\Saas\TenantFiles::dir('settings').'/'.date('Ymd-His').'-'.\Illuminate\Support\Str::random(8).'.svg';
                     Storage::disk('public')->put($path, $clean);
                 } else {
                     $path = $request->file($input)->store(\App\Support\Saas\TenantFiles::dir('settings'), 'public');

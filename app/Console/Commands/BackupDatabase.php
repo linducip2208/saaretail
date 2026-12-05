@@ -23,24 +23,24 @@ class BackupDatabase extends Command
         $filename = 'backup-' . now()->format('Y-m-d-H-i-s') . '.sql';
         $filepath = $backupDir . DIRECTORY_SEPARATOR . $filename;
 
-        $command = sprintf(
-            'mysqldump --user=%s --host=%s --port=%s %s > %s',
-            escapeshellarg($config['username']),
-            escapeshellarg($config['host']),
-            escapeshellarg($config['port'] ?? '3306'),
-            escapeshellarg($config['database']),
-            escapeshellarg($filepath)
-        );
-
-        if (! empty($config['password'])) {
+        $exitCode = \App\Support\Saas\MysqlCnf::with([
+            'host' => $config['host'] ?? '127.0.0.1', 'port' => $config['port'] ?? '3306',
+            'user' => $config['username'] ?? '', 'pass' => $config['password'] ?? '',
+        ], function (string $cnf) use ($config, $filepath) {
+            // Password via option-file 0600 (bukan argv `set MYSQL_PWD`,
+            // yang Windows-only dan tetap terlihat di environ proses).
             $command = sprintf(
-                'set MYSQL_PWD=%s && %s',
-                escapeshellarg($config['password']),
-                $command
+                'mysqldump --defaults-extra-file=%s --user=%s --host=%s --port=%s %s > %s',
+                escapeshellarg($cnf),
+                escapeshellarg($config['username']),
+                escapeshellarg($config['host']),
+                escapeshellarg($config['port'] ?? '3306'),
+                escapeshellarg($config['database']),
+                escapeshellarg($filepath)
             );
-        }
-
-        exec($command, $output, $exitCode);
+            exec($command, $output, $exitCode);
+            return $exitCode;
+        });
 
         if ($exitCode === 0 && file_exists($filepath)) {
             $size = round(filesize($filepath) / 1024 / 1024, 2);

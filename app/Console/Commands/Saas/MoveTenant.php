@@ -50,15 +50,21 @@ class MoveTenant extends Command
         $pass = Crypt::decryptString($tenant->database_password_enc);
 
         // 1. Dump sumber memakai kredensial tenant (hak minimal, hanya DB-nya),
-        //    menunjuk ke server sumber (bukan config global).
+        //    menunjuk ke server sumber (bukan config global). Password via
+        //    option-file 0600 (bukan argv).
         $tmp = tempnam(sys_get_temp_dir(), 'mv_').'.sql';
         $dump = (new BackupTenant(''))->whichMysqldump() ?? 'mysqldump';
-        $cmd = sprintf('%s --host=%s --port=%s --user=%s --password=%s --single-transaction --routines --events %s > %s 2>NUL',
-            escapeshellarg($dump),
-            escapeshellarg((string) ($srcServer?->host ?: config('saas.tenant_db_host'))),
-            escapeshellarg((string) ($srcServer?->port ?: config('saas.tenant_db_port'))),
-            escapeshellarg($user), escapeshellarg($pass), escapeshellarg($dbName), escapeshellarg($tmp));
-        exec($cmd, $o, $code);
+        $code = \App\Support\Saas\MysqlCnf::with([
+            'host' => $srcServer?->host ?: config('saas.tenant_db_host'),
+            'port' => $srcServer?->port ?: config('saas.tenant_db_port'),
+            'user' => $user, 'pass' => $pass,
+        ], function (string $cnf) use ($dump, $dbName, $tmp) {
+            $cmd = sprintf('%s --defaults-extra-file=%s --single-transaction --routines --events %s > %s 2>%s',
+                escapeshellarg($dump), escapeshellarg($cnf), escapeshellarg($dbName),
+                escapeshellarg($tmp), \App\Support\Saas\MysqlCnf::nullDevice());
+            exec($cmd, $o, $code);
+            return $code;
+        });
         if ($code !== 0 || filesize($tmp) === 0) {
             $this->error('Dump sumber gagal.');
             return self::FAILURE;
@@ -70,11 +76,16 @@ class MoveTenant extends Command
         $stmt = $tgtPdo->prepare('CALL saas_central.saas_provision_tenant(?, ?, ?)');
         $stmt->execute([$dbName, $user, $pass]);
         $stmt->closeCursor();
-        $import = sprintf('mysql --host=%s --port=%s --user=%s --password=%s %s < %s 2>NUL',
-            escapeshellarg($target->host), escapeshellarg((string) $target->port),
-            escapeshellarg($user), escapeshellarg($pass),
-            escapeshellarg($dbName), escapeshellarg($tmp));
-        exec($import, $o2, $code2);
+        $code2 = \App\Support\Saas\MysqlCnf::with(
+            ['host' => $target->host, 'port' => $target->port, 'user' => $user, 'pass' => $pass],
+            function (string $cnf) use ($target, $dbName, $tmp) {
+                $cmd = sprintf('mysql --defaults-extra-file=%s %s < %s 2>%s',
+                    escapeshellarg($cnf),
+                    escapeshellarg($dbName), escapeshellarg($tmp),
+                    \App\Support\Saas\MysqlCnf::nullDevice());
+                exec($cmd, $o2, $code2);
+                return $code2;
+            });
 
         // 3. Verifikasi: jumlah tabel target >= sumber, users ada.
         $srcCount = (int) $srcPdo->query('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '.$srcPdo->quote($dbName))->fetchColumn();

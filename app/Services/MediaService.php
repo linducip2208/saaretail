@@ -23,23 +23,38 @@ class MediaService
 {
     public const MAX_SIZE_KB = 5120;
 
-    public const ALLOWED_MIMES = [
-        // NOTE: SVG sengaja dikecualikan — file SVG dapat membawa JavaScript
-        // (stored XSS) dan disajikan langsung dari /storage. Gunakan PNG/WebP.
-        'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-        'application/pdf',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.ms-excel',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    ];
+    /**
+     * MIME yang diizinkan + ekstensi aman masing-masing (satu sumber).
+     * NOTE: SVG sengaja dikecualikan — file SVG dapat membawa JavaScript
+     * (stored XSS) dan disajikan langsung dari /storage. Gunakan PNG/WebP.
+     * Logo SVG tetap didukung via BrandService + SvgSanitizer.
+     */
 
     public const MAX_DIMENSION = 1920;
+
+    /**
+     * Ekstensi aman dari MIME hasil sniffing server-side (finfo).
+     * Ekstensi klien (`getClientOriginalExtension`) TIDAK PERNAH dipakai:
+     * `evil.php` berisi JPEG tetap tersimpan sebagai `.jpg`, sehingga file
+     * executable tak bisa mendarat di disk public via upload.
+     */
+    public const MIME_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+        'application/pdf' => 'pdf',
+        'application/msword' => 'doc',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'application/vnd.ms-excel' => 'xls',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+    ];
 
     public static function store(UploadedFile $file, string $folder = 'general', ?int $userId = null, ?string $alt = null): CmsMedia
     {
         $folder = preg_replace('/[^a-z0-9\-_]/i', '', $folder) ?: 'general';
-        abort_unless(in_array($file->getMimeType(), self::ALLOWED_MIMES, true), 422, 'Tipe file tidak diizinkan.');
+        $mime = (string) $file->getMimeType();
+        abort_unless(isset(self::MIME_EXTENSIONS[$mime]), 422, 'Tipe file tidak diizinkan.');
         abort_if($file->getSize() > self::MAX_SIZE_KB * 1024, 422, 'Ukuran file maksimal 5 MB.');
 
         // Kuota storage SaaS (402 bila penuh); instalasi tunggal lolos.
@@ -47,7 +62,7 @@ class MediaService
             app(\App\Services\Saas\EntitlementService::class)->assertStorageAllowed($tenant, (int) $file->getSize());
         }
 
-        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'bin');
+        $ext = self::MIME_EXTENSIONS[$mime];
         $name = date('Ymd-His').'-'.Str::random(8).'.'.$ext;
         // Isolasi storage antar tenant: file tenant ber-prefix t/{slug}/.
         // Instalasi tunggal/central tanpa prefix (kompatibel mundur).

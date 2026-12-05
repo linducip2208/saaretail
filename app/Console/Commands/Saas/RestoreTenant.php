@@ -59,12 +59,18 @@ class RestoreTenant extends Command
             $user = Crypt::decryptString($tenant->database_username_enc);
             $pass = Crypt::decryptString($tenant->database_password_enc);
             $server = $tenant->databaseServer;
-            $cmd = sprintf('mysql --host=%s --port=%s --user=%s --password=%s %s < %s 2>NUL',
-                escapeshellarg((string) ($server?->host ?: config('saas.tenant_db_host'))),
-                escapeshellarg((string) ($server?->port ?: config('saas.tenant_db_port'))),
-                escapeshellarg($user), escapeshellarg($pass),
-                escapeshellarg($tenant->database_name), escapeshellarg($tmp));
-            exec($cmd, $o, $code);
+            $code = \App\Support\Saas\MysqlCnf::with([
+                'host' => $server?->host ?: config('saas.tenant_db_host'),
+                'port' => $server?->port ?: config('saas.tenant_db_port'),
+                'user' => $user, 'pass' => $pass,
+            ], function (string $cnf) use ($tenant, $tmp) {
+                $cmd = sprintf('mysql --defaults-extra-file=%s %s < %s 2>%s',
+                    escapeshellarg($cnf),
+                    escapeshellarg($tenant->database_name), escapeshellarg($tmp),
+                    \App\Support\Saas\MysqlCnf::nullDevice());
+                exec($cmd, $o, $code);
+                return $code;
+            });
             @unlink($tmp);
             if ($code !== 0) {
                 $this->error('Import restore gagal.');

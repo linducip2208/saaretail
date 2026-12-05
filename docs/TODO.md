@@ -19,7 +19,9 @@
       `tests/Browser/tillora-qa.js` + `qa-{tablet,mobile}.log`); suite penuh
       488/488 hijau pasca isolasi sqlite per-proses (`TenantPaths`).
 - [ ] Fase 2 sisa: audit modul retail menyeluruh per PRD.
-- [ ] Fase 3: audit keamanan menyeluruh (IDOR, upload, secrets).
+- [x] Fase 3: audit keamanan (IDOR diaudit-bersih; secrets MySQL keluar dari
+      argv via `MysqlCnf`; upload diperketat: ekstensi-dari-MIME, verifikasi
+      base64, deteksi SVG dari konten + prefix tenant). v2.22.3.
 - [ ] Fase 4: gateway produksi (butuh kredensial), keystore, uji HP fisik.
 
 ## P0 — User & password ga bisa masuk (SELESAI 2026-12-05, v2.19.0–v2.20.0)
