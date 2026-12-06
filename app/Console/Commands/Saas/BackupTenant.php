@@ -131,7 +131,7 @@ class BackupTenant extends Command
     public function whichMysqldump(): ?string
     {
         foreach (['mysqldump', '/usr/bin/mysqldump', 'C:\\laragon\\bin\\mysql\\mysql-8.4.3-winx64\\bin\\mysqldump.exe'] as $c) {
-            $r = trim((string) shell_exec('where '.escapeshellarg($c).' 2>NUL'));
+            $r = trim((string) shell_exec('where '.escapeshellarg($c).' 2>'.\App\Support\Saas\MysqlCnf::nullDevice()));
             if ($r !== '') {
                 return strtok($r, "\r\n");
             }
