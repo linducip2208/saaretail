@@ -17,11 +17,12 @@
 - [x] Kanonis URL: `/register` → `/daftar`; `/platform/*` → `/saas/*`.
 - [x] Fase 2: browser QA 9/9 hijau di 3 viewport (desktop/tablet/mobile,
       `tests/Browser/tillora-qa.js` + `qa-{tablet,mobile}.log`); suite penuh
-      494/494 hijau v2.22.3 (isolasi sqlite per-proses + audit keamanan).
-- [ ] Fase 2 sisa: audit modul retail menyeluruh per PRD → parsial v2.23.0
-      (catatan item + foto varian tutup; sisa gap jujur di
-      `docs/audit/PRD_GAP_ANALYSIS.md`: harga/outlet, batch-FEFO, email
-      struk, label barcode, aging AP, segmentasi — butuh Flutter/keputusan).
+      504/504 hijau v2.24.0 (isolasi sqlite per-proses + audit keamanan + PRD).
+- [ ] Fase 2 sisa: audit modul retail menyeluruh per PRD → v2.23.0 tutup
+      2 gap (catatan item, foto varian); v2.24.0 tutup 2 lagi (email struk,
+      aging hutang). Sisa jujur di `docs/audit/PRD_GAP_ANALYSIS.md`:
+      harga/outlet, batch-FEFO, label barcode, segmentasi — butuh
+      Flutter/keputusan produk.
 - [x] Fase 3: audit keamanan (IDOR diaudit-bersih; secrets MySQL keluar dari
       argv via `MysqlCnf`; upload diperketat: ekstensi-dari-MIME, verifikasi
       base64, deteksi SVG dari konten + prefix tenant). v2.22.3.

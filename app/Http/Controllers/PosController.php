@@ -118,32 +118,7 @@ class PosController extends Controller
             abort(403, 'Tidak ada akses ke struk ini.');
         }
 
-        preg_match('/\[promo:(.*?)\]/', (string) $order->notes, $m);
-
-        $orderData = [
-            'order_number' => $order->order_number,
-            'queue_number' => $order->queue_number,
-            'created_at' => $order->created_at,
-            'subtotal' => $order->subtotal,
-            'discount_amount' => $order->discount_amount,
-            'promo_name' => $m[1] ?? null,
-            'tax_amount' => $order->tax_amount,
-            'total_amount' => $order->total_amount,
-            'remaining_amount' => $order->remaining_amount,
-            'customer' => $order->customer ? ['name' => $order->customer->name] : null,
-            'items' => $order->orderItems->map(fn ($i) => [
-                'product' => ['name' => $i->product?->name],
-                'variant' => $i->productVariant?->name,
-                'quantity' => $i->quantity,
-                'unit_price' => $i->unit_price,
-                'subtotal' => $i->subtotal,
-                'notes' => $i->notes,
-            ])->toArray(),
-            'payments' => $order->payments->map(fn ($p) => [
-                'amount' => $p->amount,
-                'method' => $p->paymentMethod?->name ?? 'Bayar',
-            ])->toArray(),
-        ];
+        $orderData = \App\Support\OrderReceiptData::for($order);
 
         $cashier = $order->user?->name ?? '-';
         $outlet = $order->outlet?->name ?? 'Outlet';

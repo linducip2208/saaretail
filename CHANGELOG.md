@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.24.0] - 2026-12-06
+
+### PRD retail: struk email + aging hutang (kompatibel mundur)
+
+- Struk via email (PRD 3.1.5): `POST /api/v1/orders/{order}/email-receipt`
+  `{email*}` — PDF dari template struk yang sama dengan cetak thermal
+  (`OrderReceiptData` tunggal dipakai cetak web + email),
+  kasir outlet bersangkutan (asing → 404, tanpa bocor eksistensi).
+  Mailable `OrderReceiptMail` + tes (3).
+- Aging hutang supplier (PRD 3.4.4): `GET /supplier-payables/aging` —
+  bucket `current/0–30/31–60/61–90/>90` hari + `total_outstanding`,
+  sisa = total − terbayar, ter-scope outlet (orphan hanya owner).
+  Tes bucket + scoping (2).
+- `docs/API.md` + `docs/audit/PRD_GAP_ANALYSIS.md` diperbarui.
+
 ## [2.23.0] - 2026-12-06
 
 ### PRD retail: tutup 2 gap (kompatibel mundur)

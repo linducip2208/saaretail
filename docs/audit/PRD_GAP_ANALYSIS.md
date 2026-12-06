@@ -24,12 +24,12 @@ WA receipt (`WhatsAppService::sendReceipt`), PO approval threshold
 
 | PRD | Status | Alasan / rencana |
 |---|---|---|
+| 3.1.5 Email struk | ✅ v2.24.0 (`email-receipt`, PDF template = cetak thermal) | WA sudah ada |
+| 3.4.4 Laporan aging AP 0-30/31-60/... | ✅ v2.24.0 (`supplier-payables/aging`, ter-scope outlet) | reminder + payable ter-track |
 | 3.5.2 Approval transfer (request→approved) | 🟡 draft→sent→received berjalan | Alur ritel menyederhanakan approval; bila enterprise butuh, tambah status `approved` + guard (backend-only, estimasi kecil) |
 | 3.5.3 Harga per outlet (override) | ❌ | Butuh tabel + resolusi harga di checkout + UI; tanpa app Flutter yang memakai = dead code. Ditunda hingga kontrak Flutter disepakati |
 | 3.2.6 Batch-FEFO di kasir | 🟡 alert per-produk ada | Batch tracking per lot butuh skema baru; exipry per-produk menutup kasus ritel umum |
-| 3.1.5 Email struk | 🟡 WA ada | `Mail` tersedia; endpoint kirim-struk-email belum ada (butuh template + antrian). Backend-only, estimasi kecil |
 | 3.4.1 Generate barcode label | ❌ | Cetak label = domain printer fisik (Flutter); backend sudah sediakan nilai barcode |
-| 3.4.4 Laporan aging AP 0-30/31-60/... | 🟡 reminder + payable ter-track | Bucket aging belum sebagai laporan; query tersedia (`supplier_payables`), tinggal presentasi |
 | 3.3.1 Segmentasi dormant/churned | 🟡 `total_spent` + riwayat ada | Kueri segmentasi belum sebagai fitur; data mentah cukup |
 | 3.1.1/3.1.5/3.1.7 sisi Flutter (scan kamera, cetak BLE, sync device, kategori shortcut) | ⏳ repo terpisah | Backend kontraktif siap (`/products/barcode`, sync-batch, held-carts); butuh HP fisik + repo `posretailflutter` |
 

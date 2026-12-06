@@ -21,6 +21,25 @@ use Illuminate\Validation\ValidationException;
  */
 class PosExtraController extends Controller
 {
+    /** Kirim struk PDF via email (PRD 3.1.5). Kasir outlet bersangkutan. */
+    public function emailReceipt(Request $request, Order $order): JsonResponse
+    {
+        $request->validate(['email' => 'required|email|max:255']);
+
+        $user = $request->user();
+        if (! $user->hasPermission('*') && ! in_array((int) $order->outlet_id, $user->getAccessibleOutletIds(), true)) {
+            return response()->json(['message' => 'Tidak ada akses.'], 403);
+        }
+
+        $orderData = \App\Support\OrderReceiptData::for($order);
+        $store = $order->outlet?->name ?? config('app.name');
+
+        \Illuminate\Support\Facades\Mail::to($request->input('email'))
+            ->send(new \App\Mail\OrderReceiptMail($order, $orderData, (string) $store));
+
+        return response()->json(['message' => 'Struk dikirim ke '.$request->input('email').'.']);
+    }
+
     /** Refund parsial per item → Retur + restore stok via Retur::applyReturn. */
     public function refund(Request $request, Order $order): JsonResponse
     {

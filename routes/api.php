@@ -56,6 +56,7 @@ Route::prefix('v1')->group(function () {
 
         // POS P2: refund, shift, deposit
         Route::post('/orders/{order}/refund', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'refund']);
+        Route::post('/orders/{order}/email-receipt', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'emailReceipt']);
         Route::post('/shifts/open', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'openShift']);
         Route::post('/shifts/{shift}/close', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'closeShift']);
         Route::post('/customers/{customer}/deposits', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'deposit']);
@@ -144,6 +145,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/deliveries/{delivery}/advance', [\App\Http\Controllers\Api\V1\FulfillmentController::class, 'advanceDelivery']);
         Route::get('/marketplace-orders', [\App\Http\Controllers\Api\V1\FulfillmentController::class, 'marketplaceOrders']);
         Route::get('/supplier-payables', [\App\Http\Controllers\Api\V1\PayableController::class, 'index']);
+        Route::get('/supplier-payables/aging', [\App\Http\Controllers\Api\V1\PayableController::class, 'aging']);
         Route::post('/supplier-payables/{supplierPayable}/pay', [\App\Http\Controllers\Api\V1\PayableController::class, 'pay']);
         Route::get('/expenses', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'expenses']);
         Route::post('/expenses', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'storeExpense']);

@@ -44,6 +44,56 @@ class PayableController extends Controller
         return $this->envelope($query->paginate($this->perPage($request)));
     }
 
+    /**
+     * Laporan aging hutang supplier (PRD 3.4.4): bucket hari keterlambatan
+     * berdasarkan `due_date`, nominal = sisa (total - terbayar).
+     * Scope outlet sama dengan index (via PO); orphan hanya owner.
+     */
+    public function aging(Request $request): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'pembelian')) {
+            return $deny;
+        }
+
+        $query = SupplierPayable::query()->where('status', '!=', 'paid');
+        if (! $request->user()->hasPermission('*')) {
+            $ids = $this->outletIds($request);
+            $query->whereHas('purchaseOrder', fn ($q) => $q->whereIn('outlet_id', $ids));
+        }
+
+        $today = now()->startOfDay();
+        $buckets = [
+            'current' => ['label' => 'Belum jatuh tempo', 'count' => 0, 'amount' => 0.0],
+            'd0_30' => ['label' => '0–30 hari', 'count' => 0, 'amount' => 0.0],
+            'd31_60' => ['label' => '31–60 hari', 'count' => 0, 'amount' => 0.0],
+            'd61_90' => ['label' => '61–90 hari', 'count' => 0, 'amount' => 0.0],
+            'over_90' => ['label' => '> 90 hari', 'count' => 0, 'amount' => 0.0],
+        ];
+        $total = 0.0;
+
+        foreach ($query->cursor() as $payable) {
+            $remaining = max(0, (float) $payable->total_amount - (float) $payable->paid_amount);
+            if ($remaining <= 0) {
+                continue;
+            }
+            if (! $payable->due_date || $payable->due_date->startOfDay()->greaterThan($today)) {
+                $key = 'current';
+            } else {
+                $days = $payable->due_date->startOfDay()->diffInDays($today);
+                $key = $days <= 30 ? 'd0_30' : ($days <= 60 ? 'd31_60' : ($days <= 90 ? 'd61_90' : 'over_90'));
+            }
+            $buckets[$key]['count']++;
+            $buckets[$key]['amount'] += $remaining;
+            $total += $remaining;
+        }
+
+        foreach ($buckets as $k => $b) {
+            $buckets[$k]['amount'] = round($b['amount'], 2);
+        }
+
+        return response()->json(['data' => $buckets, 'meta' => ['total_outstanding' => round($total, 2)]]);
+    }
+
     public function pay(Request $request, SupplierPayable $supplierPayable): JsonResponse
     {
         if ($deny = $this->denyGroup($request, 'pembelian', 'create')) {

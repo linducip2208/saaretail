@@ -158,6 +158,11 @@ Semua validasi akses outlet user (403 bila tak berhak).
   (`draft|ordered→cancelled`), `.../receive` — semua idempoten + 403 outlet.
 - `POST /returns/{id}/reject` (`pending→rejected`, tanpa efek stok/jurnal).
 - `DELETE /suppliers/{id}` — hanya bila belum dipakai PO/utang/retur (422 bila sudah dipakai).
+- `POST /orders/{order}/email-receipt {email*}` — kirim struk PDF via email
+  (template struk sama dengan cetak; 403/404 bila outlet di luar akses).
+- `GET /supplier-payables/aging` — bucket keterlambatan hutang
+  (`current`, `0–30`, `31–60`, `61–90`, `> 90` hari + `total_outstanding`),
+  ter-scope outlet user (orphan tanpa PO hanya owner).
 - Endpoint `GET /tables` **tidak ada** (fitur restoran dihapus):
   aplikasi kasir tidak boleh memanggilnya.
 
