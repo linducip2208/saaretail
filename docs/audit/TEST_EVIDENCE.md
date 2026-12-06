@@ -49,3 +49,15 @@ php artisan saas:launch-check --json
 - Webhook billing sungguhan (HMAC/Midtrans): butuh secret + provider.
 - Printer thermal BLE, scan kamera fisik, APK di HP fisik: butuh hardware.
 - Beban konkuren nyata (race checkout): belum ada uji beban.
+
+## 5. Analisis statis (2026-12-06, `vendor/bin/pint --test`, `composer validate`)
+
+- `composer validate`: valid + 2 warning pre-existing (unbound `*` pada
+  `barryvdh/laravel-dompdf`, `picqer/php-barcode-generator`) — sama seperti
+  catatan scorecard historis; tak diubah (risiko churn dependensi).
+- Pint: temuan kategori gaya (`fully_qualified_strict_types`,
+  `unary_operator_spaces`, `ordered_imports`, …) merata di SELURUH repo,
+  termasuk file yang tak pernah disentuh sesi ini (`CheckoutService`,
+  `ResolveTenant`, `AuthController`). Disimpulkan kondisi pre-existing,
+  bukan regresi perubahan v2.22.x — rewrite gaya massal sengaja TIDAK
+  dilakukan (anti-churn, anti-konflik sesi paralel). Nol temuan fungsional.
