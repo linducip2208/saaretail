@@ -2,6 +2,12 @@
 
 Panduan deployment production untuk POS Retail (Laravel backend + Flutter kasir app).
 
+> **Dua mode operasi.** Panduan ini ditulis untuk **instalasi tunggal**
+> (1 domain = 1 toko, lisensi file License v3, database `pos_retail`).
+> Untuk **mode SaaS** (satu instalasi melayani banyak perusahaan, satu
+> database + satu user MySQL per tenant) baca **§15 Mode SaaS** lebih dulu —
+> langkah database, lisensi, dan update-nya berbeda.
+
 ---
 
 ## Prasyarat Server
@@ -75,6 +81,10 @@ mysql -u root -p -e "CREATE DATABASE pos_retail CHARACTER SET utf8mb4 COLLATE ut
 php artisan migrate --force
 php artisan db:seed --class=DatabaseSeeder
 ```
+
+> **Mode SaaS:** jangan buat `pos_retail` — database itu tidak dipakai.
+> Sebagai gantinya buat `saas_central` + user provisioner, lalu
+> `php artisan saas:migrate-central --force` + seeder SaaS. Detail: §15.
 
 Seeder akan menyiapkan:
 - Role & permission seluruh user (RolePermissionSeeder)
@@ -536,6 +546,83 @@ Lalu isi brand pertama via admin: **Website & Brand → Identitas Brand**.
   (lihat `docs/FLUTTER_BRANDING.md`).
 - Lisensi: `docs/LICENSE_BUSINESS_RULES.md`. Status di admin
   (**Website & Brand → Status Lisensi**) atau `php artisan license:status`.
+
+---
+
+## 15. Mode SaaS (database-per-tenant) — jualan multi-toko
+
+Satu instalasi melayani banyak perusahaan: tiap tenant = 1 database MySQL +
+1 user MySQL khusus (least-privilege via procedure DEFINER-root).
+Detail arsitektur: `docs/DATABASE_PER_TENANT.md`, `docs/CENTRAL_IDENTITY.md`;
+runbook jualan: `docs/SAAS_LAUNCH_CHECKLIST.md`.
+
+### 15.1 Environment (tambahan di atas §2)
+
+```env
+APP_URL=https://domain.id
+SAAS_CENTRAL_DOMAIN=domain.id
+CENTRAL_DB_HOST=127.0.0.1
+CENTRAL_DB_PORT=3306
+CENTRAL_DB_DATABASE=saas_central
+CENTRAL_DB_USERNAME=saas_central
+CENTRAL_DB_PASSWORD=***
+# Akun provisioning (hanya EXECUTE 2 procedure, tanpa GRANT/CREATE USER)
+PROVISION_DB_HOST=127.0.0.1
+PROVISION_DB_PORT=3306
+PROVISION_DB_USERNAME=saas_provisioner
+PROVISION_DB_PASSWORD=***
+# Billing (kosong = invoice manual; terisi = auto-billing)
+SAAS_WEBHOOK_SECRET=
+MIDTRANS_SERVER_KEY=
+```
+
+### 15.2 Setup sekali saja
+
+```bash
+# 1. Database central + procedure (sebagai root, per server MySQL;
+#    DROP+CREATE menghapus GRANT -> re-grant EXECUTE ke saas_provisioner)
+mysql -u root -p < docs/saas_procedures.sql
+
+# 2. Skema central + data acuan (plans starter/pro/business, roles)
+php artisan saas:migrate-central --force
+php artisan db:seed --class='Database\Seeders\SaasSeeder' --force
+
+# 3. Superadmin panel /saas (guard terpisah dari admin toko)
+php artisan saas:create-superadmin ops@domain.id --name Ops
+
+# 4. Pre-flight (FAIL=0 wajib sebelum jualan)
+php artisan saas:launch-check
+```
+
+> **APP_KEY final sebelum tenant pertama.** Kredensial DB tiap tenant
+> dienkripsi `Crypt` (`APP_KEY` + domain). Ganti APP_KEY setelah tenant ada
+> = semua koneksi tenant rusak. Sama seperti larangan `key:generate`
+> pasca-pairing di §10.
+
+### 15.3 Infra produksi
+
+- Wildcard DNS `*.domain.id` → server ini + TLS (tenant = subdomain).
+- Queue worker wajib (`queue:work --tries=3`) — provisioning + job tenant
+  bersifat async; tanpa worker, tenant stuck `pending`.
+- Scheduler: `* * * * * php artisan schedule:run` (backup mingguan per
+  tenant, `saas:collect-usage` harian 01:15 untuk snapshot kuota).
+- Lisensi file (§10) **tidak dipakai** di request bertenant — otoritasnya
+  langganan (`CheckSubscription`: trial/grace habis → 402, data utuh).
+
+### 15.4 Update (§13 + langkah tenant)
+
+Setelah langkah 13.1 biasa, migrasi central lalu tenant:
+
+```bash
+php artisan saas:migrate-central --force
+php artisan saas:tenant-migrate            # default: semua tenant active
+# atau: php artisan saas:for-each-tenant <command>   # command per tenant
+php artisan optimize:clear && php artisan config:cache && php artisan view:cache
+php artisan queue:restart && php artisan up
+```
+
+Backup per tenant: `php artisan saas:backup-tenant {slug} --encrypt --keep=14`
+(lihat `docs/BACKUP_RESTORE.md`); pindah server: `saas:move-tenant`.
 
 ---
 
