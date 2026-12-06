@@ -17,7 +17,7 @@
 - [x] Kanonis URL: `/register` → `/daftar`; `/platform/*` → `/saas/*`.
 - [x] Fase 2: browser QA 9/9 hijau di 3 viewport (desktop/tablet/mobile,
       `tests/Browser/tillora-qa.js` + `qa-{tablet,mobile}.log`); suite penuh
-      488/488 hijau pasca isolasi sqlite per-proses (`TenantPaths`).
+      494/494 hijau v2.22.3 (isolasi sqlite per-proses + audit keamanan).
 - [ ] Fase 2 sisa: audit modul retail menyeluruh per PRD.
 - [x] Fase 3: audit keamanan (IDOR diaudit-bersih; secrets MySQL keluar dari
       argv via `MysqlCnf`; upload diperketat: ekstensi-dari-MIME, verifikasi
