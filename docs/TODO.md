@@ -1,4 +1,4 @@
-## MASTER EXECUTION — progres (2026-12-06, v2.22.0)
+## MASTER EXECUTION — progres (2026-12-06, v2.22.3)
 
 - [x] Fase 1 Identitas pusat: `global_users` + `tenant_memberships` +
       `tenant_invitations` + `global_password_resets` (migrasi 000011);
