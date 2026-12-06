@@ -47,6 +47,7 @@ class OrderController extends Controller
             'items.*.unit_price' => 'nullable|numeric|min:0',
             'items.*.serial_numbers' => 'nullable|array|max:1000',
             'items.*.serial_numbers.*' => 'nullable|string|max:100',
+            'items.*.notes' => 'nullable|string|max:500',
             'customer_id' => 'nullable|exists:customers,id',
             'outlet_id' => 'required|exists:outlets,id',
             'order_type' => 'nullable|in:' . SystemSetting::getValidOrderTypeValues(),
@@ -95,6 +96,7 @@ class OrderController extends Controller
             'quantity' => (int) $i['quantity'],
             'discount_percent' => (float) ($i['discount_percent'] ?? 0),
             'serial_numbers' => $i['serial_numbers'] ?? [],
+            'notes' => $i['notes'] ?? null,
         ])->toArray();
 
         try {
@@ -223,6 +225,7 @@ class OrderController extends Controller
             'orders.*.items.*.product_variant_id' => 'nullable|exists:product_variants,id',
             'orders.*.items.*.quantity' => 'required|integer|min:1|max:1000',
             'orders.*.items.*.discount_percent' => 'nullable|numeric|min:0|max:100',
+            'orders.*.items.*.notes' => 'nullable|string|max:500',
             'orders.*.payments' => 'required|array|min:1|max:10',
             'orders.*.payments.*.payment_method_id' => 'required|exists:payment_methods,id',
             'orders.*.payments.*.amount' => 'required|numeric|min:0|max:1000000000',
@@ -259,6 +262,7 @@ class OrderController extends Controller
                     'product_variant_id' => $i['product_variant_id'] ?? null,
                     'quantity' => (int) $i['quantity'],
                     'discount_percent' => (float) ($i['discount_percent'] ?? 0),
+                    'notes' => $i['notes'] ?? null,
                 ])->toArray();
                 $order = $checkout->checkout([
                     'client_uuid' => $uuid,

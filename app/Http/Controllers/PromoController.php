@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\VolumePricing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -343,7 +344,14 @@ class PromoController extends Controller
             'cost_price' => 'nullable|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
             'current_stock' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store(
+                \App\Support\Saas\TenantFiles::dir('products/variants'), 'public'
+            );
+        }
 
         return $data;
     }
@@ -371,7 +379,14 @@ class PromoController extends Controller
     {
         $this->need('edit-inventori');
 
+        $old = (string) ($variant->image ?? '');
         $variant->update($this->variantData($request, $variant->id));
+
+        // Hapus file lama bila diganti (gagal tulis DB tak menghilangkan foto).
+        $new = (string) ($variant->fresh()->image ?? '');
+        if ($old !== '' && $new !== '' && $old !== $new && Storage::disk('public')->exists($old)) {
+            Storage::disk('public')->delete($old);
+        }
 
         return redirect('/app/product-variants')->with('success', 'Varian disimpan.');
     }

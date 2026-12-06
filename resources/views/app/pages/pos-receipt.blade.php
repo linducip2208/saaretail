@@ -34,7 +34,7 @@
                                 <hr>
                                 @foreach($order->orderItems as $it)
                                 <div class="d-flex justify-content-between py-1">
-                                    <div><span>{{ optional($it->product)->name ?? 'Produk #'.$it->product_id }}</span><small class="d-block text-muted">{{ $it->quantity }} × {{ tillora_rp($it->unit_price) }}</small></div>
+                                    <div><span>{{ optional($it->product)->name ?? 'Produk #'.$it->product_id }}</span><small class="d-block text-muted">{{ $it->quantity }} × {{ tillora_rp($it->unit_price) }}</small>@if(!empty($it->notes))<small class="d-block text-muted fst-italic">* {{ $it->notes }}</small>@endif</div>
                                     <strong>{{ tillora_rp($it->subtotal) }}</strong>
                                 </div>
                                 @endforeach

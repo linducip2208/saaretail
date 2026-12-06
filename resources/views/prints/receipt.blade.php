@@ -111,6 +111,11 @@
             <td>{{ $item['quantity'] }} x {{ number_format($item['unit_price'], 0, ',', '.') }}</td>
             <td class="right" colspan="2">{{ number_format($item['subtotal'] ?? ($item['quantity'] * $item['unit_price']), 0, ',', '.') }}</td>
         </tr>
+        @if(!empty($item['notes']))
+        <tr>
+            <td colspan="3" class="text-sm">* {{ $item['notes'] }}</td>
+        </tr>
+        @endif
         @endforeach
     </table>
     <hr>

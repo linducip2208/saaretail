@@ -14,7 +14,7 @@ class ProductVariant extends Model
     use HasFactory;
 
     protected $fillable = [
-        'product_id', 'name', 'sku', 'barcode',
+        'product_id', 'name', 'sku', 'barcode', 'image',
         'cost_price', 'selling_price', 'current_stock',
     ];
 

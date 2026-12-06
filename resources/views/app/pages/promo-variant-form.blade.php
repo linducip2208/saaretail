@@ -20,7 +20,7 @@
 
 <div class="row g-app"><div class="col-lg-8">
 <div class="card"><div class="card-body">
-    <form method="POST" action="{{ $variant->exists ? route('promo.variants.update', $variant) : route('promo.variants.store') }}">
+    <form method="POST" action="{{ $variant->exists ? route('promo.variants.update', $variant) : route('promo.variants.store') }}" enctype="multipart/form-data">
         @csrf @if($variant->exists) @method('PUT') @endif
         <div class="row g-3">
             <div class="col-md-6">
@@ -58,6 +58,15 @@
             <div class="col-md-4">
                 <label class="form-label">Stok kini *</label>
                 <input type="number" name="current_stock" min="0" step="1" class="form-control" value="{{ old('current_stock', $variant->current_stock ?? 0) }}" required>
+            </div>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-md-6">
+                <label class="form-label">Foto varian (opsional, maks 5 MB)</label>
+                <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp">
+                @if(!empty($variant->image))
+                <div class="mt-2"><img src="{{ Storage::url($variant->image) }}" alt="Foto varian" style="max-height:120px" class="img-thumbnail"></div>
+                @endif
             </div>
         </div>
         <div class="mt-3 d-flex gap-2">

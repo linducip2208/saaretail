@@ -134,6 +134,7 @@ class CheckoutService
                     'discount_amount' => $lineDisc,
                     'subtotal' => $lineSubtotal - $lineDisc,
                     'serial_numbers' => is_array($serials) ? array_values($serials) : [],
+                    'notes' => isset($raw['notes']) && is_string($raw['notes']) ? mb_substr(trim($raw['notes']), 0, 500) ?: null : null,
                 ];
             }
 
@@ -230,6 +231,7 @@ class CheckoutService
                     'discount_amount' => $line['discount_amount'],
                     'subtotal' => $line['subtotal'],
                     'serial_number' => implode(',', $line['serial_numbers']),
+                    'notes' => $line['notes'] ?? null,
                 ]);
 
                 // Tandai serial terjual
@@ -414,6 +416,7 @@ class CheckoutService
                     'discount_percent' => $item->discount_percent,
                     'discount_amount' => $line['discount_amount'],
                     'subtotal' => $line['subtotal'],
+                    'notes' => $item->notes,
                 ]);
 
                 // Kurangi induk; hapus baris yang pindah seluruhnya.

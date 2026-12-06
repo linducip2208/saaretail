@@ -3,6 +3,22 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.23.0] - 2026-12-06
+
+### PRD retail: tutup 2 gap (kompatibel mundur)
+
+- Catatan per item kasir (PRD 3.1.2): kolom `order_items.notes` (nullable,
+  ≤500 char) — API `/orders`, `/orders/sync-batch`, POS web, terbawa ke
+  split-bill, tampil di struk thermal + struk Tillora, format API otomatis
+  (via `orderItems.toArray`). Tes `RetailPrdGapTest` (5).
+- Foto per varian (PRD 3.2.1): kolom `product_variants.image` (nullable) +
+  upload di form Tillora (ganti → hapus lama) + tampil di API produk.
+- `docs/API.md`: kontrak `items[].notes` + bentuk objek varian.
+- `docs/audit/PRD_GAP_ANALYSIS.md`: audit per-baris PRD vs implementasi;
+  sisa gap jujur (harga per outlet, batch-FEFO kasir, email struk, label
+  barcode, aging AP, segmentasi dormant — sebagian butuh Flutter/keputusan
+  produk, dokumentasi alasan + rencana).
+
 ## [2.22.3] - 2026-12-06
 
 ### Audit keamanan Fase 3 (secrets + upload)

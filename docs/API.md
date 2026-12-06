@@ -69,6 +69,7 @@ Login salah → `422 {errors:{email:[...]}}`. Rate limit login: 10/menit.
 
 `product`: `{id,name,sku,barcode,selling_price,member_price?,wholesale_price?,current_stock,image,category{name},unit{name},variants[]}`.
 Catatan: tidak ada field `has_variants` — Flutter menurunkannya dari `variants[]`.
+Varian: `{id,product_id,name,sku,barcode,image?,cost_price,selling_price,current_stock}` (`image` = foto per varian, PRD 3.2.1).
 
 ## Customer
 
@@ -98,7 +99,7 @@ Catatan: tidak ada field `has_variants` — Flutter menurunkannya dari `variants
 {
   "outlet_id": 1,
   "client_uuid": "uuid-v4-opsional",
-  "items": [{"product_id": 5, "product_variant_id": null, "quantity": 2, "discount_percent": 0}],
+  "items": [{"product_id": 5, "product_variant_id": null, "quantity": 2, "discount_percent": 0, "notes": "Less sugar (opsional, ≤500 char, tercetak di struk + ikut ke split)"}],
   "payments": [{"payment_method_id": 2, "amount": 11100}],
   "customer_id": null, "employee_id": null,
   "order_type": "walk_in",

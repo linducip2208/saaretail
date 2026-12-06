@@ -13,7 +13,7 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id', 'product_id', 'product_variant_id', 'serial_number',
         'quantity', 'unit_price', 'discount_percent',
-        'discount_amount', 'subtotal',
+        'discount_amount', 'subtotal', 'notes',
     ];
 
     protected function casts(): array

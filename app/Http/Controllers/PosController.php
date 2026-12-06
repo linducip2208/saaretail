@@ -137,6 +137,7 @@ class PosController extends Controller
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
                 'subtotal' => $i->subtotal,
+                'notes' => $i->notes,
             ])->toArray(),
             'payments' => $order->payments->map(fn ($p) => [
                 'amount' => $p->amount,
@@ -167,6 +168,7 @@ class PosController extends Controller
             // price dari client diabaikan — harga server yang dipakai
             'items.*.price' => 'nullable|numeric|min:0',
             'items.*.serial_numbers' => 'nullable|array',
+            'items.*.notes' => 'nullable|string|max:500',
             'outlet_id' => 'required|integer|exists:outlets,id',
             'order_type' => 'nullable|in:'.$validTypes,
             'customer_id' => 'nullable|integer|exists:customers,id',
@@ -210,6 +212,7 @@ class PosController extends Controller
             'quantity' => (int) $i['qty'],
             'discount_percent' => 0,
             'serial_numbers' => $i['serial_numbers'] ?? [],
+            'notes' => $i['notes'] ?? null,
         ])->toArray();
 
         $order = null;
