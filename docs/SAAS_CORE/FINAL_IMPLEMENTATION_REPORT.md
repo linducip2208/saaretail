@@ -26,8 +26,13 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
   saat paid, failed/mismatch tidak aktif) + `TenantProvisioner` (idempotent per company×product,
   log per langkah, health check, rollback + retry memakai database_name sama) diuji
   `ControlPlaneFoundationTest` (3 test / 25 assertions; total `tests/Unit` lulus).
+- **Shared POS core**: `packages/pos-core` — `InventoryLedger` (stok per branch/warehouse/batch,
+  FEFO, transaksi atomik tidak mendukung stok negatif) + `SalesEngine` (subtotal/diskon/pajak,
+  multi-payment, rollback penuh bila stok/payment gagal, movement `sale`). Test
+  `PosCoreFoundationTest` (3 test / 29 assertions) → total `tests/Unit` **41 passed / 152 assertions**.
 - Phase 3 lanjutan: bungkus service ke HTTP Laravel app `apps/saas-core` (checkout, webhook
-  route, auth, admin UI) + registry koneksi DB nyata + job queue provisioning.
+  route, auth, admin UI) + registry koneksi DB nyata + job queue provisioning + migrasi/API
+  per aplikasi POS di atas `packages/pos-core`.
 
 ## Yang belum diimplementasikan (jujur)
 - Enam aplikasi Laravel baru (marketplace, subscription/billing/provisioning nyata, modul POS

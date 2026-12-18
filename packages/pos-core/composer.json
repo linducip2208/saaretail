@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/pos-core",
+    "description": "Shared POS core domain: inventory ledger FEFO dan sales engine untuk 5 aplikasi POS",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\PosCore\\": "src/"
+        }
+    }
+}

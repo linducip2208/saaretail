@@ -8,6 +8,8 @@ Laporan implementasi: `docs/SAAS_CORE/FINAL_IMPLEMENTATION_REPORT.md`.
 - [~] Phase 2 — Fondasi monorepo (IN PROGRESS): skeleton direktori, 4 shared package class +
   manifest, 8 unit test (36 assertions) lulus, master SQL schema, procedure provisioning,
   skrip backup/restore, CI workflow. Berikutnya: skeleton Laravel 13 per app + path repo.
+- [~] Phase 2 fondasi shared POS: `packages/pos-core` (`InventoryLedger` FEFO +
+  `SalesEngine` rollback stok/payment) teruji unit; 41 unit test / 152 assertions hijau.
 - [~] Phase 3 — `apps/saas-core`: domain control-plane awal (`BillingEngine` idempotent
   webhook + `TenantProvisioner` idempotent/rollback/retry) teruji unit; HTTP Laravel app,
   marketplace UI, auth, admin, queue job & MySQL registry nyata belum.
