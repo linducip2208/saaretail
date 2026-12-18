@@ -16,6 +16,11 @@
 - Migrasi foto lama per tenant:
   `php artisan saas:products:isolate-media --tenant={slug|id}` (idempoten; path milik tenant
   lain dihitung `foreign` dan tidak disalin).
+- Sinkron template role industri tenant: `php artisan saas:rbac:seed-industry --tenant={slug|id}`
+  (tanpa opsi = semua tenant; idempoten; tenant baru otomatis dapat saat provisioning).
+- Gudang/area kerja dikelola di `/app/workspace` (per outlet) dan dibaca API Core `/warehouses`.
+- Snapshot alamat/company tersimpan di order, purchase order, dan subscription invoice;
+  perubahan alamat cabang/company setelahnya tidak mengubah dokumen historis.
 - Jangan bagikan symlink storage publik lintas tenant tanpa kontrol; file produk bersifat
   public-disk untuk tampilan POS namun kepemilikan path divalidasi model/controller.
 

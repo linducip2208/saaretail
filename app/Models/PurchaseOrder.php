@@ -14,6 +14,12 @@ class PurchaseOrder extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (PurchaseOrder $po) {
+            if (blank($po->branch_name_snapshot) && $po->outlet_id) {
+                $po->forceFill(app(\App\Services\Saas\LocationSnapshotService::class)->forOutlet((int) $po->outlet_id));
+            }
+        });
+
         static::updated(function (PurchaseOrder $po) {
             if ($po->wasChanged('status') && $po->status === 'received') {
                 \App\Services\JournalService::postPOReceived($po);

@@ -147,6 +147,7 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-
         @endif
         @if($saasUser->hasPermission('staff.manage'))
         <a class="side-link {{ request()->routeIs('saas.staff*') ? 'active' : '' }}" href="{{ route('saas.staff') }}"><i class="bi bi-person-badge"></i><span>Staf &amp; Role</span></a>
+        <a class="side-link {{ request()->routeIs('saas.rbac*') ? 'active' : '' }}" href="{{ route('saas.rbac') }}"><i class="bi bi-shield-check"></i><span>RBAC Matrix</span></a>
         @endif
         @if($saasUser->hasPermission('cms.manage'))
         <a class="side-link {{ request()->routeIs('saas.cms*') ? 'active' : '' }}" href="{{ route('saas.cms') }}"><i class="bi bi-window"></i><span>CMS &amp; Leads</span></a>

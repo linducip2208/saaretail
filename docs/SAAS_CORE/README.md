@@ -1,6 +1,6 @@
-# SAAS CORE — Platform Induk Multi-Produk POS
+﻿# SAAS CORE â€” Platform Induk Multi-Produk POS
 
-Versi: 2.32.0 · Laravel 13 · PHP 8.3 · MySQL 8 / SQLite test harness · Blade + Tailwind/Tabler assets lokal.
+Versi: 2.33.0 Â· Laravel 13 Â· PHP 8.3 Â· MySQL 8 / SQLite test harness Â· Blade + Tailwind/Tabler assets lokal.
 
 ## Peran
 
@@ -12,10 +12,10 @@ operasional masing-masing.
 
 ## Status aktual
 
-- Full suite: **581 passed / 0 failed / 3394 assertions** (`docs/SAAS_CORE/TEST_EVIDENCE.md`).
+- Full suite: **585 passed / 0 failed / 3462 assertions** (`docs/SAAS_CORE/TEST_EVIDENCE.md`).
 - Internal platform: Product Tenant, Event Bus, consolidated reporting, Report Center,
   CMS besar, White-Label + custom domain, Company profile, Branch scope, API key integration
-  — COMPLETE dengan bukti test.
+  â€” COMPLETE dengan bukti test.
 - Integrasi aplikasi POS eksternal: kontrak/blueprint siap; provisioning end-to-end BLOCKED
   sampai migration bundle repo produk di-mount di host. Tidak ada klaim integrated palsu.
 - Lihat: `EXECUTION_LEDGER.md`, `FEATURE_COMPLETION_MATRIX.md`, `FINAL_AUDIT.md`,
@@ -31,3 +31,4 @@ operasional masing-masing.
 `WHITELABEL_GUIDE.md`, `CMS_GUIDE.md`, `SECURITY_AUDIT.md`, `PERFORMANCE_AUDIT.md`,
 `BACKUP_DISASTER_RECOVERY.md`, `TESTING_STANDARD.md`, `DEPLOYMENT_GUIDE.md`,
 `OPERATIONS_GUIDE.md`, `FEATURE_COMPLETION_MATRIX.md`, `TECHNICAL_DEBT.md`, `FINAL_AUDIT.md`.
+

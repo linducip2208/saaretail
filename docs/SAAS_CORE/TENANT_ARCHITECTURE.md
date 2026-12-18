@@ -23,6 +23,10 @@ Suspend satu Product Tenant tidak mempengaruhi produk lain pada company yang sam
 `province`, `city`, `district`, `postal_code`, `timezone`, `phone`, `location_notes`, `active`.
 Mapping produk cabang di `outlet_products`. Alamat bukan primary key keamanan; akses user
 dibatasi pivot `user_outlet` + `X-Branch-Id` validation.
+Gudang/area kerja: `warehouses` (outlet_id, name, code, type warehouse/work_area/storage,
+address, location_notes, active) dikelola workspace + API `/warehouses`.
+Alamat/company historis: `orders`, `purchase_orders`, `subscription_invoices` menyimpan
+snapshot alamat/identitas saat dibuat (`LocationSnapshotService`).
 
 ## Context & cleanup
 

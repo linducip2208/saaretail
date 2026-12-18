@@ -71,6 +71,12 @@ Status langganan tenant + plan + periode + daftar produk entitled.
 Daftar outlet aktif sesuai scope user: id, name, code, address, province, city, district,
 postal_code, timezone, phone, active.
 
+### GET /warehouses
+Daftar gudang/area kerja aktif sesuai outlet scope user; filter opsional `X-Branch-Id`.
+
+### GET /rbac/roles
+Daftar role tenant + permission + template role industri. Hanya owner/admin/manager.
+
 ### GET /users
 Daftar user tenant (id, name, email, role, active). Hanya membership role owner/admin/manager.
 

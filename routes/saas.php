@@ -164,6 +164,11 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::get('/reports/{report}', [ReportController::class, 'show'])->name('reports.show');
     });
 
+    // RBAC platform & template role industri.
+    Route::middleware('saas.can:staff.manage')->group(function () {
+        Route::get('/rbac', [\App\Http\Controllers\Saas\RbacController::class, 'index'])->name('rbac');
+    });
+
     // Audit & monitoring.
     Route::middleware('saas.can:audit.view')->group(function () {
         Route::get('/audit', [\App\Http\Controllers\Saas\AuditController::class, 'index'])->name('audit');

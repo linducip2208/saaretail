@@ -3,6 +3,34 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.33.0] - 2026-12-18
+
+### White-Label Runtime, Lokasi Fisik & Snapshot Alamat Historis, RBAC Role Industri
+
+- **White-label runtime**: `BrandService` meng-override nama/logo/favicon/warna/API brand
+  dari white-label tenant/reseller (host custom domain terverifikasi atau TenantContext);
+  login page `/login` memakai brand/logo/warna white-label; `ResolveTenant` sekarang
+  me-resolve host `TenantBrandingProfile` terverifikasi (custom domain) ke tenant + DB-nya
+  sehingga custom domain berfungsi sebagai host tenant. `toApiArray` menyertakan sumber
+  white-label (`tenant`/`reseller`), website, hide_platform_branding.
+- **Location/history**: tenant migration `warehouses` (warehouse/work_area/storage per
+  outlet) + CRUD workspace `/app/workspace/warehouses` + API Core `GET /warehouses`;
+  snapshot alamat cabang & company pada `orders`, `purchase_orders`, dan company identity
+  pada `subscription_invoices` (`LocationSnapshotService`); perubahan alamat cabang/company
+  tidak mengubah dokumen transaksi lama. 
+- **RBAC industri**: `config/saas_industry_roles.php` + `TenantRbacService` mendefinisikan
+  11 role industri tenant (Company Administrator, Finance Manager, Branch Manager, Branch
+  Supervisor, Cashier, Operational Staff, Mechanic, Laundry Operator, Pharmacist, Auditor,
+  Read-only User) dengan mapping permission tenant; otomatis disinkronkan saat provisioning,
+  command `saas:rbac:seed-industry {--tenant=}`, halaman admin `/saas/rbac`, API Core
+  `GET /rbac/roles`.
+- **Tests**: `LocationHistoryAndRbacTest` (3) + method runtime white-label di
+  `WhiteLabelPlatformTest`; full suite **585 passed / 0 failed / 3462 assertions**.
+- **BLOCKED tetap**: provisioning aplikasi POS eksternal (migration bundle belum di-mount),
+  audit ulang `posretail`/verifikasi `ciptacms`/`laundrypro` private, browser QA visual
+  halaman baru, load test/APM, export async, restore MySQL produksi/off-site, live payment
+  sandbox, Flutter runtime/device test.
+
 ## [2.32.0] - 2026-12-18
 
 ### Isolasi Foto/Data Produk per Product Tenant, Company Profile, Branch Scope, API Core Lanjutan

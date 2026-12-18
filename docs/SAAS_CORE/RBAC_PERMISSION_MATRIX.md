@@ -60,8 +60,18 @@ Implementasi: `saas_roles`, `saas_role_permissions`, middleware `saas.can:<permi
 - Bukti: `CommercialOpsTest`, `ProductManagementAuditTest`, `ProductTenantTest`,
   `CmsPlatformTest`, `WhiteLabelPlatformTest`, `CompanyProfileAndApiTest`.
 
+## Template role industri tenant (v2.33.0)
+
+`TenantRbacService` + `config/saas_industry_roles.php` (auto-seed saat provisioning, manual
+`php artisan saas:rbac:seed-industry --tenant=slug`):
+`company_admin`, `finance_manager`, `branch_manager`, `branch_supervisor`, `cashier`,
+`operational_staff`, `mechanic`, `laundry_operator`, `pharmacist`, `auditor`,
+`read_only_user`. Masing-masing dipetakan ke permission tenant (`view-transaksi`,
+`create-transaksi`, `view-inventori`, `view-laporan`, `export-laporan`, `pos-access`, dst.).
+Admin `/saas/rbac` menampilkan matriks; API Core `GET /rbac/roles` untuk owner/admin/manager.
+Total role tenant baru: 5 role dasar + 11 industri = 16.
+
 ## Gap
 
-Role industri tambahan (Branch Supervisor, Mechanic, Laundry Operator, Pharmacist, Finance
-Manager, Company Administrator) baru tersedia sebagai role tenant aplikasi POS masing-masing;
-belum dipetakan sebagai role platform SAAS CORE. Lihat `TECHNICAL_DEBT.md`.
+Role industri sudah tersedia dan dipetakan ke permission tenant; pemetaan detail ke endpoint
+aplikasi produk eksternal tetap menunggu app repo di-mount. Lihat `TECHNICAL_DEBT.md`.

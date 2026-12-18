@@ -14,6 +14,7 @@ use App\Models\Saas\TenantMembership;
 use App\Services\Saas\Domain\DomainVerificationResolver;
 use App\Services\Saas\WhiteLabelService;
 use App\Services\Saas\TenantDatabaseManager;
+use App\Support\Saas\TenantContext;
 use Illuminate\Support\Facades\DB;
 
 class WhiteLabelPlatformTest extends SaasTestCase
@@ -136,6 +137,36 @@ class WhiteLabelPlatformTest extends SaasTestCase
         $this->assertNotSame($oldToken, $reseller->custom_domain_token);
         $this->assertNull($reseller->custom_domain_verified_at);
         $this->assertTrue(SaasAuditLog::where('action', 'reseller.domain_verify')->exists());
+    }
+
+    public function test_white_label_runtime_brand_service_and_custom_domain_login(): void
+    {
+        $tenant = $this->makeTenant('toko_wlrun');
+        TenantBrandingProfile::create([
+            'tenant_id' => $tenant->getKey(), 'display_name' => 'Toko Runtime',
+            'logo_url' => 'https://cdn.runtime.id/logo.png', 'favicon_url' => 'https://cdn.runtime.id/fav.ico',
+            'primary_color' => '#dc2626', 'secondary_color' => '#0f172a', 'accent_color' => '#f59e0b',
+            'custom_domain' => 'app.runtime.id', 'domain_verified_at' => now(), 'active' => true,
+        ]);
+
+        // Host custom domain terverifikasi → ResolveTenant memilih tenant & login menampilkan brand.
+        $this->get('http://app.runtime.id/login')->assertOk()
+            ->assertSee('Toko Runtime', false)
+            ->assertSee('https://cdn.runtime.id/logo.png', false)
+            ->assertSee('#DC2626', false);
+
+        // BrandService runtime (chrome UI/app) memakai brand white-label di konteks tenant.
+        TenantContext::set($tenant->fresh());
+        try {
+            $this->assertSame('Toko Runtime', \App\Services\BrandService::name());
+            $this->assertSame('#DC2626', \App\Services\BrandService::color('primary_color'));
+            $this->assertSame('https://cdn.runtime.id/logo.png', \App\Services\BrandService::logoUrl());
+            $api = \App\Services\BrandService::toApiArray();
+            $this->assertSame('Toko Runtime', $api['business_name']);
+            $this->assertSame('tenant', $api['white_label_source']);
+        } finally {
+            TenantContext::clear();
+        }
     }
 
     public function test_tenant_branding_override_fallback_cross_company_and_pdf(): void

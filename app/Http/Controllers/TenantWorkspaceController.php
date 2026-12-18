@@ -159,7 +159,29 @@ class TenantWorkspaceController extends Controller
             'branding' => $branding,
             'brandingProfile' => $brandingProfile,
             'productBlueprints' => $productBlueprints,
+            'warehouses' => \App\Models\Warehouse::with('outlet')->orderBy('outlet_id')->orderBy('name')->get(),
         ]);
+    }
+
+    public function storeWarehouse(Request $request)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat menambah gudang/lokasi kerja.');
+        $data = $request->validate([
+            'outlet_id' => 'required|exists:outlets,id',
+            'name' => 'required|string|max:190',
+            'code' => 'required|string|max:60|unique:warehouses,code',
+            'type' => 'required|in:warehouse,work_area,storage',
+            'address' => 'nullable|string|max:500',
+            'location_notes' => 'nullable|string|max:500',
+        ]);
+        $warehouse = \App\Models\Warehouse::create($data + ['active' => $request->boolean('active', true)]);
+        app(CentralAuthService::class)->audit(auth()->id(), 'company.warehouse_created', 'Lokasi '.$warehouse->code.' ditambahkan.', $request->ip(), $tenant->getKey());
+
+        return back()->with('success', 'Lokasi/gudang ditambahkan.');
     }
 
     public function updateCompanyProfile(Request $request)

@@ -41,6 +41,10 @@ Ledger ini mencatat setiap modul yang benar-benar dikerjakan, bukti test, dan st
 | M25 | **API Core lanjutan (subscription, branches, users, financial summary, report metadata) + Company API key middleware (X-Api-Key)** | COMPLETE host | `CompanyProfileAndApiTest`, `AuthenticateCompanyApiKey` |
 | M26 | **Product Registry rencana aplikasi (GOERP, MULTIVENDOR, TOPUP, HOSPITAL, MESSAGE, JODOHKU) draft/not_integrated** | COMPLETE registry (tidak diklaim terintegrasi) | `ProductManagementAuditTest` |
 | M27 | **Dokumentasi standar ekosistem + scoring 30 fitur + 5 dokumen integrasi POS** | COMPLETE untuk cakupan host; scorer aktual tercatat | `FEATURE_COMPLETION_MATRIX.md`, `README.md`, `MASTER_EXECUTION_PROMPT.md` |
+| M28 | **White-label runtime: BrandService override, login branding, ResolveTenant custom domain terverifikasi** | COMPLETE host | `WhiteLabelPlatformTest::test_white_label_runtime_brand_service_and_custom_domain_login` |
+| M29 | **Location/history: warehouses/work_area, API/workspace, snapshot alamat cabang/company pada order/PO/invoice** | COMPLETE host | `LocationHistoryAndRbacTest` (2 test) |
+| M30 | **RBAC industri: 11 template role tenant + permission mapping, provisioning, command, admin `/saas/rbac`, API `/rbac/roles`** | COMPLETE host | `LocationHistoryAndRbacTest::test_industry_roles_*` |
+| M31 | Full regression suite v2.33.0 | COMPLETE | **585 passed / 0 failed / 3462 assertions** |
 
 ## Keputusan arsitektur kunci
 

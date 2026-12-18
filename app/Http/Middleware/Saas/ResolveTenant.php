@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware\Saas;
 
+use App\Models\Saas\TenantBrandingProfile;
 use App\Models\Saas\TenantDomain;
 use App\Services\Saas\TenantDatabaseManager;
 use App\Support\Saas\TenantContext;
@@ -63,12 +64,17 @@ class ResolveTenant
             $record = TenantDomain::where('domain', $host)->first();
             if ($record) {
                 $tenant = $record->tenant;
-            } elseif ($request->is('api/*') && ($slug = $request->header('X-Tenant-Slug'))) {
-                // Header slug hanya diterima di jalur API; web memakai sesi
-                // + cookie httpOnly. API tetap memvalidasi token & membership.
-                $slug = strtolower(trim((string) $slug));
-                if (\App\Services\Saas\TenantProvisioner::validSlug($slug)) {
-                    $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->first();
+            } else {
+                // Custom domain white-label tenant (hanya yang sudah terverifikasi).
+                $profile = $host !== '' ? TenantBrandingProfile::where('custom_domain', $host)
+                    ->whereNotNull('domain_verified_at')->where('active', true)->first() : null;
+                if ($profile && $profile->tenant) {
+                    $tenant = $profile->tenant;
+                } elseif ($request->is('api/*') && ($slug = $request->header('X-Tenant-Slug'))) {
+                    $slug = strtolower(trim((string) $slug));
+                    if (\App\Services\Saas\TenantProvisioner::validSlug($slug)) {
+                        $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->first();
+                    }
                 }
             }
         } catch (\Throwable) {

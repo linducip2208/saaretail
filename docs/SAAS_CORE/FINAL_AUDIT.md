@@ -1,5 +1,16 @@
-# FINAL AUDIT — SAAS CORE v2.32.0 (2026-12-18)
+# FINAL AUDIT — SAAS CORE v2.33.0 (2026-12-18)
 
+> Update v2.33.0 (White-Label Runtime, Lokasi/Histori, RBAC Industri):
+> **585 passed / 0 failed / 3462 assertions**; 4 test baru/tambahan (lokasi/histori/RBAC 3 +
+> white-label runtime 1). BrandService & login page memakai branding tenant/reseller; host
+> custom domain terverifikasi me-resolve tenant + DB; gudang/area kerja + API `/warehouses`;
+> snapshot alamat/identitas historis pada order, purchase order, invoice langganan; 11 role
+> industri tenant + permission mapping otomatis saat provisioning, command seed, admin
+> `/saas/rbac`, API `/rbac/roles`. BLOCKED tetap: aplikasi POS eksternal (migration bundle
+> belum di-mount), audit ulang `posretail`/`ciptacms`/`laundrypro` private, browser QA
+> visual halaman baru, load test/APM, export async, restore MySQL produksi/off-site, live
+> payment sandbox, Flutter runtime/device test.
+>
 > Update v2.32.0 (Isolasi Media, Company Profile, Branch Scope, API Core Lanjutan):
 > **581 passed / 0 failed / 3394 assertions**; 6 test baru (ProductMediaIsolationTest 3 +
 > CompanyProfileAndApiTest 3, 126 assertions). Foto/data produk per Product Tenant:
@@ -201,6 +212,23 @@ security/backup/deployment/troubleshooting/migration/release, OpenAPI, final aud
 - **BLOCKED (jujur)**: aplikasi POS eksternal belum di-mount, audit ulang `posretail`
   (rate limit), `ciptacms` belum diverifikasi, `laundrypro` private, live payment sandbox,
   MySQL production restore, load test, browser QA visual halaman baru.
+
+## 4g. Tambahan v2.33.0 — White-Label Runtime, Lokasi/Histori, RBAC Industri
+
+- **White-label runtime**: `BrandService` resolve brand dari custom domain terverifikasi /
+  TenantContext (tenant profile > reseller > default); override nama, logo, favicon, warna,
+  API brand `toApiArray`; halaman `/login` memakai logo/nama/warna brand; `ResolveTenant`
+  me-resolve host `TenantBrandingProfile` terverifikasi ke tenant + DB.
+- **Lokasi & histori**: tabel `warehouses` (warehouse/work_area/storage) per outlet + UI
+  workspace + API Core `/warehouses`; `LocationSnapshotService` mengisi snapshot
+  cabang/company pada `orders`, `purchase_orders`, dan snapshot company pada
+  `subscription_invoices`; perubahan alamat setelah transaksi tidak mengubah snapshot.
+- **RBAC industri**: `config/saas_industry_roles.php` + `TenantRbacService` (11 role:
+  company_admin, finance_manager, branch_manager, branch_supervisor, cashier,
+  operational_staff, mechanic, laundry_operator, pharmacist, auditor, read_only_user) +
+  mapping permission tenant; auto-seed saat provisioning; command
+  `saas:rbac:seed-industry`; admin `/saas/rbac`; API Core `/rbac/roles`.
+- **Test**: 4 test tambahan; full suite **585 passed / 0 failed / 3462 assertions**.
 
 ## 5. Klasifikasi akhir
 

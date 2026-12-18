@@ -483,6 +483,25 @@ class CoreApiController extends Controller
         return response()->json(['data' => $rows]);
     }
 
+    public function warehouses(Request $request): JsonResponse
+    {
+        $allowed = $request->user()?->getAccessibleOutletIds() ?? [];
+        $query = \App\Models\Warehouse::with('outlet')->where('active', true);
+        if (! $request->user()?->isSuperAdmin()) {
+            $query->whereIn('outlet_id', $allowed ?: [0]);
+        }
+        if ($branchId = $request->header('X-Branch-Id')) {
+            $query->where('outlet_id', (int) $branchId);
+        }
+        $rows = $query->orderBy('name')->get()->map(fn ($w) => [
+            'id' => $w->getKey(), 'outlet_id' => $w->outlet_id, 'outlet_name' => $w->outlet?->name,
+            'name' => $w->name, 'code' => $w->code, 'type' => $w->type,
+            'address' => $w->address, 'location_notes' => $w->location_notes, 'active' => (bool) $w->active,
+        ])->values();
+
+        return response()->json(['data' => $rows]);
+    }
+
     public function users(Request $request): JsonResponse
     {
         $role = strtolower((string) ($request->attributes->get('tenant_membership')?->role ?? ''));
@@ -496,6 +515,24 @@ class CoreApiController extends Controller
         ])->values();
 
         return response()->json(['data' => $rows, 'meta' => ['company' => $tenant->company_name]]);
+    }
+
+    public function rbacRoles(Request $request): JsonResponse
+    {
+        $role = strtolower((string) ($request->attributes->get('tenant_membership')?->role ?? ''));
+        if (! in_array($role, ['owner', 'admin', 'manager'], true)) {
+            return response()->json(['message' => 'Akses RBAC ditolak.', 'code' => 'FORBIDDEN'], 403);
+        }
+        $roles = \App\Models\Role::with('permissions')->orderBy('name')->get()->map(fn ($r) => [
+            'slug' => $r->slug, 'name' => $r->name, 'is_system' => (bool) $r->is_system,
+            'permissions' => $r->permissions->pluck('slug')->values()->all(),
+        ])->values();
+        $industry = app(\App\Services\Saas\TenantRbacService::class)->matrix();
+
+        return response()->json(['data' => [
+            'roles' => $roles,
+            'industry_templates' => $industry,
+        ]]);
     }
 
     public function financialSummary(Request $request, \App\Services\Saas\FinancialReportService $financial): JsonResponse

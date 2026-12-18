@@ -17,6 +17,7 @@ use App\Console\Commands\Saas\AuditProducts;
 use App\Console\Commands\Saas\BackfillProductTenants;
 use App\Console\Commands\Saas\IsolateProductMedia;
 use App\Console\Commands\Saas\MonitorSystem;
+use App\Console\Commands\Saas\SeedTenantIndustryRoles;
 use App\Console\Commands\Saas\ProcessBillingCycle;
 use App\Console\Commands\Saas\ProcessEventOutbox;
 use App\Console\Commands\Saas\ProvisionTenant;
@@ -98,6 +99,7 @@ class SaasServiceProvider extends ServiceProvider
                 AuditProducts::class,
                 BackfillProductTenants::class,
                 IsolateProductMedia::class,
+                SeedTenantIndustryRoles::class,
                 ProcessEventOutbox::class,
                 ResetTenantOwnerPassword::class,
             ]);

@@ -17,6 +17,11 @@ class Outlet extends Model
         'province', 'city', 'district', 'postal_code', 'timezone', 'location_notes',
     ];
 
+    public function warehouses(): HasMany
+    {
+        return $this->hasMany(Warehouse::class);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

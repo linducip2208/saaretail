@@ -1,4 +1,4 @@
-# TESTING STANDARD & EVIDENCE — SAAS CORE v2.32.0
+﻿# TESTING STANDARD & EVIDENCE â€” SAAS CORE v2.32.0
 
 ## Perintah
 
@@ -10,8 +10,8 @@
 
 | Suite | Hasil |
 |---|---|
-| ProductMediaIsolationTest (3) + CompanyProfileAndApiTest (3) | **6 passed / 0 failed / 126 assertions** |
-| Full regression suite | **581 passed / 0 failed / 3394 assertions** |
+| ProductMediaIsolationTest (3) + CompanyProfileAndApiTest (3) + LocationHistoryAndRbacTest (3) + white-label runtime (1) | **6 passed / 0 failed / 126 assertions** |
+| Full regression suite | **585 passed / 0 failed / 3462 assertions** |
 
 Tidak ada test dinonaktifkan/dilewati. Detail per skenario: `TEST_EVIDENCE.md`,
 `EXECUTION_LEDGER.md`.
@@ -33,3 +33,4 @@ Tidak ada test dinonaktifkan/dilewati. Detail per skenario: `TEST_EVIDENCE.md`,
 - E2E browser untuk halaman baru, load/concurrency test, MySQL production restore, live
   payment sandbox, Flutter runtime/device test, dan provisioning end-to-end produk eksternal
   belum dapat dijalankan di host ini. Tidak diklaim lulus.
+

@@ -241,6 +241,7 @@ class TenantProvisioner
                 '--class' => 'Database\\Seeders\\RolePermissionSeeder',
                 '--force' => true,
             ]);
+            app(\App\Services\Saas\TenantRbacService::class)->ensureIndustryRoles($tenant);
             $outlet = DB::connection('tenant')->table('outlets')->first();
             if (! $outlet) {
                 $outletId = DB::connection('tenant')->table('outlets')->insertGetId([

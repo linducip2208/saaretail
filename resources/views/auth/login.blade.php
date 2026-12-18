@@ -1,7 +1,8 @@
 {{-- Branded Two-Column Login — POS Retail --}}
 @php
     $brandName = \App\Services\BrandService::name();
-    $logoUrl = \App\Models\SystemSetting::getLogoUrl();
+    $logoUrl = \App\Services\BrandService::logoUrl();
+    $brandColor = \App\Services\BrandService::color('primary_color');
     $demoAccounts = \App\Support\DemoMode::enabled() ? [
         ['role' => 'Owner', 'email' => 'owner@pos-retail.test', 'password' => 'password'],
         ['role' => 'Manager', 'email' => 'manager@pos-retail.test', 'password' => 'password'],
@@ -36,7 +37,7 @@
 <body class="font-sans bg-slate-50 antialiased">
     <div class="min-h-screen grid lg:grid-cols-2 gap-0">
         {{-- Left: Hero Brand Panel --}}
-        <div class="hidden lg:flex relative bg-gradient-to-br from-[#1a569d] via-[#1a569d] to-slate-900 p-12 flex-col justify-between overflow-hidden">
+        <div class="hidden lg:flex relative bg-gradient-to-br from-[#1a569d] via-[#1a569d] to-slate-900 p-12 flex-col justify-between overflow-hidden" style="background-image:linear-gradient(135deg, {{ $brandColor }} 0%, #0f172a 100%)">
             <div class="absolute inset-0 opacity-30"
                  style="background-image: radial-gradient(circle at 30% 20%, rgba(59,130,246,.4), transparent 50%), radial-gradient(circle at 70% 80%, rgba(37,99,235,.3), transparent 50%);"></div>
             <div class="absolute -bottom-20 -right-20 opacity-10"><x-ti name="building-store" class="w-[20rem] h-[20rem] text-white" /></div>
@@ -117,7 +118,7 @@
                         </label>
                         <a href="{{ route('password.request') }}" class="text-sm text-[#206bc4] font-semibold hover:underline">Lupa password?</a>
                     </div>
-                    <button type="submit" class="w-full py-3.5 bg-[#206bc4] hover:bg-[#1a569d] text-white font-semibold rounded-lg shadow-sm active:scale-[0.98] transition min-h-[48px]">
+                    <button type="submit" class="w-full py-3.5 text-white font-semibold rounded-lg shadow-sm active:scale-[0.98] transition min-h-[48px]" style="background-color: {{ $brandColor }}">
                         Masuk &rarr;
                     </button>
                 </form>

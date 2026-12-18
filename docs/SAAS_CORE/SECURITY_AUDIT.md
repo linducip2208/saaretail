@@ -115,6 +115,19 @@ Tidak ada temuan Critical/High baru pada kode yang diaudit di rilis v2.31.0.
 
 Tidak ada temuan Critical/High baru pada kode yang diaudit v2.32.0.
 
+## 2g. Kontrol tambahan v2.33.0 (White-Label Runtime, Snapshot Alamat, RBAC Industri)
+
+| Kontrol | Implementasi | Bukti |
+|---|---|---|
+| Custom domain tenant terverifikasi | `ResolveTenant` hanya resolve `TenantBrandingProfile` dengan `domain_verified_at` + active | `WhiteLabelPlatformTest::test_white_label_runtime_*` |
+| Brand runtime tidak bocor ke default | override hanya untuk source tenant/reseller; login page memakai brand host/tenant | test yang sama |
+| Snapshot alamat historis | order/PO/invoice menyimpan alamat saat transaksi; perubahan alamat tidak mengubah dokumen | `LocationHistoryAndRbacTest::test_historical_address_snapshots_*` |
+| Lokasi fisik terisolasi cabang | `warehouses` per outlet; API `/warehouses` dibatasi outlet accessible user | `LocationHistoryAndRbacTest::test_warehouse_*` |
+| Role industri least privilege | template role tenant (mechanic/cashier/pharmacist dll) mapping permission teruji; cashier tidak dapat view-finance | `LocationHistoryAndRbacTest::test_industry_roles_*` |
+| RBAC API/admin | `/rbac/roles` hanya owner/admin/manager; `/saas/rbac` butuh `staff.manage` | test yang sama |
+
+Tidak ada temuan Critical/High baru pada kode yang diaudit v2.33.0.
+
 ## 3. Kontrol terverifikasi lewat test
 
 - `tests/Feature/Saas/TenantIsolationTest.php` — isolasi DB A≠B, `tenant_id` client diabaikan.

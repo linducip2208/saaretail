@@ -195,6 +195,25 @@
 </div>
 
 @if($isManager)
+<div class="card"><h2>Gudang &amp; Area Kerja (Lokasi Fisik)</h2>
+<table><tr><th>Cabang/Outlet</th><th>Nama Lokasi</th><th>Kode</th><th>Tipe</th><th>Alamat</th><th>Catatan</th><th>Status</th></tr>
+@forelse($warehouses as $w)
+<tr><td>{{ $w->outlet?->name ?? '-' }}</td><td>{{ $w->name }}</td><td><code>{{ $w->code }}</code></td><td>{{ $w->type }}</td><td class="mut">{{ $w->address }}</td><td class="mut">{{ $w->location_notes }}</td><td><span class="badge {{ $w->active ? 'ok' : 'muted' }}">{{ $w->active ? 'aktif' : 'nonaktif' }}</span></td></tr>
+@empty<tr><td colspan="7" class="mut">Belum ada gudang/area kerja.</td></tr>@endforelse</table>
+@if($isManager)
+<form method="POST" action="{{ route('workspace.warehouses.store') }}">@csrf
+<div class="grid">
+<div><label>Cabang/Outlet</label><select name="outlet_id" required>@foreach($branches as $b)<option value="{{ $b->getKey() }}">{{ $b->name }} ({{ $b->code }})</option>@endforeach</select></div>
+<div><label>Nama lokasi</label><input name="name" required></div>
+<div><label>Kode</label><input name="code" required></div>
+<div><label>Tipe</label><select name="type"><option value="warehouse">warehouse</option><option value="work_area">work_area</option><option value="storage">storage</option></select></div>
+<div><label>Alamat lokasi</label><input name="address"></div>
+<div><label>Catatan</label><input name="location_notes"></div>
+</div>
+<button class="btn sec" type="submit">Tambah gudang/area kerja</button></form>
+@endif
+</div>
+
 <div class="card"><h2>Profil Perusahaan</h2>
 <form method="POST" action="{{ route('workspace.company-profile.update') }}">@csrf
 <div class="grid">

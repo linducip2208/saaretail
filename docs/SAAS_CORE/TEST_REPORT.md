@@ -147,6 +147,15 @@ dinonaktifkan/dilewati.
 
 Detail: `docs/SAAS_CORE/TEST_EVIDENCE.md` bagian 4c. BLOCKED tidak diklaim lulus.
 
+## 7. v2.33.0 — White-Label Runtime, Lokasi/Histori, RBAC Industri
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Test baru lokasi/histori/RBAC + white-label runtime | `php artisan test --compact tests/Feature/Saas/LocationHistoryAndRbacTest.php tests/Feature/Saas/WhiteLabelPlatformTest.php` | **6 passed / 0 failed / 148 assertions** |
+| Full suite final v2.33.0 | `php artisan test --compact` | **585 passed / 0 failed / 3462 assertions** (durasi 543.839 ms) |
+
+Detail: `docs/SAAS_CORE/TEST_EVIDENCE.md` bagian 4d.
+
 Cakupan baru:
 - Product Tenant: legacy POS Retail, database terisolasi produk kedua, adapter produk belum
   tersedia gagal aman, halaman/aksi superadmin, workspace + API Core + 403 belum entitled,

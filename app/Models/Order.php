@@ -22,6 +22,12 @@ class Order extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (Order $order) {
+            if (blank($order->branch_name_snapshot) && $order->outlet_id) {
+                $order->forceFill(app(\App\Services\Saas\LocationSnapshotService::class)->forOutlet((int) $order->outlet_id));
+            }
+        });
+
         static::saving(function (Order $order) {
             if ($order->isDirty('order_status') && $order->order_status === 'completed') {
                 $user = $order->user;

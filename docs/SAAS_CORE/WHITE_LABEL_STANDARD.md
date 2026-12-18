@@ -42,7 +42,9 @@ invoice PDF & report PDF, route PDF `%PDF`. `EventReportingTest` CSS/XLSX/CSV re
 
 ## Gap / BLOCKED
 
-- Halaman login publik & CSS runtime aplikasi produk belum memakai branding dinamis;
-  custom domain belum di-wire sebagai resolver host untuk halaman aplikasi (baru API +
-  verifikasi + dokumen).
+- Custom domain host untuk aplikasi produk eksternal (RestO/Bengkel/Laundry/Apotek) tetap
+  membutuhkan routing di app masing-masing; host SAAS CORE & aplikasi retail sudah resolve
+  custom domain tenant terverifikasi.
+- Browser QA visual halaman login/app dengan branding custom domain belum dijalankan
+  (feature test render sudah lulus).
 - Email template HTML kaya belum; saat ini raw text + footer/from.

@@ -1,4 +1,4 @@
-﻿# TEST EVIDENCE — SAAS CORE v2.32.0
+﻿# TEST EVIDENCE — SAAS CORE v2.33.0
 
 Tanggal: 2026-12-18
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqlite per tenant
@@ -13,6 +13,7 @@ Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqli
 | Full regression suite v2.30.0 | `php artisan test --compact` | **566 passed / 0 failed / 2882 assertions** (265.661 ms) |
 | Full regression suite v2.31.0 | `php artisan test --compact` | **575 passed / 0 failed / 3238 assertions** |
 | Full regression suite v2.32.0 | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** (durasi 476.741 ms) |
+| Full regression suite v2.33.0 | `php artisan test --compact` | **585 passed / 0 failed / 3462 assertions** (durasi 543.839 ms) |
 
 Tidak ada test yang dinonaktifkan, dilewati, atau dihapus untuk memperoleh hasil hijau.
 Baseline sebelumnya 554 passed / 2719 assertions; total penambahan 12 test / 163 assertions
@@ -123,6 +124,28 @@ BLOCKED tetap: aplikasi POS eksternal (repo migration bundle belum di-mount), au
 `posretail` (rate limit GitHub), `ciptacms` belum diverifikasi, `laundrypro` private, live
 payment sandbox, restore MySQL produksi, load test, browser QA visual halaman baru.
 
+## 4d. Hasil v2.33.0 (White-Label Runtime, Lokasi/Histori, RBAC Industri)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Test baru lokasi/histori/RBAC + white-label runtime | `php artisan test --compact tests/Feature/Saas/LocationHistoryAndRbacTest.php tests/Feature/Saas/WhiteLabelPlatformTest.php` | **6 passed / 0 failed / 148 assertions** |
+| Full regression suite v2.33.0 | `php artisan test --compact` | **585 passed / 0 failed / 3462 assertions** (durasi 543.839 ms) |
+
+Cakupan:
+- White-label runtime: host custom domain terverifikasi me-resolve tenant + DB; halaman
+  `/login` menampilkan nama/logo/warna brand tenant; `BrandService` (chrome UI + API brand)
+  memakai brand white-label; `toApiArray` menyertakan `white_label_source`.
+- Lokasi/histori: gudang/area kerja per outlet via workspace + API `/warehouses`; order,
+  purchase order, dan subscription invoice menyimpan snapshot alamat/identitas company dan
+  tidak berubah setelah alamat cabang/company diubah.
+- RBAC industri: 11 role tenant (total 16 dengan role dasar) dengan mapping permission
+  teruji (pharmacist/cashier/mechanic dll), otomatis ada saat provisioning, command
+  `saas:rbac:seed-industry` idempoten, admin `/saas/rbac`, API Core `/rbac/roles`.
+- BLOCKED tetap: aplikasi POS eksternal (migration bundle belum di-mount), audit ulang
+  `posretail`/verifikasi `ciptacms`/`laundrypro` private, browser QA visual halaman baru,
+  load test/APM, export async, restore MySQL produksi/off-site, live payment sandbox,
+  Flutter runtime/device test.
+
 ## 5. Yang TIDAK diuji / BLOCKED (jujur)
 
 - Provisioning end-to-end POS RestO/Bengkel/Laundry/Apotek dengan migrasi repo asli: BLOCKED
@@ -132,5 +155,6 @@ payment sandbox, restore MySQL produksi, load test, browser QA visual halaman ba
 - Browser QA visual untuk halaman Product Tenant/Report Center baru belum dijalankan pada
   rilis ini (feature test render + aksi lulus; QA browser sebelumnya mencakup Product
   Management).
+
 
 

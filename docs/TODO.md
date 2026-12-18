@@ -211,19 +211,33 @@ di `docs/SAAS_CORE/FEATURE_COMPLETION_MATRIX.md`. Status eksekusi continuous:
       `BACKUP_DISASTER_RECOVERY.md`, `TESTING_STANDARD.md`, `OPERATIONS_GUIDE.md`,
       `MASTER_EXECUTION_PROMPT.md`, 5 dokumen integrasi POS, scoring 30 fitur.
 
+### Selesai v2.33.0 (bukti test 585 passed / 3462 assertions)
+
+- [x] White-label runtime: `BrandService` override chrome UI/login/API brand, halaman
+      `/login` memakai logo/nama/warna white-label, `ResolveTenant` resolve custom domain
+      tenant terverifikasi ke tenant + DB.
+- [x] Location/history: tabel `warehouses` (warehouse/work_area/storage) per outlet + UI
+      workspace + API `/warehouses`; snapshot alamat cabang/company pada `orders`,
+      `purchase_orders`, dan `subscription_invoices`; perubahan alamat tidak mengubah
+      dokumen lama.
+- [x] RBAC industri: 11 role tenant (company_admin, finance_manager, branch_manager,
+      branch_supervisor, cashier, operational_staff, mechanic, laundry_operator,
+      pharmacist, auditor, read_only_user) + permission mapping; auto-seed provisioning,
+      command `saas:rbac:seed-industry`, admin `/saas/rbac`, API `/rbac/roles`.
+- [x] Test baru: `LocationHistoryAndRbacTest` (3) + white-label runtime method; full suite
+      **585 passed / 0 failed / 3462 assertions**.
+
+### Selesai v2.32.0 (bukti test 581 passed / 3394 assertions)
+
 ### Belum / BLOCKED (jujur, tidak diklaim 100)
 
 - [ ] Provisioning end-to-end & implementasi aplikasi POS RestO/Bengkel/Laundry/Apotek:
       migration bundle repo eksternal belum di-mount di host; `implementation_score` 0/100.
 - [ ] Audit ulang repo `posretail` (rate limit GitHub), verifikasi repo `ciptacms`, akses
       repo private `laundrypro`; jangan klaim integrated tanpa bukti repo.
-- [ ] Terapkan white-label ke halaman login publik/CSS runtime aplikasi + routing custom
-      domain host (baru API/verifikasi/PDF/email).
-- [ ] Location management lanjutan (warehouse/work area entity) & snapshot alamat historis
-      pada dokumen transaksi lama.
 - [ ] Browser QA visual 3 viewport untuk halaman baru (Product Tenant, Report Center,
-      Product Blueprint, CMS, White-Label); baru feature test.
+      Product Blueprint, CMS, White-Label, RBAC, Warehouse); baru feature test.
 - [ ] Performance/load test konkuren, APM, export async dataset besar, MySQL production
       restore, off-site backup, live payment sandbox, Flutter runtime/device test.
-- [ ] Role industri tenant (Branch Supervisor, Mechanic, Laundry Operator, Pharmacist, dll)
-      dipetakan ke platform; saat ini role tenant aplikasi masing-masing.
+- [ ] Role industri lanjutan per produk eksternal (mapping detail mekanik/operator/apoteker
+      ke endpoint aplikasi produk masing-masing) menunggu app repo di-mount.
