@@ -14,7 +14,15 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
   `packages/{shared-auth,tenant-management,permissions,subscription,billing,integration-sdk,reporting,shared-ui}`,
   `infrastructure/{database,tenant-provisioning,backup-restore,deployment,monitoring}`,
   `tests/{unit,integration,isolation,security,e2e}`, `docs/SAAS_CORE`.
-- Root docs: `ROADMAP.md`, `SECURITY.md`, `CONTRIBUTING.md`, blueprint; README aplikasi awal.
+- Phase 2 fondasi tambahan: `infrastructure/database/master_schema.sql` (companies, users,
+  products, plans, subscriptions, orders, payments, tenant_databases, provisioning_jobs/logs,
+  audit_logs), procedure provisioning MySQL `provision_tenant.sql`, skrip backup/restore
+  terenkripsi, CI `.github/workflows/monorepo-foundation.yml`.
+- Shared package nyata + unit test: `PermissionMatrix`, `PlanLimits`, `SessionClaims`
+  (HMAC token + expiry + branch scope), `TenantContext`, `Money`, `EventEnvelope`,
+  `ReportResult` → **8 passed / 0 failed / 36 assertions** (`tests/Unit`).
+- Phase 2 selanjutnya: skeleton Laravel 13 per app (composer path repo), registry koneksi
+  DB nyata, job provisioning, SSO/API contract, migration tiap produk, test isolation/E2E.
 
 ## Yang belum diimplementasikan (jujur)
 - Enam aplikasi Laravel baru (marketplace, subscription/billing/provisioning nyata, modul POS

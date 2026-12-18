@@ -5,7 +5,9 @@ Laporan implementasi: `docs/SAAS_CORE/FINAL_IMPLEMENTATION_REPORT.md`.
 
 - [x] Phase 0 — Audit referensi legacy (read-only; tanpa merge kode/DB legacy).
 - [x] Phase 1 — Master blueprint monorepo (37 bagian, boundary 6 apps, DB isolation, provisioning, test, security, deployment).
-- [ ] Phase 2 — Fondasi monorepo: skeleton direktori, shared package contracts, composer path repos, CI, DB registry & provisioning engine nyata.
+- [~] Phase 2 — Fondasi monorepo (IN PROGRESS): skeleton direktori, 4 shared package class +
+  manifest, 8 unit test (36 assertions) lulus, master SQL schema, procedure provisioning,
+  skrip backup/restore, CI workflow. Berikutnya: skeleton Laravel 13 per app + path repo.
 - [ ] Phase 3 — `apps/saas-core`: marketplace, customer dashboard, katalog, plan, subscription, billing, payment adapter, provisioning otomatis, super admin.
 - [ ] Phase 4 — `apps/pos-retail`: modul lengkap + migration + test.
 - [ ] Phase 5 — `apps/pos-resto`: modul lengkap + migration + test.
