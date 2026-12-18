@@ -1,4 +1,4 @@
-﻿# TEST EVIDENCE - SAAS CORE v2.34.0
+﻿# TEST EVIDENCE - SAAS CORE v2.35.0
 
 Tanggal: 2026-12-18
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqlite per tenant
@@ -15,6 +15,7 @@ Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqli
 | Full regression suite v2.32.0 | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** (durasi 476.741 ms) |
 | Full regression suite v2.33.0 | `php artisan test --compact` | **585 passed / 0 failed / 3462 assertions** (durasi 543.839 ms) |
 | Full regression suite v2.34.0 | `php artisan test --compact` | **590 passed / 0 failed / 3589 assertions** |
+| Full regression suite v2.35.0 | `php artisan test --compact` | **594 passed / 0 failed / 3718 assertions** |
 
 Tidak ada test yang dinonaktifkan, dilewati, atau dihapus untuk memperoleh hasil hijau.
 Baseline sebelumnya 554 passed / 2719 assertions; total penambahan 12 test / 163 assertions
@@ -172,6 +173,36 @@ Cakupan:
 - Perbaikan yang ditemukan saat full-run: katalog `report_definitions` unik `(scope,
   report_key)` (platform & company sama-sama punya key `reconciliation`), `ReportCatalogService
   ::definition($key, $scope)`; 500 `/saas/reports/reconciliation` hilang dan full suite hijau.
+
+## 4f. Hasil v2.35.0 (Plan per Aplikasi/Cabang + MySQL 8.4)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Plan per aplikasi/cabang | `php artisan test --compact tests/Feature/Saas/TenantPlanBillingTest.php` | **4 passed / 0 failed / 129 assertions** |
+| Regresi existing (subscription/billing/usage/core) | `php artisan test --compact tests/Feature/Saas/AdvancedPlatformTest.php tests/Feature/Saas/CommercialOpsTest.php tests/Feature/Saas/UsageEntitlementTest.php tests/Feature/Saas/SubscriptionBillingTest.php tests/Feature/Saas/CorePlatformTest.php` | **54 passed / 0 failed / 409 assertions** |
+| Full regression suite v2.35.0 | `php artisan test --compact` | **594 passed / 0 failed / 3718 assertions** |
+
+Cakupan:
+- Katalog 15 plan default (5 aplikasi × 3 paket; harga & outlet tambahan berbeda tiap
+  aplikasi) + admin `/saas/product-plans` (create/update/toggle, duplicate slug ditolak per
+  aplikasi) + API Core `/product-plans`.
+- Quote: Retail Starter 2 outlet = Rp148.000 (99.000 + 49.000), RestO Starter 2 outlet =
+  Rp208.000 (149.000 + 59.000); subscribe 2 aplikasi = 2 `product_subscriptions`; Retail
+  aktif + invoice `product_subscription` dengan line item `app_base` + `branch_seat`;
+  RestO trial tanpa invoice.
+- Branch seat: outlet ke-2 di luar included berbayar (`unit_price` 59.000), tambah/lepas
+  seat + rebalance; sync outlet idempoten; outlet tidak valid ditolak 422.
+- Isolasi: `X-Product` + `X-Branch-Id` di luar seat → 403 `BRANCH_NOT_ENTITLED`; kasir
+  ditolak 403 `FORBIDDEN`; tenant lain mendapat daftar langganan kosong.
+- Web workspace `/app/workspace/plans` (render katalog, quote, subscribe, tambah/lepas
+  cabang, sync, ganti plan) + downgrade guard 422 + upgrade pro dengan kredit prorasi +
+  cancel menonaktifkan entitlement + lifecycle `saas:billing-cycle` (trial expired,
+  recurring invoice `product_renewal` Rp139.000 + item app_base).
+- MySQL 8.4.9 live: `saas:migrate-central` menerapkan 12 migration central pending;
+  `saas:tenant-migrate` menerapkan 6 migration tenant baru per tenant (`toko_demo`,
+  `asap_uji`) + pre-backup `.sql.gz.enc`; seed 15 `product_plans` + 76
+  `report_definitions`; `saas:health` DB OK; `saas:launch-check` fail=0 warn=3 (mail log,
+  webhook secret kosong, Midtrans kosong).
 
 ## 5. Yang TIDAK diuji / BLOCKED (jujur)
 

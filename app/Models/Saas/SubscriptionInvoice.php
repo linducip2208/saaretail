@@ -40,4 +40,9 @@ class SubscriptionInvoice extends SaasModel
     {
         return $this->belongsTo(Subscription::class, 'subscription_id');
     }
+
+    public function productItems()
+    {
+        return $this->hasMany(ProductInvoiceItem::class, 'subscription_invoice_id');
+    }
 }

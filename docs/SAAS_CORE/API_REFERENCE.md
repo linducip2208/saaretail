@@ -32,6 +32,29 @@ Daftar produk registry + `entitled` boolean + `entitlement_status`.
 Daftar plan aktif + harga bulanan/kuartalan/tahunan + batas (outlet, user, produk,
 storage, transaksi, kuota API) untuk marketplace/upgrade tenant.
 
+### Report Engine v2.35.0 — Plan per Aplikasi & Cabang
+- `GET /product-plans` — katalog plan per aplikasi (harga bulanan/kuartalan/tahunan,
+  outlet termasuk, harga outlet tambahan, limit user/device/transaksi/storage/API, fitur).
+- `GET /subscription/products` — daftar langganan aplikasi aktif/trial + seat cabang +
+  estimasi biaya periode + usage bulan berjalan.
+- `POST /subscription/products/quote` — body `product_slug`, `plan_slug`, `billing_cycle`,
+  `outlet_ids[]` (opsional) → lines, `gross`, `proration_credit`, `total` (tanpa mutasi).
+- `POST /subscription/products/subscribe` — body sama; butuh role owner/admin/manager;
+  membuat subscription (trial pertama atau active + invoice), branch seat, entitlement.
+- `POST /subscription/products/{product}/change` — body `plan_slug`, `billing_cycle`,
+  `outlet_ids[]`; downgrade guard 422 bila cabang aktif melebihi jatah tanpa izin outlet
+  tambahan; prorasi + invoice/credit note.
+- `POST /subscription/products/{product}/branches` — body `outlet_id`; tambah branch seat
+  (outlet di luar `included_outlets` berbayar, invoice jika bukan trial).
+- `DELETE /subscription/products/{product}/branches/{outlet}` — lepas seat + rebalance.
+- `POST /subscription/products/{product}/cancel` — batalkan langganan aplikasi.
+- Isolasi: bila tenant memakai product plan, `X-Product` + `X-Branch-Id` harus seat aktif
+  (`403 BRANCH_NOT_ENTITLED`); `X-Branch-Id` user juga divalidasi seperti sebelumnya.
+- Web: `GET /app/workspace/plans`, `POST /app/workspace/plans/subscribe`,
+  `POST /app/workspace/plans/{product}/change`, `POST .../branches`, `DELETE
+  .../branches/{outlet}`, `POST .../sync`, `POST .../cancel`; admin
+  `GET/POST/PATCH /saas/product-plans`.
+
 ### Report Engine v2.34.0
 - `GET /reports/catalog` — katalog definisi laporan sesuai scope akses (platform/company/
   produk); mengembalikan `report_key`, `name`, `scope`, `product_slug`, `category`,

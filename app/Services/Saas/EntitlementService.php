@@ -4,6 +4,8 @@ namespace App\Services\Saas;
 
 use App\Exceptions\Saas\QuotaExceededException;
 use App\Models\Saas\Plan;
+use App\Models\Saas\ProductBranchSeat;
+use App\Models\Saas\ProductSubscription;
 use App\Models\Saas\Subscription;
 use App\Models\Saas\Tenant;
 use App\Support\Saas\TenantContext;
@@ -191,12 +193,22 @@ class EntitlementService
         $maxOutlets = (int) $this->limit($tenant, 'max_outlets', config('saas.defaults.max_outlets'));
         $maxUsers = (int) $this->limit($tenant, 'max_users', config('saas.defaults.max_users'));
 
-        return [
+        $rows = [
             ['label' => 'Outlet', 'value' => (string) $counts['outlets'], 'limit' => (string) $maxOutlets, 'over' => $counts['outlets'] > $maxOutlets],
             ['label' => 'User', 'value' => (string) $counts['users'], 'limit' => (string) $maxUsers, 'over' => $counts['users'] > $maxUsers],
             ['label' => 'Transaksi bulan ini', 'value' => (string) $txUsed, 'limit' => $txCap === null ? 'tanpa batas' : (string) $txCap, 'over' => $txCap !== null && $txUsed >= $txCap],
             ['label' => 'Storage', 'value' => number_format($stUsedMb, 1).' MB', 'limit' => $stCap === null ? 'tanpa batas' : $stCap.' MB', 'over' => $stCap !== null && $stUsedMb >= $stCap],
         ];
+        foreach (app(TenantPlanService::class)->usageSummary($tenant) as $u) {
+            $rows[] = [
+                'label' => 'Aplikasi '.$u['product_slug'].' ('.$u['plan_name'].')',
+                'value' => $u['active_branches'].' cabang',
+                'limit' => $u['included_outlets'].' termasuk'.($u['extra_branches'] > 0 ? ' + '.$u['extra_branches'].' berbayar' : ''),
+                'over' => false,
+            ];
+        }
+
+        return $rows;
     }
 
     public function productLimit(Tenant $tenant): ?int
@@ -213,6 +225,12 @@ class EntitlementService
         if (! $product) {
             return false;
         }
+        // Bila tenant sudah mengadopsi plan per aplikasi (product_subscriptions),
+        // status langganan aplikasi menjadi otoritas utama.
+        if (ProductSubscription::where('tenant_id', $tenant->getKey())
+            ->where('product_slug', $productSlug)->exists()) {
+            return $this->productSubscription($tenant, $productSlug) !== null;
+        }
         $ent = \App\Models\Saas\TenantProductEntitlement::where('tenant_id', $tenant->getKey())
             ->where('product_id', $product->getKey())->first();
         if ($ent?->isEnabled()) {
@@ -220,6 +238,38 @@ class EntitlementService
         }
         // Add-on dapat membuka akses produk dengan feature_key `product:{slug}`.
         return $this->addonActiveFor($tenant, 'product:'.$productSlug)->isNotEmpty();
+    }
+
+    /** Langganan aplikasi aktif/trial/past_due yang masih berlaku. */
+    public function productSubscription(Tenant $tenant, string $productSlug): ?ProductSubscription
+    {
+        return ProductSubscription::with('plan')
+            ->where('tenant_id', $tenant->getKey())
+            ->where('product_slug', strtolower(trim($productSlug)))
+            ->whereIn('status', ['trial', 'active', 'past_due'])
+            ->orderByDesc('id')->get()
+            ->first(fn (ProductSubscription $sub) => $sub->isUsable());
+    }
+
+    /**
+     * Cek akses cabang untuk aplikasi. Bila tenant belum memakai plan
+     * per aplikasi, fallback true (batas cabang company plan tetap berlaku).
+     */
+    public function outletAllowedForProduct(Tenant $tenant, string $productSlug, int $outletId): bool
+    {
+        $productSlug = strtolower(trim($productSlug));
+        $hasAny = ProductSubscription::where('tenant_id', $tenant->getKey())
+            ->where('product_slug', $productSlug)->exists();
+        if (! $hasAny) {
+            return true;
+        }
+        $sub = $this->productSubscription($tenant, $productSlug);
+        if (! $sub) {
+            return false;
+        }
+
+        return ProductBranchSeat::where('product_subscription_id', $sub->getKey())
+            ->where('outlet_id', $outletId)->where('status', 'active')->exists();
     }
 
     public function subscriptionActive(Tenant $tenant): bool

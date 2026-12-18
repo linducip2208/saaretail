@@ -45,7 +45,11 @@ class LaunchCheck extends Command
         try {
             DB::connection('central')->getPdo();
             $missing = [];
-            foreach (['tenants', 'tenant_domains', 'plans', 'subscriptions', 'subscription_invoices', 'saas_users'] as $t) {
+            foreach ([
+                'tenants', 'tenant_domains', 'plans', 'subscriptions', 'subscription_invoices', 'saas_users',
+                'saas_products', 'product_tenants', 'report_definitions', 'product_plans',
+                'product_subscriptions', 'product_branch_seats',
+            ] as $t) {
                 if (! Schema::connection('central')->hasTable($t)) {
                     $missing[] = $t;
                 }

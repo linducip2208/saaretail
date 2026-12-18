@@ -1,7 +1,16 @@
 # 36 — ARCHITECTURE AUDIT & VALIDATION
 
-Tanggal: 2026-12-18 · Versi: 2.34.0 · Metode: pemeriksaan silang 36 dokumen vs kode/migrasi/test
-aktual.
+Tanggal: 2026-12-18 · Versi: 2.35.0 · Metode: pemeriksaan silang 36 dokumen + addendum
+(`TENANT_PLAN_AND_BRANCH_BILLING.md`, `COMPLETE_REPORTING_CATALOG_AND_PRINT_BLUEPRINT.md`)
+vs kode/migrasi/test.
+
+Status tambahan v2.35.0: MySQL 8.4.9 live terverifikasi; 12 migration central pending
+diterapkan (`saas:migrate-central`) dan 6 migration tenant baru diterapkan ke `toko_demo` &
+`asap_uji` (`saas:tenant-migrate` + pre-backup); plan per aplikasi/cabang
+(`product_plans`, `product_subscriptions`, `product_branch_seats`, `product_invoice_items`,
+`tenant_usage_records`) teruji `TenantPlanBillingTest`; gap MySQL lanjutan tercatat di
+`docs/TODO.md` § MYSQL PRODUCTION READINESS (queue worker/scheduler, test suite MySQL,
+hardening grant provisioner, restore drill, pembersihan tabel legacy central, env produksi).
 
 ## 1. Checklist dokumen (wajib ada)
 
@@ -43,6 +52,8 @@ aktual.
 | 34 | TECHNICAL_DECISION_RECORDS.md | ✓ | ADR-001..012 |
 | 35 | TECHNICAL_DEBT.md | ✓ | TD-01..25 |
 | 36 | ARCHITECTURE_AUDIT.md | ✓ | dokumen ini |
+| A1 | COMPLETE_REPORTING_CATALOG_AND_PRINT_BLUEPRINT.md | ✓ | addendum katalog 46 laporan + 30 planned |
+| A2 | TENANT_PLAN_AND_BRANCH_BILLING.md | ✓ | plan per aplikasi/cabang + MySQL |
 
 ## 2. Konsistensi keputusan
 

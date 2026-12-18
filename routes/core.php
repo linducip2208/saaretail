@@ -44,6 +44,14 @@ Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::c
     Route::get('/reports/metadata', [CoreApiController::class, 'reportMetadata']);
     Route::get('/products', [CoreApiController::class, 'products']);
     Route::get('/plans', [CoreApiController::class, 'plans']);
+    Route::get('/product-plans', [CoreApiController::class, 'productPlans']);
+    Route::get('/subscription/products', [CoreApiController::class, 'productSubscriptions']);
+    Route::post('/subscription/products/quote', [CoreApiController::class, 'productPlanQuote']);
+    Route::post('/subscription/products/subscribe', [CoreApiController::class, 'productPlanSubscribe']);
+    Route::post('/subscription/products/{product}/change', [CoreApiController::class, 'productPlanChange']);
+    Route::post('/subscription/products/{product}/branches', [CoreApiController::class, 'productBranchAdd']);
+    Route::delete('/subscription/products/{product}/branches/{outlet}', [CoreApiController::class, 'productBranchRemove']);
+    Route::post('/subscription/products/{product}/cancel', [CoreApiController::class, 'productSubscriptionCancel']);
     Route::get('/product-tenants', [CoreApiController::class, 'productTenants']);
     Route::post('/product-tenants/{product}/provision', [CoreApiController::class, 'provisionProductTenant']);
     Route::get('/product-blueprints', [CoreApiController::class, 'productBlueprints']);

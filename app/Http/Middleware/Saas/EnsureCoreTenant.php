@@ -58,6 +58,14 @@ class EnsureCoreTenant
                 return response()->json(['message' => 'Anda tidak memiliki akses ke cabang ini.', 'code' => 'BRANCH_FORBIDDEN'], 403);
             }
             $request->attributes->set('tenant_branch_id', (int) $branchId);
+            $productHeader = $request->header('X-Product');
+            if (is_string($productHeader) && $productHeader !== ''
+                && ! app(\App\Services\Saas\EntitlementService::class)->outletAllowedForProduct($tenant, strtolower(trim($productHeader)), (int) $branchId)) {
+                return response()->json([
+                    'message' => 'Cabang ini tidak tercakup langganan aplikasi '.$productHeader.'. Tambahkan branch seat terlebih dahulu.',
+                    'code' => 'BRANCH_NOT_ENTITLED',
+                ], 403);
+            }
         }
 
         return $next($request);

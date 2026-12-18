@@ -3,6 +3,42 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.35.0] - 2026-12-18
+
+### Plan per Aplikasi + per Cabang (MySQL) & Verifikasi MySQL 8.4
+
+- **Plan per aplikasi**: tabel central `product_plans` (MySQL compatible) dengan 15 plan
+  default (5 aplikasi × Starter/Pro/Business; harga & outlet tambahan berbeda tiap
+  aplikasi), harga bulanan/kuartalan/tahunan, `included_outlets`, kuota user/device/
+  transaksi/storage/API, fitur; admin `/saas/product-plans` + API `GET /product-plans`.
+- **Subscription per aplikasi & branch seat**: `product_subscriptions`,
+  `product_branch_seats` (unique per subscription+outlet), `product_invoice_items`,
+  `tenant_usage_records`; `TenantPlanService` untuk quote (simulasi harga + prorasi),
+  subscribe (trial sekali per company+aplikasi), ganti plan + downgrade guard, tambah/
+  lepas cabang (outlet ke-2+ berbayar; trial belum ditagih), sinkron outlet dari
+  `outlet_products`, cancel, recurring/grace/expired di `saas:billing-cycle`.
+- **Entitlement & isolasi**: `EntitlementService::hasProduct` menghormati langganan
+  aplikasi; `outletAllowedForProduct` + middleware `EnsureCoreTenant`/
+  `EnsureProductEntitlement` menolak `X-Branch-Id` di luar seat (403
+  `BRANCH_NOT_ENTITLED`). Mutasi API hanya owner/admin/manager (kasir 403); tenant
+  selalu dari token/konteks.
+- **API Core v1**: `GET /subscription/products`, `POST /subscription/products/quote`,
+  `POST /subscription/products/subscribe`, `POST /.../{product}/change`,
+  `POST /.../{product}/branches`, `DELETE /.../{product}/branches/{outlet}`,
+  `POST /.../{product}/cancel`.
+- **Web**: halaman tenant `/app/workspace/plans` (katalog per aplikasi, kalkulator quote,
+  subscribe/change, kelola branch seat, sinkron, cancel) + link dari Tenant Dashboard.
+- **MySQL 8.4.9**: diterapkan 12 migration central yang pending (`saas:migrate-central`)
+  dan 6 migration tenant baru ke `toko_demo` & `asap_uji` (`saas:tenant-migrate`, dengan
+  pre-backup `.sql.gz.enc`); katalog 15 plan + 76 definisi laporan di-seed. Detail gap
+  MySQL tersisa di `docs/TODO.md` (queue worker/scheduler, test MySQL, hardening grant
+  provisioner, restore drill, pembersihan tabel legacy central, mail/webhook/payment).
+- **Tests**: `TenantPlanBillingTest` (4 test / 129 assertions).
+- **BLOCKED tetap**: provisioning aplikasi POS eksternal (migration bundle belum di-mount),
+  audit repo eksternal, browser QA visual halaman baru, load test/APM, export async
+  dataset jutaan baris, restore MySQL produksi/off-site, live payment sandbox, Flutter
+  runtime/device test.
+
 ## [2.34.0] - 2026-12-18
 
 ### Report Center Engine (Katalog, Export Async, Scheduler, Print) & Inventory Ledger/Transfer

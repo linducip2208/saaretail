@@ -88,6 +88,21 @@ class Tenant extends SaasModel
         return $this->hasMany(TenantAddon::class, 'tenant_id');
     }
 
+    public function productSubscriptions()
+    {
+        return $this->hasMany(ProductSubscription::class, 'tenant_id');
+    }
+
+    public function productBranchSeats()
+    {
+        return $this->hasMany(ProductBranchSeat::class, 'tenant_id');
+    }
+
+    public function usageRecords()
+    {
+        return $this->hasMany(TenantUsageRecord::class, 'tenant_id');
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';

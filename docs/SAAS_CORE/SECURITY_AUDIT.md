@@ -141,6 +141,19 @@ Tidak ada temuan Critical/High baru pada kode yang diaudit v2.33.0.
 
 Tidak ada temuan Critical/High baru pada kode yang diaudit v2.34.0.
 
+## 2i. Kontrol tambahan v2.35.0 (Plan per Aplikasi/Cabang + MySQL)
+
+| Kontrol | Implementasi | Bukti |
+|---|---|---|
+| Otorisasi mutasi langganan | `CoreApiController::requirePlanManager` + `TenantPlanController::isManager` hanya owner/admin/manager; kasir 403 | `TenantPlanBillingTest` |
+| Isolasi tenant & branch seat | `product_subscriptions`/`product_branch_seats` selalu filter `tenant_id` dari sesi/token; `X-Branch-Id` + `X-Product` di luar seat → 403 `BRANCH_NOT_ENTITLED`; API list hanya milik tenant | `TenantPlanBillingTest` |
+| Validasi outlet milik tenant | `TenantPlanService::outletMeta` query DB tenant (switch + restore `finally`); outlet tenant lain/nonaktif ditolak 422 | `TenantPlanBillingTest` |
+| Billing & prorasi tervalidasi | Invoice dibuat via `BillingService` (audit `billing.invoice_created`); format/plan/cycle divalidasi; `item_type` line item & credit note tercatat; downgrade guard menolak plan tanpa outlet add-on bila cabang melebihi jatah | `TenantPlanBillingTest` |
+| MySQL topology & grant | Central/provisioning connection OK; procedure execute grant ada. Temuan: grant pola `retail_tenant\_%.* WITH GRANT OPTION` ke provisioner masih ada → dicatat TODO hardening (butuh root) | audit grant `SHOW GRANTS` |
+
+Tidak ada temuan Critical/High baru pada kode yang diaudit v2.35.0; temuan grant provisioner
+dicatat sebagai TODO MySQL (bukan kode aplikasi, butuh akses root server).
+
 ## 3. Kontrol terverifikasi lewat test
 
 - `tests/Feature/Saas/TenantIsolationTest.php` — isolasi DB A≠B, `tenant_id` client diabaikan.

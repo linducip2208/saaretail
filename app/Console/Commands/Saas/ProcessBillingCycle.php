@@ -21,6 +21,11 @@ class ProcessBillingCycle extends Command
         $stats['scheduled'] = $subscriptions->applyScheduled();
         $stats['recurring_invoices'] = $subscriptions->recurringInvoices();
         $stats['dunning'] = $subscriptions->dunning($notifications);
+        try {
+            $stats = array_merge($stats, app(\App\Services\Saas\TenantPlanService::class)->processLifecycle());
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         // Monitoring: langganan past_due mencatat audit untuk dashboard.
         if ($stats['past_due'] > 0 || $stats['expired'] > 0) {

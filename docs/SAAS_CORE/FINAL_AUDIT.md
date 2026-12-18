@@ -1,4 +1,22 @@
-# FINAL AUDIT — SAAS CORE v2.34.0 (2026-12-18)
+# FINAL AUDIT — SAAS CORE v2.35.0 (2026-12-18)
+
+> Update v2.35.0 (Plan per Aplikasi/Cabang + MySQL 8.4):
+> implementasi `TenantPlanService` + 5 tabel central MySQL-compatible (`product_plans`,
+> `product_subscriptions`, `product_branch_seats`, `product_invoice_items`,
+> `tenant_usage_records`), katalog 15 plan (5 aplikasi × 3 paket), quote/prorasi,
+> subscribe 2 aplikasi = 2 subscription, branch seat per aplikasi (outlet tambahan
+> berbayar), downgrade guard, cancel, recurring/grace/expired via `saas:billing-cycle`,
+> EntitlementService per aplikasi+cabang, middleware `BRANCH_NOT_ENTITLED`, API Core
+> `/product-plans` & `/subscription/products*`, UI `/app/workspace/plans` +
+> `/saas/product-plans`; full suite **594 passed / 0 failed / 3718 assertions** (4 test baru /
+> 129 assertions di `TenantPlanBillingTest`).
+> MySQL 8.4.9: 12 migration central pending diterapkan, 6 migration tenant baru diterapkan
+> ke `toko_demo` & `asap_uji` dengan pre-backup `.sql.gz.enc`, seed 15 product plan + 76
+> report definitions. Gap MySQL tersisa (queue worker/scheduler, test suite MySQL,
+> hardening grant provisioner, procedure charset, pembersihan tabel legacy central,
+> restore drill, env produksi, launch-check) dicatat di `docs/TODO.md`.
+> BLOCKED tetap: provisioning POS eksternal, audit repo eksternal, browser QA visual,
+> load test/APM, restore MySQL produksi/off-site teruji, live payment, Flutter device.
 
 > Update v2.34.0 (Report Center Engine + Inventory Ledger):
 > **590 passed / 0 failed / 3589 assertions**; 5 test baru (`ReportEngineTest` 3 +

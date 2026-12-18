@@ -750,6 +750,181 @@ class CoreApiController extends Controller
         return response()->json(['data' => $result]);
     }
 
+    private function planService(): \App\Services\Saas\TenantPlanService
+    {
+        return app(\App\Services\Saas\TenantPlanService::class);
+    }
+
+    private function requirePlanManager(Request $request): ?JsonResponse
+    {
+        $membership = $request->attributes->get('tenant_membership');
+        if (! in_array($membership?->role, ['owner', 'admin', 'manager'], true)) {
+            return response()->json(['message' => 'Hanya owner/admin/manager yang dapat mengelola langganan aplikasi.', 'code' => 'FORBIDDEN'], 403);
+        }
+
+        return null;
+    }
+
+    public function productPlans(): JsonResponse
+    {
+        $plans = $this->planService()->catalog()->map(fn ($p) => [
+            'product_slug' => $p->product_slug, 'slug' => $p->slug, 'name' => $p->name,
+            'description' => $p->description,
+            'price_monthly' => (int) $p->price_monthly, 'price_quarterly' => (int) $p->price_quarterly,
+            'price_yearly' => (int) $p->price_yearly,
+            'extra_outlet_price_monthly' => (int) $p->extra_outlet_price_monthly,
+            'extra_outlet_price_quarterly' => (int) $p->extra_outlet_price_quarterly,
+            'extra_outlet_price_yearly' => (int) $p->extra_outlet_price_yearly,
+            'included_outlets' => (int) $p->included_outlets,
+            'max_users_per_outlet' => $p->max_users_per_outlet,
+            'max_devices_per_outlet' => $p->max_devices_per_outlet,
+            'max_transactions_monthly' => $p->max_transactions_monthly,
+            'max_storage_mb' => $p->max_storage_mb,
+            'api_quota_monthly' => $p->api_quota_monthly,
+            'trial_days' => (int) $p->trial_days,
+            'features' => $p->features ?? [],
+        ])->values();
+
+        return response()->json(['data' => $plans]);
+    }
+
+    public function productSubscriptions(Request $request): JsonResponse
+    {
+        $tenant = $this->tenant();
+        $product = $request->query('product');
+
+        return response()->json(['data' => $this->planService()->usageSummary($tenant, is_string($product) ? $product : null)]);
+    }
+
+    public function productPlanQuote(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'product_slug' => 'required|string|max:60',
+            'plan_slug' => 'required|string|max:60',
+            'billing_cycle' => 'nullable|in:monthly,quarterly,yearly',
+            'outlet_ids' => 'nullable|array',
+            'outlet_ids.*' => 'integer',
+        ]);
+        $quote = $this->planService()->quote(
+            $this->tenant(), $data['product_slug'], $data['plan_slug'],
+            $data['billing_cycle'] ?? 'monthly', $data['outlet_ids'] ?? null
+        );
+        unset($quote['plan']);
+
+        return response()->json(['data' => $quote]);
+    }
+
+    public function productPlanSubscribe(Request $request): JsonResponse
+    {
+        if ($denied = $this->requirePlanManager($request)) {
+            return $denied;
+        }
+        $data = $request->validate([
+            'product_slug' => 'required|string|max:60',
+            'plan_slug' => 'required|string|max:60',
+            'billing_cycle' => 'nullable|in:monthly,quarterly,yearly',
+            'outlet_ids' => 'nullable|array',
+            'outlet_ids.*' => 'integer',
+        ]);
+        $result = $this->planService()->subscribe(
+            $this->tenant(), $data['product_slug'], $data['plan_slug'],
+            $data['billing_cycle'] ?? 'monthly', $data['outlet_ids'] ?? null, $request->user()?->getKey()
+        );
+
+        return response()->json(['data' => $this->subscriptionPayload($result)], 201);
+    }
+
+    public function productPlanChange(Request $request, string $product): JsonResponse
+    {
+        if ($denied = $this->requirePlanManager($request)) {
+            return $denied;
+        }
+        $data = $request->validate([
+            'plan_slug' => 'required|string|max:60',
+            'billing_cycle' => 'nullable|in:monthly,quarterly,yearly',
+            'outlet_ids' => 'nullable|array',
+            'outlet_ids.*' => 'integer',
+        ]);
+        $result = $this->planService()->changePlan(
+            $this->tenant(), $product, $data['plan_slug'],
+            $data['billing_cycle'] ?? 'monthly', $data['outlet_ids'] ?? null, $request->user()?->getKey()
+        );
+
+        return response()->json(['data' => $this->subscriptionPayload($result)]);
+    }
+
+    public function productBranchAdd(Request $request, string $product): JsonResponse
+    {
+        if ($denied = $this->requirePlanManager($request)) {
+            return $denied;
+        }
+        $data = $request->validate(['outlet_id' => 'required|integer|min:1']);
+        $result = $this->planService()->addBranch($this->tenant(), $product, (int) $data['outlet_id'], $request->user()?->getKey());
+
+        return response()->json(['data' => [
+            'seat' => [
+                'id' => $result['seat']->getKey(), 'outlet_id' => (int) $result['seat']->outlet_id,
+                'outlet_name' => $result['seat']->outlet_name, 'outlet_code' => $result['seat']->outlet_code,
+                'is_included' => (bool) $result['seat']->is_included, 'unit_price' => (int) $result['seat']->unit_price,
+                'status' => $result['seat']->status,
+            ],
+            'created' => $result['created'],
+            'invoice' => $result['invoice'] ? ['id' => $result['invoice']->getKey(), 'number' => $result['invoice']->number, 'amount' => (int) $result['invoice']->amount] : null,
+        ]], $result['created'] ? 201 : 200);
+    }
+
+    public function productBranchRemove(Request $request, string $product, int $outlet): JsonResponse
+    {
+        if ($denied = $this->requirePlanManager($request)) {
+            return $denied;
+        }
+        $seat = $this->planService()->removeBranch($this->tenant(), $product, $outlet, $request->user()?->getKey());
+
+        return response()->json(['data' => ['outlet_id' => (int) $seat->outlet_id, 'status' => $seat->status]]);
+    }
+
+    public function productSubscriptionCancel(Request $request, string $product): JsonResponse
+    {
+        if ($denied = $this->requirePlanManager($request)) {
+            return $denied;
+        }
+        $sub = $this->planService()->cancel($this->tenant(), $product, $request->user()?->getKey());
+
+        return response()->json(['data' => $sub ? ['id' => $sub->getKey(), 'status' => $sub->status] : null]);
+    }
+
+    /** @param array<string,mixed> $result */
+    private function subscriptionPayload(array $result): array
+    {
+        $sub = $result['subscription'];
+        $quote = $result['quote'];
+        unset($quote['plan']);
+
+        return [
+            'subscription' => [
+                'id' => $sub->getKey(), 'product_slug' => $sub->product_slug,
+                'plan_slug' => $sub->plan?->slug, 'plan_name' => $sub->plan?->name,
+                'billing_cycle' => $sub->billing_cycle, 'status' => $sub->status,
+                'trial_ends_at' => $sub->trial_ends_at?->toIso8601String(),
+                'current_period_ends_at' => $sub->current_period_ends_at?->toIso8601String(),
+            ],
+            'seats' => collect($result['seats'])->map(fn ($s) => [
+                'outlet_id' => (int) $s->outlet_id, 'outlet_name' => $s->outlet_name,
+                'outlet_code' => $s->outlet_code, 'is_included' => (bool) $s->is_included,
+                'unit_price' => (int) $s->unit_price, 'status' => $s->status,
+            ])->values()->all(),
+            'quote' => $quote,
+            'invoice' => $result['invoice'] ? [
+                'id' => $result['invoice']->getKey(), 'number' => $result['invoice']->number,
+                'amount' => (int) $result['invoice']->amount, 'status' => $result['invoice']->status,
+            ] : null,
+            'credit_note' => $result['credit_note'] ? [
+                'id' => $result['credit_note']->getKey(), 'number' => $result['credit_note']->number,
+                'amount' => (int) $result['credit_note']->amount,
+            ] : null,
+        ];
+    }
+
     public function contract(): JsonResponse
     {
         return response()->json([
@@ -775,6 +950,13 @@ class CoreApiController extends Controller
                     'DELETE /api/core/v1/products/{product}' => 'Nonaktifkan produk (owner/admin).',
                     'GET /api/core/v1/health' => 'Health check core + DB tenant.',
                     'POST /api/core/v1/licenses/validate' => 'Validasi license key + aktivasi perangkat + token pendek.',
+                    'GET /api/core/v1/product-plans' => 'Katalog plan per aplikasi (harga & outlet termasuk).',
+                    'GET /api/core/v1/subscription/products' => 'Langganan per aplikasi + branch seat + usage tenant.',
+                    'POST /api/core/v1/subscription/products/quote' => 'Simulasi harga aplikasi + outlet tambahan + prorasi.',
+                    'POST /api/core/v1/subscription/products/subscribe' => 'Berlangganan aplikasi (owner/admin/manager).',
+                    'POST /api/core/v1/subscription/products/{product}/change' => 'Ganti plan aplikasi dengan guard downgrade.',
+                    'POST /api/core/v1/subscription/products/{product}/branches' => 'Tambah branch seat/outlet aplikasi.',
+                    'DELETE /api/core/v1/subscription/products/{product}/branches/{outlet}' => 'Lepas branch seat aplikasi.',
                     'GET /api/core/v1/contract' => 'Dokumen kontrak ini.',
                 ],
             ],

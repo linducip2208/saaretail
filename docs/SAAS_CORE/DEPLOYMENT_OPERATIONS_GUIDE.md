@@ -16,6 +16,17 @@
 - Worker: `queue:work` (Supervisor) + scheduler `schedule:run` (events process tiap menit,
   monitor 15 menit, billing cycle harian, collect usage, retry notifications).
 
+## Status verifikasi MySQL 2026-12-18
+
+- MySQL 8.4.9 aktif (127.0.0.1:3306); `central` = `saas_central`, `provisioning` OK,
+  tenant DB `retail_tenant_toko_demo_76c8db` & `retail_tenant_asap_uji_fd6763` OK.
+- Migration central 2026_12_18_000001..000012 + migration tenant 6 file baru sudah
+  diterapkan; pre-backup `.sql.gz.enc` tersimpan di `storage/app/backups/{slug}/`.
+- Katalog 15 `product_plans` + 76 `report_definitions` sudah di-seed.
+- Belum: queue worker/scheduler MySQL, test/CI MySQL terpisah, hardening grant
+  provisioner, restore drill, pembersihan tabel retail legacy di `saas_central`,
+  mail/webhook/payment produksi — daftar lengkap di `docs/TODO.md`.
+
 ## Operasional harian
 
 - Monitoring: `/up`, `/api/core/v1/health`, `php artisan saas:health`, `saas:monitor`;

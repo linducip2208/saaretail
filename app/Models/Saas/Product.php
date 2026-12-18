@@ -92,6 +92,16 @@ class Product extends SaasModel
         return $this->hasMany(ProductLicense::class);
     }
 
+    public function plans()
+    {
+        return $this->hasMany(ProductPlan::class, 'product_slug', 'slug');
+    }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(ProductSubscription::class, 'product_slug', 'slug');
+    }
+
     public function isAvailable(): bool
     {
         return in_array($this->status, ['published', 'active'], true);

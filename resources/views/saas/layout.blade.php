@@ -129,7 +129,8 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-
         <a class="side-link {{ request()->routeIs('saas.licenses*') ? 'active' : '' }}" href="{{ route('saas.licenses') }}"><i class="bi bi-patch-check"></i><span>Lisensi</span></a>
         @endif
         @if($saasUser->hasPermission('plans.view'))
-        <a class="side-link {{ request()->routeIs('saas.plans*') ? 'active' : '' }}" href="{{ route('saas.plans') }}"><i class="bi bi-layers"></i><span>Plan &amp; Add-on</span></a>
+        <a class="side-link {{ request()->routeIs('saas.plans') ? 'active' : '' }}" href="{{ route('saas.plans') }}"><i class="bi bi-layers"></i><span>Plan &amp; Add-on</span></a>
+        <a class="side-link {{ request()->routeIs('saas.product-plans*') ? 'active' : '' }}" href="{{ route('saas.product-plans') }}"><i class="bi bi-collection"></i><span>Plan Aplikasi &amp; Cabang</span></a>
         @endif
         @if($saasUser->hasPermission('billing.view'))
         <a class="side-link {{ request()->routeIs('saas.billing*') ? 'active' : '' }}" href="{{ route('saas.billing') }}"><i class="bi bi-receipt"></i><span>Billing</span></a>

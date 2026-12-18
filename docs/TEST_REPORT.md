@@ -1,3 +1,34 @@
+# TEST REPORT — SAAS CORE v2.35.0 (Plan per Aplikasi/Cabang + MySQL 8.4)
+
+Tanggal: 2026-12-18
+Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` (test harness) + MySQL 8.4.9
+live untuk verifikasi migration (`saas_central`, tenant `toko_demo` & `asap_uji`).
+
+## 0. Hasil test suite terbaru (v2.35.0)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Plan per aplikasi/cabang | `php artisan test --compact tests/Feature/Saas/TenantPlanBillingTest.php` | **4 passed / 0 failed / 129 assertions** |
+| Regresi subscription/core | `php artisan test --compact tests/Feature/Saas/AdvancedPlatformTest.php tests/Feature/Saas/CommercialOpsTest.php tests/Feature/Saas/UsageEntitlementTest.php tests/Feature/Saas/SubscriptionBillingTest.php tests/Feature/Saas/CorePlatformTest.php` | **54 passed / 0 failed / 409 assertions** |
+| Full suite final v2.35.0 | `php artisan test --compact` | **594 passed / 0 failed / 3718 assertions** |
+
+Cakupan v2.35.0: plan per aplikasi (harga berbeda per aplikasi, 1 outlet termasuk), branch
+seat outlet tambahan, quote/prorasi, subscribe 2 aplikasi = 2 subscription, invoice line
+items, downgrade guard, cancel, trial/recurring/grace lifecycle, isolasi role/tenant/branch
+(`BRANCH_NOT_ENTITLED`), API Core `/product-plans` & `/subscription/products*`, UI tenant
+`/app/workspace/plans` + admin `/saas/product-plans`, entitlement per aplikasi/cabang.
+MySQL 8.4.9: 12 migration central pending diterapkan, 6 migration tenant baru diterapkan
+dengan pre-backup `.sql.gz.enc`; seed 15 product plan + 76 report definitions. Gap MySQL
+tersisa (queue worker/scheduler, test suite MySQL, hardening grant provisioner, restore
+drill, pembersihan tabel legacy central, env produksi) dictat di `docs/TODO.md` bagian
+`MYSQL PRODUCTION READINESS`. BLOCKED tetap: provisioning POS eksternal, audit repo
+eksternal, browser QA visual 3 viewport halaman baru, load test/APM, export async dataset
+jutaan baris, restore MySQL produksi/off-site, live payment sandbox, Flutter device.
+
+Detail bukti: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger: `docs/SAAS_CORE/EXECUTION_LEDGER.md`.
+
+---
+
 # TEST REPORT — SAAS CORE v2.34.0 (Report Center Engine + Inventory Ledger)
 
 Tanggal: 2026-12-18

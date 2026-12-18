@@ -8,7 +8,7 @@
 @if($subscription?->trial_ends_at && $subscription->status === 'trial')
 <p class="mut">Trial berakhir {{ $subscription->trial_ends_at->toDateTimeString() }}</p>
 @endif
-<p><a class="btn" href="{{ route('workspace.support') }}">Support Center</a> <a class="btn sec" href="{{ route('workspace.reports') }}">Report Center</a></p>
+<p><a class="btn" href="{{ route('workspace.plans') }}">Paket Aplikasi &amp; Cabang</a> <a class="btn sec" href="{{ route('workspace.support') }}">Support Center</a> <a class="btn sec" href="{{ route('workspace.reports') }}">Report Center</a></p>
 </div>
 
 @if($notifications->isNotEmpty())

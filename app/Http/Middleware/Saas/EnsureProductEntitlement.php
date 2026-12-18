@@ -23,14 +23,23 @@ class EnsureProductEntitlement
         if (! $tenant || ! is_string($slug) || $slug === '') {
             return response()->json(['message' => 'Produk wajib ditentukan (X-Product).', 'code' => 'PRODUCT_REQUIRED'], 400);
         }
-        if (! $this->entitlements->hasProduct($tenant, strtolower(trim($slug)))) {
+        $slug = strtolower(trim($slug));
+        if (! $this->entitlements->hasProduct($tenant, $slug)) {
             return response()->json([
                 'message' => 'Tenant tidak memiliki entitlement untuk produk ini.',
                 'code' => 'PRODUCT_NOT_ENTITLED',
                 'product' => $slug,
             ], 403);
         }
-        $request->attributes->set('tenant_product', strtolower(trim($slug)));
+        $branchId = $request->attributes->get('tenant_branch_id');
+        if ($branchId && ! $this->entitlements->outletAllowedForProduct($tenant, $slug, (int) $branchId)) {
+            return response()->json([
+                'message' => 'Cabang ini tidak tercakup langganan aplikasi '.$slug.'.',
+                'code' => 'BRANCH_NOT_ENTITLED',
+                'product' => $slug,
+            ], 403);
+        }
+        $request->attributes->set('tenant_product', $slug);
 
         return $next($request);
     }

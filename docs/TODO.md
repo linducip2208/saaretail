@@ -285,7 +285,7 @@ Katalog & blueprint lengkap: `docs/SAAS_CORE/COMPLETE_REPORTING_CATALOG_AND_PRIN
       baris, page number PDF eksplisit, load test export besar (belum).
 - [ ] Browser QA visual halaman Report Center baru 3 viewport (belum).
 
-## IDE BESAR �?" PLAN KE TENANT (v2.35+, BELUM DIKERJAKAN)
+## IDE BESAR - PLAN KE TENANT (v2.35.0: PONDASI SELESAI, LANJUTAN BELUM)
 
 Fokus: plan bukan sekadar angka limit, tetapi **kontrak kapasitas + entitlement + harga
 per produk** yang bisa dipilih tenant dan ditegakkan terpusat.
@@ -327,43 +327,120 @@ per produk** yang bisa dipilih tenant dan ditegakkan terpusat.
       trial fleksibel, kupon time-bound, dan alat bantu analisis fitur mana yang mendorong
       upgrade (butuh data usage nyata; belum dikerjakan).
 
-Catatan: butuh migration `subscription_plans` lanjutan/perluasan `plans`,
-`tenant_addons`, `usage_metrics`; belum ada implementasi kode untuk item di atas.
+Catatan: pondasi plan per aplikasi+cabang (`product_plans`, `product_subscriptions`,
+`product_branch_seats`, `product_invoice_items`, `tenant_usage_records`) sudah
+diimplementasikan di v2.35.0; sisa item di atas yang belum dicentang masih TODO.
 
-### Usulan konkret: Plan per Aplikasi + per Cabang (v2.35+)
+### Usulan konkret: Plan per Aplikasi + per Cabang (v2.35.0) — STATUS
 
 Prinsip: **1 aplikasi = 1 subscription produk** (harga sendiri, termasuk 1 toko/outlet);
 cabang tambahan = branch seat add-on per aplikasi; pemakaian besar = metered usage.
 
-- [ ] **Hierarki billing**: `Billing Account (Company)` → `Subscription per Product
-      Tenant/Aplikasi` → `Branch Seat per aplikasi (outlet)` → `User/Device/Usage`.
-      Satu invoice company berisi banyak line item (app, branch add-on, usage, addon).
-- [ ] **Harga per aplikasi berbeda**: `product_plans` atau `plan_items` per slug produk
-      (POS Retail, RestO, Bengkel, Laundry, Apotek) dengan `base_price`, `included_outlets`
-      (default 1), `included_users`, `included_devices`, kuota transaksi/storage/API, dan
-      `feature_key` masing-masing. Contoh: Retail Starter 1 toko Rp99k; RestO Starter 1 toko
-      Rp149k; Laundry Starter 1 toko Rp129k.
-- [ ] **Aturan hitung cabang & aplikasi**: 1 aplikasi di 1 toko = 1 app subscription;
-      1 aplikasi di 2 toko = 1 app subscription + 1 branch seat add-on; 2 aplikasi di toko
-      yang sama = 2 app subscription (masing-masing termasuk 1 toko), opsional diskon bundle
-      multi-app / shared-branch discount. Jangan hitung cabang dua kali bila model shared
-      branch seat dipilih — putuskan satu kebijakan dan dokumentasikan di invoice.
-- [ ] **Add-on cabang per aplikasi**: `subscription_items` (`item_type=app|branch|addon|usage`,
-      `product_slug`, `outlet_id`, `qty`, `unit_price`, `period_start/end`); integrasi ke
-      `outlet_products` tenant DB via sync `tenant_outlets`/seat registry central.
-- [ ] **Metered usage + prepaid wallet**: kuota transaksi/storage/API per periode, soft limit
-      → grace → hard limit → overage atau top-up quota (QRIS/VA), spend cap; usage dicatat
-      per company/app/outlet.
-- [ ] **Lifecycle per aplikasi**: trial sekali per company+produk, upgrade/downgrade
-      prorata, scheduled change, downgrade guard jumlah cabang/user, dunning, price lock;
-      semua dicek lewat `EntitlementService` di level company → app → outlet → user/device.
-- [ ] **Self-service & transparansi**: halaman paket menampilkan harga per aplikasi, cabang
-      terpakai, usage bar, preview invoice/prorasi, dan tombol tambah cabang/aplikasi;
-      admin platform melihat matriks langganan per company/app/branch.
-- [ ] **Level SaaS lengkap yang perlu menyusul**: SSO/identitas pusat, RBAC granular,
-      API key + webhook + rate limit per plan, audit log, white-label/reseller margin,
-      multi-currency/pajak, dunning + reminder, SLA/monitoring, export/migrasi data,
-      backup/restore teruji, customer portal, marketplace add-on, analitik MRR/churn/usage.
-- [ ] **Peringatan produk**: jangan terlalu granular di depan customer; tampilkan 2–3 paket
-      jelas per aplikasi + "tambah cabang" + "tambah kuota". Fleksibilitas 3 sumbu
-      (aplikasi × cabang × usage) disimpan di engine, bukan di UI billing tenant.
+### Status implementasi v2.35.0
+
+Sudah diimplementasikan & diuji: katalog plan per aplikasi (15 plan, 5 aplikasi × 3 paket),
+`product_subscriptions` per aplikasi, `product_branch_seats` per cabang + billing outlet
+tambahan, `product_invoice_items` (line item + prorasi), `tenant_usage_records` (record &
+ringkasan), quote/simulasi harga, subscribe/ganti plan/downgrade guard/cancel, trial sekali
+per aplikasi, recurring/grace/expired via `saas:billing-cycle`, entitlement & isolasi branch
+seat (`BRANCH_NOT_ENTITLED`), API Core + UI tenant/admin, serta migration MySQL 8.4 live.
+Test: `TenantPlanBillingTest` (4 test / 129 assertions); full suite **594 passed / 3718
+assertions**. Sisa yang belum: lihat daftar `[ ]` di atas + `MYSQL PRODUCTION READINESS`.
+
+Sudah diimplementasikan di host (v2.35.0): migration central
+`2026_12_18_000012_product_plans_and_branch_seats.php` (`product_plans`,
+`product_subscriptions`, `product_branch_seats`, `product_invoice_items`,
+`tenant_usage_records`), `TenantPlanService`, `EntitlementService` per aplikasi/cabang,
+middleware `BRANCH_NOT_ENTITLED`, API Core `/product-plans`, `/subscription/products*`,
+halaman `/app/workspace/plans` + `/saas/product-plans`, test `TenantPlanBillingTest` (4 test).
+
+- [x] **Hierarki billing**: `Billing Account (Company)` → `Subscription per Aplikasi
+      (product_subscriptions)` → `Branch Seat per aplikasi/outlet` → `User/Device/Usage`;
+      satu invoice company berisi line item `product_invoice_items` (app_base, branch_seat,
+      proration).
+- [x] **Harga per aplikasi berbeda**: `product_plans` per slug produk (5 aplikasi ×
+      Starter/Pro/Business = 15 plan default) dengan harga, `included_outlets`, outlet
+      tambahan, kuota user/device/transaksi/storage/API, `features`.
+- [x] **Aturan hitung cabang & aplikasi**: 1 aplikasi 1 toko = 1 app subscription
+      (termasuk outlet pertama); 1 aplikasi 2 toko = app subscription + branch seat
+      berbayar; 2 aplikasi di toko yang sama = 2 app subscription. Default outlet tanpa
+      pilihan = outlet pertama (tidak otomatis menagihkan outlet lain). Test
+      `TenantPlanBillingTest`.
+- [x] **Add-on cabang per aplikasi**: `addBranch`/`removeBranch`/`rebalanceSeats` +
+      `syncOutletSeats` dari `outlet_products` tenant DB; invoice otomatis untuk outlet
+      berbayar (kecuali trial); API Core + halaman workspace.
+- [x] **Usage record & ringkasan**: `tenant_usage_records` (record/increment per
+      company/app/outlet/periode) + `usageSummary` di API/UI.
+- [ ] **Metered enforcement + prepaid wallet**: soft/hard limit, grace, overage, top-up
+      quota QRIS/VA, spend cap, billing pemakaian otomatis (belum).
+- [x] **Lifecycle per aplikasi**: trial sekali per company+aplikasi, upgrade/downgrade
+      prorata + invoice/credit note, downgrade guard (plan tanpa izin outlet tambahan
+      ditolak bila cabang aktif melebihi jatah), cancel + disable entitlement, recurring
+      invoice & grace/expired lewat `saas:billing-cycle`.
+- [ ] **Scheduled plan change per aplikasi**: kolom `scheduled_plan_id/at` sudah ada di
+      schema, UI/command penerapan belum diimplementasikan.
+- [x] **Entitlement-first + simulasi harga**: `EntitlementService` cek company → aplikasi →
+      cabang; quote simulasi harga + prorasi tampil di halaman tenant dan API
+      `POST /subscription/products/quote`.
+- [x] **Self-service tenant**: `/app/workspace/plans` (katalog per aplikasi, quote,
+      subscribe, ganti plan, tambah/lepas cabang, sinkron outlet, cancel) + admin
+      `/saas/product-plans`. Matriks langganan per company × aplikasi × cabang di admin
+      masih partial (belum halaman khusus).
+- [x] **Peringatan produk**: katalog menampilkan 3 paket jelas per aplikasi + outlet
+      tambahan; fleksibilitas engine 3 sumbu (aplikasi × cabang × usage) di backend.
+- [ ] **Bundle/shared-branch discount, template fitur industri detail** (kitchen station,
+      mekanik, dll), reseller plan hierarchy/margin, analitik MRR/churn/plan adoption,
+      event `plan.limit_*`, eksperimen pricing/kurs/pajak — belum dikerjakan.
+- [ ] **Level SaaS lanjutan**: SSO penuh, API/webhook/rate limit per plan, customer portal
+      pembayaran, marketplace add-on, SLA/monitoring, export/migrasi data, backup/restore
+      teruji penuh, rekonsiliasi pembayaran.
+
+## MYSQL PRODUCTION READINESS (2026-12-18)
+
+Status host: MySQL 8.4.9 aktif di 127.0.0.1:3306; koneksi central `saas_central` OK,
+koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
+
+- [x] Terapkan 12 migration central yang sebelumnya **PENDING** via
+      `php artisan saas:migrate-central` (2026_12_18_000001..000012) — tabel
+      `saas_products`, `product_tenants`, `report_definitions`, `product_plans`,
+      `product_subscriptions`, `product_branch_seats`, `product_invoice_items`,
+      `tenant_usage_records` dll sekarang ada di MySQL.
+- [x] Terapkan 6 migration tenant baru ke `toko_demo` & `asap_uji` via
+      `php artisan saas:tenant-migrate` (pre-backup `.sql.gz.enc` dibuat otomatis);
+      tabel `outlet_products`, `warehouses`, `stock_balances`, kolom transfer baru ada.
+- [x] Seed katalog di MySQL central: 15 `product_plans` + 76 `report_definitions`.
+- [ ] **Queue worker + scheduler**: `QUEUE_CONNECTION=database`; provisioning tenant,
+      export report async, billing cycle, event outbox, usage collector belum berjalan
+      sebagai worker/Supervisor/cron di host ini.
+- [ ] **Test/CI MySQL**: suite otomatis masih SQLite in-memory; perlu database test khusus
+      (mis. `saas_central_test`, bukan `saas_central`) + integration test MySQL untuk
+      migration, relasi, unique index, dan query laporan/inventory.
+- [ ] **Hardening grant provisioner**: `saas_provisioner` saat ini masih punya
+      `GRANT ... ON retail_tenant\_%.* WITH GRANT OPTION`; sesuai standar seharusnya hanya
+      `EXECUTE` 3 procedure (`saas_provision_tenant`, `saas_drop_tenant`,
+      `saas_rotate_tenant_password`). Perlu `REVOKE` via root.
+- [ ] **Procedure charset**: metadata procedure lama tercatat `cp850`; recreate via
+      `docs/saas_procedures.sql` (sudah ada) dengan koneksi utf8mb4 sebagai root, lalu
+      re-grant EXECUTE ke `saas_provisioner`.
+- [ ] **Pisahkan legacy tables dari central**: `saas_central` berisi 185 tabel campuran
+      (tabel retail legacy ikut termigrasi di DB central). Bersihkan/arsipkan tabel non-SaaS
+      atau dokumentasikan topology single-server dengan benar; backup dulu sebelum cleanup.
+- [ ] **Restore drill MySQL + PITR**: pre-backup migrasi sukses dan `log_bin=ON`, tetapi
+      restore nyata dari file `.sql.gz.enc` ke DB non-produksi, off-site backup, retensi
+      binlog/PITR, dan jadwal backup otomatis belum dijalankan/diuji; RPO/RTO belum
+      terverifikasi.
+- [ ] **Environment produksi**: `MAIL_MAILER=log` (warn), `SAAS_WEBHOOK_SECRET` kosong,
+      `MIDTRANS_SERVER_KEY` kosong, `APP_URL`/`SAAS_CENTRAL_DOMAIN` masih `.test`,
+      session/cookie secure + TLS/wildcard DNS belum; cache/config/route cache produksi
+      belum dioptimalkan.
+- [ ] **Perbaiki `saas:launch-check`**: tabel baru (product/report/product_plan) sudah
+      ditambahkan ke pengecekan Central DB; masih belum mengecek migration central/tenant
+      pending, grant procedure, worker queue, atau kesehatan DB tenant.
+- [ ] **Tenant `toko_demo` trial berakhir** (2026-12-18 20:41, terdeteksi `saas:health`
+      langganan nonaktif) — cek/renew atau biarkan suspended terkontrol; server
+      `db-kedua-3307` terdaftar aktif belum diverifikasi reachability-nya.
+- [ ] **Performance MySQL**: EXPLAIN/indeks laporan & inventory database besar, slow query
+      log, timezone MySQL `Asia/Jakarta`, `max_connections`/`wait_timeout`, monitoring/APM
+      dan load test konkuren belum dijalankan.
+- [ ] **Production e2e eksternal**: provisioning Product Tenant MySQL untuk POS eksternal
+      (RestO/Bengkel/Laundry/Apotek) tetap BLOCKED sampai migration bundle repo tersedia.

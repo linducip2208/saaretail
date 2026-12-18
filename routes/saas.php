@@ -133,8 +133,11 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     // Plan: lihat (plans.view) & ubah (plans.manage).
     Route::middleware('saas.can:plans.view')->group(function () {
         Route::get('/plans', [\App\Http\Controllers\Saas\PlanController::class, 'index'])->name('plans');
+        Route::get('/product-plans', [\App\Http\Controllers\Saas\ProductPlanController::class, 'index'])->name('product-plans');
     });
     Route::middleware('saas.can:plans.manage')->group(function () {
+        Route::post('/product-plans', [\App\Http\Controllers\Saas\ProductPlanController::class, 'store'])->name('product-plans.store');
+        Route::patch('/product-plans/{productPlan}', [\App\Http\Controllers\Saas\ProductPlanController::class, 'update'])->name('product-plans.update');
         Route::post('/plans', [\App\Http\Controllers\Saas\PlanController::class, 'store'])->name('plans.store');
         Route::patch('/plans/{plan}', [\App\Http\Controllers\Saas\PlanController::class, 'update'])->name('plans.update');
         Route::post('/plans/addons', [\App\Http\Controllers\Saas\PlanController::class, 'addonStore'])->name('plans.addons.store');
