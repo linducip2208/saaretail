@@ -13,10 +13,12 @@ use App\Console\Commands\Saas\RestoreTenant;
 use App\Console\Commands\Saas\RotateTenantCredentials;
 use App\Console\Commands\Saas\MigrateCentral;
 use App\Console\Commands\Saas\MoveTenant;
+use App\Console\Commands\Saas\AuditProducts;
 use App\Console\Commands\Saas\MonitorSystem;
 use App\Console\Commands\Saas\ProcessBillingCycle;
 use App\Console\Commands\Saas\ProvisionTenant;
 use App\Console\Commands\Saas\RetryNotifications;
+use App\Console\Commands\Saas\SyncProductRepositories;
 use App\Console\Commands\Saas\ResetTenantOwnerPassword;
 use App\Console\Commands\Saas\TenantMigrate;
 use App\Console\Commands\Saas\TenantsList;
@@ -71,6 +73,8 @@ class SaasServiceProvider extends ServiceProvider
                 ProcessBillingCycle::class,
                 RetryNotifications::class,
                 MonitorSystem::class,
+                SyncProductRepositories::class,
+                AuditProducts::class,
                 ResetTenantOwnerPassword::class,
             ]);
         }

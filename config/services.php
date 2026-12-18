@@ -35,6 +35,14 @@ return [
         ],
     ],
 
+    'github' => [
+        // Read-only repository inspection untuk Product Management & Audit.
+        // Token opsional (private repo / rate limit); JANGAN pernah hardcode di source.
+        'token' => env('GITHUB_TOKEN', ''),
+        'api_url' => env('GITHUB_API_URL', 'https://api.github.com'),
+        'timeout' => (int) env('GITHUB_TIMEOUT', 20),
+    ],
+
     'marketplace' => [
         // Token shared-secret untuk webhook marketplace (header X-Webhook-Token).
         // Kosong = tidak ditegakkan (kompatibel integrasi lama).

@@ -15,12 +15,14 @@ class SaasSeeder extends Seeder
     {
         $roles = [
             'superadmin' => ['Superadmin SaaS', ['*']],
-            'administrator' => ['Administrator', ['tenants.manage', 'billing.view', 'billing.manage', 'plans.view', 'plans.manage', 'products.manage', 'servers.manage', 'support.manage', 'resellers.manage', 'staff.manage', 'audit.view', 'monitoring.view', 'cms.manage']],
+            'administrator' => ['Administrator', ['tenants.manage', 'billing.view', 'billing.manage', 'plans.view', 'plans.manage', 'products.view', 'products.manage', 'products.audit', 'servers.manage', 'support.manage', 'resellers.manage', 'staff.manage', 'audit.view', 'monitoring.view', 'cms.manage']],
+            'product_manager' => ['Product Manager', ['products.view', 'products.manage', 'products.audit']],
+            'auditor' => ['Auditor', ['audit.view', 'billing.view', 'tenants.view', 'monitoring.view', 'products.view', 'products.audit']],
+            'viewer' => ['Viewer', ['products.view']],
             'finance' => ['Finance', ['billing.view', 'billing.manage', 'plans.view', 'audit.view', 'tenants.view']],
             'support' => ['Support', ['support.manage', 'tenants.view', 'audit.view']],
             'sales' => ['Sales', ['resellers.manage', 'plans.view', 'tenants.view', 'billing.view', 'cms.manage']],
-            'technical_ops' => ['Technical Operations', ['products.manage', 'servers.manage', 'plans.manage', 'tenants.manage', 'monitoring.view']],
-            'auditor' => ['Auditor', ['audit.view', 'billing.view', 'tenants.view', 'monitoring.view']],
+            'technical_ops' => ['Technical Operations', ['products.view', 'products.manage', 'products.audit', 'servers.manage', 'plans.manage', 'tenants.manage', 'monitoring.view']],
             'reseller' => ['Reseller', ['reseller.view']],
             'billing' => ['Billing SaaS', ['billing.view', 'billing.manage']],
             'customer' => ['Pelanggan SaaS', []],

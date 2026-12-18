@@ -63,12 +63,28 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/tenants/{tenant}/schedule-plan', [TenantController::class, 'schedulePlan'])->name('tenants.schedule');
     });
 
-    // Product Registry.
+    // Product Management & Application Audit Dashboard.
+    Route::middleware('saas.can:products.view')->group(function () {
+        Route::get('/products', [ProductController::class, 'dashboard'])->name('products');
+        Route::get('/products/list', [ProductController::class, 'index'])->name('products.list');
+        Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+        Route::get('/audits', [\App\Http\Controllers\Saas\ProductAuditController::class, 'index'])->name('audits');
+    });
     Route::middleware('saas.can:products.manage')->group(function () {
-        Route::get('/products', [ProductController::class, 'index'])->name('products');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::post('/products/{product}/status', [ProductController::class, 'transition'])->name('products.status');
+        Route::post('/products/{product}/sync-repository', [ProductController::class, 'syncRepository'])->name('products.sync');
+        Route::post('/products/{product}/versions', [ProductController::class, 'storeVersion'])->name('products.versions.store');
+        Route::post('/products/{product}/integration', [ProductController::class, 'updateIntegration'])->name('products.integration');
+    });
+    Route::middleware('saas.can:products.audit')->group(function () {
+        Route::get('/audits/create', [\App\Http\Controllers\Saas\ProductAuditController::class, 'create'])->name('audits.create');
+        Route::post('/audits', [\App\Http\Controllers\Saas\ProductAuditController::class, 'store'])->name('audits.store');
+        Route::post('/products/{product}/run-audit', [\App\Http\Controllers\Saas\ProductAuditController::class, 'runRepositoryAudit'])->name('products.audit.run');
+    });
+    Route::middleware('saas.can:products.view')->group(function () {
+        Route::get('/audits/{audit}', [\App\Http\Controllers\Saas\ProductAuditController::class, 'show'])->name('audits.show');
     });
 
     // License & device.

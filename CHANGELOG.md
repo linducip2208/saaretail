@@ -3,6 +3,34 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.28.0] - 2026-12-18
+
+### SAAS CORE v1.3: Product Management & Application Audit Dashboard
+
+- 6 produk resmi terdaftar: SAARetail (`pos-retail`), POS RestO (`pos-resto`),
+  POS Bengkel (`pos-bengkel`), POS Laundry (`pos-laundry`, private),
+  POS Apotek (`pos-apotek`), SAAS CORE (`saas-core`, platform induk, bukan tenant POS).
+- Metadata repository & companion Flutter (URL repo, visibilitas, framework/tech stack,
+  status pengembangan/produksi/integrasi, catatan audit).
+- Halaman: Dashboard Produk (`/saas/products`), Daftar Produk (`/saas/products/list`),
+  Detail Produk dengan tab Ringkasan/Repository/Version/Integration/Audit History,
+  Repository Management + sync history, Product Version, Integration Status,
+  Audit History (`/saas/audits`), Buat Audit manual, Detail Audit.
+- GitHub read-only connector (`GitHubRepositoryService`): metadata repo, branch, commit,
+  release/tag, tree, manifest; token via `GITHUB_TOKEN` env (tidak hardcoded); kegagalan
+  404/private/rate limit dicatat jujur tanpa skor palsu.
+- Application Audit engine (`ApplicationAuditService`): 13 kategori, skor 0-100 hanya
+  dengan bukti (evidence) wajib; status PASS/WARNING/FAIL/NOT AUDITED; overall = rata-rata
+  kategori ber-skor; kategori NOT AUDITED wajib skor null; audit repository otomatis
+  (tree GitHub) + audit lokal untuk SAAS CORE/SAARetail.
+- RBAC baru: role `product_manager`, `viewer`; `auditor` diperluas dengan products.view/
+  products.audit; permission `products.view`, `products.manage`, `products.audit`.
+- UI enterprise sidebar responsive (Tabler CSS lokal + Bootstrap Icons lokal, tanpa CDN),
+  grafik bar audit berbasis data aktual, tabel perbandingan produk, filter/pencarian/pagination.
+- Command `saas:products:sync` dan `saas:products:audit`.
+- Migrasi central `2026_12_18_000004_product_management_audit_tables.php`.
+- Test `ProductManagementAuditTest` (11 test).
+
 ## [2.27.0] - 2026-12-18
 
 ### SaaS Core v1.2: auto-recurring/dunning, add-on, scheduled plan, checkout, template notifikasi, backup admin, CMS/leads, monitoring

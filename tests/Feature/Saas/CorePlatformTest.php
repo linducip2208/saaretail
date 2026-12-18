@@ -71,9 +71,10 @@ class CorePlatformTest extends SaasTestCase
     public function test_default_products_seeded_and_available(): void
     {
         $products = app(ProductRegistryService::class)->ensureDefaults();
-        $this->assertGreaterThanOrEqual(8, $products->count());
+        $this->assertGreaterThanOrEqual(6, $products->count());
         $this->assertNotNull(Product::where('slug', 'pos-retail')->first());
         $this->assertNotNull(Product::where('slug', 'pos-resto')->first());
+        $this->assertNotNull(Product::where('slug', 'saas-core')->where('is_platform', true)->first());
         // Idempoten: panggil kedua kali tidak menggandakan.
         app(ProductRegistryService::class)->ensureDefaults();
         $this->assertSame($products->count(), Product::count());
@@ -257,7 +258,7 @@ class CorePlatformTest extends SaasTestCase
             'product_slug' => 'pos-retail', 'device_limit' => 2, 'expires_days' => 30,
         ])->assertSessionHas('success');
         $this->assertSame(1, ProductLicense::where('tenant_id', $tenant->getKey())->count());
-        $this->actingAs($super, 'saas')->get('/saas/licenses')->assertOk()->assertSee('POS Retail', false);
+        $this->actingAs($super, 'saas')->get('/saas/licenses')->assertOk()->assertSee('SAARetail', false);
     }
 
     // ── Core API ───────────────────────────────────────────────────────
@@ -376,8 +377,8 @@ class CorePlatformTest extends SaasTestCase
 
         $this->get('/app/workspace')->assertOk()
             ->assertSee('Toko toko_work', false)
-            ->assertSee('POS Retail', false)
-            ->assertSee('POS Resto', false);
+            ->assertSee('SAARetail', false)
+            ->assertSee('POS RestO', false);
 
         // Aktivasi produk dari Tenant Dashboard.
         $this->post(route('workspace.products.activate', 'pos-resto'))->assertSessionHas('success');

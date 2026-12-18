@@ -34,8 +34,17 @@ class SaasUser extends Authenticatable
         if (! $role) {
             return false;
         }
-        return $role->permissions()->where('permission', $permission)->exists()
-            || $role->permissions()->where('permission', '*')->exists();
+        $wanted = [$permission];
+        $implied = [
+            'products.view' => ['products.manage', 'products.audit'],
+            'products.audit' => ['products.manage'],
+        ];
+        if (isset($implied[$permission])) {
+            $wanted = array_merge($wanted, $implied[$permission]);
+        }
+        $wanted[] = '*';
+
+        return $role->permissions()->whereIn('permission', array_unique($wanted))->exists();
     }
 
     public function recoveryCodes(): array

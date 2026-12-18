@@ -24,6 +24,8 @@ Daftar variabel lingkungan (nilai rahasia TIDAK dicantumkan di dokumen ini).
 - `SAAS_WHATSAPP_ENDPOINT`, `SAAS_WHATSAPP_TOKEN` (kosong = channel WhatsApp skipped)
 - `SAAS_PUSH_ENDPOINT` (kosong = channel push skipped)
 - `SAAS_NOTIFICATION_RATE_LIMIT` (default 60 per menit per event+channel+recipient)
+- `GITHUB_TOKEN` (opsional; read-only untuk private repo / rate limit; jangan hardcode)
+- `GITHUB_API_URL` (default `https://api.github.com`), `GITHUB_TIMEOUT` (default 20)
 
 ## Auth, queue, mail, cache
 - `AUTH_GUARD` (default `web`), `SESSION_DRIVER`, `SESSION_SECURE_COOKIE`

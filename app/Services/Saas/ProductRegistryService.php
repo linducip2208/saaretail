@@ -18,18 +18,77 @@ use Illuminate\Validation\ValidationException;
  */
 class ProductRegistryService
 {
-    /** Katalog bawaan yang didaftarkan idempoten. */
+    /** Katalog produk resmi SAAS CORE (6 produk; SAAS CORE = platform induk, bukan tenant POS). */
     public static function defaults(): array
     {
+        $appVersion = (string) config('saas.app_version', '2.27.0');
+
         return [
-            ['slug' => 'pos-retail', 'name' => 'POS Retail', 'category' => 'retail', 'version' => '2.25.0', 'api_base_path' => '/api/v1', 'app_route' => '/app', 'status' => 'published'],
-            ['slug' => 'pos-resto', 'name' => 'POS Resto', 'category' => 'fnb', 'version' => '1.0.0', 'api_base_path' => '/api/resto/v1', 'app_route' => '/resto', 'status' => 'published'],
-            ['slug' => 'pos-laundry', 'name' => 'POS Laundry', 'category' => 'service', 'version' => '1.0.0', 'api_base_path' => '/api/laundry/v1', 'app_route' => '/laundry', 'status' => 'published'],
-            ['slug' => 'pos-apotek', 'name' => 'POS Apotek', 'category' => 'pharmacy', 'version' => '1.0.0', 'api_base_path' => '/api/apotek/v1', 'app_route' => '/apotek', 'status' => 'published'],
-            ['slug' => 'pos-grosir', 'name' => 'POS Grosir', 'category' => 'wholesale', 'version' => '1.0.0', 'api_base_path' => '/api/grosir/v1', 'app_route' => '/grosir', 'status' => 'published'],
-            ['slug' => 'pos-salon', 'name' => 'POS Salon', 'category' => 'service', 'version' => '1.0.0', 'api_base_path' => '/api/salon/v1', 'app_route' => '/salon', 'status' => 'published'],
-            ['slug' => 'pos-bengkel', 'name' => 'POS Bengkel', 'category' => 'service', 'version' => '1.0.0', 'api_base_path' => '/api/bengkel/v1', 'app_route' => '/bengkel', 'status' => 'published'],
-            ['slug' => 'erp', 'name' => 'ERP', 'category' => 'enterprise', 'version' => '1.0.0', 'api_base_path' => '/api/erp/v1', 'app_route' => '/erp', 'status' => 'published'],
+            [
+                'slug' => 'saas-core', 'product_code' => 'SAASCORE', 'name' => 'SAAS CORE', 'category' => 'platform',
+                'version' => $appVersion, 'api_base_path' => '/api/core/v1', 'app_route' => '/saas', 'status' => 'published',
+                'repository_url' => 'https://github.com/linducip2208/saaretail', 'repository_visibility' => 'public',
+                'framework' => 'Laravel 13 + Blade + Tailwind 4', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Alpine.js',
+                'development_status' => 'stable', 'production_status' => 'ready', 'integration_status' => 'integrated',
+                'is_platform' => true, 'is_tenant_product' => false, 'sort_order' => 0,
+                'description' => 'Platform induk SAAS CORE: identitas pusat, tenant, produk, langganan, lisensi, billing, audit, integrasi.',
+                'icon' => 'bi-diagram-3', 'docs_url' => '/docs/SAAS_CORE/MASTER_ARCHITECTURE.md',
+            ],
+            [
+                'slug' => 'pos-retail', 'product_code' => 'SAARETAIL', 'name' => 'SAARetail', 'category' => 'retail',
+                'version' => $appVersion, 'api_base_path' => '/api/v1', 'app_route' => '/app', 'status' => 'published',
+                'repository_url' => 'https://github.com/linducip2208/saaretail', 'repository_visibility' => 'public',
+                'flutter_repo_url' => 'https://github.com/linducip2208/posretailflutter',
+                'framework' => 'Laravel 13 + Tillora', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Alpine.js, Sanctum',
+                'development_status' => 'stable', 'production_status' => 'ready', 'integration_status' => 'integrated',
+                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 1,
+                'description' => 'POS Retail (SAARetail): kasir, inventory, purchasing, CRM, keuangan, laporan, CMS, API Flutter.',
+                'icon' => 'bi-shop', 'docs_url' => '/docs/API.md',
+            ],
+            [
+                'slug' => 'pos-resto', 'product_code' => 'POSRESTO', 'name' => 'POS RestO', 'category' => 'fnb',
+                'version' => '1.0.0', 'api_base_path' => '/api/resto/v1', 'app_route' => '/resto', 'status' => 'published',
+                'repository_url' => 'https://github.com/linducip2208/posresto', 'repository_visibility' => 'public',
+                'flutter_repo_url' => 'https://github.com/linducip2208/posrestoflutter',
+                'framework' => 'Laravel 13 + Tillora', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Sanctum',
+                'development_status' => 'stable', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
+                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 2,
+                'description' => 'POS RestO: floor plan, KDS, reservasi, resep & food cost, QR order, laporan restoran.',
+                'icon' => 'bi-egg-fried', 'docs_url' => '/docs',
+            ],
+            [
+                'slug' => 'pos-bengkel', 'product_code' => 'POSBENGKEL', 'name' => 'POS Bengkel', 'category' => 'service',
+                'version' => '1.0.0', 'api_base_path' => '/api/bengkel/v1', 'app_route' => '/bengkel', 'status' => 'published',
+                'repository_url' => 'https://github.com/linducip2208/bengkel', 'repository_visibility' => 'public',
+                'flutter_repo_url' => 'https://github.com/linducip2208/bengkelflutter',
+                'framework' => 'Laravel 13 + Tailwind 4', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Spatie Permission',
+                'development_status' => 'stable', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
+                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 3,
+                'description' => 'POS Bengkel: ERP bengkel multi-cabang (servis kendaraan, jobcard, estimasi, invoice, inventory, akuntansi).',
+                'icon' => 'bi-tools', 'docs_url' => '/docs',
+            ],
+            [
+                'slug' => 'pos-laundry', 'product_code' => 'POSLAUNDRY', 'name' => 'POS Laundry', 'category' => 'service',
+                'version' => '1.0.0', 'api_base_path' => '/api/laundry/v1', 'app_route' => '/laundry', 'status' => 'published',
+                'repository_url' => 'https://github.com/linducip2208/laundrypro', 'repository_visibility' => 'private',
+                'flutter_repo_url' => 'https://github.com/linducip2208/laundrypro-flutter',
+                'framework' => 'Laravel', 'tech_stack' => 'Laravel, PHP, MySQL',
+                'development_status' => 'development', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
+                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 4,
+                'description' => 'POS Laundry (LaundryPro): manajemen order laundry, pelanggan, cabang, pembayaran (repository private).',
+                'icon' => 'bi-basket', 'docs_url' => '/docs',
+            ],
+            [
+                'slug' => 'pos-apotek', 'product_code' => 'POSAPOTEK', 'name' => 'POS Apotek', 'category' => 'pharmacy',
+                'version' => '1.0.0', 'api_base_path' => '/api/apotek/v1', 'app_route' => '/apotek', 'status' => 'published',
+                'repository_url' => 'https://github.com/linducip2208/apotik', 'repository_visibility' => 'public',
+                'flutter_repo_url' => null,
+                'framework' => 'Laravel 13 + Tillora', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Sanctum',
+                'development_status' => 'stable', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
+                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 5,
+                'description' => 'POS Apotek (Pharma POS): batch/lot FEFO, resep, racikan, pembelian, retur, laporan keuangan apotek.',
+                'icon' => 'bi-capsule', 'docs_url' => '/docs',
+            ],
         ];
     }
 
@@ -38,17 +97,17 @@ class ProductRegistryService
     {
         $products = collect();
         foreach (self::defaults() as $row) {
-            $products->push(Product::firstOrCreate(
-                ['slug' => $row['slug']],
-                $row + [
-                    'description' => $row['name'].' — aplikasi bisnis di bawah platform SaaS Core.',
-                    'icon' => 'bi-box',
-                    'release_channel' => 'stable',
-                    'maintenance_status' => 'operational',
-                    'subscription_eligible' => true,
-                    'docs_url' => '/docs',
-                ]
-            ));
+            $defaults = $row + [
+                'release_channel' => 'stable',
+                'maintenance_status' => 'operational',
+                'subscription_eligible' => true,
+            ];
+            $product = Product::firstOrCreate(['slug' => $row['slug']], $defaults);
+            // Backfill metadata untuk row lama (mis. pos-retail sebelum Product Management).
+            if (! $product->product_code) {
+                $product->fill($defaults)->save();
+            }
+            $products->push($product->fresh());
         }
 
         return $products;
@@ -124,7 +183,9 @@ class ProductRegistryService
     {
         return Product::whereIn('status', ['published', 'active'])
             ->where('subscription_eligible', true)
-            ->orderBy('name')
+            ->where('is_platform', false)
+            ->where('is_tenant_product', true)
+            ->orderBy('sort_order')->orderBy('name')
             ->get();
     }
 
@@ -132,7 +193,9 @@ class ProductRegistryService
     public function productsForTenant(Tenant $tenant): Collection
     {
         return Product::whereIn('status', ['published', 'active'])
-            ->orderBy('name')
+            ->where('is_platform', false)
+            ->where('is_tenant_product', true)
+            ->orderBy('sort_order')->orderBy('name')
             ->get()
             ->map(function (Product $product) use ($tenant) {
                 $ent = TenantProductEntitlement::where('tenant_id', $tenant->getKey())
@@ -155,6 +218,9 @@ class ProductRegistryService
     public function activate(Tenant $tenant, Product|string $product, string $source = 'manual'): TenantProductEntitlement
     {
         $product = $product instanceof Product ? $product : Product::where('slug', $product)->firstOrFail();
+        if ($product->is_platform || ! $product->is_tenant_product) {
+            throw ValidationException::withMessages(['product' => 'Produk platform tidak dapat diaktifkan sebagai produk tenant.']);
+        }
         if (! $product->isAvailable()) {
             throw ValidationException::withMessages(['product' => 'Produk belum tersedia untuk diaktifkan.']);
         }
