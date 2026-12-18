@@ -473,8 +473,15 @@ koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
 - [ ] **Performance MySQL**: EXPLAIN/indeks laporan & inventory database besar, slow query
       log, timezone MySQL `Asia/Jakarta`, `max_connections`/`wait_timeout`, monitoring/APM
       dan load test konkuren belum dijalankan.
-- [ ] **Production e2e eksternal**: provisioning Product Tenant MySQL untuk POS eksternal
-      (RestO/Bengkel/Laundry/Apotek) tetap BLOCKED sampai migration bundle repo tersedia.
+- [ ] **Production e2e eksternal**: repo aplikasi **sudah ada & dibangun** di lokal
+      (`D:\project laravel\posresto` 97 migrasi/118 test, `bengkel` 153 migrasi/117 test,
+      `laundrypro` 29 migrasi/27 test, `posapotek` 80 migrasi/40 test, `pos-retail`
+      72 migrasi/78 test). Yang belum: mount adapter (`POS_*_MIGRATIONS_PATH` masih null),
+      provisioning Product Tenant `pt_*` + entitlement + event/API contract test dari host,
+      integrasi laporan (masih planned), dan QA. Bukan karena aplikasi belum dibuat.
+- [ ] **POS Retail legacy shared DB**: aplikasi berjalan di host tetapi DB-nya memakai DB
+      company (`legacy_shared_company_db=true`); migrasi data/cutover ke DB Product Tenant
+      khusus (`pt_posretail_*`) belum dilakukan.
 
 ## AUDIT DATABASE LENGKAP 2026-12-19 (setelah MySQL aktif)
 
