@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/entitlement-engine",
+    "description": "Central entitlement resolver: plan limits, addon bonus, feature flags, subscription lifecycle state",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\EntitlementEngine\\": "src/"
+        }
+    }
+}

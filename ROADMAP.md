@@ -29,3 +29,4 @@ Blocker eksternal saat ini: repo `https://github.com/linducip2208/saas-core` 404
 deployment produksi, payment gateway sandbox/live, domain/TLS belum dikonfigurasi.
 - [~] Phase 6 awal: `packages/accounting` JournalLedger double-entry + test; legacy parity matrix di `docs/SAAS_CORE/LEGACY_FEATURE_PARITY.md`.
 - [~] Shared engines v2: `audit-engine` AuditTrail, `document-engine` DocumentSequence, `notification-engine` NotificationDispatcher + tests (total unit 51 passed / 233 assertions).
+- [~] Shared entitlement engine: `packages/entitlement-engine` EntitlementResolver (limits+addon+feature+lifecycle) + tests; unit suite 52 passed / 242 assertions.

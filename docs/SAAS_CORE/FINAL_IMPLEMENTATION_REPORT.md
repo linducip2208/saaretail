@@ -46,6 +46,10 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
   scope×jenis×tahun), `NotificationDispatcher` (channel in_app/email/wa/sms/push/webhook,
   render template `{{var}}`, adapter callback, status sent/failed/queued + log). Test
   `SharedEnginesTest` (3 test) → `tests/Unit` **51 passed / 233 assertions**.
+- **Entitlement engine**: `packages/entitlement-engine/src/EntitlementResolver.php` —
+  limit plan + bonus addon, feature flag plan/addon, state langganan trial/active/past_due/
+  grace/expired/suspended. Test `EntitlementEngineTest` (2 test) → `tests/Unit`
+  **52 passed / 0 failed / 242 assertions**.
 - Phase 3 lanjutan: bungkus service ke HTTP Laravel app `apps/saas-core` (checkout, webhook
   route, auth, admin UI) + registry koneksi DB nyata + job queue provisioning + migrasi/API
   per aplikasi POS di atas `packages/pos-core` & `packages/accounting`.
