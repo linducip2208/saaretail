@@ -45,7 +45,7 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
   api_key + filter company), `DocumentSequence` (nomor dokumen immutable berurutan per
   scope×jenis×tahun), `NotificationDispatcher` (channel in_app/email/wa/sms/push/webhook,
   render template `{{var}}`, adapter callback, status sent/failed/queued + log). Test
-  `SharedEnginesTest` (3 test) → `tests/Unit` **51 passed / 223 assertions**.
+  `SharedEnginesTest` (3 test) → `tests/Unit` **51 passed / 233 assertions**.
 - Phase 3 lanjutan: bungkus service ke HTTP Laravel app `apps/saas-core` (checkout, webhook
   route, auth, admin UI) + registry koneksi DB nyata + job queue provisioning + migrasi/API
   per aplikasi POS di atas `packages/pos-core` & `packages/accounting`.
