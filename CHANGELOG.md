@@ -3,6 +3,25 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.37.0] - 2026-12-19
+
+### Admin Finalization Readiness Dashboard (`/saas/readiness`)
+
+- `FinalizationReadinessService` + `ReadinessController` + view `saas.readiness`: cek live
+  konfigurasi/secret, central DB & semua migration central, plan, product registry, product
+  plans, report definitions, RBAC admin, status tiap tenant (subscriptionActive + entitlement
+  POS Retail + koneksi/skema DB), provisioning MySQL, queue/failed jobs, backup files,
+  storage writable; ringkasan OK/WARN/FAIL.
+- Tabel skor aktual 28 fitur + daftar 10 blocker/TODO (B-01..B-10); membaca JSON via
+  `?format=json`/Accept JSON. Permission `monitoring.view`, link sidebar.
+- Test `FinalizationReadinessTest` 2 test / 19 assertions (superadmin HTML+JSON, role tanpa
+  permission 403; skor maksimum < 100 untuk mencegah klaim palsu).
+- TODO dokumentasi MySQL diperjelas: MySQL 8.4.9 **sudah menyala**; blocker restore drill
+  adalah hak `CREATE DATABASE` (`1044` untuk `saas_provisioner`), bukan service mati.
+- Audit database lanjutan + backfill: 13 product versions, 5 domain blueprint, 154 feature
+  blueprint, mapping `outlet_products` pos-retail untuk 2 outlet tenant lama; tabel
+  operasional tenant masih kosong (produk/order/stok/warehouse) karena DB tenant bersih.
+
 ## [2.36.1] - 2026-12-19
 
 ### Backfill Entitlement Produk untuk Tenant Lama (Fix 402/403 di MySQL)

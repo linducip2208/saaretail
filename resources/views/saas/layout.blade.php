@@ -154,6 +154,7 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-
         <a class="side-link {{ request()->routeIs('saas.cms*') ? 'active' : '' }}" href="{{ route('saas.cms') }}"><i class="bi bi-window"></i><span>CMS &amp; Leads</span></a>
         @endif
         @if($saasUser->hasPermission('monitoring.view'))
+        <a class="side-link {{ request()->routeIs('saas.readiness*') ? 'active' : '' }}" href="{{ route('saas.readiness') }}"><i class="bi bi-clipboard2-pulse"></i><span>Finalization Readiness</span></a>
         <a class="side-link {{ request()->routeIs('saas.notifications*') ? 'active' : '' }}" href="{{ route('saas.notifications') }}"><i class="bi bi-bell"></i><span>Notifikasi</span></a>
         @endif
         @if($saasUser->hasPermission('reports.view'))

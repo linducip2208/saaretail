@@ -447,6 +447,11 @@ koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
 - [ ] **Pisahkan legacy tables dari central**: `saas_central` berisi 185 tabel campuran
       (tabel retail legacy ikut termigrasi di DB central). Bersihkan/arsipkan tabel non-SaaS
       atau dokumentasikan topology single-server dengan benar; backup dulu sebelum cleanup.
+- [x] **MySQL 8.4.9 AKTIF** (127.0.0.1:3306; `saas_central` terhubung; provisioning
+      connection OK; 2 tenant DB aktif). Blocker restore drill **bukan service MySQL mati**:
+      user `saas_provisioner` ditolak `1044 Access denied` saat `CREATE DATABASE` scratch
+      karena haknya hanya pola `retail_tenant\_%.*` (bukan global CREATE DATABASE); butuh
+      root/scratch DB — lihat detail di bawah.
 - [x] **Restore readiness parsial + PITR gap**: backup terenkripsi `.sql.gz.enc` baru
       (`asap_uji`, `toko_demo`) berhasil didekripsi + gunzip + verifikasi 107 tabel
       termasuk `stock_balances`/`warehouses`; `log_bin=ON`. Percobaan membuat DB scratch
@@ -470,3 +475,55 @@ koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
       dan load test konkuren belum dijalankan.
 - [ ] **Production e2e eksternal**: provisioning Product Tenant MySQL untuk POS eksternal
       (RestO/Bengkel/Laundry/Apotek) tetap BLOCKED sampai migration bundle repo tersedia.
+
+## AUDIT DATABASE LENGKAP 2026-12-19 (setelah MySQL aktif)
+
+- [x] **Central**: 24 migration SaaS diterapkan; `saas_products=13`, `saas_product_versions=13`,
+      `product_tenants=2`, `tenant_product_entitlements=2` (pos-retail enabled),
+      `product_domain_blueprints=5`, `product_feature_blueprints=154`, `plans=3`,
+      `feature_entitlements=24`, `product_plans=15`, `report_definitions=79`,
+      `saas_roles=12`, `saas_role_permissions=56`, `global_users=1`, `tenant_memberships=2`,
+      `saas_users=1`, `tenant_user_index=12`, `tenant_database_servers=2`,
+      `tenant_database_connections=2`, `tenant_domains=2`, `tenant_migration_statuses=156`,
+      `saas_audit_logs=34`.
+- [x] **Tenant DB (`toko_demo`, `asap_uji`)**: 107 tabel, 78 migration, 6 user, 1 outlet
+      (mapping `outlet_products` pos-retail = 1 per tenant sudah di-backfill), 16 role,
+      51 permission, 238 mapping `role_permission`, 5 `role_user`.
+- [x] **Backfill data dilengkapi**: versi produk (13), blueprint domain/fitur (5/154),
+      mapping outlet-produk lama (2).
+- [ ] **Data operasional tenant masih 0** (`products`, `orders`, `stock_balances`,
+      `stock_movements`, `warehouses`) karena DB tenant masih bersih — isi lewat aplikasi
+      atau seeder demo terkontrol (bukan migrasi hilang); warehouse default belum dibuat.
+- [ ] **Data opsional/belum ada transaksi**: `subscription_invoices/payments=0`,
+      `product_subscriptions/branch_seats/usage_records=0`, `product_licenses/devices=0`,
+      `event_inbox/outbox/financial_entries=0`, `company_api_keys/webhooks=0`,
+      `report_runs/exports/schedules=0`, `cms_*`/`resellers`/`plan_addons`/`support_*` = 0
+      (normal untuk instalasi yang belum dipakai transaksi; siap diisi oleh fitur terkait).
+- [x] `saas:launch-check`: fail=0 warn=3 (mail log, webhook secret, Midtrans); `saas:health`:
+      kedua tenant DB OK, langganan aktif.
+
+## ADMIN FINALIZATION READINESS — CEK SEMUA DARI PANEL (v2.37.0)
+
+- [x] Halaman admin `/saas/readiness` (permission `monitoring.view`, link sidebar
+      "Finalization Readiness", JSON `?format=json`) menampilkan pemeriksaan live:
+      konfigurasi/secret, koneksi & migration central, plan, katalog produk/plan/laporan,
+      RBAC admin, status semua tenant (langganan + entitlement + DB), provisioning MySQL,
+      queue/failed jobs, file backup, storage writable.
+- [x] Halaman menampilkan tabel 28 fitur (ID, modul, skor aktual, status, bukti) dan daftar
+      10 blocker/TODO utama (B-01..B-10) agar admin bisa mengecek seluruh gap 100/100.
+- [x] Test `FinalizationReadinessTest` (2 test): superadmin akses HTML+JSON + data tenant
+      nyata; role tanpa `monitoring.view` ditolak 403. Skor tidak diklaim 100 (assert < 100).
+- [ ] TODO untuk mencapai 100/100 (dipantau di halaman admin):
+      - B-01 restore drill import MySQL nyata + PITR/off-site (butuh root/scratch DB; MySQL
+        sudah menyala).
+      - B-02 hardening grant `saas_provisioner` + recreate procedure utf8mb4 + cleanup 185
+        tabel legacy central (root).
+      - B-03 queue worker + cron scheduler aktif sebagai service/Supervisor.
+      - B-04 test/CI MySQL terpisah.
+      - B-05 payment sandbox Midtrans/webhook + SMTP/domain/TLS produksi.
+      - B-06 mount repo+migration bundle 4 POS eksternal + integration test.
+      - B-07 browser QA ulang 3 viewport halaman plan/report/CMS/readiness.
+      - B-08 load test/APM/pentest/dependency scan eksternal.
+      - B-09 Flutter build/runtime/device test.
+      - B-10 metered billing/prepaid wallet otomatis, event alert plan, bundle/reseller plan
+        hierarchy.

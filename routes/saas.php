@@ -180,6 +180,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::get('/audit', [\App\Http\Controllers\Saas\AuditController::class, 'index'])->name('audit');
     });
     Route::middleware('saas.can:monitoring.view')->group(function () {
+        Route::get('/readiness', [\App\Http\Controllers\Saas\ReadinessController::class, 'index'])->name('readiness');
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
         Route::post('/notifications/retry', [NotificationController::class, 'retryFailed'])->name('notifications.retry');
         Route::post('/notifications/templates', [NotificationController::class, 'storeTemplate'])->name('notifications.templates.store');
