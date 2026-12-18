@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/audit-engine",
+    "description": "Audit trail append-only dengan redaksi field sensitif",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\AuditEngine\\": "src/"
+        }
+    }
+}

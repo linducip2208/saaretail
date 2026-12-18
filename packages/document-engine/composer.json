@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/document-engine",
+    "description": "Penomoran dokumen immutable per scope/jenis/tahun",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\DocumentEngine\\": "src/"
+        }
+    }
+}

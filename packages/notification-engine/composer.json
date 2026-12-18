@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/notification-engine",
+    "description": "Dispatcher notifikasi multi-channel dengan adapter & log status",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\NotificationEngine\\": "src/"
+        }
+    }
+}
