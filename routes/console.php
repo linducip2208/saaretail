@@ -32,3 +32,4 @@ Schedule::command('saas:collect-usage')->dailyAt('01:15'); // snapshot usage (pa
 Schedule::command('saas:billing-cycle')->dailyAt('00:30'); // lifecycle + scheduled + recurring invoice + dunning
 Schedule::command('saas:notifications:retry')->everyFiveMinutes(); // retry notifikasi failed (maks 3x)
 Schedule::command('saas:monitor')->everyFifteenMinutes(); // monitoring DB/queue/provisioning + alert
+Schedule::command('saas:events:process')->everyMinute()->withoutOverlapping(); // outbox event -> webhook company

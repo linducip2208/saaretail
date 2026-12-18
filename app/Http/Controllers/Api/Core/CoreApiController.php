@@ -79,6 +79,79 @@ class CoreApiController extends Controller
         ]);
     }
 
+    public function productTenants(Request $request): JsonResponse
+    {
+        $tenant = $this->tenant();
+        $rows = \App\Models\Saas\ProductTenant::with('product')
+            ->where('tenant_id', $tenant->getKey())->orderBy('id')->get()
+            ->map(fn ($pt) => [
+                'id' => $pt->getKey(),
+                'product_slug' => $pt->product?->slug,
+                'product_name' => $pt->product?->name,
+                'slug' => $pt->slug,
+                'status' => $pt->status,
+                'health_status' => $pt->health_status,
+                'database' => $pt->database_name,
+                'legacy_shared_company_db' => (bool) ($pt->metadata['legacy_shared_company_db'] ?? false),
+                'provisioned_at' => $pt->provisioned_at?->toIso8601String(),
+                'last_error' => $pt->last_error,
+            ]);
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function provisionProductTenant(Request $request, string $product): JsonResponse
+    {
+        $tenant = $this->tenant();
+        $membership = $request->attributes->get('tenant_membership');
+        if (! in_array($membership?->role, ['owner', 'admin'], true)) {
+            return response()->json(['message' => 'Hanya owner/admin yang dapat provisioning product tenant.', 'code' => 'FORBIDDEN'], 403);
+        }
+        $model = Product::where('slug', strtolower($product))->first();
+        if (! $model) {
+            return response()->json(['message' => 'Produk tidak ditemukan.', 'code' => 'PRODUCT_NOT_FOUND'], 404);
+        }
+        if (! $this->entitlements->hasProduct($tenant, $model->slug)) {
+            return response()->json(['message' => 'Produk belum diaktifkan/entitled untuk company ini.', 'code' => 'PRODUCT_NOT_ENTITLED'], 403);
+        }
+        $pt = app(\App\Services\Saas\ProductTenantProvisioner::class)->create($tenant, $model);
+
+        return response()->json(['data' => [
+            'id' => $pt->getKey(), 'slug' => $pt->slug, 'product' => $model->slug,
+            'status' => $pt->fresh()->status, 'database' => $pt->database_name,
+        ]], 202);
+    }
+
+    public function ingestEvent(Request $request, \App\Services\Saas\EventBusService $events): JsonResponse
+    {
+        $raw = $request->getContent();
+        $signature = (string) $request->header('X-Core-Signature', '');
+        if ($signature === '' || ! $events->verify($raw, $signature)) {
+            return response()->json(['message' => 'Signature event tidak valid.', 'code' => 'EVENT_SIGNATURE_INVALID'], 401);
+        }
+        $body = $request->json()->all();
+        $eventType = (string) ($body['event_type'] ?? $body['type'] ?? '');
+        if (! in_array($eventType, \App\Services\Saas\EventBusService::SUPPORTED_EVENTS, true)) {
+            return response()->json(['message' => 'Event type tidak didukung.', 'code' => 'EVENT_UNSUPPORTED'], 422);
+        }
+        $payload = is_array($body['data'] ?? null) ? $body['data'] : (is_array($body['payload'] ?? null) ? $body['payload'] : $body);
+        $tenant = $this->tenant();
+        $slug = $request->attributes->get('tenant_product') ?? $request->header('X-Product');
+        $product = $slug ? Product::where('slug', strtolower((string) $slug))->first() : null;
+        $pt = $product ? \App\Models\Saas\ProductTenant::where('tenant_id', $tenant->getKey())->where('product_id', $product->getKey())->first() : null;
+        $result = $events->ingest($eventType, $payload, [
+            'company_tenant_id' => $tenant->getKey(),
+            'product_tenant_id' => $pt?->getKey(),
+            'product_id' => $product?->getKey(),
+        ], $body['event_id'] ?? null, $request->header('X-Correlation-Id'));
+        $inbox = $result['inbox'];
+
+        return response()->json(['data' => [
+            'event_id' => $inbox->event_id, 'duplicate' => $result['duplicate'],
+            'status' => $inbox->status, 'inbox_id' => $inbox->getKey(),
+        ]], $result['duplicate'] ? 200 : 202);
+    }
+
     public function plans(): JsonResponse
     {
         $plans = \App\Models\Saas\Plan::where('active', true)->orderBy('price_monthly')->get();

@@ -116,6 +116,31 @@ Hasil final: **554 passed / 0 failed / 2694 assertions** (durasi 417.402 ms).
   (1.066 file identik dari 1.189 file bersama, 299 file SaaS Core unik).
 - TODO: `docs/TODO.md` bagian `## REPOSITORY CORRECTION — POS RETAIL`.
 - Full suite ulang: **554 passed / 0 failed / 2719 assertions** (durasi 410.541 ms).
+
+## 4. v2.30.0 — Multi-Product Platform (Product Tenant, Event Bus, Consolidated Reporting, Payment Adapter)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Product Tenant | `php artisan test --compact tests/Feature/Saas/ProductTenantTest.php` | **6 passed / 0 failed / 48 assertions** |
+| Event/Report/Payment/Webhook | `php artisan test --compact tests/Feature/Saas/EventReportingTest.php` | **6 passed / 0 failed / 114 assertions** |
+| Full suite final v2.30.0 | `php artisan test --compact` | **566 passed / 0 failed / 2882 assertions** (durasi 265.661 ms) |
+
+Detail bukti per skenario: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger eksekusi:
+`docs/SAAS_CORE/EXECUTION_LEDGER.md`.
+
+Cakupan baru:
+- Product Tenant: legacy POS Retail, database terisolasi produk kedua, adapter produk belum
+  tersedia gagal aman, halaman/aksi superadmin, workspace + API Core + 403 belum entitled,
+  RBAC `tenants.manage`.
+- Event bus: signature HMAC 401, ingest idempoten, duplikat 200, event USD tidak dijumlah ke
+  IDR, laporan konsolidasi lengkap, produk tanpa event = partial/INCOMPLETE (bukan nol),
+  webhook company signature/retry/dead-letter/replay, API key hash + revoke + cross-company
+  404, 18 laporan platform + 10 laporan company (HTML/PDF/XLSX/CSV/formula injection),
+  payment webhook currency mismatch 422 + replay duplicate.
+
+Tidak ada test yang dinonaktifkan/dilewati. BLOCKED yang tidak diklaim lulus: provisioning
+end-to-end POS eksternal (migrasi repo belum di-mount), webhook sandbox live, restore MySQL
+produksi, load test, browser QA visual halaman baru.
 - Browser QA ulang: desktop 6/6, tablet 6/6, mobile 7/7, 0 JS error.
 
 ## 3. Perbaikan pasca full-run pertama

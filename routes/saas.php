@@ -9,6 +9,7 @@ use App\Http\Controllers\Saas\MfaController;
 use App\Http\Controllers\Saas\NotificationController;
 use App\Http\Controllers\Saas\ProductController;
 use App\Http\Controllers\Saas\ResellerController;
+use App\Http\Controllers\Saas\ReportController;
 use App\Http\Controllers\Saas\StaffController;
 use App\Http\Controllers\Saas\SupportController;
 use App\Http\Controllers\Saas\TenantController;
@@ -51,6 +52,17 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
     Route::post('/tenants/{tenant}/reactivate', [TenantController::class, 'reactivate'])->name('tenants.reactivate');
     Route::post('/tenants/{tenant}/subscription', [TenantController::class, 'changeSubscription'])->name('tenants.subscription');
+
+    // Product Tenant (Company + Product + database terisolasi).
+    Route::middleware('saas.can:tenants.manage')->group(function () {
+        Route::get('/product-tenants', [\App\Http\Controllers\Saas\ProductTenantController::class, 'index'])->name('product-tenants');
+        Route::post('/product-tenants', [\App\Http\Controllers\Saas\ProductTenantController::class, 'store'])->name('product-tenants.store');
+        Route::get('/product-tenants/{productTenant}', [\App\Http\Controllers\Saas\ProductTenantController::class, 'show'])->name('product-tenants.show');
+        Route::post('/product-tenants/{productTenant}/retry', [\App\Http\Controllers\Saas\ProductTenantController::class, 'retry'])->name('product-tenants.retry');
+        Route::post('/product-tenants/{productTenant}/suspend', [\App\Http\Controllers\Saas\ProductTenantController::class, 'suspend'])->name('product-tenants.suspend');
+        Route::post('/product-tenants/{productTenant}/reactivate', [\App\Http\Controllers\Saas\ProductTenantController::class, 'reactivate'])->name('product-tenants.reactivate');
+        Route::post('/product-tenants/{productTenant}/health', [\App\Http\Controllers\Saas\ProductTenantController::class, 'health'])->name('product-tenants.health');
+    });
 
     // Manajemen tenant lanjutan (permission tenants.manage).
     Route::middleware('saas.can:tenants.manage')->group(function () {
@@ -130,6 +142,12 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/billing/coupons/{coupon}/toggle', [BillingController::class, 'toggleCoupon'])->name('billing.coupons.toggle');
         Route::post('/billing/requests/{subscriptionRequest}/approve', [BillingController::class, 'approveRequest'])->name('billing.requests.approve');
         Route::post('/billing/requests/{subscriptionRequest}/reject', [BillingController::class, 'rejectRequest'])->name('billing.requests.reject');
+    });
+
+    // Report Center (platform).
+    Route::middleware('saas.can:reports.view')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+        Route::get('/reports/{report}', [ReportController::class, 'show'])->name('reports.show');
     });
 
     // Audit & monitoring.

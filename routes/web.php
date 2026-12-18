@@ -353,8 +353,16 @@ Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(f
     Route::post('/branches/{outlet}/products', [App\Http\Controllers\TenantWorkspaceController::class, 'updateBranchProducts'])->name('branches.products');
     Route::post('/subscription-request', [App\Http\Controllers\TenantWorkspaceController::class, 'requestPlan'])->name('subscription.request');
     Route::post('/checkout', [App\Http\Controllers\TenantWorkspaceController::class, 'checkout'])->name('checkout');
+    Route::post('/product-tenants/{product}/provision', [App\Http\Controllers\TenantWorkspaceController::class, 'provisionProductTenant'])->name('product-tenants.provision');
+    Route::post('/webhooks', [App\Http\Controllers\TenantWorkspaceController::class, 'storeWebhook'])->name('webhooks.store');
+    Route::post('/webhooks/{webhook}/toggle', [App\Http\Controllers\TenantWorkspaceController::class, 'toggleWebhook'])->name('webhooks.toggle');
+    Route::delete('/webhooks/{webhook}', [App\Http\Controllers\TenantWorkspaceController::class, 'destroyWebhook'])->name('webhooks.destroy');
+    Route::post('/api-keys', [App\Http\Controllers\TenantWorkspaceController::class, 'storeApiKey'])->name('api-keys.store');
+    Route::post('/api-keys/{apiKey}/revoke', [App\Http\Controllers\TenantWorkspaceController::class, 'revokeApiKey'])->name('api-keys.revoke');
     Route::post('/notifications/preferences', [App\Http\Controllers\TenantWorkspaceController::class, 'updateNotificationPreferences'])->name('notifications.preferences');
     Route::get('/support', [App\Http\Controllers\TenantSupportController::class, 'index'])->name('support');
+    Route::get('/reports', [App\Http\Controllers\TenantReportController::class, 'index'])->name('reports');
+    Route::get('/reports/{report}', [App\Http\Controllers\TenantReportController::class, 'show'])->name('reports.show');
     Route::post('/support', [App\Http\Controllers\TenantSupportController::class, 'store'])->name('support.store');
     Route::get('/support/{ticket}', [App\Http\Controllers\TenantSupportController::class, 'show'])->name('support.show');
     Route::post('/support/{ticket}/reply', [App\Http\Controllers\TenantSupportController::class, 'reply'])->name('support.reply');

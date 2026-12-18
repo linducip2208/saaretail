@@ -1,8 +1,18 @@
-# TEST REPORT — SAAS CORE v1.3 (Product Management & Application Audit Dashboard)
+# TEST REPORT — SAAS CORE v2.30.0 (Multi-Product Platform)
 
 Tanggal: 2026-12-18
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` (central) + file sqlite per tenant,
 Chrome headless (Puppeteer Core) untuk browser QA.
+
+## 0. Hasil test suite terbaru (v2.30.0)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Test baru Product Tenant | `php artisan test --compact tests/Feature/Saas/ProductTenantTest.php` | **6 passed / 0 failed / 48 assertions** |
+| Test baru Event/Report/Payment/Webhook | `php artisan test --compact tests/Feature/Saas/EventReportingTest.php` | **6 passed / 0 failed / 114 assertions** |
+| Full suite final v2.30.0 | `php artisan test --compact` | **566 passed / 0 failed / 2882 assertions** |
+
+Detail bukti: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger: `docs/SAAS_CORE/EXECUTION_LEDGER.md`.
 
 ## 1. Hasil test suite aktual
 
@@ -11,6 +21,7 @@ Chrome headless (Puppeteer Core) untuk browser QA.
 | Baseline sebelum v1.3 | `php artisan test --compact` | 543 passed / 0 failed / 2516 assertions |
 | Test baru v1.3 | `php artisan test --compact tests/Feature/Saas/ProductManagementAuditTest.php` | **11 passed / 0 failed / 177 assertions** |
 | Full suite final v1.3.1 (koreksi repository) | `php artisan test --compact` | **554 passed / 0 failed / 2719 assertions** (durasi 410.541 ms) |
+| Full suite final v2.30.0 (Multi-Product Platform) | `php artisan test --compact` | **566 passed / 0 failed / 2882 assertions** |
 
 Tidak ada test yang dinonaktifkan atau dilewati untuk membuat hasil PASS.
 

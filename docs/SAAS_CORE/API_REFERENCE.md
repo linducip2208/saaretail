@@ -52,6 +52,25 @@ Error: `402 PRODUCT_LIMIT_REACHED`, `403 FORBIDDEN`, `404 PRODUCT_NOT_FOUND`.
 ### DELETE /products/{product}
 Nonaktifkan produk (owner/admin).
 
+### GET /product-tenants
+Daftar Product Tenant milik company dari token (`X-Tenant-Slug`): `{data:[{id, product_slug, product_name, slug, status, health_status, database, legacy_shared_company_db, provisioned_at, last_error}]}`.
+
+### POST /product-tenants/{product}/provision
+Owner/admin; produk harus entitled. Membuat/menjadwalkan provisioning Product Tenant dengan
+database terisolasi. 202 `{data:{id, slug, product, status, database}}`; 403
+`PRODUCT_NOT_ENTITLED`/`FORBIDDEN`; 404 `PRODUCT_NOT_FOUND`; 422 bila adapter migrasi produk
+belum tersedia.
+
+### POST /events
+Header: `Authorization`, `X-Tenant-Slug`, `X-Product` (wajib + entitled),
+`X-Core-Signature` = HMAC-SHA256 raw body (APP_KEY), opsional `X-Correlation-Id`.
+Body `{event_id?, event_type, occurred_at?, currency?, outlet_id?, data:{...}}`.
+Event didukung: `sale.completed`, `sale.refunded`, `payment.received`, `payment.refunded`,
+`expense.recorded`, `purchase.received`, `inventory.summary`, `outlet.created`,
+`outlet.updated`, `financial.period.closed`. 202 event baru; 200 `duplicate:true` untuk
+`event_id` yang sama; 401 `EVENT_SIGNATURE_INVALID`; 422 `EVENT_UNSUPPORTED`. Detail:
+`EVENT_BUS.md`.
+
 ### GET /health
 `{"data":{"status":"ok|degraded","core_api_version":"1.0.0","tenant_status":"active","subscription_active":true,"database":"ok","checked_at":"..."}}`
 
@@ -73,8 +92,11 @@ Kontrak lama tidak berubah (121 route): lihat `docs/API.md` dan
 ## Webhook billing
 `POST /api/v1/webhooks/saas/{provider}`
 - provider generik: header `X-Saas-Signature` = HMAC-SHA256(raw body, `SAAS_WEBHOOK_SECRET`),
-  body `{invoice_number, reference, amount, status: paid|failed}`.
+  body `{invoice_number, reference, amount, currency?, status: paid|failed}`.
 - `midtrans`: verifikasi SHA512(order_id+status_code+gross_amount+MIDTRANS_SERVER_KEY).
+- Semua provider: nominal & currency harus cocok dengan invoice (currency beda → 422);
+  replay/duplikat dilindungi `payment_webhook_events` unik `(provider, event_key)` →
+  200 `{ok:true, duplicate:true}` tanpa double payment/extension. Detail: `PAYMENT_ADAPTERS.md`.
 
 ## Kode status & error
 | HTTP | Code | Arti |

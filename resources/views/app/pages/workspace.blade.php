@@ -8,7 +8,7 @@
 @if($subscription?->trial_ends_at && $subscription->status === 'trial')
 <p class="mut">Trial berakhir {{ $subscription->trial_ends_at->toDateTimeString() }}</p>
 @endif
-<p><a class="btn" href="{{ route('workspace.support') }}">Support Center</a></p>
+<p><a class="btn" href="{{ route('workspace.support') }}">Support Center</a> <a class="btn sec" href="{{ route('workspace.reports') }}">Report Center</a></p>
 </div>
 
 @if($notifications->isNotEmpty())
@@ -74,6 +74,27 @@
 @endif
 </div>
 
+<div class="card"><h2>Product Tenant &amp; Database Terisolasi</h2>
+<p class="mut">Setiap kombinasi Company + Produk POS memiliki Product Tenant dan database sendiri. Status di bawah hanya untuk company ini.</p>
+<table><tr><th>Produk</th><th>Product Tenant</th><th>Database</th><th>Status</th><th>Health</th><th>Aksi</th></tr>
+@foreach($products as $p)
+@php($pt = $productTenants->firstWhere('product_id', $p->getKey()))
+<tr>
+    <td><strong>{{ $p->name }}</strong><br><span class="mut">{{ $p->slug }}</span></td>
+    <td>@if($pt)<code>{{ $pt->slug }}</code>@else<span class="mut">belum diprovisioning</span>@endif</td>
+    <td class="mut">@if($pt)<code>{{ $pt->database_name }}</code>@else - @endif</td>
+    <td>@if($pt)<span class="badge {{ $pt->status === 'active' ? 'ok' : ($pt->status === 'failed' ? 'bad' : 'warn') }}">{{ $pt->status }}</span>@else<span class="badge muted">-</span>@endif</td>
+    <td>@if($pt)<span class="badge {{ $pt->health_status === 'ok' ? 'ok' : ($pt->health_status === 'error' ? 'bad' : 'muted') }}">{{ $pt->health_status }}</span>@else - @endif</td>
+    <td>
+        @if($pt && $pt->last_error)<span class="mut">{{ \Illuminate\Support\Str::limit($pt->last_error, 60) }}</span>@endif
+        @if($isManager && ! $pt && $p->getAttribute('entitled'))
+        <form class="inline" method="POST" action="{{ route('workspace.product-tenants.provision', $p->slug) }}">@csrf<button class="btn sm" type="submit">Provision</button></form>
+        @endif
+    </td>
+</tr>
+@endforeach</table>
+</div>
+
 <div class="card"><h2>Add-on &amp; Pemakaian API</h2>
 <p>Pemakaian API bulan ini: <strong>{{ number_format($apiUsage) }}</strong> request
 @if($plan?->api_quota_monthly) dari kuota {{ number_format($plan->api_quota_monthly) }}@else (tanpa batas plan)@endif</p>
@@ -125,6 +146,46 @@
 <tr><td><code>{{ $inv->number }}</code></td><td>Rp{{ number_format($inv->amount) }}</td><td>{{ $inv->status }}</td><td class="mut">{{ $inv->due_at }}</td></tr>
 @empty<tr><td colspan="4" class="mut">Belum ada invoice.</td></tr>
 @endforelse</table>
+</div>
+
+<div class="card"><h2>API Credentials &amp; Webhook</h2>
+@if(session('api_key_plain'))<div class="alert ok">API key baru (hanya tampil sekali): <code>{{ session('api_key_plain') }}</code></div>@endif
+<div class="grid-2">
+<div>
+<h3>API Keys</h3>
+@if($isManager)
+<form method="POST" action="{{ route('workspace.api-keys.store') }}">@csrf
+<div class="grid gap-2"><div><label>Nama key</label><input name="name" required placeholder="Integrasi ERP"></div></div>
+<button class="btn sec" type="submit">Buat API key</button></form>
+@endif
+<table><tr><th>Nama</th><th>Prefix</th><th>Dibuat</th><th>Status</th><th></th></tr>
+@forelse($apiKeys as $k)
+<tr><td>{{ $k->name }}</td><td><code>{{ $k->key_prefix }}…</code></td><td class="mut">{{ $k->created_at }}</td>
+<td>@if($k->revoked_at)<span class="badge bad">dicabut</span>@else<span class="badge ok">aktif</span>@endif</td>
+<td>@if($isManager && ! $k->revoked_at)<form method="POST" action="{{ route('workspace.api-keys.revoke', $k->getKey()) }}">@csrf<button class="btn sec sm" type="submit">Cabut</button></form>@endif</td></tr>
+@empty<tr><td colspan="5" class="mut">Belum ada API key.</td></tr>@endforelse</table>
+</div>
+<div>
+<h3>Webhooks</h3>
+@if($isManager)
+<form method="POST" action="{{ route('workspace.webhooks.store') }}">@csrf
+<div class="grid gap-2">
+<div><label>URL webhook</label><input name="url" required placeholder="https://contoh.id/webhook"></div>
+<div><label>Event (pisahkan koma, kosong = semua)</label><input name="events" placeholder="sale.completed,payment.received"></div>
+</div>
+<button class="btn sec" type="submit">Tambah webhook</button></form>
+@endif
+<table><tr><th>URL</th><th>Event</th><th>Status</th><th>Terakhir</th><th></th></tr>
+@forelse($webhooks as $w)
+<tr><td><code>{{ \Illuminate\Support\Str::limit($w->url, 40) }}</code></td><td class="mut">{{ $w->events ? implode(', ', $w->events) : 'semua' }}</td>
+<td><span class="badge {{ $w->active ? 'ok' : 'muted' }}">{{ $w->active ? 'aktif' : 'nonaktif' }}</span></td>
+<td class="mut">{{ $w->last_status ?? '-' }} {{ $w->last_called_at }}</td>
+<td>@if($isManager)<form class="inline" method="POST" action="{{ route('workspace.webhooks.toggle', $w->getKey()) }}">@csrf<button class="btn sec sm" type="submit">Toggle</button></form>
+<form class="inline" method="POST" action="{{ route('workspace.webhooks.destroy', $w->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form>@endif</td></tr>
+@empty<tr><td colspan="5" class="mut">Belum ada webhook.</td></tr>@endforelse</table>
+<p class="mut">Event dikirim dengan header <code>X-Core-Event</code>, <code>X-Core-Event-Id</code>, dan <code>X-Core-Signature</code> (HMAC-SHA256 raw body dengan secret webhook).</p>
+</div>
+</div>
 </div>
 
 <div class="card"><h2>Preferensi notifikasi</h2>

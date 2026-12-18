@@ -3,6 +3,41 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.30.0] - 2026-12-18
+
+### Multi-Product Platform: Product Tenant, Event Bus, Consolidated Reporting, Payment Adapter
+
+- **Product Tenant** (`2026_12_18_000006_create_product_tenants_tables.php`): satu Company +
+  satu Produk POS = Product Tenant dengan database terisolasi sendiri, kredensial DB
+  terenkripsi, provisioning async (lock, retry, log per langkah, cleanup, health check),
+  adapter migrasi per produk (`config('saas.product_adapters')`, gagal aman bila belum
+  tersedia), POS Retail legacy didaftarkan sebagai `legacy_shared_company_db`.
+  UI admin `/saas/product-tenants` (list/detail/retry/suspend/reactivate/health), workspace
+  company, API Core `GET /product-tenants` dan `POST /product-tenants/{product}/provision`,
+  command `saas:product-tenants:backfill`.
+- **Event bus lintas produk** (`2026_12_18_000007_events_financial_reports_integration.php`):
+  `event_inbox` idempoten, `event_outbox` + webhook company bertanda tangan HMAC-SHA256,
+  retry backoff, dead-letter, replay teraudit, command `saas:events:process` (scheduler),
+  endpoint `POST /api/core/v1/events` (signature HMAC, entitlement produk, 10 kontrak event).
+- **Consolidated financial reporting & Report Center**: `FinancialReportService`
+  (multi-currency, completeness `INCOMPLETE` bukan nol, reconciliation by source events),
+  `ReportCenterService` (18 laporan platform + 10 laporan company; HTML, PDF DomPDF, XLSX,
+  CSV dengan proteksi formula injection, browser print; permission `reports.view`).
+- **Payment adapter**: `PaymentProviderAdapter` + `ManualPaymentAdapter` (HMAC generic) +
+  `MidtransPaymentAdapter` (SHA512) + `PaymentGatewayManager`; validasi nominal + currency
+  terhadap invoice dan replay/duplicate protection (`payment_webhook_events`).
+- **Company API keys & webhooks**: `/app/workspace` — API key `sk_live_...` disimpan hash
+  SHA-256 (plaintext sekali tampil, dapat dicabut), webhook company dengan secret
+  terenkripsi, filter event, toggle/hapus, isolasi cross-company 404, audit log.
+- **Docs**: `EXECUTION_LEDGER.md`, `TEST_EVIDENCE.md`, `PRODUCT_TENANT_ARCHITECTURE.md`,
+  `EVENT_BUS.md`, `FINANCIAL_REPORTING.md`, `PAYMENT_ADAPTERS.md`; update matrix, final
+  audit, test report, security audit, technical debt, API reference.
+- **Tests**: `ProductTenantTest` (6) + `EventReportingTest` (6) baru; full suite
+  **566 passed / 0 failed / 2882 assertions**.
+- **BLOCKED (jujur)**: provisioning end-to-end POS RestO/Bengkel/Laundry/Apotek menunggu
+  migration bundle repo masing-masing; webhook live/sandbox gateway, restore MySQL produksi,
+  load test, browser QA visual halaman baru belum dijalankan.
+
 ## [2.29.0] - 2026-12-18
 
 ### Repository correction POS Retail + audit SAARetail vs POS Retail

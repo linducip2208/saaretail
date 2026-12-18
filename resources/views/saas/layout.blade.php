@@ -121,7 +121,8 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-
         @endif
         @if($saasUser->hasPermission('tenants.manage'))
         <div class="side-group">Platform</div>
-        <a class="side-link {{ request()->routeIs('saas.tenants*') ? 'active' : '' }}" href="{{ route('saas.tenants') }}"><i class="bi bi-buildings"></i><span>Tenant</span></a>
+        <a class="side-link {{ request()->routeIs('saas.tenants*') ? 'active' : '' }}" href="{{ route('saas.tenants') }}"><i class="bi bi-buildings"></i><span>Tenant / Company</span></a>
+        <a class="side-link {{ request()->routeIs('saas.product-tenants*') ? 'active' : '' }}" href="{{ route('saas.product-tenants') }}"><i class="bi bi-diagram-3"></i><span>Product Tenant</span></a>
         @endif
         @if($saasUser->hasPermission('products.manage'))
         <a class="side-link {{ request()->routeIs('saas.licenses*') ? 'active' : '' }}" href="{{ route('saas.licenses') }}"><i class="bi bi-patch-check"></i><span>Lisensi</span></a>
@@ -151,6 +152,9 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-
         @endif
         @if($saasUser->hasPermission('monitoring.view'))
         <a class="side-link {{ request()->routeIs('saas.notifications*') ? 'active' : '' }}" href="{{ route('saas.notifications') }}"><i class="bi bi-bell"></i><span>Notifikasi</span></a>
+        @endif
+        @if($saasUser->hasPermission('reports.view'))
+        <a class="side-link {{ request()->routeIs('saas.reports*') ? 'active' : '' }}" href="{{ route('saas.reports') }}"><i class="bi bi-file-earmark-bar-graph"></i><span>Report Center</span></a>
         @endif
         @if($saasUser->hasPermission('audit.view'))
         <a class="side-link {{ request()->routeIs('saas.audit') ? 'active' : '' }}" href="{{ route('saas.audit') }}"><i class="bi bi-journal-text"></i><span>Audit Log</span></a>

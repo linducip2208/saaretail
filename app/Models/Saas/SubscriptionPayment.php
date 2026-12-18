@@ -7,7 +7,7 @@ namespace App\Models\Saas;
 class SubscriptionPayment extends SaasModel
 {
     protected $fillable = [
-        'subscription_invoice_id', 'provider_code', 'reference', 'amount', 'refunded_amount',
+        'subscription_invoice_id', 'provider_code', 'reference', 'amount', 'currency', 'refunded_amount',
         'refunded_at', 'status', 'payload', 'verified_at',
     ];
 

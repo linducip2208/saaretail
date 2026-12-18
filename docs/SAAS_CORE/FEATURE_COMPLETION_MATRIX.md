@@ -35,13 +35,21 @@ BLOCKED (butuh dependency/lingkungan eksternal), NOT IMPLEMENTED.
 | 28 | Documentation | COMPLETE | seluruh dokumen `docs/SAAS_CORE/*` |
 | 30 | Product Management & Application Audit Dashboard (v1.3) | COMPLETE | 6 produk resmi + SAARetail repository terkait, metadata repo/Flutter, dashboard/list/detail tabs, repository sync read-only, 13 kategori audit berbasis bukti, audit history, RBAC product_manager/auditor/viewer, `ProductManagementAuditTest`, browser QA 3 viewport, koreksi POS Retail → posretail |
 | 29 | Final production readiness | PARTIAL | blocker eksternal: verifikasi MySQL produksi, webhook live, repo POS eksternal/Flutter audit (rate limit/token), browser QA retail existing |
+| 31 | **Product Tenant (Company + Product = database terisolasi, provisioning async, adapter produk, health/retry/suspend, UI+API)** | COMPLETE untuk arsitektur + POS Retail legacy; integrasi produk eksternal BLOCKED | `ProductTenantTest` (6 test/48 assertion), `PRODUCT_TENANT_ARCHITECTURE.md`; POS RestO/Bengkel/Laundry/Apotek menunggu migration bundle repo di-mount |
+| 32 | **Cross-product event bus (inbox idempoten, outbox webhook company HMAC, retry backoff, dead-letter, replay, audit)** | COMPLETE | `EventBusService`, `EventReportingTest`, command `saas:events:process`, `EVENT_BUS.md` |
+| 33 | **Consolidated financial reporting & Report Center (18 laporan platform + 10 laporan company; HTML/PDF/XLSX/CSV/print; completeness, reconciliation, multi-currency)** | COMPLETE | `FinancialReportService`, `ReportCenterService`, `EventReportingTest`, `FINANCIAL_REPORTING.md` |
+| 34 | **Payment provider adapter (generic HMAC + Midtrans) dengan validasi currency, replay/duplicate event key** | COMPLETE (live sandbox BLOCKED) | `PaymentGatewayManager`, `ManualPaymentAdapter`, `MidtransPaymentAdapter`, `EventReportingTest`, `PAYMENT_ADAPTERS.md` |
+| 35 | **Company API keys (hash SHA-256, sekali tampil) & company webhooks (secret terenkripsi, filter event, toggle/hapus)** | COMPLETE | `TenantWorkspaceController`, `/app/workspace`, `EventReportingTest`, audit log |
 
 ## Ringkasan
 
-- COMPLETE: 19 item inti (termasuk POS Retail existing, identity, RBAC admin, provisioning,
-  product registry, entitlement, branch mapping, subscription engine, API Core, notifikasi,
-  marketplace/reseller, migrasi aman, keamanan aplikasi, testing otomatis, dokumentasi,
-  Product Management & Application Audit Dashboard).
+- COMPLETE: 23 item inti (termasuk Product Tenant, event bus, consolidated financial
+  reporting + Report Center, payment adapter, company API key/webhook).
 - PARTIAL: 10 item dengan gap terdokumentasi di `TECHNICAL_DEBT.md` & `ROADMAP.md`.
-- BLOCKED: 1 item (integrasi repo POS Resto + verifikasi lingkungan eksternal).
+- BLOCKED: 2 area — integrasi repo POS eksternal (migrasi produk belum di-mount; audit
+  repo POS Resto/Bengkel/Apotek sudah ada, Laundry/Retail terblokir private/rate limit) dan
+  verifikasi lingkungan eksternal (MySQL produksi, webhook live, load test, Flutter runtime).
 - NOT IMPLEMENTED: 0 item.
+
+Bukti eksekusi terbaru: **566 passed / 0 failed / 2882 assertions**
+(`docs/SAAS_CORE/TEST_EVIDENCE.md`, `EXECUTION_LEDGER.md`).

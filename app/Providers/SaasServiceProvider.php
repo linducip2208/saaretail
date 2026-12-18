@@ -14,8 +14,10 @@ use App\Console\Commands\Saas\RotateTenantCredentials;
 use App\Console\Commands\Saas\MigrateCentral;
 use App\Console\Commands\Saas\MoveTenant;
 use App\Console\Commands\Saas\AuditProducts;
+use App\Console\Commands\Saas\BackfillProductTenants;
 use App\Console\Commands\Saas\MonitorSystem;
 use App\Console\Commands\Saas\ProcessBillingCycle;
+use App\Console\Commands\Saas\ProcessEventOutbox;
 use App\Console\Commands\Saas\ProvisionTenant;
 use App\Console\Commands\Saas\RetryNotifications;
 use App\Console\Commands\Saas\SyncProductRepositories;
@@ -44,6 +46,14 @@ class SaasServiceProvider extends ServiceProvider
                 $app->make(\App\Services\Saas\TenantDatabaseManager::class)
             )
         );
+        $this->app->singleton(\App\Services\Saas\ProductTenantDatabaseManager::class);
+        $this->app->singleton(\App\Services\Saas\ProductAdapterRegistry::class);
+        $this->app->singleton(\App\Services\Saas\ProductTenantProvisioner::class, function ($app) {
+            return new \App\Services\Saas\ProductTenantProvisioner(
+                $app->make(\App\Services\Saas\ProductTenantDatabaseManager::class),
+                $app->make(\App\Services\Saas\ProductAdapterRegistry::class)
+            );
+        });
         $this->app->singleton(
             \App\Services\Saas\CentralAuthService::class,
             fn ($app) => new \App\Services\Saas\CentralAuthService(
@@ -75,6 +85,8 @@ class SaasServiceProvider extends ServiceProvider
                 MonitorSystem::class,
                 SyncProductRepositories::class,
                 AuditProducts::class,
+                BackfillProductTenants::class,
+                ProcessEventOutbox::class,
                 ResetTenantOwnerPassword::class,
             ]);
         }

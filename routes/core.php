@@ -19,6 +19,10 @@ Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::c
     Route::get('/context', [CoreApiController::class, 'context']);
     Route::get('/products', [CoreApiController::class, 'products']);
     Route::get('/plans', [CoreApiController::class, 'plans']);
+    Route::get('/product-tenants', [CoreApiController::class, 'productTenants']);
+    Route::post('/product-tenants/{product}/provision', [CoreApiController::class, 'provisionProductTenant']);
+    Route::post('/events', [CoreApiController::class, 'ingestEvent'])
+        ->middleware(\App\Http\Middleware\Saas\EnsureProductEntitlement::class);
     Route::post('/products/{product}/activate', [CoreApiController::class, 'activateProduct']);
     Route::delete('/products/{product}', [CoreApiController::class, 'deactivateProduct']);
     Route::get('/health', [CoreApiController::class, 'health']);

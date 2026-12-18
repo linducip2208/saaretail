@@ -50,6 +50,33 @@ return [
     'push_endpoint' => env('SAAS_PUSH_ENDPOINT', ''),
     'notification_rate_limit_per_minute' => (int) env('SAAS_NOTIFICATION_RATE_LIMIT', 60),
 
+    // Adapter migrasi produk untuk provisioning Product Tenant terisolasi.
+    // Path migrasi produk eksternal harus disediakan (mount/bundle dari repo produk);
+    // jika kosong/tidak ada, provisioning produk tersebut gagal aman (tidak ada skema palsu).
+    'product_adapters' => [
+        'pos-retail' => [
+            'migrations_path' => env('POS_RETAIL_MIGRATIONS_PATH', base_path('database/migrations')),
+            'required_tables' => ['users', 'outlets'],
+        ],
+        'pos-resto' => [
+            'migrations_path' => env('POS_RESTO_MIGRATIONS_PATH'),
+            'required_tables' => ['users', 'outlets'],
+        ],
+        'pos-bengkel' => [
+            'migrations_path' => env('POS_BENGKEL_MIGRATIONS_PATH'),
+            'required_tables' => ['users', 'branches'],
+            'outlet_table' => 'branches',
+        ],
+        'pos-laundry' => [
+            'migrations_path' => env('POS_LAUNDRY_MIGRATIONS_PATH'),
+            'required_tables' => ['users', 'outlets'],
+        ],
+        'pos-apotek' => [
+            'migrations_path' => env('POS_APOTEK_MIGRATIONS_PATH'),
+            'required_tables' => ['users', 'outlets'],
+        ],
+    ],
+
     // Kebijakan prorasi ganti plan.
     'proration_enabled' => (bool) env('SAAS_PRORATION_ENABLED', true),
 ];

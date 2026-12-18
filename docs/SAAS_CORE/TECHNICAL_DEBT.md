@@ -16,5 +16,10 @@
 | TD-12 | Test browser | QA browser Playwright tersedia untuk UI retail; halaman SaaS baru (`/saas/products`, `/saas/licenses`, `/app/workspace`) baru diuji feature test, belum QA visual browser. | QA | P2 |
 | TD-13 | Tenant migration | Pre-backup terenkripsi otomatis sebelum `saas:tenant-migrate` (opsional `--no-backup`); verifikasi restore otomatis tetap manual. | Keamanan data | P2 |
 | TD-14 | Monitoring | Health endpoint `/up` + `saas:health`; belum ada integrasi APM/alert eksternal. | Ops | P2 |
+| TD-15 | Product Tenant | Arsitektur + provisioning + UI/API selesai; adapter migrasi POS RestO/Bengkel/Laundry/Apotek menunggu bundle migrasi repo di-mount (gagal aman). | Integrasi produk | P1 |
+| TD-16 | Report Center | Ekspor sinkron (HTML/PDF/XLSX/CSV) selesai; export async untuk dataset sangat besar (queue/chunk) belum. | Skala | P2 |
+| TD-17 | Payment adapter | Generic HMAC + Midtrans selesai; adapter provider lain (Xendit/dll) dan uji sandbox live belum. | Komersial | P2 |
+| TD-18 | Event bus | Signature event masuk memakai APP_KEY (kontrak host); rotasi/per-product secret belum. | Keamanan | P2 |
+| TD-19 | Browser QA | Halaman Product Tenant/Report Center baru diuji feature test; QA visual browser 3 viewport untuk halaman baru belum dijalankan. | QA | P2 |
 
 Catatan: tidak ada debt yang menghalangi operasi POS Retail yang sudah berjalan.

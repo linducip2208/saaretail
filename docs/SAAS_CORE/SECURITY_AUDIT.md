@@ -61,6 +61,25 @@ Tidak ada temuan **Critical/High** yang terbuka pada kode aplikasi yang diaudit 
 | Retry notifikasi terbatas | maks 3 percobaan | `test_notification_template_rendering_and_retry_failed` |
 | Alert monitoring | `saas:monitor` + notifikasi `system.alert` | `test_monitor_command_reports_checks` |
 
+## 2d. Kontrol tambahan v2.30.0 (Multi-Product Platform, terverifikasi)
+
+| Kontrol | Implementasi | Bukti |
+|---|---|---|
+| Isolasi database Product Tenant | `ProductTenantDatabaseManager` + `ProductTenantProvisioner`; DB `pt_*` terpisah dari DB company | `ProductTenantTest::test_second_product_gets_its_own_isolated_database` |
+| Adapter produk tidak tersedia gagal aman | `ProductAdapterRegistry::available` → `ValidationException`, tanpa skema palsu | `test_unavailable_product_adapter_fails_safely_without_fake_schema` |
+| RBAC Product Tenant | route admin `saas.can:tenants.manage`; API provisioning owner/admin; workspace manager | `test_product_tenant_rbac_requires_tenants_manage`, `test_company_workspace_and_core_api_expose_product_tenants` |
+| Signature event masuk | HMAC-SHA256 raw body `X-Core-Signature`, `hash_equals`, 401 generik | `test_event_ingest_idempotent_signed_and_consolidated_report` |
+| Idempotensi event/payment | inbox unik `(consumer,event_id)`, `financial_entries.entry_key` unik, `payment_webhook_events` unik `(provider,event_key)` | `test_event_ingest_*`, `test_payment_webhook_currency_and_replay_protection` |
+| Webhook keluar bertanda tangan | `X-Core-Signature` HMAC secret webhook; secret terenkripsi `APP_KEY` | `test_company_webhook_delivery_signature_retry_dead_letter_and_replay` |
+| Retry/backoff/dead-letter/replay | outbox attempts < 3, backoff, dead_letter, replay teraudit | test yang sama |
+| API key company | hash SHA-256, plaintext hanya sekali, revoke, cross-company 404 | `test_company_workspace_webhook_and_api_key_management` |
+| Currency webhook payment | currency harus sama dengan invoice; beda 422, invoice tidak berubah | `test_payment_webhook_currency_and_replay_protection` |
+| CSV formula injection | prefix `'` untuk sel berawalan `= + - @` | `test_platform_and_company_report_center_exports` |
+| Isolasi laporan company | filter `company_tenant_id` tenant aktif; company B `no_data` | test yang sama |
+| Kredensial DB tidak bocor | hanya `database_name` yang diekspos di UI/API; kredensial `enc` | `ProductTenantTest`, `test_company_workspace_and_core_api_expose_product_tenants` |
+
+Tidak ada temuan Critical/High baru pada kode yang diaudit di rilis v2.30.0.
+
 ## 3. Kontrol terverifikasi lewat test
 
 - `tests/Feature/Saas/TenantIsolationTest.php` — isolasi DB A≠B, `tenant_id` client diabaikan.

@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Outlet;
+use App\Models\Saas\CompanyApiKey;
+use App\Models\Saas\CompanyWebhook;
 use App\Models\Saas\GlobalUser;
 use App\Models\Saas\Plan;
 use App\Models\Saas\PlanAddon;
+use App\Models\Saas\ProductTenant;
 use App\Models\Saas\SaasNotification;
 use App\Models\Saas\SaasNotificationPreference;
 use App\Models\Saas\SubscriptionInvoice;
@@ -139,7 +142,117 @@ class TenantWorkspaceController extends Controller
             'tenantAddons' => TenantAddon::with('addon')->where('tenant_id', $tenant->getKey())->where('status', 'active')->get(),
             'apiUsage' => (int) cache()->get('api-quota:'.$tenant->getKey().':'.now()->format('Ym'), 0),
             'usageMetrics' => UsageMetric::where('tenant_id', $tenant->getKey())->orderByDesc('period')->limit(6)->get(),
+            'productTenants' => ProductTenant::with('product')->where('tenant_id', $tenant->getKey())->orderBy('id')->get(),
+            'webhooks' => CompanyWebhook::where('tenant_id', $tenant->getKey())->latest('id')->get(),
+            'apiKeys' => CompanyApiKey::where('tenant_id', $tenant->getKey())->latest('id')->get(),
         ]);
+    }
+
+    public function storeWebhook(Request $request)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat mengelola webhook.');
+        $data = $request->validate([
+            'url' => 'required|url|max:500',
+            'events' => 'nullable|string|max:1000',
+        ]);
+        $events = isset($data['events']) && trim((string) $data['events']) !== ''
+            ? array_values(array_filter(array_map('trim', explode(',', $data['events']))))
+            : null;
+        $webhook = CompanyWebhook::create([
+            'tenant_id' => $tenant->getKey(),
+            'url' => $data['url'],
+            'secret_enc' => \Illuminate\Support\Facades\Crypt::encryptString(\Illuminate\Support\Str::random(40)),
+            'events' => $events,
+            'active' => true,
+        ]);
+        app(CentralAuthService::class)->audit(auth()->id(), 'company.webhook_created', 'Webhook #'.$webhook->getKey().' dibuat.', $request->ip(), $tenant->getKey());
+
+        return back()->with('success', 'Webhook ditambahkan.');
+    }
+
+    public function toggleWebhook(CompanyWebhook $webhook)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($webhook->tenant_id === $tenant->getKey(), 404);
+        abort_unless($this->isManager($tenant), 403);
+        $webhook->update(['active' => ! $webhook->active]);
+
+        return back()->with('success', 'Status webhook diperbarui.');
+    }
+
+    public function destroyWebhook(CompanyWebhook $webhook)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($webhook->tenant_id === $tenant->getKey(), 404);
+        abort_unless($this->isManager($tenant), 403);
+        $webhook->delete();
+
+        return back()->with('success', 'Webhook dihapus.');
+    }
+
+    public function storeApiKey(Request $request)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat membuat API key.');
+        $data = $request->validate(['name' => 'required|string|max:100']);
+        $plain = 'sk_live_'.bin2hex(random_bytes(24));
+        $key = CompanyApiKey::create([
+            'tenant_id' => $tenant->getKey(),
+            'name' => $data['name'],
+            'key_prefix' => substr($plain, 0, 14),
+            'key_hash' => hash('sha256', $plain),
+            'abilities' => ['*'],
+        ]);
+        app(CentralAuthService::class)->audit(auth()->id(), 'company.api_key_created', 'API key #'.$key->getKey().' ('.$key->key_prefix.'…) dibuat.', $request->ip(), $tenant->getKey());
+
+        return back()->with('success', 'API key dibuat. Simpan sekarang, hanya ditampilkan sekali.')->with('api_key_plain', $plain);
+    }
+
+    public function revokeApiKey(CompanyApiKey $apiKey)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($apiKey->tenant_id === $tenant->getKey(), 404);
+        abort_unless($this->isManager($tenant), 403);
+        $apiKey->update(['revoked_at' => now()]);
+
+        return back()->with('success', 'API key dicabut.');
+    }
+
+    public function provisionProductTenant(Request $request, string $product)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat provisioning product tenant.');
+        $model = \App\Models\Saas\Product::where('slug', strtolower($product))->firstOrFail();
+        if (! $this->entitlements->hasProduct($tenant, $model->slug)) {
+            return back()->withErrors(['product' => 'Aktifkan produk terlebih dahulu sebelum provisioning product tenant.']);
+        }
+        $pt = app(\App\Services\Saas\ProductTenantProvisioner::class)->create($tenant, $model);
+        app(CentralAuthService::class)->audit(
+            auth()->id(), 'product_tenant.provision_requested',
+            'Provisioning product tenant '.$pt->slug.' ('.$model->slug.').',
+            $request->ip(), $tenant->getKey()
+        );
+
+        return back()->with('success', 'Provisioning product tenant '.$model->name.' dijadwalkan.');
     }
 
     public function checkout(Request $request)

@@ -8,7 +8,7 @@ class SubscriptionInvoice extends SaasModel
 {
     protected $fillable = [
         'subscription_id', 'number', 'period_key', 'purpose', 'target_plan_id', 'target_billing_cycle',
-        'amount', 'subtotal', 'discount_amount', 'tax_amount', 'coupon_code', 'notes', 'status', 'due_at', 'paid_at',
+        'amount', 'currency', 'subtotal', 'discount_amount', 'tax_amount', 'coupon_code', 'notes', 'status', 'due_at', 'paid_at',
     ];
 
     protected function casts(): array

@@ -228,62 +228,18 @@ class BillingController extends Controller
     }
 
     /**
-     * Webhook gateway: HMAC-SHA256 atas raw body, secret di SAAS_WEBHOOK_SECRET.
-     * Secret tidak pernah di-log; signature mismatch = 401 generik.
+     * Webhook gateway via provider adapter (HMAC generic / Midtrans).
+     * Signature, nominal, currency, replay/duplicate dilindungi server-side.
      */
-    public function webhook(Request $request, string $provider)
+    public function webhook(Request $request, string $provider, \App\Services\Saas\Payment\PaymentGatewayManager $gateways)
     {
-        if ($provider === 'midtrans') {
-            return $this->midtransWebhook($request);
+        $adapter = $gateways->adapter($provider);
+        if (! $adapter) {
+            return response()->json(['message' => 'Provider tidak dikenal.'], 404);
         }
+        $data = $adapter->verifyWebhook($request);
 
-        $secret = (string) config('saas.webhook_secret', '');
-        $sig = (string) $request->header('X-Saas-Signature', '');
-        if ($secret === '' || $sig === '') {
-            return response()->json(['message' => 'Unauthorized.'], 401);
-        }
-        $expected = hash_hmac('sha256', $request->getContent(), $secret);
-        if (! hash_equals($expected, $sig)) {
-            return response()->json(['message' => 'Unauthorized.'], 401);
-        }
-        $data = $request->validate([
-            'invoice_number' => 'required|string',
-            'reference' => 'required|string',
-            'amount' => 'required|integer|min:1',
-            'status' => 'required|in:paid,failed',
-        ]);
-        $invoice = SubscriptionInvoice::where('number', $data['invoice_number'])->first();
-        if (! $invoice || (int) $invoice->amount !== (int) $data['amount']) {
-            return response()->json(['message' => 'Invoice tidak valid.'], 422);
-        }
-        return $this->applyGatewayPayment($provider, $data, $request, $invoice);
-    }
-
-    private function midtransWebhook(Request $request)
-    {
-        $serverKey = (string) config('saas.midtrans_server_key', '');
-        if ($serverKey === '') {
-            return response()->json(['message' => 'Provider nonaktif.'], 401);
-        }
-        $data = $request->validate([
-            'order_id' => 'required|string',
-            'status_code' => 'required|string',
-            'gross_amount' => 'required|string',
-            'signature_key' => 'required|string',
-            'transaction_status' => 'required|string',
-        ]);
-        $expected = hash('sha512', $data['order_id'].$data['status_code'].$data['gross_amount'].$serverKey);
-        if (! hash_equals($expected, strtolower($data['signature_key']))) {
-            return response()->json(['message' => 'Unauthorized.'], 401);
-        }
-        $paidStatuses = ['capture', 'settlement'];
-        $status = in_array($data['transaction_status'], $paidStatuses, true) ? 'paid' : 'failed';
-        return $this->applyGatewayPayment('midtrans', [
-            'invoice_number' => $data['order_id'],
-            'reference' => $data['order_id'].'/'.$data['status_code'],
-            'amount' => (int) $data['gross_amount'],
-            'status' => $status,
-        ], $request);
+        return $this->applyGatewayPayment($adapter->name(), $data, $request);
     }
 
     private function applyGatewayPayment(string $provider, array $data, Request $request, ?SubscriptionInvoice $preloaded = null)
@@ -292,15 +248,29 @@ class BillingController extends Controller
         if (! $invoice || (int) $invoice->amount !== (int) $data['amount']) {
             return response()->json(['message' => 'Invoice tidak valid.'], 422);
         }
+        $invoiceCurrency = strtoupper((string) ($invoice->currency ?? 'IDR'));
+        if (strtoupper((string) ($data['currency'] ?? 'IDR')) !== $invoiceCurrency) {
+            return response()->json(['message' => 'Currency tidak sesuai dengan invoice.'], 422);
+        }
+        $eventKey = $data['event_key'] ?? (($data['reference'] ?? $data['invoice_number']).'|'.$invoice->number.'|'.$data['status']);
+        if (\App\Models\Saas\PaymentWebhookEvent::where('provider', $provider)->where('event_key', $eventKey)->exists()) {
+            return response()->json(['ok' => true, 'duplicate' => true]);
+        }
         if ($invoice->status === 'paid' && $data['status'] === 'paid') {
             return response()->json(['ok' => true, 'duplicate' => true]);
         }
-        DB::transaction(function () use ($invoice, $data, $provider, $request) {
+        DB::transaction(function () use ($invoice, $data, $provider, $request, $eventKey) {
+            \App\Models\Saas\PaymentWebhookEvent::create([
+                'provider' => $provider, 'event_key' => $eventKey,
+                'subscription_invoice_id' => $invoice->getKey(),
+                'status' => 'processed', 'payload' => $request->except(['signature', 'signature_key']),
+            ]);
             SubscriptionPayment::create([
                 'subscription_invoice_id' => $invoice->getKey(),
                 'provider_code' => substr($provider, 0, 40),
                 'reference' => $data['reference'],
                 'amount' => $data['amount'],
+                'currency' => strtoupper((string) ($data['currency'] ?? 'IDR')),
                 'status' => $data['status'] === 'paid' ? 'verified' : 'failed',
                 'payload' => json_encode($request->except(['signature', 'signature_key'])),
                 'verified_at' => $data['status'] === 'paid' ? now() : null,

@@ -125,6 +125,7 @@ class TenantProvisioner
             $this->step($jobId, 'migrate', fn () => $this->migrateTenant($tenant));
             $this->step($jobId, 'seed', fn () => $this->seedTenant($tenant));
             $this->step($jobId, 'entitlements', fn () => app(ProductRegistryService::class)->grantDefaultForNewTenant($tenant));
+            $this->step($jobId, 'product_tenant_retail', fn () => app(ProductTenantProvisioner::class)->registerLegacyRetail($tenant->fresh()));
             $this->step($jobId, 'health_check', fn () => $this->healthCheck($tenant));
 
             DB::transaction(function () use ($tenant, $job) {
@@ -132,6 +133,7 @@ class TenantProvisioner
                 TenantStatus::create(['tenant_id' => $tenant->getKey(), 'status' => 'active', 'reason' => 'Provisioning selesai.']);
                 $job->update(['status' => 'succeeded', 'finished_at' => now()]);
             });
+            app(ProductTenantProvisioner::class)->registerLegacyRetail($tenant->fresh());
             $this->log($jobId, 'activate', 'ok', 'Tenant ACTIVE.');
             try {
                 app(NotificationService::class)->dispatch('tenant.provisioned', [

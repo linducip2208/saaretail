@@ -1,0 +1,77 @@
+# EXECUTION LEDGER — SAAS CORE Multi-Product Platform
+
+Tanggal: 2026-12-18
+Repo host: `linducip2208/saaretail` (SAAS CORE). Repository POS Retail kanonik: `linducip2208/posretail`.
+Ledger ini mencatat setiap modul yang benar-benar dikerjakan, bukti test, dan status jujur
+(`COMPLETE`, `PARTIAL`, `BLOCKED`, `NOT AUDITED`). Tidak ada skor/klaim tanpa bukti.
+
+## Siklus kerja
+
+`DISCOVER → AUDIT → ARCHITECT → PLAN → IMPLEMENT → TEST → FIX → RE-TEST → RE-AUDIT → DOCUMENT → NEXT MODULE`
+
+## Ledger modul
+
+| Modul | Scope | Status | Bukti utama |
+|---|---|---|---|
+| M0 | Baseline & discovery SAAS CORE, koreksi repository POS Retail vs SAARetail | COMPLETE | `BASELINE_AUDIT.md`, `EXISTING_FEATURE_INVENTORY.md`, `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md` |
+| M1 | Product Registry, entitlement per company, branch-product mapping | COMPLETE | `CorePlatformTest`, `ProductManagementAuditTest` |
+| M2 | Subscription, billing, coupon, tax, refund, proration, recurring, dunning, checkout | COMPLETE | `CommercialOpsTest`, `AdvancedPlatformTest` |
+| M3 | License & device activation, token HMAC pendek, revoke | COMPLETE | `CorePlatformTest`, `ProductManagementAuditTest` |
+| M4 | Notifikasi multi-channel, template, preferensi, retry | COMPLETE | `CommercialOpsTest`, `AdvancedPlatformTest` |
+| M5 | Support Center, reseller/white-label, CMS/leads, backup admin, monitoring | COMPLETE | `CommercialOpsTest`, `AdvancedPlatformTest` |
+| M6 | RBAC admin + MFA + login history | COMPLETE | `CommercialOpsTest`, `ProductManagementAuditTest` |
+| M7 | Product Management & Application Audit Dashboard (v1.3) | COMPLETE | `ProductManagementAuditTest` (11 test / 177 assertion), browser QA 3 viewport |
+| M8 | **Product Tenant (Company + Product = database terisolasi)** | COMPLETE untuk arsitektur + provisioning + UI/API + test; integrasi produk eksternal BLOCKED | `ProductTenantTest` (6 test / 48 assertion), `PRODUCT_TENANT_ARCHITECTURE.md` |
+| M9 | **Cross-product event bus (outbox/inbox, signature, idempotensi, retry, DLQ, replay, webhook company)** | COMPLETE | `EventReportingTest::test_event_ingest_*`, `test_company_webhook_*` |
+| M10 | **Consolidated financial reporting + Report Center (platform & company, HTML/PDF/XLSX/CSV/print, completeness & reconciliation)** | COMPLETE | `EventReportingTest::test_consolidated_*`, `test_platform_and_company_report_center_exports` |
+| M11 | **Payment provider adapter architecture + webhook currency/replay/duplicate protection** | COMPLETE (generic HMAC + Midtrans adapter; live sandbox credentials BLOCKED) | `EventReportingTest::test_payment_webhook_currency_and_replay_protection` |
+| M12 | **Company API keys & company webhooks (UI + encrypted secret + hashed key + audit)** | COMPLETE | `EventReportingTest::test_company_workspace_webhook_and_api_key_management` |
+| M13 | Security audit modul baru | COMPLETE (tidak ada Critical/High terbuka pada kode yang diaudit) | `SECURITY_AUDIT.md`, `TEST_EVIDENCE.md` |
+| M14 | Full regression suite | COMPLETE | **566 passed / 0 failed / 2882 assertions** |
+| M15 | Integrasi repo eksternal POS RestO/Bengkel/Laundry/Apotek | BLOCKED | Path migrasi produk belum di-mount; adapter gagal aman tanpa skema palsu; audit repo eksternal terpisah sudah dicatat |
+| M16 | Live payment gateway sandbox/production, restore MySQL produksi, load test, Flutter runtime | BLOCKED | Kredensial/lingkungan eksternal tidak tersedia di host ini |
+
+## Keputusan arsitektur kunci
+
+1. **Satu Company + satu Produk POS = satu Product Tenant** dengan database terisolasi
+   (`product_tenants.database_name`), kredensial DB terenkripsi (`APP_KEY`), migrasi produk
+   sendiri, status/health/backup independen. Suspend satu produk tidak memengaruhi produk lain.
+2. **POS Retail legacy** (company tenant DB existing) didaftarkan sebagai Product Tenant
+   `legacy_shared_company_db` agar kompatibel tanpa migrasi data paksa. Produk baru wajib
+   database terisolasi.
+3. **Adapter produk** (`config('saas.product_adapters')`): path migrasi produk harus tersedia
+   nyata. Jika belum tersedia, provisioning ditolak aman (`ValidationException`) dan tidak
+   membuat skema/tabel palsu.
+4. **Event bus**: event POS masuk lewat `POST /api/core/v1/events` dengan signature
+   HMAC-SHA256 raw body; inbox idempoten per `event_id`; financial ledger immutable
+   (`entry_key` unik); outbox ke webhook company dengan signature per-webhook, retry
+   backoff, dead-letter, dan replay teraudit.
+5. **Konsolidasi finansial**: tidak menjumlah mata uang berbeda; nilai yang sumbernya tidak
+   lengkap = `null`/`INCOMPLETE` (bukan nol); total hanya dihitung bila semua baris lengkap;
+   `reconciliation_status` berbasis event sumber.
+6. **Report Center**: satu service (`ReportCenterService`) menjadi sumber data yang sama untuk
+   HTML, PDF (DomPDF), XLSX (`SimpleXlsxService`), CSV (dengan proteksi formula injection),
+   dan browser print. Tidak ada CDN; aset lokal.
+7. **Payment adapter**: `PaymentProviderAdapter` (generic HMAC + Midtrans SHA512), validasi
+   nominal + currency terhadap invoice, replay/duplicate event key dilindungi
+   (`payment_webhook_events` unik per provider+event_key).
+
+## Status jujur integrasi 5 produk POS
+
+| Produk | Repo | Status integrasi SAAS CORE | Bukti |
+|---|---|---|---|
+| POS Retail | `linducip2208/posretail` | Product Tenant legacy + API Core + kontrak siap; adapter migrasi memakai `database/migrations` host | `ProductTenantTest`, `CorePlatformTest` |
+| POS RestO | `linducip2208/pos-resto` | Kontrak API/event siap; provisioning produk BLOCKED sampai migrasi repo di-mount | audit repo GitHub 66/100 WARNING; `ProductAdapterRegistry` |
+| POS Bengkel | repo eksternal terdaftar | Kontrak API/event siap; provisioning BLOCKED | audit repo GitHub 69/100 WARNING |
+| POS Laundry | private | Kontrak siap; provisioning & audit repo BLOCKED (private/404) | NOT AUDITED |
+| POS Apotek | repo eksternal terdaftar | Kontrak API/event siap; provisioning BLOCKED | audit repo GitHub 66/100 WARNING |
+
+Tidak ada klaim "5 POS fully integrated" sampai migration bundle repo masing-masing tersedia
+dan diuji end-to-end di host ini.
+
+## Urutan berikutnya (belum dikerjakan / BLOCKED)
+
+1. Mount migration bundle POS RestO/Bengkel/Laundry/Apotek + adapter test end-to-end per produk.
+2. Verifikasi restore MySQL produksi, staging webhook Midtrans/live provider, load test konkuren.
+3. Audit repo POS Retail ulang saat rate limit GitHub/token tersedia; audit POS Laundry dengan `GITHUB_TOKEN`.
+4. UI riwayat login tenant, export data tenant terstruktur, APM eksternal (lihat `TECHNICAL_DEBT.md`).

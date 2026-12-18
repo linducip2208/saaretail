@@ -107,3 +107,72 @@ Koreksi referensi repository POS Retail (2026-12-18):
 - [ ] Evaluasi pemisahan repository SAAS CORE dari SAARetail bila diputuskan.
 - [ ] Pastikan tidak ada duplikasi source code jangka panjang antara POS Retail dan
       SAARetail (saat ini 1.066 file identik dari 1.189 file bersama).
+
+## MULTI-PRODUCT PLATFORM — ROADMAP IDE PENGEMBANGAN (v2.30.0+)
+
+Status v2.30.0 yang sudah selesai (lihat `docs/SAAS_CORE/EXECUTION_LEDGER.md`):
+- [x] Product Tenant (Company + Product = database terisolasi, provisioning async,
+      adapter produk gagal aman, UI admin/workspace, API Core, test).
+- [x] Event bus lintas produk (inbox idempoten, outbox webhook company HMAC, retry,
+      dead-letter, replay, audit) + endpoint `POST /api/core/v1/events`.
+- [x] Consolidated financial reporting + Report Center (18 laporan platform + 10 laporan
+      company; HTML/PDF/XLSX/CSV/print; multi-currency, completeness, reconciliation).
+- [x] Payment provider adapter (generic HMAC + Midtrans, currency/replay protection).
+- [x] Company API keys (hash SHA-256) + company webhooks (secret terenkripsi, filter event).
+- [x] Dokumentasi `EXECUTION_LEDGER.md`, `TEST_EVIDENCE.md`, `PRODUCT_TENANT_ARCHITECTURE.md`,
+      `EVENT_BUS.md`, `FINANCIAL_REPORTING.md`, `PAYMENT_ADAPTERS.md`; full suite
+      **566 passed / 0 failed / 2882 assertions**.
+
+### A. Blueprint & kesiapan 5 produk POS (kontrak platform + domain workflow)
+
+- [ ] Product Domain Blueprint central untuk 5 produk: entitas inti, workflow, area
+      akuntansi, event contract, dan fitur wajib per produk.
+- [ ] POS Retail: preserve retail inventory, purchasing, sales, returns, stock management,
+      outlets, financial reports (kontrak + verifikasi fitur).
+- [ ] POS RestO: preserve restaurant workflows, tables, orders, kitchen workflow, menus,
+      recipes, purchasing, sales, restaurant accounting.
+- [ ] POS Bengkel: preserve customer vehicles, service orders, mechanics, spare parts,
+      work orders, invoices, workshop accounting.
+- [ ] POS Laundry: preserve laundry orders, weighing, services, processing stages, pickup,
+      delivery, laundry accounting.
+- [ ] POS Apotek: preserve medicines, batches, FEFO, expiration, prescriptions, purchasing,
+      dispensing, stock, pharmacy accounting.
+- [ ] Domain-specific event contracts + mapping ke consolidated financial reports
+      (resto/workshop/laundry/pharmacy).
+- [ ] UI Admin Product Blueprint + API Core blueprint + tampilan workspace company;
+      readiness evidence-based (tanpa skor palsu).
+- [ ] Integrasi nyata repo POS RestO/Bengkel/Laundry/Apotek: mount migration bundle repo
+      masing-masing lalu provisioning end-to-end (BLOCKED sampai bundle tersedia).
+
+### B. CMS besar (central platform)
+
+- [ ] Kategori artikel, posts/blog (draft/published/scheduled, featured, tags, SEO, views),
+      halaman dengan template/cover, banner, FAQ, testimonial, menu builder, media library,
+      pengaturan CMS.
+- [ ] Public API CMS: posts (filter kategori/tag/search + pagination), detail post
+      (increment views), kategori, FAQ, testimonial, menu, sitemap; sanitasi HTML/XSS.
+- [ ] Lead pipeline lengkap: status, catatan, assignment, export CSV (formula injection
+      dilindungi), audit log.
+- [ ] UI admin CMS terpadu + RBAC `cms.manage` + test CRUD/visibilitas/isolasi.
+
+### C. White-label besar
+
+- [ ] Profil white-label reseller lengkap: brand name/tagline/description, logo/favicon,
+      login background, warna/tema (primary/secondary/accent/sidebar/font), email sender +
+      footer, invoice prefix, dukungan kontak, hide platform branding.
+- [ ] Profil white-label per company (tenant branding) dengan override reseller + fallback
+      default; UI workspace company.
+- [ ] Custom domain (reseller & company): token verifikasi, endpoint `.well-known`,
+      verifikasi DNS TXT (resolver injectable), status verified, resolusi branding publik
+      by domain.
+- [ ] Terapkan branding ke invoice PDF, report PDF, dan email notifikasi; API publik
+      branding by code/domain.
+- [ ] Test white-label: CRUD, verifikasi domain (fake resolver), fallback/override,
+      cross-company 404, RBAC, branding di PDF/email, tidak ada secret bocor.
+
+### D. Hardening & rilis lanjutan
+
+- [ ] Browser QA 3 viewport untuk halaman baru (Product Tenant, Report Center, Product
+      Blueprint, CMS, White-Label).
+- [ ] Export async dataset besar, rotasi secret per-produk event, adapter provider payment
+      tambahan, sandbox live, restore MySQL produksi, load test.

@@ -1,4 +1,11 @@
-# FINAL AUDIT — SAAS CORE v1.0 (2026-12-18)
+# FINAL AUDIT — SAAS CORE v2.30.0 (2026-12-18)
+
+> Update v2.30.0 (Multi-Product Platform): lihat bagian 4d di bawah. Ringkasan status:
+> **566 passed / 0 failed / 2882 assertions**; 12 test baru (Product Tenant + Event/Report/
+> Payment). Status jujur: Product Tenant, event bus, consolidated reporting + Report Center,
+> payment adapter, company API key/webhook COMPLETE; integrasi 5 POS eksternal belum penuh
+> (POS Retail legacy aktif; POS RestO/Bengkel/Laundry/Apotek BLOCKED menunggu migration
+> bundle repo di-mount). Tidak ada klaim integrasi tanpa bukti repo-level.
 
 ## 1. Ringkasan eksekusi
 
@@ -80,12 +87,47 @@ security/backup/deployment/troubleshooting/migration/release, OpenAPI, final aud
 - Migrasi central `2026_12_18_000003_saas_core_recurring_addons_cms_tables.php`.
 - Test `AdvancedPlatformTest` (10 test, 83 assertions).
 
+## 4d. Tambahan v2.30.0 — Multi-Product Platform
+
+- **Product Tenant** (`2026_12_18_000006_create_product_tenants_tables.php`):
+  `product_tenants`, provisioning jobs/logs, migration statuses; `ProductTenantProvisioner`,
+  `ProductTenantDatabaseManager`, `ProductAdapterRegistry`, `ProductTenantContext`,
+  `ProvisionProductTenantJob`, command `saas:product-tenants:backfill`.
+  Satu Company + satu Produk = database terisolasi; POS Retail legacy didaftarkan sebagai
+  `legacy_shared_company_db`; adapter produk tidak tersedia gagal aman tanpa skema palsu.
+  Admin `/saas/product-tenants`, workspace company, API Core `GET/POST product-tenants`.
+- **Event bus** (`2026_12_18_000007_events_financial_reports_integration.php`):
+  `event_inbox` (idempoten), `event_outbox` (webhook company HMAC-SHA256, retry backoff,
+  dead-letter, replay), `company_webhooks`, `company_api_keys`, `payment_webhook_events`,
+  `financial_entries`, `financial_source_status`; `EventBusService`, command
+  `saas:events:process` (scheduler tiap menit), endpoint `POST /api/core/v1/events`.
+- **Consolidated reporting + Report Center**: `FinancialReportService` (multi-currency,
+  completeness/INCOMPLETE bukan nol, reconciliation), `ReportCenterService` (18 laporan
+  platform + 10 laporan company, HTML/PDF/XLSX/CSV/print, proteksi formula injection CSV).
+- **Payment adapter**: `PaymentProviderAdapter`, `ManualPaymentAdapter` (HMAC generic),
+  `MidtransPaymentAdapter` (SHA512), `PaymentGatewayManager`; validasi nominal + currency +
+  replay/duplicate event key pada `BillingController::webhook`.
+- **Company workspace**: bagian Product Tenant, API Keys (hash SHA-256, plaintext sekali),
+  Webhooks (secret terenkripsi, filter event, toggle/hapus, cross-company 404), tautan
+  Report Center.
+- **RBAC**: permission `reports.view` ditambahkan ke role seeder; route admin
+  `/saas/reports` dilindungi `saas.can:reports.view`.
+- **Dokumentasi**: `EXECUTION_LEDGER.md`, `TEST_EVIDENCE.md`,
+  `PRODUCT_TENANT_ARCHITECTURE.md`, `EVENT_BUS.md`, `FINANCIAL_REPORTING.md`,
+  `PAYMENT_ADAPTERS.md`.
+- **Test**: `ProductTenantTest` 6 test / 48 assertion; `EventReportingTest` 6 test / 114
+  assertion; full suite **566 passed / 0 failed / 2882 assertions**.
+- **BLOCKED (jujur)**: provisioning end-to-end POS RestO/Bengkel/Laundry/Apotek menunggu
+  migration bundle repo masing-masing; webhook sandbox live; restore MySQL produksi; load
+  test; browser QA visual halaman baru belum dijalankan pada rilis ini.
+
 ## 5. Klasifikasi akhir
 
 Lihat `FEATURE_COMPLETION_MATRIX.md`:
-- COMPLETE: 18 area inti.
+- COMPLETE: 23 area inti (termasuk Product Tenant, event bus, consolidated financial
+  reporting + Report Center, payment adapter, company API key/webhook).
 - PARTIAL: 10 area (gap terdokumentasi di `TECHNICAL_DEBT.md`/`ROADMAP.md`).
-- BLOCKED: 1 area (integrasi repo POS Resto + verifikasi eksternal MySQL/webhook/browser/load).
+- BLOCKED: 2 area (integrasi repo POS eksternal + verifikasi eksternal MySQL/webhook/load).
 - NOT IMPLEMENTED: 0 area.
 
 ## 5. Pemenuhan kriteria penerimaan (ringkas)
