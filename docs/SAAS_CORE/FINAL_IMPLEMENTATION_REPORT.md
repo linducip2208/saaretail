@@ -21,8 +21,13 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
 - Shared package nyata + unit test: `PermissionMatrix`, `PlanLimits`, `SessionClaims`
   (HMAC token + expiry + branch scope), `TenantContext`, `Money`, `EventEnvelope`,
   `ReportResult` → **8 passed / 0 failed / 36 assertions** (`tests/Unit`).
-- Phase 2 selanjutnya: skeleton Laravel 13 per app (composer path repo), registry koneksi
-  DB nyata, job provisioning, SSO/API contract, migration tiap produk, test isolation/E2E.
+- **apps/saas-core control-plane core (Phase 3 awal)**: `BillingEngine` (payment callback
+  idempotent per provider+reference, validasi nominal/currency, aktivasi subscription hanya
+  saat paid, failed/mismatch tidak aktif) + `TenantProvisioner` (idempotent per company×product,
+  log per langkah, health check, rollback + retry memakai database_name sama) diuji
+  `ControlPlaneFoundationTest` (3 test / 25 assertions; total `tests/Unit` lulus).
+- Phase 3 lanjutan: bungkus service ke HTTP Laravel app `apps/saas-core` (checkout, webhook
+  route, auth, admin UI) + registry koneksi DB nyata + job queue provisioning.
 
 ## Yang belum diimplementasikan (jujur)
 - Enam aplikasi Laravel baru (marketplace, subscription/billing/provisioning nyata, modul POS
