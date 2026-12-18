@@ -1,0 +1,15 @@
+{
+    "name": "saas-core/tenant-management",
+    "description": "Shared package tenant-management untuk SAAS CORE monorepo",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\TenantManagement\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}

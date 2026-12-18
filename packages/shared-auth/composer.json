@@ -1,0 +1,15 @@
+{
+    "name": "saas-core/shared-auth",
+    "description": "Shared package shared-auth untuk SAAS CORE monorepo",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\SharedAuth\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}
