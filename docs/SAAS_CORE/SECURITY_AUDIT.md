@@ -80,6 +80,26 @@ Tidak ada temuan **Critical/High** yang terbuka pada kode aplikasi yang diaudit 
 
 Tidak ada temuan Critical/High baru pada kode yang diaudit di rilis v2.30.0.
 
+## 2e. Kontrol tambahan v2.31.0 (Product Blueprints, CMS besar, White-Label, terverifikasi)
+
+| Kontrol | Implementasi | Bukti |
+|---|---|---|
+| Sanitasi HTML CMS (XSS) | `CmsService::sanitize` hapus script, atribut `on*`, URL `javascript:`/`data:`/`vbscript:` | `CmsPlatformTest::test_admin_cms_crud_sanitization_and_audit` |
+| Slug unik otomatis | `CmsService::uniqueSlug` untuk page/post/category | test yang sama |
+| Menu URL aman | validasi relatif `/...` atau `http(s)://`; `javascript:` ditolak; parent harus satu menu | test yang sama |
+| Upload media allowlist | MIME jpg/jpeg/png/webp/pdf → ekstensi ditentukan server, nama acak, maks 5MB | `CmsController::mediaStore` |
+| Lead export formula injection | prefix `'` untuk sel `= + - @` | `CmsPlatformTest::test_leads_pipeline_export_formula_protection_and_rbac` |
+| Settings CMS allowlist publik | endpoint `/cms/settings` hanya key publik; key internal tidak bocor | `CmsPlatformTest::test_public_cms_api_filters_visibility_views_and_sitemap` |
+| RBAC CMS & Blueprint | `cms.manage` (viewer 403); `products.view/manage` untuk blueprint | `CmsPlatformTest`, `ProductBlueprintTest` |
+| Evidence wajib verified | `ProductBlueprintService::updateFeature` menolak `verified` tanpa bukti | `ProductBlueprintTest::test_admin_blueprint_pages_and_feature_evidence_rules` |
+| Validasi custom domain | regex domain valid; token baru + reset verifikasi saat domain berubah | `WhiteLabelPlatformTest::test_reseller_white_label_crud_domain_verification_and_public_branding` |
+| Verifikasi domain ketat | hanya TXT `saas-verify=<token>` cocok; domain belum verified tidak di-resolve | `WhiteLabelPlatformTest` |
+| Isolasi branding company | profil tenant di-scope tenant aktif; company lain tidak berubah | `WhiteLabelPlatformTest::test_tenant_branding_override_fallback_cross_company_and_pdf` |
+| Non-manager ditolak | update/verify branding workspace 403 untuk role cashier | test yang sama |
+| Audit log | `cms.*`, `product_blueprint.*`, `reseller.domain_verify`, `company.branding_updated/domain_verify` | test terkait |
+
+Tidak ada temuan Critical/High baru pada kode yang diaudit di rilis v2.31.0.
+
 ## 3. Kontrol terverifikasi lewat test
 
 - `tests/Feature/Saas/TenantIsolationTest.php` — isolasi DB A≠B, `tenant_id` client diabaikan.

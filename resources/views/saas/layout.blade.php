@@ -118,6 +118,7 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-
         <a class="side-link {{ request()->routeIs('saas.products') ? 'active' : '' }}" href="{{ route('saas.products') }}"><i class="bi bi-boxes"></i><span>Dashboard Produk</span></a>
         <a class="side-link {{ request()->routeIs('saas.products.list') || request()->routeIs('saas.products.show') ? 'active' : '' }}" href="{{ route('saas.products.list') }}"><i class="bi bi-list-ul"></i><span>Daftar Produk</span></a>
         <a class="side-link {{ request()->routeIs('saas.audits*') ? 'active' : '' }}" href="{{ route('saas.audits') }}"><i class="bi bi-clipboard2-check"></i><span>Audit Aplikasi</span></a>
+        <a class="side-link {{ request()->routeIs('saas.product-blueprints*') ? 'active' : '' }}" href="{{ route('saas.product-blueprints') }}"><i class="bi bi-diagram-2"></i><span>Product Blueprints</span></a>
         @endif
         @if($saasUser->hasPermission('tenants.manage'))
         <div class="side-group">Platform</div>

@@ -188,6 +188,57 @@
 </div>
 </div>
 
+<div class="card"><h2>Product Blueprint (Produk Aktif)</h2>
+<p class="mut">Ringkasan fitur, workflow, area akuntansi, dan event contract produk yang entitled untuk company ini.</p>
+@forelse($productBlueprints as $slug => $bp)
+<div style="border-top:1px solid var(--line);padding:10px 0">
+    <strong>{{ $bp['product_name'] }}</strong> <code>{{ $slug }}</code>
+    <span class="badge {{ ($bp['readiness']['platform_status'] ?? '') === 'blueprint_complete' ? 'ok' : 'warn' }}">platform {{ $bp['readiness']['platform_score'] }}/100</span>
+    <span class="badge {{ ($bp['readiness']['implementation_status'] ?? '') === 'verified' ? 'ok' : 'muted' }}">implementasi {{ $bp['readiness']['implementation_score'] }}/100</span>
+    <div class="mut">{{ $bp['tagline'] }}</div>
+    <div class="mut">{{ count($bp['features']) }} fitur · {{ count($bp['workflows']) }} workflow · {{ count($bp['accounting_areas']) }} area akuntansi · event: {{ implode(', ', $bp['event_contracts']) }}</div>
+</div>
+@empty<p class="mut">Belum ada produk entitled.</p>@endforelse
+</div>
+
+<div class="card"><h2>White-Label &amp; Custom Domain</h2>
+<p class="mut">Branding aktif: <strong>{{ $branding['brand_name'] ?? $tenant->company_name }}</strong> (sumber: {{ $branding['source'] ?? 'default' }}) · warna utama <code>{{ $branding['primary_color'] ?? '#2563eb' }}</code> · hide platform branding: {{ ($branding['hide_platform_branding'] ?? false) ? 'ya' : 'tidak' }}</p>
+@if($brandingProfile)
+@if($brandingProfile->custom_domain)
+<div style="padding:8px;background:#f8fafc;border-radius:8px;margin-bottom:10px">
+    <strong>Custom domain:</strong> <code>{{ $brandingProfile->custom_domain }}</code>
+    @if($brandingProfile->domain_verified_at)<span class="badge ok">terverifikasi {{ $brandingProfile->domain_verified_at }}</span>@else<span class="badge warn">belum terverifikasi</span>@endif
+    <div class="mut">TXT record: <code>{{ $brandingProfile->domain_token ? 'saas-verify='.$brandingProfile->domain_token : '-' }}</code> · atau endpoint <code>/.well-known/saas-domain-verification/{{ $brandingProfile->domain_token }}</code></div>
+    @if($isManager)
+    <form method="POST" action="{{ route('workspace.branding.verify-domain') }}">@csrf<button class="btn sec sm" type="submit">Verifikasi Domain</button></form>
+    @endif
+</div>
+@endif
+@endif
+@if($isManager)
+<form method="POST" action="{{ route('workspace.branding.update') }}">@csrf
+<div class="grid">
+<div><label>Nama tampilan</label><input name="display_name" value="{{ $brandingProfile?->display_name }}"></div>
+<div><label>Logo URL</label><input name="logo_url" value="{{ $brandingProfile?->logo_url }}"></div>
+<div><label>Favicon URL</label><input name="favicon_url" value="{{ $brandingProfile?->favicon_url }}"></div>
+<div><label>Warna utama</label><input name="primary_color" value="{{ $brandingProfile?->primary_color }}" placeholder="#2563eb"></div>
+<div><label>Warna sekunder</label><input name="secondary_color" value="{{ $brandingProfile?->secondary_color }}" placeholder="#0f172a"></div>
+<div><label>Warna aksen</label><input name="accent_color" value="{{ $brandingProfile?->accent_color }}" placeholder="#3b82f6"></div>
+<div><label>Email from name</label><input name="email_from_name" value="{{ $brandingProfile?->email_from_name }}"></div>
+<div><label>Email from address</label><input type="email" name="email_from_address" value="{{ $brandingProfile?->email_from_address }}"></div>
+<div><label>Invoice prefix</label><input name="invoice_prefix" value="{{ $brandingProfile?->invoice_prefix }}"></div>
+<div><label>Custom domain</label><input name="custom_domain" value="{{ $brandingProfile?->custom_domain }}" placeholder="pos.perusahaan.id"></div>
+</div>
+<label>Email footer</label><textarea name="email_footer" rows="2">{{ $brandingProfile?->email_footer }}</textarea>
+<label style="display:inline"><input type="checkbox" name="hide_platform_branding" value="1" @checked($brandingProfile?->hide_platform_branding)> sembunyikan branding platform</label>
+<label style="display:inline"><input type="checkbox" name="active" value="1" @checked($brandingProfile?->active ?? true)> aktif</label>
+<button class="btn" type="submit">Simpan white-label</button>
+</form>
+@else
+<p class="mut">Hanya owner/admin yang dapat mengubah white-label.</p>
+@endif
+</div>
+
 <div class="card"><h2>Preferensi notifikasi</h2>
 @if($globalUser)
 <form method="POST" action="{{ route('workspace.notifications.preferences') }}">@csrf

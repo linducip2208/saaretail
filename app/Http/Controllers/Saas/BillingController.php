@@ -112,8 +112,12 @@ class BillingController extends Controller
     public function invoicePdf(SubscriptionInvoice $invoice)
     {
         $invoice->load('subscription.tenant', 'subscription.plan', 'payments');
+        $tenant = $invoice->subscription?->tenant;
+        $brand = $tenant
+            ? app(\App\Services\Saas\WhiteLabelService::class)->brandForTenant($tenant)
+            : \App\Services\Saas\WhiteLabelService::DEFAULT_BRAND;
 
-        return Pdf::loadView('saas.invoice-pdf', ['invoice' => $invoice])
+        return Pdf::loadView('saas.invoice-pdf', ['invoice' => $invoice, 'brand' => $brand])
             ->download('invoice-'.$invoice->number.'.pdf');
     }
 

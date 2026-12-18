@@ -54,6 +54,16 @@ class SaasServiceProvider extends ServiceProvider
                 $app->make(\App\Services\Saas\ProductAdapterRegistry::class)
             );
         });
+        $this->app->bind(
+            \App\Services\Saas\Domain\DomainVerificationResolver::class,
+            \App\Services\Saas\Domain\DnsDomainVerificationResolver::class
+        );
+        $this->app->singleton(\App\Services\Saas\ProductBlueprintService::class);
+        $this->app->singleton(\App\Services\Saas\WhiteLabelService::class, function ($app) {
+            return new \App\Services\Saas\WhiteLabelService(
+                $app->make(\App\Services\Saas\Domain\DomainVerificationResolver::class)
+            );
+        });
         $this->app->singleton(
             \App\Services\Saas\CentralAuthService::class,
             fn ($app) => new \App\Services\Saas\CentralAuthService(

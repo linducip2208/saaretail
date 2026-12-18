@@ -20,6 +20,8 @@
 | TD-16 | Report Center | Ekspor sinkron (HTML/PDF/XLSX/CSV) selesai; export async untuk dataset sangat besar (queue/chunk) belum. | Skala | P2 |
 | TD-17 | Payment adapter | Generic HMAC + Midtrans selesai; adapter provider lain (Xendit/dll) dan uji sandbox live belum. | Komersial | P2 |
 | TD-18 | Event bus | Signature event masuk memakai APP_KEY (kontrak host); rotasi/per-product secret belum. | Keamanan | P2 |
-| TD-19 | Browser QA | Halaman Product Tenant/Report Center baru diuji feature test; QA visual browser 3 viewport untuk halaman baru belum dijalankan. | QA | P2 |
+| TD-19 | Browser QA | Halaman Product Tenant/Report Center/Product Blueprint/CMS/White-Label baru diuji feature test; QA visual browser 3 viewport untuk halaman baru belum dijalankan. | QA | P2 |
+| TD-20 | Product Blueprints | Blueprint 5 POS + readiness platform 100/100 selesai; implementation_score 0/100 sampai fitur diverifikasi dengan bukti di repo aplikasi masing-masing. | Integrasi produk | P1 |
+| TD-21 | White-label | Branding reseller/tenant + custom domain TXT + PDF + email notifikasi selesai; penerapan ke halaman login publik/CSS runtime belum, domain verification HTTP otomatis belum (baru TXT + endpoint well-known). | White-label | P2 |
 
 Catatan: tidak ada debt yang menghalangi operasi POS Retail yang sudah berjalan.

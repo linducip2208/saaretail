@@ -7,9 +7,19 @@ use Illuminate\Support\Facades\Route;
 
 // Branding publik reseller/white-label (tanpa auth; untuk halaman publik & aplikasi).
 Route::prefix('api/core/v1')->middleware(['api', 'throttle:120,1'])->group(function () {
+    Route::get('/branding/resolve', [CoreApiController::class, 'brandingResolve']);
+    Route::get('/branding/domain/{domain}', [CoreApiController::class, 'brandingByDomain']);
     Route::get('/branding/{code}', [CoreApiController::class, 'branding']);
     Route::get('/cms/pages/{slug}', [CoreApiController::class, 'cmsPage']);
     Route::get('/cms/banners', [CoreApiController::class, 'cmsBanners']);
+    Route::get('/cms/posts', [CoreApiController::class, 'cmsPosts']);
+    Route::get('/cms/posts/{slug}', [CoreApiController::class, 'cmsPost']);
+    Route::get('/cms/categories', [CoreApiController::class, 'cmsCategories']);
+    Route::get('/cms/faqs', [CoreApiController::class, 'cmsFaqs']);
+    Route::get('/cms/testimonials', [CoreApiController::class, 'cmsTestimonials']);
+    Route::get('/cms/menus/{key}', [CoreApiController::class, 'cmsMenu']);
+    Route::get('/cms/settings', [CoreApiController::class, 'cmsSettings']);
+    Route::get('/cms/sitemap', [CoreApiController::class, 'cmsSitemap']);
     Route::post('/leads', [CoreApiController::class, 'leadStore'])->middleware('throttle:10,1');
 });
 
@@ -21,6 +31,8 @@ Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::c
     Route::get('/plans', [CoreApiController::class, 'plans']);
     Route::get('/product-tenants', [CoreApiController::class, 'productTenants']);
     Route::post('/product-tenants/{product}/provision', [CoreApiController::class, 'provisionProductTenant']);
+    Route::get('/product-blueprints', [CoreApiController::class, 'productBlueprints']);
+    Route::get('/product-blueprints/{product}', [CoreApiController::class, 'productBlueprint']);
     Route::post('/events', [CoreApiController::class, 'ingestEvent'])
         ->middleware(\App\Http\Middleware\Saas\EnsureProductEntitlement::class);
     Route::post('/products/{product}/activate', [CoreApiController::class, 'activateProduct']);

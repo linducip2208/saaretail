@@ -139,7 +139,22 @@ class NotificationService
                 if (! $recipient) {
                     return false;
                 }
-                Mail::raw($body !== '' ? $body : $title, fn ($m) => $m->to($recipient)->subject($title));
+                $brand = $tenant
+                    ? app(\App\Services\Saas\WhiteLabelService::class)->brandForTenant($tenant)
+                    : \App\Services\Saas\WhiteLabelService::DEFAULT_BRAND;
+                $emailBody = $body !== '' ? $body : $title;
+                if (! empty($brand['email_footer'])) {
+                    $emailBody .= "\n\n--\n".$brand['email_footer'];
+                }
+                if (empty($brand['hide_platform_branding'])) {
+                    $emailBody .= "\nDikirim oleh ".($brand['brand_name'] ?? 'SAAS CORE');
+                }
+                Mail::raw($emailBody, function ($m) use ($recipient, $title, $brand) {
+                    $m->to($recipient)->subject($title);
+                    if (! empty($brand['email_from_address'])) {
+                        $m->from($brand['email_from_address'], $brand['email_from_name'] ?? null);
+                    }
+                });
                 return true;
             case 'webhook':
                 $url = (string) config('saas.notification_webhook_url', '');

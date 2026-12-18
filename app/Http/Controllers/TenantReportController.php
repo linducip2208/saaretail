@@ -47,7 +47,7 @@ class TenantReportController extends Controller
             return match ($format) {
                 'csv' => $this->reports->csvResponse($data),
                 'xlsx' => $this->reports->xlsxResponse($data),
-                'pdf' => $this->reports->pdfResponse($data),
+                'pdf' => $this->reports->pdfResponse($data, app(\App\Services\Saas\WhiteLabelService::class)->brandForTenant($tenant)),
             };
         }
 

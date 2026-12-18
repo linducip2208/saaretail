@@ -7,6 +7,7 @@ use App\Http\Controllers\Saas\CmsController;
 use App\Http\Controllers\Saas\LicenseController;
 use App\Http\Controllers\Saas\MfaController;
 use App\Http\Controllers\Saas\NotificationController;
+use App\Http\Controllers\Saas\ProductBlueprintController;
 use App\Http\Controllers\Saas\ProductController;
 use App\Http\Controllers\Saas\ResellerController;
 use App\Http\Controllers\Saas\ReportController;
@@ -22,6 +23,7 @@ Route::middleware('web')->group(function () {
     Route::post('/daftar', [\App\Http\Controllers\Saas\PublicController::class, 'register'])->middleware('throttle:10,1');
     Route::get('/verifikasi/{id}/{hash}', [\App\Http\Controllers\Saas\PublicController::class, 'verify'])
         ->name('saas.verify')->middleware('signed');
+    Route::get('/.well-known/saas-domain-verification/{token}', [\App\Http\Controllers\Api\Core\CoreApiController::class, 'domainVerificationFile']);
 
     Route::get('/saas/masuk', [\App\Http\Controllers\Saas\AuthController::class, 'loginForm'])->name('saas.login');
     Route::post('/saas/masuk', [\App\Http\Controllers\Saas\AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -95,6 +97,17 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/audits', [\App\Http\Controllers\Saas\ProductAuditController::class, 'store'])->name('audits.store');
         Route::post('/products/{product}/run-audit', [\App\Http\Controllers\Saas\ProductAuditController::class, 'runRepositoryAudit'])->name('products.audit.run');
     });
+    // Product Domain Blueprint & readiness 5 produk POS.
+    Route::middleware('saas.can:products.view')->group(function () {
+        Route::get('/product-blueprints', [ProductBlueprintController::class, 'index'])->name('product-blueprints');
+        Route::get('/product-blueprints/{product}', [ProductBlueprintController::class, 'show'])->name('product-blueprints.show');
+    });
+    Route::middleware('saas.can:products.manage')->group(function () {
+        Route::post('/product-blueprints/seed', [ProductBlueprintController::class, 'seed'])->name('product-blueprints.seed');
+        Route::post('/product-blueprints/{product}/features/{feature}', [ProductBlueprintController::class, 'updateFeature'])->name('product-blueprints.feature.update');
+        Route::post('/product-blueprints/{product}/snapshot', [ProductBlueprintController::class, 'snapshot'])->name('product-blueprints.snapshot');
+    });
+
     Route::middleware('saas.can:products.view')->group(function () {
         Route::get('/audits/{audit}', [\App\Http\Controllers\Saas\ProductAuditController::class, 'show'])->name('audits.show');
     });
@@ -172,9 +185,30 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     // CMS & leads marketing.
     Route::middleware('saas.can:cms.manage')->group(function () {
         Route::get('/cms', [CmsController::class, 'index'])->name('cms');
+        Route::get('/cms/leads/export', [CmsController::class, 'leadExport'])->name('cms.leads.export');
         Route::post('/cms/pages', [CmsController::class, 'pageStore'])->name('cms.pages.store');
         Route::patch('/cms/pages/{page}', [CmsController::class, 'pageUpdate'])->name('cms.pages.update');
         Route::delete('/cms/pages/{page}', [CmsController::class, 'pageDestroy'])->name('cms.pages.destroy');
+        Route::post('/cms/categories', [CmsController::class, 'categoryStore'])->name('cms.categories.store');
+        Route::patch('/cms/categories/{category}', [CmsController::class, 'categoryUpdate'])->name('cms.categories.update');
+        Route::delete('/cms/categories/{category}', [CmsController::class, 'categoryDestroy'])->name('cms.categories.destroy');
+        Route::post('/cms/posts', [CmsController::class, 'postStore'])->name('cms.posts.store');
+        Route::patch('/cms/posts/{post}', [CmsController::class, 'postUpdate'])->name('cms.posts.update');
+        Route::delete('/cms/posts/{post}', [CmsController::class, 'postDestroy'])->name('cms.posts.destroy');
+        Route::post('/cms/faqs', [CmsController::class, 'faqStore'])->name('cms.faqs.store');
+        Route::patch('/cms/faqs/{faq}', [CmsController::class, 'faqUpdate'])->name('cms.faqs.update');
+        Route::delete('/cms/faqs/{faq}', [CmsController::class, 'faqDestroy'])->name('cms.faqs.destroy');
+        Route::post('/cms/testimonials', [CmsController::class, 'testimonialStore'])->name('cms.testimonials.store');
+        Route::patch('/cms/testimonials/{testimonial}', [CmsController::class, 'testimonialUpdate'])->name('cms.testimonials.update');
+        Route::delete('/cms/testimonials/{testimonial}', [CmsController::class, 'testimonialDestroy'])->name('cms.testimonials.destroy');
+        Route::post('/cms/menus', [CmsController::class, 'menuStore'])->name('cms.menus.store');
+        Route::patch('/cms/menus/{menu}', [CmsController::class, 'menuUpdate'])->name('cms.menus.update');
+        Route::delete('/cms/menus/{menu}', [CmsController::class, 'menuDestroy'])->name('cms.menus.destroy');
+        Route::post('/cms/menu-items', [CmsController::class, 'menuItemStore'])->name('cms.menu-items.store');
+        Route::delete('/cms/menu-items/{item}', [CmsController::class, 'menuItemDestroy'])->name('cms.menu-items.destroy');
+        Route::post('/cms/media', [CmsController::class, 'mediaStore'])->name('cms.media.store');
+        Route::delete('/cms/media/{medium}', [CmsController::class, 'mediaDestroy'])->name('cms.media.destroy');
+        Route::post('/cms/settings', [CmsController::class, 'settingsUpdate'])->name('cms.settings.update');
         Route::post('/cms/banners', [CmsController::class, 'bannerStore'])->name('cms.banners.store');
         Route::patch('/cms/banners/{banner}', [CmsController::class, 'bannerUpdate'])->name('cms.banners.update');
         Route::delete('/cms/banners/{banner}', [CmsController::class, 'bannerDestroy'])->name('cms.banners.destroy');
@@ -201,6 +235,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/resellers/commissions/{commission}/approve', [ResellerController::class, 'approveCommission'])->name('resellers.commissions.approve');
         Route::post('/resellers/commissions/{commission}/pay', [ResellerController::class, 'payCommission'])->name('resellers.commissions.pay');
         Route::post('/resellers/payouts', [ResellerController::class, 'storePayout'])->name('resellers.payouts.store');
+        Route::post('/resellers/{reseller}/verify-domain', [ResellerController::class, 'verifyDomain'])->name('resellers.verify-domain');
     });
 
     // Staf admin & role/permission.

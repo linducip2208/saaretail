@@ -40,16 +40,22 @@ BLOCKED (butuh dependency/lingkungan eksternal), NOT IMPLEMENTED.
 | 33 | **Consolidated financial reporting & Report Center (18 laporan platform + 10 laporan company; HTML/PDF/XLSX/CSV/print; completeness, reconciliation, multi-currency)** | COMPLETE | `FinancialReportService`, `ReportCenterService`, `EventReportingTest`, `FINANCIAL_REPORTING.md` |
 | 34 | **Payment provider adapter (generic HMAC + Midtrans) dengan validasi currency, replay/duplicate event key** | COMPLETE (live sandbox BLOCKED) | `PaymentGatewayManager`, `ManualPaymentAdapter`, `MidtransPaymentAdapter`, `EventReportingTest`, `PAYMENT_ADAPTERS.md` |
 | 35 | **Company API keys (hash SHA-256, sekali tampil) & company webhooks (secret terenkripsi, filter event, toggle/hapus)** | COMPLETE | `TenantWorkspaceController`, `/app/workspace`, `EventReportingTest`, audit log |
+| 36 | **Product Domain Blueprint 5 POS (Retail, RestO, Bengkel, Laundry, Apotek) + readiness evidence-based + UI/API/workspace** | COMPLETE untuk blueprint/kontrak platform; implementasi aplikasi eksternal BLOCKED | `ProductBlueprintTest` (4 test), `PRODUCT_BLUEPRINTS.md`; platform_score 100/100, implementation_score 0/100 (jujur) |
+| 37 | **Domain-specific event contracts 5 produk + mapping consolidated financial ledger** | COMPLETE | `EventBusService`, `FinancialReportService`, `ProductBlueprintTest` |
+| 38 | **CMS besar (pages, posts/blog, kategori, banner, FAQ, testimonial, menu builder, media library, settings, lead pipeline + export CSV, sanitasi XSS, public API)** | COMPLETE | `CmsPlatformTest` (3 test), `CMS_GUIDE.md` |
+| 39 | **White-label besar (reseller branding lengkap, tenant branding override, custom domain token + DNS TXT verification, well-known endpoint, branding di PDF, public branding API)** | COMPLETE | `WhiteLabelPlatformTest` (2 test), `WHITELABEL_GUIDE.md` |
 
 ## Ringkasan
 
-- COMPLETE: 23 item inti (termasuk Product Tenant, event bus, consolidated financial
-  reporting + Report Center, payment adapter, company API key/webhook).
+- COMPLETE: 27 item inti (termasuk Product Tenant, event bus, consolidated financial
+  reporting + Report Center, payment adapter, company API key/webhook, Product Blueprints
+  5 POS, CMS besar, White-Label + custom domain).
 - PARTIAL: 10 item dengan gap terdokumentasi di `TECHNICAL_DEBT.md` & `ROADMAP.md`.
 - BLOCKED: 2 area — integrasi repo POS eksternal (migrasi produk belum di-mount; audit
-  repo POS Resto/Bengkel/Apotek sudah ada, Laundry/Retail terblokir private/rate limit) dan
-  verifikasi lingkungan eksternal (MySQL produksi, webhook live, load test, Flutter runtime).
+  repo POS Resto/Bengkel/Apotek sudah ada, Laundry/Retail terblokir private/rate limit;
+  implementasi fitur aplikasi eksternal belum terverifikasi) dan verifikasi lingkungan
+  eksternal (MySQL produksi, webhook live, load test, Flutter runtime).
 - NOT IMPLEMENTED: 0 item.
 
-Bukti eksekusi terbaru: **566 passed / 0 failed / 2882 assertions**
+Bukti eksekusi terbaru: **575 passed / 0 failed / 3238 assertions**
 (`docs/SAAS_CORE/TEST_EVIDENCE.md`, `EXECUTION_LEDGER.md`).

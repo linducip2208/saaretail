@@ -3,6 +3,46 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.31.0] - 2026-12-18
+
+### Product Blueprints 5 POS, CMS besar, White-Label + Custom Domain
+
+- **Product Domain Blueprint 5 produk POS** (`2026_12_18_000008_product_blueprints_cms_whitelabel.php`):
+  `product_domain_blueprints`, `product_feature_blueprints`, `product_readiness_snapshots`;
+  `ProductBlueprintService` berisi blueprint lengkap POS Retail, POS RestO, POS Bengkel,
+  POS Laundry, POS Apotek (entitas, workflow, area akuntansi, event contract, fitur wajib).
+  Readiness evidence-based: `platform_score` (kontrak platform) dipisah dari
+  `implementation_score` (fitur verified + bukti). UI `/saas/product-blueprints` +
+  detail/update fitur/snapshot; workspace company; API Core `GET /product-blueprints` dan
+  `GET /product-blueprints/{product}`.
+- **Domain-specific events**: `resto.order.completed`, `resto.order.refunded`,
+  `resto.purchase.received`, `workshop.service.invoiced`, `workshop.service.refunded`,
+  `workshop.purchase.received`, `laundry.order.completed`, `laundry.order.refunded`,
+  `laundry.purchase.received`, `pharmacy.sale.dispensed`, `pharmacy.sale.refunded`,
+  `pharmacy.purchase.received`, `pharmacy.expiry.writeoff` terdaftar di event bus dan
+  dipetakan ke ledger konsolidasi.
+- **CMS besar**: halaman (template, cover, author, tags, scheduled, show_in_menu),
+  kategori artikel, posts/blog (featured, tags, SEO, views, scheduled), banner, FAQ,
+  testimonial, menu builder (parent + validasi URL), media library (upload aman/URL),
+  pengaturan CMS, lead pipeline (catatan, assignment, contacted_at, filter, export CSV
+  formula-injection-safe). Sanitasi HTML XSS (`CmsService::sanitize`). Public API CMS:
+  posts (filter/pagination), detail + views, categories, FAQ, testimonial, menu, settings
+  allowlist, sitemap, pages, banners.
+- **White-label besar**: profil reseller lengkap (tagline/deskripsi, logo/favicon/login
+  background, warna primer/sekunder/aksen, tema, email sender/footer, invoice prefix,
+  kontak, hide platform branding), profil white-label per company di workspace, resolusi
+  branding tenant > reseller > default, custom domain (token, verifikasi DNS TXT via
+  resolver injectable, endpoint `/.well-known/saas-domain-verification/{token}`, API publik
+  `branding/domain/{domain}` dan `branding/resolve`), branding diterapkan ke invoice PDF,
+  report PDF, dan report company PDF.
+- **Tests**: `ProductBlueprintTest` (4), `CmsPlatformTest` (3), `WhiteLabelPlatformTest` (2)
+  baru; full suite **575 passed / 0 failed / 3238 assertions**.
+- **Docs**: `PRODUCT_BLUEPRINTS.md`, `CMS_GUIDE.md`, `WHITELABEL_GUIDE.md`, update ledger,
+  evidence, matrix, final audit, security audit, API reference, TODO.
+- **BLOCKED (jujur)**: implementasi aplikasi POS RestO/Bengkel/Laundry/Apotek tetap di repo
+  masing-masing (migration bundle belum di-mount); `implementation_score` 0 sampai fitur
+  diverifikasi dengan bukti repo aplikasi; browser QA visual halaman baru belum dijalankan.
+
 ## [2.30.0] - 2026-12-18
 
 ### Multi-Product Platform: Product Tenant, Event Bus, Consolidated Reporting, Payment Adapter

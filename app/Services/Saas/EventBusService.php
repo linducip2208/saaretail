@@ -21,6 +21,12 @@ class EventBusService
         'sale.completed', 'sale.refunded', 'payment.received', 'payment.refunded',
         'expense.recorded', 'purchase.received', 'inventory.summary',
         'outlet.created', 'outlet.updated', 'financial.period.closed',
+        // Domain-specific product events (blueprint 5 produk POS).
+        'resto.order.completed', 'resto.order.refunded', 'resto.purchase.received',
+        'workshop.service.invoiced', 'workshop.service.refunded', 'workshop.purchase.received',
+        'laundry.order.completed', 'laundry.order.refunded', 'laundry.purchase.received',
+        'pharmacy.sale.dispensed', 'pharmacy.sale.refunded', 'pharmacy.purchase.received',
+        'pharmacy.expiry.writeoff',
     ];
 
     public function __construct(private FinancialReportService $financial) {}

@@ -359,6 +359,8 @@ Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(f
     Route::delete('/webhooks/{webhook}', [App\Http\Controllers\TenantWorkspaceController::class, 'destroyWebhook'])->name('webhooks.destroy');
     Route::post('/api-keys', [App\Http\Controllers\TenantWorkspaceController::class, 'storeApiKey'])->name('api-keys.store');
     Route::post('/api-keys/{apiKey}/revoke', [App\Http\Controllers\TenantWorkspaceController::class, 'revokeApiKey'])->name('api-keys.revoke');
+    Route::post('/branding', [App\Http\Controllers\TenantWorkspaceController::class, 'updateBranding'])->name('branding.update');
+    Route::post('/branding/verify-domain', [App\Http\Controllers\TenantWorkspaceController::class, 'verifyBrandingDomain'])->name('branding.verify-domain');
     Route::post('/notifications/preferences', [App\Http\Controllers\TenantWorkspaceController::class, 'updateNotificationPreferences'])->name('notifications.preferences');
     Route::get('/support', [App\Http\Controllers\TenantSupportController::class, 'index'])->name('support');
     Route::get('/reports', [App\Http\Controllers\TenantReportController::class, 'index'])->name('reports');

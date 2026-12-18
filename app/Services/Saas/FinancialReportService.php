@@ -33,6 +33,52 @@ class FinancialReportService
         'expense.recorded' => ['operating_expense' => ['operating_expense', 'amount', 'expense_amount']],
         'purchase.received' => ['purchase_cost' => ['purchase_cost', 'amount', 'total']],
         'inventory.summary' => ['inventory_value' => ['inventory_value', 'amount'], 'cogs' => ['cogs']],
+        // Domain-specific products map into the same consolidated ledger.
+        'resto.order.completed' => [
+            'gross_sales' => ['gross_sales', 'gross_amount', 'total_sales', 'total_amount'],
+            'discounts' => ['discounts', 'discount_amount', 'discount'],
+            'tax' => ['tax', 'tax_amount', 'service_charge', 'service_charge_amount'],
+            'net_sales' => ['net_sales'],
+            'cogs' => ['cogs', 'food_cost', 'cost_of_goods_sold'],
+            'cash_collected' => ['cash_collected', 'paid_amount'],
+            'receivable' => ['receivable', 'outstanding_receivable'],
+        ],
+        'resto.order.refunded' => ['refunds' => ['refunds', 'refund_amount', 'amount']],
+        'resto.purchase.received' => ['purchase_cost' => ['purchase_cost', 'amount', 'total']],
+        'workshop.service.invoiced' => [
+            'gross_sales' => ['gross_sales', 'gross_amount', 'total_sales', 'total_amount', 'service_amount', 'total'],
+            'discounts' => ['discounts', 'discount_amount', 'discount'],
+            'tax' => ['tax', 'tax_amount'],
+            'net_sales' => ['net_sales'],
+            'cogs' => ['cogs', 'parts_cost', 'cost_of_goods_sold'],
+            'cash_collected' => ['cash_collected', 'paid_amount'],
+            'receivable' => ['receivable', 'outstanding_receivable'],
+        ],
+        'workshop.service.refunded' => ['refunds' => ['refunds', 'refund_amount', 'amount']],
+        'workshop.purchase.received' => ['purchase_cost' => ['purchase_cost', 'amount', 'total']],
+        'laundry.order.completed' => [
+            'gross_sales' => ['gross_sales', 'gross_amount', 'total_sales', 'total_amount', 'total'],
+            'discounts' => ['discounts', 'discount_amount', 'discount'],
+            'tax' => ['tax', 'tax_amount'],
+            'net_sales' => ['net_sales'],
+            'cogs' => ['cogs', 'supplies_cost', 'cost_of_goods_sold'],
+            'cash_collected' => ['cash_collected', 'paid_amount'],
+            'receivable' => ['receivable', 'outstanding_receivable'],
+        ],
+        'laundry.order.refunded' => ['refunds' => ['refunds', 'refund_amount', 'amount']],
+        'laundry.purchase.received' => ['purchase_cost' => ['purchase_cost', 'amount', 'total']],
+        'pharmacy.sale.dispensed' => [
+            'gross_sales' => ['gross_sales', 'gross_amount', 'total_sales', 'total_amount', 'total'],
+            'discounts' => ['discounts', 'discount_amount', 'discount'],
+            'tax' => ['tax', 'tax_amount'],
+            'net_sales' => ['net_sales'],
+            'cogs' => ['cogs', 'medicine_cost', 'cost_of_goods_sold'],
+            'cash_collected' => ['cash_collected', 'paid_amount'],
+            'receivable' => ['receivable', 'outstanding_receivable'],
+        ],
+        'pharmacy.sale.refunded' => ['refunds' => ['refunds', 'refund_amount', 'amount']],
+        'pharmacy.purchase.received' => ['purchase_cost' => ['purchase_cost', 'amount', 'total']],
+        'pharmacy.expiry.writeoff' => ['operating_expense' => ['operating_expense', 'writeoff_amount', 'amount']],
     ];
 
     public function applyEvent(EventInbox $inbox): void
@@ -120,7 +166,9 @@ class FinancialReportService
 
         $productTenants = ProductTenant::with('product')->where('tenant_id', $company->getKey())
             ->when($productId, fn ($q) => $q->where('product_id', $productId))->get();
-        $products = Product::whereIn('id', $productTenants->pluck('product_id'))->get()->keyBy('id');
+        $productIds = $productTenants->pluck('product_id')
+            ->merge($entries->pluck('product_id'))->filter()->unique()->values();
+        $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
 
         $metricTypes = ['gross_sales', 'discounts', 'refunds', 'tax', 'net_sales', 'cogs', 'cash_collected', 'payment_received', 'cash_refunded', 'receivable', 'purchase_cost', 'operating_expense', 'inventory_value'];
         $grouped = $entries->groupBy(fn ($e) => ($e->product_id ?? '0').'|'.($e->outlet_id ?? 'all'));

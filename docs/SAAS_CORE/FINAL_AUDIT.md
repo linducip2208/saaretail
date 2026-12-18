@@ -1,5 +1,11 @@
 # FINAL AUDIT — SAAS CORE v2.30.0 (2026-12-18)
 
+> Update v2.31.0 (Product Blueprints, CMS besar, White-Label): lihat bagian 4e di bawah.
+> Ringkasan: **575 passed / 0 failed / 3238 assertions**; 9 test baru (Blueprint/CMS/
+> White-Label). Blueprint 5 produk platform_score 100/100 (kontrak); implementation_score
+> tetap 0/100 sampai fitur aplikasi repo eksternal diverifikasi dengan bukti. CMS besar dan
+> White-Label + custom domain COMPLETE.
+>
 > Update v2.30.0 (Multi-Product Platform): lihat bagian 4d di bawah. Ringkasan status:
 > **566 passed / 0 failed / 2882 assertions**; 12 test baru (Product Tenant + Event/Report/
 > Payment). Status jujur: Product Tenant, event bus, consolidated reporting + Report Center,
@@ -121,11 +127,41 @@ security/backup/deployment/troubleshooting/migration/release, OpenAPI, final aud
   migration bundle repo masing-masing; webhook sandbox live; restore MySQL produksi; load
   test; browser QA visual halaman baru belum dijalankan pada rilis ini.
 
+## 4e. Tambahan v2.31.0 — Product Blueprints, CMS besar, White-Label
+
+- **Product Domain Blueprint 5 POS**: migrasi `2026_12_18_000008_product_blueprints_cms_whitelabel.php`
+  (`product_domain_blueprints`, `product_feature_blueprints`, `product_readiness_snapshots`);
+  `ProductBlueprintService` mendefinisikan entitas, workflow, area akuntansi, event contract,
+  dan fitur wajib POS Retail, POS RestO, POS Bengkel, POS Laundry, POS Apotek sesuai scope
+  masing-masing. Readiness dipisah jujur: `platform_score` (kontrak/blueprint) dan
+  `implementation_score` (fitur verified + bukti repo aplikasi). UI `/saas/product-blueprints`
+  + detail/update fitur/snapshot; workspace company; API Core blueprint endpoints.
+- **Event domain-specific**: 13 event baru terdaftar di `EventBusService` dan dipetakan ke
+  `FinancialReportService`; test end-to-end 5 produk masuk laporan konsolidasi IDR complete.
+- **CMS besar**: `CmsService`, `CmsController` diperluas, model `SaasCmsCategory`,
+  `SaasCmsPost`, `SaasCmsFaq`, `SaasCmsTestimonial`, `SaasCmsMenu`, `SaasCmsMenuItem`,
+  `SaasCmsMedia`, `SaasCmsSetting`; kolom tambahan halaman & lead pipeline; view `saas/cms`
+  terpadu; public API CMS (posts/detail+views/categories/faqs/testimonials/menu/settings/
+  sitemap); sanitasi HTML XSS; upload media allowlist MIME; export leads CSV anti formula
+  injection.
+- **White-Label besar**: kolom branding lengkap reseller + `tenant_branding_profiles`;
+  `WhiteLabelService` resolusi tenant > reseller > default; custom domain token + verifikasi
+  DNS TXT (`DomainVerificationResolver` / `DnsDomainVerificationResolver`); endpoint
+  `/.well-known/saas-domain-verification/{token}`; API publik branding by code/domain/resolve;
+  UI reseller & workspace company; branding diterapkan ke invoice PDF, report PDF, dan report
+  company PDF.
+- **Test**: 9 test baru / 356 assertion (`ProductBlueprintTest`, `CmsPlatformTest`,
+  `WhiteLabelPlatformTest`); full suite **575 passed / 0 failed / 3238 assertions**.
+- **BLOCKED (jujur)**: implementasi aplikasi POS eksternal tetap di repo masing-masing
+  (`implementation_score` 0/100 tanpa bukti repo); migration bundle belum di-mount; browser
+  QA visual halaman baru, webhook live, restore MySQL produksi, load test belum dijalankan.
+
 ## 5. Klasifikasi akhir
 
 Lihat `FEATURE_COMPLETION_MATRIX.md`:
-- COMPLETE: 23 area inti (termasuk Product Tenant, event bus, consolidated financial
-  reporting + Report Center, payment adapter, company API key/webhook).
+- COMPLETE: 27 area inti (termasuk Product Tenant, event bus, consolidated financial
+  reporting + Report Center, payment adapter, company API key/webhook, Product Blueprints
+  5 POS, CMS besar, White-Label + custom domain).
 - PARTIAL: 10 area (gap terdokumentasi di `TECHNICAL_DEBT.md`/`ROADMAP.md`).
 - BLOCKED: 2 area (integrasi repo POS eksternal + verifikasi eksternal MySQL/webhook/load).
 - NOT IMPLEMENTED: 0 area.

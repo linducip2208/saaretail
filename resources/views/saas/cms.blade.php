@@ -1,35 +1,126 @@
 @extends('saas.layout')
 @section('title', 'CMS & Leads')
 @section('content')
-<h1>CMS &amp; Marketing</h1>
-<div class="card"><h2>Halaman publik</h2>
+<div class="top">
+    <div style="flex:1">
+        <h1 style="margin:0">CMS &amp; Marketing Center</h1>
+        <p class="mut" style="margin:2px 0 0">Halaman, artikel/blog, kategori, banner, FAQ, testimonial, menu builder, media library, pengaturan, dan pipeline leads. Semua konten publik tersedia via API Core v1.</p>
+    </div>
+    <a class="btn sec" href="{{ route('saas.cms.leads.export') }}">Export Leads CSV</a>
+</div>
+
+{{-- PAGES --}}
+<div class="card"><h2>Halaman Publik</h2>
 <form method="POST" action="{{ route('saas.cms.pages.store') }}">@csrf
 <div class="grid">
 <div><label>Judul</label><input name="title" required></div>
 <div><label>Slug (opsional)</label><input name="slug"></div>
-<div><label>Status</label><select name="status"><option value="draft">draft</option><option value="published">published</option></select></div>
+<div><label>Template</label><select name="template"><option value="default">default</option><option value="landing">landing</option><option value="faq">faq</option><option value="contact">contact</option><option value="legal">legal</option></select></div>
+<div><label>Status</label><select name="status"><option value="draft">draft</option><option value="published">published</option><option value="scheduled">scheduled</option></select></div>
+<div><label>Tanggal publish (scheduled)</label><input type="datetime-local" name="published_at"></div>
+<div><label>Cover image URL</label><input name="cover_image_url"></div>
+<div><label>Author</label><input name="author_name"></div>
+<div><label>Tags (pisahkan koma)</label><input name="tags"></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="0" min="0"></div>
 <div><label>Meta title</label><input name="meta_title"></div>
 <div><label>Meta description</label><input name="meta_description"></div>
 </div>
-<label>Konten</label><textarea name="content" rows="3"></textarea>
+<label>Konten HTML (disanitasi otomatis)</label><textarea name="content" rows="3"></textarea>
+<label style="display:inline"><input type="checkbox" name="show_in_menu" value="1"> tampilkan di menu</label>
 <button class="btn" type="submit">Tambah halaman</button></form>
-<table style="margin-top:12px"><tr><th>Judul</th><th>Slug</th><th>Status</th><th>Ubah</th></tr>
+<table style="margin-top:12px"><tr><th>Judul</th><th>Slug</th><th>Template</th><th>Status</th><th>Ubah</th></tr>
 @forelse($pages as $p)
-<tr><td colspan="4" style="padding:10px 0">
+<tr><td colspan="5" style="padding:10px 0">
 <form method="POST" action="{{ route('saas.cms.pages.update', $p->getKey()) }}">@csrf @method('PATCH')
 <div class="grid">
 <div><label>Judul</label><input name="title" value="{{ $p->title }}" required></div>
 <div><label>Slug</label><input value="{{ $p->slug }}" disabled></div>
-<div><label>Status</label><select name="status"><option value="draft" @selected($p->status==='draft')>draft</option><option value="published" @selected($p->status==='published')>published</option></select></div>
+<div><label>Template</label><select name="template">@foreach(['default','landing','faq','contact','legal'] as $tpl)<option value="{{ $tpl }}" @selected($p->template===$tpl)>{{ $tpl }}</option>@endforeach</select></div>
+<div><label>Status</label><select name="status">@foreach(['draft','published','scheduled'] as $st)<option value="{{ $st }}" @selected($p->status===$st)>{{ $st }}</option>@endforeach</select></div>
+<div><label>Cover image URL</label><input name="cover_image_url" value="{{ $p->cover_image_url }}"></div>
+<div><label>Author</label><input name="author_name" value="{{ $p->author_name }}"></div>
+<div><label>Tags</label><input name="tags" value="{{ implode(', ', $p->tags ?? []) }}"></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="{{ $p->sort_order }}" min="0"></div>
 <div><label>Meta title</label><input name="meta_title" value="{{ $p->meta_title }}"></div>
 <div><label>Meta description</label><input name="meta_description" value="{{ $p->meta_description }}"></div>
 </div>
 <textarea name="content" rows="2">{{ $p->content }}</textarea>
+<label style="display:inline"><input type="checkbox" name="show_in_menu" value="1" @checked($p->show_in_menu)> tampilkan di menu</label>
 <button class="btn sec" type="submit">Simpan</button></form>
 <form class="inline" method="POST" action="{{ route('saas.cms.pages.destroy', $p->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" onclick="return confirm('Hapus halaman?')">Hapus {{ $p->slug }}</button></form>
 </td></tr>
-@empty<tr><td colspan="4" class="mut">Belum ada halaman.</td></tr>@endforelse</table></div>
+@empty<tr><td colspan="5" class="mut">Belum ada halaman.</td></tr>@endforelse</table></div>
 
+{{-- CATEGORIES & POSTS --}}
+<div class="card"><h2>Kategori Artikel</h2>
+<form method="POST" action="{{ route('saas.cms.categories.store') }}">@csrf
+<div class="grid">
+<div><label>Nama</label><input name="name" required></div>
+<div><label>Slug (opsional)</label><input name="slug"></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="0" min="0"></div>
+<div><label>Deskripsi</label><input name="description"></div>
+</div>
+<button class="btn sec" type="submit">Tambah kategori</button></form>
+<table style="margin-top:10px"><tr><th>Nama</th><th>Slug</th><th>Urutan</th><th>Status</th><th>Ubah</th></tr>
+@forelse($categories as $c)
+<tr><td colspan="5" style="padding:8px 0">
+<form method="POST" action="{{ route('saas.cms.categories.update', $c->getKey()) }}">@csrf @method('PATCH')
+<div class="grid">
+<div><label>Nama</label><input name="name" value="{{ $c->name }}" required></div>
+<div><label>Slug</label><input value="{{ $c->slug }}" disabled></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="{{ $c->sort_order }}" min="0"></div>
+<div><label>Deskripsi</label><input name="description" value="{{ $c->description }}"></div>
+</div>
+<label style="display:inline"><input type="checkbox" name="active" value="1" @checked($c->active)> aktif</label>
+<button class="btn sec sm" type="submit">Simpan</button></form>
+<form class="inline" method="POST" action="{{ route('saas.cms.categories.destroy', $c->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form>
+</td></tr>
+@empty<tr><td colspan="5" class="mut">Belum ada kategori.</td></tr>@endforelse</table></div>
+
+<div class="card"><h2>Artikel / Blog</h2>
+<form method="POST" action="{{ route('saas.cms.posts.store') }}">@csrf
+<div class="grid">
+<div><label>Judul</label><input name="title" required></div>
+<div><label>Slug (opsional)</label><input name="slug"></div>
+<div><label>Kategori</label><select name="category_id"><option value="">-</option>@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+<div><label>Status</label><select name="status"><option value="draft">draft</option><option value="published">published</option><option value="scheduled">scheduled</option></select></div>
+<div><label>Tanggal publish (scheduled)</label><input type="datetime-local" name="published_at"></div>
+<div><label>Cover image URL</label><input name="cover_image_url"></div>
+<div><label>Author</label><input name="author_name"></div>
+<div><label>Tags (pisahkan koma)</label><input name="tags"></div>
+<div><label>Meta title</label><input name="meta_title"></div>
+<div><label>Meta description</label><input name="meta_description"></div>
+</div>
+<label>Ringkasan / excerpt</label><textarea name="excerpt" rows="2"></textarea>
+<label>Konten HTML (disanitasi otomatis)</label><textarea name="content" rows="3"></textarea>
+<label style="display:inline"><input type="checkbox" name="featured" value="1"> featured</label>
+<button class="btn" type="submit">Tambah artikel</button></form>
+<table style="margin-top:12px"><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Views</th><th>Ubah</th></tr>
+@forelse($posts as $post)
+<tr><td colspan="5" style="padding:10px 0">
+<form method="POST" action="{{ route('saas.cms.posts.update', $post->getKey()) }}">@csrf @method('PATCH')
+<div class="grid">
+<div><label>Judul</label><input name="title" value="{{ $post->title }}" required></div>
+<div><label>Slug</label><input value="{{ $post->slug }}" disabled></div>
+<div><label>Kategori</label><select name="category_id"><option value="">-</option>@foreach($categories as $c)<option value="{{ $c->id }}" @selected($post->category_id===$c->id)>{{ $c->name }}</option>@endforeach</select></div>
+<div><label>Status</label><select name="status">@foreach(['draft','published','scheduled'] as $st)<option value="{{ $st }}" @selected($post->status===$st)>{{ $st }}</option>@endforeach</select></div>
+<div><label>Tanggal publish</label><input type="datetime-local" name="published_at" value="{{ $post->published_at?->format('Y-m-d\TH:i') }}"></div>
+<div><label>Cover image URL</label><input name="cover_image_url" value="{{ $post->cover_image_url }}"></div>
+<div><label>Author</label><input name="author_name" value="{{ $post->author_name }}"></div>
+<div><label>Tags</label><input name="tags" value="{{ implode(', ', $post->tags ?? []) }}"></div>
+<div><label>Meta title</label><input name="meta_title" value="{{ $post->meta_title }}"></div>
+<div><label>Meta description</label><input name="meta_description" value="{{ $post->meta_description }}"></div>
+</div>
+<textarea name="excerpt" rows="1">{{ $post->excerpt }}</textarea>
+<textarea name="content" rows="2">{{ $post->content }}</textarea>
+<label style="display:inline"><input type="checkbox" name="featured" value="1" @checked($post->featured)> featured</label>
+<button class="btn sec" type="submit">Simpan</button></form>
+<form class="inline" method="POST" action="{{ route('saas.cms.posts.destroy', $post->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" onclick="return confirm('Hapus artikel?')">Hapus {{ $post->slug }}</button></form>
+<span class="mut">{{ $post->views }} views</span>
+</td></tr>
+@empty<tr><td colspan="5" class="mut">Belum ada artikel.</td></tr>@endforelse</table></div>
+
+{{-- BANNERS --}}
 <div class="card"><h2>Banner</h2>
 <form method="POST" action="{{ route('saas.cms.banners.store') }}">@csrf
 <div class="grid">
@@ -42,26 +133,159 @@
 <button class="btn" type="submit">Tambah banner</button></form>
 <table style="margin-top:12px"><tr><th>Judul</th><th>Posisi</th><th>Status</th><th>Ubah</th></tr>
 @forelse($banners as $b)
-<tr><td>{{ $b->title }}</td><td>{{ $b->position }}</td><td>{{ $b->active ? 'aktif' : 'nonaktif' }}</td>
-<td>
-<form class="inline" method="POST" action="{{ route('saas.cms.banners.update', $b->getKey()) }}">@csrf @method('PATCH')
-<input type="hidden" name="title" value="{{ $b->title }}">
-<input type="hidden" name="subtitle" value="{{ $b->subtitle }}">
-<input type="hidden" name="image_url" value="{{ $b->image_url }}">
-<input type="hidden" name="link_url" value="{{ $b->link_url }}">
-<input type="hidden" name="position" value="{{ $b->position }}">
-<label style="display:inline"><input type="checkbox" name="active" value="1" style="width:auto" @checked($b->active)> aktif</label>
-<button class="btn sec" type="submit">Simpan</button></form>
-<form class="inline" method="POST" action="{{ route('saas.cms.banners.destroy', $b->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit">Hapus</button></form>
+<tr><td colspan="4" style="padding:8px 0">
+<form method="POST" action="{{ route('saas.cms.banners.update', $b->getKey()) }}">@csrf @method('PATCH')
+<div class="grid">
+<div><label>Judul</label><input name="title" value="{{ $b->title }}" required></div>
+<div><label>Subjudul</label><input name="subtitle" value="{{ $b->subtitle }}"></div>
+<div><label>Gambar</label><input name="image_url" value="{{ $b->image_url }}"></div>
+<div><label>Link</label><input name="link_url" value="{{ $b->link_url }}"></div>
+<div><label>Posisi</label><input type="number" name="position" value="{{ $b->position }}" min="0"></div>
+</div>
+<label style="display:inline"><input type="checkbox" name="active" value="1" @checked($b->active)> aktif</label>
+<button class="btn sec sm" type="submit">Simpan</button></form>
+<form class="inline" method="POST" action="{{ route('saas.cms.banners.destroy', $b->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form>
 </td></tr>
 @empty<tr><td colspan="4" class="mut">Belum ada banner.</td></tr>@endforelse</table></div>
 
-<div class="card"><h2>Leads / demo request</h2>
-<table><tr><th>Waktu</th><th>Nama</th><th>Email</th><th>Telepon</th><th>Perusahaan</th><th>Sumber</th><th>Status</th></tr>
+{{-- FAQ & TESTIMONIALS --}}
+<div class="grid-2">
+<div class="card"><h2>FAQ</h2>
+<form method="POST" action="{{ route('saas.cms.faqs.store') }}">@csrf
+<div class="grid">
+<div><label>Kategori</label><input name="category"></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="0" min="0"></div>
+</div>
+<label>Pertanyaan</label><input name="question" required>
+<label>Jawaban</label><textarea name="answer" rows="2" required></textarea>
+<button class="btn sec" type="submit">Tambah FAQ</button></form>
+@forelse($faqs as $faq)
+<form method="POST" action="{{ route('saas.cms.faqs.update', $faq->getKey()) }}" style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px">@csrf @method('PATCH')
+<div class="grid"><div><label>Kategori</label><input name="category" value="{{ $faq->category }}"></div><div><label>Urutan</label><input type="number" name="sort_order" value="{{ $faq->sort_order }}" min="0"></div></div>
+<input name="question" value="{{ $faq->question }}" required>
+<textarea name="answer" rows="2" required>{{ $faq->answer }}</textarea>
+<label style="display:inline"><input type="checkbox" name="active" value="1" @checked($faq->active)> aktif</label>
+<button class="btn sec sm" type="submit">Simpan</button></form>
+<form class="inline" method="POST" action="{{ route('saas.cms.faqs.destroy', $faq->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form>
+@empty<p class="mut">Belum ada FAQ.</p>@endforelse</div>
+
+<div class="card"><h2>Testimonial</h2>
+<form method="POST" action="{{ route('saas.cms.testimonials.store') }}">@csrf
+<div class="grid">
+<div><label>Nama</label><input name="name" required></div>
+<div><label>Role</label><input name="role"></div>
+<div><label>Perusahaan</label><input name="company"></div>
+<div><label>Rating (1-5)</label><input type="number" name="rating" value="5" min="1" max="5"></div>
+<div><label>Avatar URL</label><input name="avatar_url"></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="0" min="0"></div>
+</div>
+<label>Kutipan</label><textarea name="quote" rows="2" required></textarea>
+<button class="btn sec" type="submit">Tambah testimonial</button></form>
+@forelse($testimonials as $t)
+<form method="POST" action="{{ route('saas.cms.testimonials.update', $t->getKey()) }}" style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px">@csrf @method('PATCH')
+<div class="grid">
+<div><label>Nama</label><input name="name" value="{{ $t->name }}" required></div>
+<div><label>Role</label><input name="role" value="{{ $t->role }}"></div>
+<div><label>Perusahaan</label><input name="company" value="{{ $t->company }}"></div>
+<div><label>Rating</label><input type="number" name="rating" value="{{ $t->rating }}" min="1" max="5"></div>
+<div><label>Avatar URL</label><input name="avatar_url" value="{{ $t->avatar_url }}"></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="{{ $t->sort_order }}" min="0"></div>
+</div>
+<textarea name="quote" rows="2" required>{{ $t->quote }}</textarea>
+<label style="display:inline"><input type="checkbox" name="active" value="1" @checked($t->active)> aktif</label>
+<button class="btn sec sm" type="submit">Simpan</button></form>
+<form class="inline" method="POST" action="{{ route('saas.cms.testimonials.destroy', $t->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form>
+@empty<p class="mut">Belum ada testimonial.</p>@endforelse</div>
+</div>
+
+{{-- MENUS --}}
+<div class="card"><h2>Menu Builder</h2>
+<form method="POST" action="{{ route('saas.cms.menus.store') }}">@csrf
+<div class="grid">
+<div><label>Key menu</label><input name="key" required placeholder="main"></div>
+<div><label>Nama</label><input name="name" required placeholder="Menu Utama"></div>
+</div>
+<button class="btn sec" type="submit">Tambah menu</button></form>
+@forelse($menus as $menu)
+<div style="border-top:1px solid var(--line);padding:10px 0">
+<div class="top" style="margin-bottom:6px">
+    <div style="flex:1"><strong>{{ $menu->name }}</strong> <code>{{ $menu->key }}</code> <span class="badge {{ $menu->active ? 'ok' : 'muted' }}">{{ $menu->active ? 'aktif' : 'nonaktif' }}</span></div>
+    <form method="POST" action="{{ route('saas.cms.menus.update', $menu->getKey()) }}">@csrf @method('PATCH')
+    <input name="name" value="{{ $menu->name }}" style="width:auto;display:inline-block;margin:0">
+    <label style="display:inline"><input type="checkbox" name="active" value="1" @checked($menu->active)> aktif</label>
+    <button class="btn sec sm" type="submit">Simpan</button></form>
+    <form class="inline" method="POST" action="{{ route('saas.cms.menus.destroy', $menu->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form>
+</div>
+<table><tr><th>Label</th><th>URL</th><th>Parent</th><th>Target</th><th>Urutan</th><th>Status</th><th></th></tr>
+@forelse($menu->items as $item)
+<tr><td>{{ $item->label }}</td><td><code>{{ $item->url }}</code></td><td class="mut">{{ $item->parent_id ?? '-' }}</td><td>{{ $item->target }}</td><td>{{ $item->sort_order }}</td><td>{{ $item->active ? 'aktif' : 'nonaktif' }}</td>
+<td><form class="inline" method="POST" action="{{ route('saas.cms.menu-items.destroy', $item->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form></td></tr>
+@empty<tr><td colspan="7" class="mut">Belum ada item menu.</td></tr>@endforelse</table>
+<form method="POST" action="{{ route('saas.cms.menu-items.store') }}">@csrf
+<input type="hidden" name="menu_id" value="{{ $menu->id }}">
+<div class="grid">
+<div><label>Label</label><input name="label" required></div>
+<div><label>URL (/path atau https://)</label><input name="url" required></div>
+<div><label>Parent (opsional)</label><select name="parent_id"><option value="">-</option>@foreach($menu->items as $it)<option value="{{ $it->id }}">{{ $it->label }}</option>@endforeach</select></div>
+<div><label>Target</label><select name="target"><option value="_self">_self</option><option value="_blank">_blank</option></select></div>
+<div><label>Urutan</label><input type="number" name="sort_order" value="0" min="0"></div>
+</div>
+<button class="btn sec sm" type="submit">Tambah item</button></form>
+</div>
+@empty<p class="mut">Belum ada menu.</p>@endforelse</div>
+
+{{-- MEDIA & SETTINGS --}}
+<div class="grid-2">
+<div class="card"><h2>Media Library</h2>
+<form method="POST" action="{{ route('saas.cms.media.store') }}" enctype="multipart/form-data">@csrf
+<div class="grid">
+<div><label>Upload file (jpg/png/webp/pdf, maks 5MB)</label><input type="file" name="file"></div>
+<div><label>atau URL asset</label><input name="url" placeholder="https://... atau /path"></div>
+<div><label>Alt text</label><input name="alt"></div>
+</div>
+<button class="btn sec" type="submit">Tambah media</button></form>
+<table style="margin-top:10px"><tr><th>File</th><th>URL</th><th>MIME</th><th>Ukuran</th><th></th></tr>
+@forelse($media as $m)
+<tr><td>{{ $m->filename }}</td><td><code>{{ \Illuminate\Support\Str::limit($m->url, 40) }}</code></td><td class="mut">{{ $m->mime }}</td><td class="mut">{{ number_format($m->size) }} B</td>
+<td><form class="inline" method="POST" action="{{ route('saas.cms.media.destroy', $m->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form></td></tr>
+@empty<tr><td colspan="5" class="mut">Belum ada media.</td></tr>@endforelse</table></div>
+
+<div class="card"><h2>Pengaturan CMS</h2>
+<form method="POST" action="{{ route('saas.cms.settings.update') }}">@csrf
+@foreach(['site_name' => 'Nama situs', 'tagline' => 'Tagline', 'default_meta_title' => 'Default meta title', 'default_meta_description' => 'Default meta description', 'contact_email' => 'Email kontak', 'whatsapp' => 'WhatsApp', 'social_links' => 'Social links (JSON/teks)', 'maintenance_banner' => 'Banner maintenance'] as $key => $label)
+<div><label>{{ $label }}</label><input name="settings[{{ $key }}]" value="{{ $settings[$key] ?? '' }}"></div>
+@endforeach
+<button class="btn sec" type="submit">Simpan pengaturan</button></form></div>
+</div>
+
+{{-- LEADS --}}
+<div class="card"><h2>Leads / Demo Request</h2>
+<form method="GET" action="{{ route('saas.cms') }}">
+<div class="filters">
+    <div><label>Cari</label><input name="lead_q" value="{{ $leadFilters['lead_q'] ?? '' }}" placeholder="nama / email / perusahaan"></div>
+    <div><label>Status</label><select name="lead_status"><option value="">Semua</option>@foreach(['new','contacted','qualified','won','lost'] as $s)<option value="{{ $s }}" @selected(($leadFilters['lead_status'] ?? '')===$s)>{{ $s }}</option>@endforeach</select></div>
+    <div><button class="btn sec" type="submit">Filter</button></div>
+</div>
+</form>
+<div class="table-responsive">
+<table><tr><th>Waktu</th><th>Nama</th><th>Email</th><th>Perusahaan</th><th>Sumber</th><th>Pesan</th><th>Status / Catatan</th></tr>
 @forelse($leads as $l)
-<tr><td class="mut">{{ $l->created_at }}</td><td>{{ $l->name }}</td><td>{{ $l->email }}</td><td class="mut">{{ $l->phone }}</td><td class="mut">{{ $l->company }}</td><td class="mut">{{ $l->source }}</td>
-<td><form class="inline" method="POST" action="{{ route('saas.cms.leads.update', $l->getKey()) }}">@csrf @method('PATCH')
-<select name="status" style="width:auto;display:inline-block;margin:0" onchange="this.form.submit()">@foreach(['new','contacted','qualified','won','lost'] as $s)<option value="{{ $s }}" @selected($l->status===$s)>{{ $s }}</option>@endforeach</select></form></td></tr>
+<tr>
+    <td class="mut">{{ $l->created_at }}</td>
+    <td>{{ $l->name }}<br><span class="mut">{{ $l->phone }}</span></td>
+    <td>{{ $l->email }}</td>
+    <td class="mut">{{ $l->company }}</td>
+    <td class="mut">{{ $l->source }}</td>
+    <td class="mut">{{ \Illuminate\Support\Str::limit($l->message, 80) }}</td>
+    <td>
+        <form method="POST" action="{{ route('saas.cms.leads.update', $l->getKey()) }}">@csrf @method('PATCH')
+        <select name="status" style="margin:0 0 4px">@foreach(['new','contacted','qualified','won','lost'] as $s)<option value="{{ $s }}" @selected($l->status===$s)>{{ $s }}</option>@endforeach</select>
+        <input name="notes" value="{{ $l->notes }}" placeholder="catatan" style="margin:0 0 4px">
+        <button class="btn sec sm" type="submit">Simpan</button></form>
+        @if($l->contacted_at)<span class="mut">dihubungi {{ $l->contacted_at }}</span>@endif
+    </td>
+</tr>
 @empty<tr><td colspan="7" class="mut">Belum ada lead.</td></tr>@endforelse</table>
+</div>
 {{ $leads->links() }}</div>
 @endsection

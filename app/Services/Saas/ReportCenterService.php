@@ -254,10 +254,12 @@ class ReportCenterService
         ]);
     }
 
-    public function pdfResponse(array $report)
+    public function pdfResponse(array $report, ?array $brand = null)
     {
         $filename = 'report-'.$report['key'].'-'.now()->format('Ymd-His').'.pdf';
-        return \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.pdf', ['report' => $report])
+        $brand = $brand ?: \App\Services\Saas\WhiteLabelService::DEFAULT_BRAND;
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.pdf', ['report' => $report, 'brand' => $brand])
             ->setPaper('a4', $report['orientation'] ?? 'portrait')
             ->download($filename);
     }

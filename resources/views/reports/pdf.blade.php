@@ -24,9 +24,10 @@ tr { page-break-inside: avoid; }
 </style>
 </head>
 <body>
-<div class="header">
-    <h1>SAAS CORE</h1>
-    <div class="sub">Platform Management Report · {{ $report['meta']['company'] ?? 'SAAS CORE Platform' }}</div>
+<div class="header" style="border-bottom-color:{{ $brand['primary_color'] ?? '#1d4ed8' }}">
+    @if(! empty($brand['logo_url']))<img src="{{ $brand['logo_url'] }}" alt="" style="max-height:34px;margin-bottom:4px"><br>@endif
+    <h1 style="color:{{ $brand['primary_color'] ?? '#1d4ed8' }}">{{ $brand['brand_name'] ?? 'SAAS CORE' }}</h1>
+    <div class="sub">{{ $brand['tagline'] ?? 'Platform Management Report' }} · {{ $report['meta']['company'] ?? 'Platform' }}</div>
 </div>
 <div class="title">{{ $report['title'] }}</div>
 <table class="meta">
@@ -55,7 +56,7 @@ tr { page-break-inside: avoid; }
     @endforeach
 </table>
 @endif
-<div class="footer-note">Generated {{ $report['meta']['generated_at'] ?? now()->toIso8601String() }} · Nilai INCOMPLETE berarti data sumber tidak lengkap (bukan nol).</div>
+<div class="footer-note">Generated {{ $report['meta']['generated_at'] ?? now()->toIso8601String() }} · Nilai INCOMPLETE berarti data sumber tidak lengkap (bukan nol). @if(! empty($brand['email_footer'])){{ $brand['email_footer'] }} @endif @if(empty($brand['hide_platform_branding']))· SAAS CORE @endif</div>
 <table class="signature">
     <tr><td>Disusun oleh:<br><br><br>____________________</td><td>Disetujui oleh:<br><br><br>____________________</td></tr>
 </table>

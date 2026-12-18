@@ -213,19 +213,215 @@ class CoreApiController extends Controller
     public function branding(Request $request, string $code): JsonResponse
     {
         $reseller = app(\App\Services\Saas\ResellerService::class)->findByCode($code);
-        if (! $reseller) {
+        if (! $reseller || ! $reseller->active) {
             return response()->json(['message' => 'Branding tidak ditemukan.', 'code' => 'BRANDING_NOT_FOUND'], 404);
         }
+        $brand = app(\App\Services\Saas\WhiteLabelService::class)->brandForReseller($reseller);
+        $payload = app(\App\Services\Saas\WhiteLabelService::class)->publicPayload($brand);
+        $payload['reseller_code'] = $reseller->code;
+        $payload['brand_name'] = $reseller->brand_name ?: $reseller->name;
+
+        return response()->json(['data' => $payload]);
+    }
+
+    public function brandingByDomain(string $domain): JsonResponse
+    {
+        $whiteLabel = app(\App\Services\Saas\WhiteLabelService::class);
+        $brand = $whiteLabel->brandForDomain($domain);
+        if (! $brand) {
+            return response()->json(['message' => 'Branding domain tidak ditemukan/belum terverifikasi.', 'code' => 'BRANDING_NOT_FOUND'], 404);
+        }
+
+        return response()->json(['data' => $whiteLabel->publicPayload($brand)]);
+    }
+
+    public function brandingResolve(Request $request): JsonResponse
+    {
+        $slug = strtolower(trim((string) $request->query('tenant', '')));
+        $tenant = $slug !== '' ? \App\Models\Saas\Tenant::where('slug', $slug)->where('status', 'active')->first() : null;
+        if (! $tenant) {
+            return response()->json(['message' => 'Branding tenant tidak ditemukan.', 'code' => 'BRANDING_NOT_FOUND'], 404);
+        }
+        $whiteLabel = app(\App\Services\Saas\WhiteLabelService::class);
+
+        return response()->json(['data' => $whiteLabel->publicPayload($whiteLabel->brandForTenant($tenant))]);
+    }
+
+    public function domainVerificationFile(string $token)
+    {
+        $whiteLabel = app(\App\Services\Saas\WhiteLabelService::class);
+        $found = $whiteLabel->findByVerificationToken($token);
+        if (! $found) {
+            abort(404);
+        }
+
+        return response('saas-verify='.$found['token'], 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    public function productBlueprints(Request $request): JsonResponse
+    {
+        $tenant = $this->tenant();
+        $service = app(\App\Services\Saas\ProductBlueprintService::class);
+        $list = $this->products->productsForTenant($tenant)
+            ->filter(fn (Product $p) => $p->is_tenant_product && ! $p->is_platform && ! $p->is_related_repository)
+            ->map(function (Product $p) use ($service) {
+                $blueprint = $service->blueprintFor($p);
+
+                return [
+                    'product_slug' => $p->slug,
+                    'product_name' => $p->name,
+                    'entitled' => (bool) $p->getAttribute('entitled'),
+                    'tagline' => $blueprint?->tagline,
+                    'readiness' => $service->readiness($p),
+                ];
+            })->values();
+
+        return response()->json(['data' => $list]);
+    }
+
+    public function productBlueprint(Request $request, string $product): JsonResponse
+    {
+        $tenant = $this->tenant();
+        $model = Product::where('slug', strtolower($product))->first();
+        if (! $model || ! $model->is_tenant_product || $model->is_platform || $model->is_related_repository) {
+            return response()->json(['message' => 'Produk tidak ditemukan.', 'code' => 'PRODUCT_NOT_FOUND'], 404);
+        }
+        if (! $this->entitlements->hasProduct($tenant, $model->slug)) {
+            return response()->json(['message' => 'Produk belum diaktifkan/entitled untuk company ini.', 'code' => 'PRODUCT_NOT_ENTITLED'], 403);
+        }
+        $payload = app(\App\Services\Saas\ProductBlueprintService::class)->publicPayload($model);
+        $payload['entitled'] = true;
+
+        return response()->json(['data' => $payload]);
+    }
+
+    public function cmsPosts(Request $request): JsonResponse
+    {
+        $query = \App\Models\Saas\SaasCmsPost::published()->with('category')->latest('published_at')->latest('id');
+        if ($category = trim((string) $request->query('category', ''))) {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $category));
+        }
+        if ($tag = trim((string) $request->query('tag', ''))) {
+            $query->where('tags', 'like', '%'.$tag.'%');
+        }
+        if ($q = trim((string) $request->query('q', ''))) {
+            $query->where(fn ($w) => $w->where('title', 'like', '%'.$q.'%')
+                ->orWhere('excerpt', 'like', '%'.$q.'%')->orWhere('content', 'like', '%'.$q.'%'));
+        }
+        $perPage = min(50, max(1, (int) $request->query('per_page', 12)));
+        $page = $query->paginate($perPage);
+        $rows = collect($page->items())->map(fn ($p) => $this->postSummary($p))->values();
 
         return response()->json([
-            'data' => [
-                'reseller_code' => $reseller->code,
-                'brand_name' => $reseller->brand_name ?: $reseller->name,
-                'logo_url' => $reseller->logo_url,
-                'primary_color' => $reseller->primary_color ?: '#2563eb',
-                'email_from_name' => $reseller->email_from_name ?: ($reseller->brand_name ?: $reseller->name),
+            'data' => $rows,
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
             ],
         ]);
+    }
+
+    public function cmsPost(string $slug): JsonResponse
+    {
+        $post = \App\Models\Saas\SaasCmsPost::published()->with('category')->where('slug', $slug)->first();
+        if (! $post) {
+            return response()->json(['message' => 'Artikel tidak ditemukan.', 'code' => 'POST_NOT_FOUND'], 404);
+        }
+        $post->increment('views');
+        $data = $this->postSummary($post);
+        $data['content'] = $post->content;
+        $data['meta_title'] = $post->meta_title;
+        $data['meta_description'] = $post->meta_description;
+        $data['views'] = (int) $post->fresh()->views;
+
+        return response()->json(['data' => $data]);
+    }
+
+    private function postSummary($post): array
+    {
+        return [
+            'slug' => $post->slug,
+            'title' => $post->title,
+            'excerpt' => $post->excerpt,
+            'cover_image_url' => $post->cover_image_url,
+            'author_name' => $post->author_name,
+            'tags' => $post->tags ?? [],
+            'featured' => (bool) $post->featured,
+            'category' => $post->category ? ['slug' => $post->category->slug, 'name' => $post->category->name] : null,
+            'published_at' => $post->published_at?->toIso8601String(),
+        ];
+    }
+
+    public function cmsCategories(): JsonResponse
+    {
+        $rows = \App\Models\Saas\SaasCmsCategory::where('active', true)
+            ->withCount(['posts as published_posts_count' => fn ($q) => $q->published()])
+            ->orderBy('sort_order')->orderBy('name')->get()
+            ->map(fn ($c) => [
+                'slug' => $c->slug, 'name' => $c->name, 'description' => $c->description,
+                'published_posts_count' => (int) $c->published_posts_count,
+            ])->values();
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function cmsFaqs(): JsonResponse
+    {
+        return response()->json(['data' => \App\Models\Saas\SaasCmsFaq::where('active', true)
+            ->orderBy('sort_order')->orderBy('id')->get(['id', 'category', 'question', 'answer'])]);
+    }
+
+    public function cmsTestimonials(): JsonResponse
+    {
+        return response()->json(['data' => \App\Models\Saas\SaasCmsTestimonial::where('active', true)
+            ->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'role', 'company', 'quote', 'avatar_url', 'rating'])]);
+    }
+
+    public function cmsMenu(string $key): JsonResponse
+    {
+        $menu = \App\Models\Saas\SaasCmsMenu::where('key', strtolower($key))->where('active', true)->first();
+        if (! $menu) {
+            return response()->json(['message' => 'Menu tidak ditemukan.', 'code' => 'MENU_NOT_FOUND'], 404);
+        }
+        $items = $menu->items()->where('active', true)->get();
+        $tree = $items->whereNull('parent_id')->map(function ($item) use ($items) {
+            return [
+                'label' => $item->label, 'url' => $item->url, 'target' => $item->target,
+                'children' => $items->where('parent_id', $item->getKey())->map(fn ($c) => [
+                    'label' => $c->label, 'url' => $c->url, 'target' => $c->target,
+                ])->values()->all(),
+            ];
+        })->values();
+
+        return response()->json(['data' => ['key' => $menu->key, 'name' => $menu->name, 'items' => $tree]]);
+    }
+
+    public function cmsSettings(): JsonResponse
+    {
+        $allowed = ['site_name', 'tagline', 'default_meta_title', 'default_meta_description', 'contact_email', 'whatsapp', 'social_links', 'maintenance_banner'];
+        $rows = \App\Models\Saas\SaasCmsSetting::whereIn('key', $allowed)->pluck('value', 'key');
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function cmsSitemap(): JsonResponse
+    {
+        $pages = \App\Models\Saas\SaasCmsPage::whereIn('status', ['published', 'scheduled'])
+            ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()))
+            ->orderBy('sort_order')->get(['slug', 'title', 'published_at', 'template']);
+        $posts = \App\Models\Saas\SaasCmsPost::published()->latest('published_at')->get(['slug', 'title', 'published_at']);
+        $menus = \App\Models\Saas\SaasCmsMenu::where('active', true)->get(['key', 'name']);
+        $categories = \App\Models\Saas\SaasCmsCategory::where('active', true)->get(['slug', 'name']);
+
+        return response()->json(['data' => [
+            'pages' => $pages->map(fn ($p) => ['slug' => $p->slug, 'title' => $p->title, 'template' => $p->template, 'published_at' => $p->published_at?->toIso8601String()]),
+            'posts' => $posts->map(fn ($p) => ['slug' => $p->slug, 'title' => $p->title, 'published_at' => $p->published_at?->toIso8601String()]),
+            'menus' => $menus,
+            'categories' => $categories,
+            'generated_at' => now()->toIso8601String(),
+        ]]);
     }
 
     public function products(Request $request): JsonResponse

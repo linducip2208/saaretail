@@ -1,4 +1,4 @@
-# TEST REPORT — SAAS CORE v1.0
+﻿# TEST REPORT â€” SAAS CORE v1.0
 
 Tanggal: 2026-12-18. Semua angka di bawah berasal dari eksekusi nyata di environment ini
 (Windows, PHP CLI, SQLite `:memory:` untuk central + file sqlite per tenant).
@@ -8,12 +8,12 @@ Tanggal: 2026-12-18. Semua angka di bawah berasal dari eksekusi nyata di environ
 Perintah: `php artisan test --compact`
 Hasil: **504 passed / 0 failed / 2157 assertions** (durasi 276.357 ms).
 
-Subset SaaS sebelum perubahan: `php artisan test --compact tests/Feature/Saas` →
+Subset SaaS sebelum perubahan: `php artisan test --compact tests/Feature/Saas` â†’
 **76 passed / 0 failed / 276 assertions** (setelah penyesuaian tabel central).
 
 ## 2. Setelah implementasi SAAS CORE v1.0
 
-### Test baru — `tests/Feature/Saas/CorePlatformTest.php`
+### Test baru â€” `tests/Feature/Saas/CorePlatformTest.php`
 
 Perintah: `php artisan test --compact tests/Feature/Saas/CorePlatformTest.php`
 Hasil: **16 passed / 0 failed / 113 assertions** (durasi ~41 detik).
@@ -23,7 +23,7 @@ Cakupan:
 2. Product registry create + version + publish + transisi tidak valid ditolak.
 3. Provisioning grant `pos-retail` + mapping outlet `outlet_products`.
 4. Limit `max_products` plan ditegakkan (402 PRODUCT_LIMIT_REACHED).
-5. State machine lifecycle (suspend → archive → deletion_pending, transisi invalid ditolak).
+5. State machine lifecycle (suspend â†’ archive â†’ deletion_pending, transisi invalid ditolak).
 6. Route admin archive/deletion + render halaman detail tenant.
 7. Aktivasi produk oleh superadmin.
 8. License: issue butuh entitlement, validate + token, device limit 402, revoke mematikan token.
@@ -48,7 +48,7 @@ Hasil final: **520 passed / 0 failed / 2271 assertions** (durasi 295.577 ms).
 
 ## 2b. Setelah implementasi SAAS CORE v1.1
 
-### Test baru — `tests/Feature/Saas/CommercialOpsTest.php`
+### Test baru â€” `tests/Feature/Saas/CommercialOpsTest.php`
 
 Hasil: **13 passed / 0 failed / 162 assertions** (~43 detik).
 
@@ -71,13 +71,13 @@ Hasil final: **533 passed / 0 failed / 2433 assertions** (durasi 348.516 ms).
 
 ## 2c. Setelah implementasi SAAS CORE v1.2
 
-### Test baru — `tests/Feature/Saas/AdvancedPlatformTest.php`
+### Test baru â€” `tests/Feature/Saas/AdvancedPlatformTest.php`
 
 Hasil: **10 passed / 0 failed / 83 assertions** (~24 detik).
 
 Cakupan: recurring invoice idempoten (`period_key`), dunning harian + scheduled plan apply,
 route schedule plan admin, add-on menambah limit & mengaktifkan fitur, request add-on tenant +
-approve admin, marketplace checkout (invoice → verifikasi → plan aktif), template notifikasi +
+approve admin, marketplace checkout (invoice â†’ verifikasi â†’ plan aktif), template notifikasi +
 retry failed via webhook (Http::fake), backup admin run/restore + konfirmasi slug, CMS
 admin/publik + leads + draft 404, command `saas:monitor`.
 
@@ -93,13 +93,13 @@ Hasil final: **543 passed / 0 failed / 2516 assertions** (durasi 353.778 ms).
 
 ## 2d. Setelah implementasi SAAS CORE v1.3 (Product Management & Application Audit)
 
-### Test baru — `tests/Feature/Saas/ProductManagementAuditTest.php`
+### Test baru â€” `tests/Feature/Saas/ProductManagementAuditTest.php`
 
 Hasil: **11 passed / 0 failed / 177 assertions**.
 
 Cakupan: 6 produk + metadata repo/Flutter, SAAS CORE bukan tenant POS, dashboard/list/detail
 tabs, version/integration update + audit log, audit manual wajib evidence & skor dari
-kategori ber-skor, all NOT AUDITED → null, GitHub sync + repository audit (fake API),
+kategori ber-skor, all NOT AUDITED â†’ null, GitHub sync + repository audit (fake API),
 repo private/404 tanpa skor palsu, audit lokal SAAS CORE/SAARetail, RBAC product_manager/
 auditor/viewer, metrik dashboard aktual.
 
@@ -110,14 +110,14 @@ Hasil final: **554 passed / 0 failed / 2694 assertions** (durasi 417.402 ms).
 
 ### Koreksi repository POS Retail (v1.3.1)
 
-- POS Retail (`pos-retail`) → repository utama `posretail`; SAARetail disimpan sebagai
+- POS Retail (`pos-retail`) â†’ repository utama `posretail`; SAARetail disimpan sebagai
   repository terkait (`is_related_repository=true`, `related_to_product_id=pos-retail`).
 - Audit perbandingan: `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md`
   (1.066 file identik dari 1.189 file bersama, 299 file SaaS Core unik).
-- TODO: `docs/TODO.md` bagian `## REPOSITORY CORRECTION — POS RETAIL`.
+- TODO: `docs/TODO.md` bagian `## REPOSITORY CORRECTION â€” POS RETAIL`.
 - Full suite ulang: **554 passed / 0 failed / 2719 assertions** (durasi 410.541 ms).
 
-## 4. v2.30.0 — Multi-Product Platform (Product Tenant, Event Bus, Consolidated Reporting, Payment Adapter)
+## 4. v2.30.0 â€” Multi-Product Platform (Product Tenant, Event Bus, Consolidated Reporting, Payment Adapter)
 
 | Suite | Perintah | Hasil |
 |---|---|---|
@@ -127,6 +127,16 @@ Hasil final: **554 passed / 0 failed / 2694 assertions** (durasi 417.402 ms).
 
 Detail bukti per skenario: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger eksekusi:
 `docs/SAAS_CORE/EXECUTION_LEDGER.md`.
+
+## 5. v2.31.0 â€” Product Blueprints, CMS besar, White-Label
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Test baru Blueprint/CMS/White-Label | `php artisan test --compact tests/Feature/Saas/ProductBlueprintTest.php tests/Feature/Saas/CmsPlatformTest.php tests/Feature/Saas/WhiteLabelPlatformTest.php` | **9 passed / 0 failed / 356 assertions** |
+| Full suite final v2.31.0 | `php artisan test --compact` | **575 passed / 0 failed / 3238 assertions** (durasi 253.954 ms) |
+
+Detail per skenario ada di `docs/SAAS_CORE/TEST_EVIDENCE.md` bagian 4b. Tidak ada test
+dinonaktifkan/dilewati.
 
 Cakupan baru:
 - Product Tenant: legacy POS Retail, database terisolasi produk kedua, adapter produk belum
@@ -148,15 +158,15 @@ produksi, load test, browser QA visual halaman baru.
 Full-run pertama: 518/520 passed; 2 test `TilloraPageAuditTest` gagal karena
 `/app/workspace` 500 di instalasi single-DB legacy (tabel central `tenants` belum ada).
 Diperbaiki: `TenantWorkspaceController::guardTenant()` menangani ketiadaan tabel central
-dan mengalihkan ke `/app` (302). `TilloraPageAuditTest` → **3 passed / 31 assertions**.
+dan mengalihkan ke `/app` (302). `TilloraPageAuditTest` â†’ **3 passed / 31 assertions**.
 Full-run ulang: **520 passed / 0 failed / 2271 assertions** (durasi 295.577 ms).
 
 ## 4. Verifikasi tambahan
 
-- `php artisan view:cache` → Blade templates cached successfully.
-- `node --check public/sw.js` → sukses.
-- `php -l` seluruh file PHP baru → tidak ada syntax error.
-- `php artisan route:list --path=api/core` → 7 route Core API terdaftar dengan middleware
+- `php artisan view:cache` â†’ Blade templates cached successfully.
+- `node --check public/sw.js` â†’ sukses.
+- `php -l` seluruh file PHP baru â†’ tidak ada syntax error.
+- `php artisan route:list --path=api/core` â†’ 7 route Core API terdaftar dengan middleware
   `api`, `auth:api`, `EnsureCoreTenant`, throttle, dan `EnsureProductEntitlement` pada
   endpoint lisensi.
 
@@ -171,3 +181,4 @@ Full-run ulang: **520 passed / 0 failed / 2271 assertions** (durasi 295.577 ms).
 - Pentest eksternal / dependency scanner online.
 
 Tidak ada klaim lulus untuk item yang tidak dijalankan di atas.
+

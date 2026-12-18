@@ -33,14 +33,26 @@ Daftar plan aktif + harga bulanan/kuartalan/tahunan + batas (outlet, user, produ
 storage, transaksi, kuota API) untuk marketplace/upgrade tenant.
 
 ### GET /branding/{code} (publik, tanpa auth)
-Branding white-label reseller: `{reseller_code, brand_name, logo_url, primary_color, email_from_name}`.
-404 `BRANDING_NOT_FOUND` bila kode tidak ada.
+Branding white-label reseller: `{reseller_code, source, brand_name, tagline, description,
+logo_url, favicon_url, primary_color, secondary_color, accent_color, theme, email_from_name,
+email_footer, hide_platform_branding, support_email, support_phone, website_url,
+login_background_url, custom_domain}`. 404 `BRANDING_NOT_FOUND` bila kode tidak ada/nonaktif.
 
-### GET /cms/pages/{slug} (publik)
-Halaman CMS published; 404 `PAGE_NOT_FOUND` untuk draft/tidak ada.
+### GET /branding/domain/{domain} (publik)
+Branding tenant/reseller berdasarkan custom domain yang sudah terverifikasi. 404
+`BRANDING_NOT_FOUND` bila domain belum terverifikasi/tidak dikenal.
 
-### GET /cms/banners (publik)
-Daftar banner aktif terurut posisi.
+### GET /branding/resolve?tenant={slug} (publik)
+Branding aktif tenant (tenant profile > reseller > default).
+
+### CMS publik (tanpa auth)
+- `GET /cms/pages/{slug}` — halaman published/scheduled yang sudah waktunya.
+- `GET /cms/banners` — banner aktif terurut posisi.
+- `GET /cms/posts?category=&tag=&q=&per_page=&page=` — artikel published + meta paginasi.
+- `GET /cms/posts/{slug}` — detail artikel published (increment views); draft/future 404.
+- `GET /cms/categories` — kategori aktif + `published_posts_count`.
+- `GET /cms/faqs`, `GET /cms/testimonials`, `GET /cms/menus/{key}`, `GET /cms/settings`,
+  `GET /cms/sitemap`.
 
 ### POST /leads (publik, throttle 10/menit)
 Body `{name*, email*, phone?, company?, message?, source?}` → 201 `{data:{id,status:"new"}}`.
@@ -54,6 +66,13 @@ Nonaktifkan produk (owner/admin).
 
 ### GET /product-tenants
 Daftar Product Tenant milik company dari token (`X-Tenant-Slug`): `{data:[{id, product_slug, product_name, slug, status, health_status, database, legacy_shared_company_db, provisioned_at, last_error}]}`.
+
+### GET /product-blueprints
+Daftar blueprint 5 produk POS untuk company: `{data:[{product_slug, product_name, entitled, tagline, readiness:{platform_score, implementation_score, platform_status, implementation_status, coverage_total, coverage_ready, evidence_verified}}]}`.
+
+### GET /product-blueprints/{product}
+Blueprint lengkap produk (entitas inti, workflow, area akuntansi, event contract, fitur,
+readiness). 403 `PRODUCT_NOT_ENTITLED` bila produk belum entitled; 404 `PRODUCT_NOT_FOUND`.
 
 ### POST /product-tenants/{product}/provision
 Owner/admin; produk harus entitled. Membuat/menjadwalkan provisioning Product Tenant dengan

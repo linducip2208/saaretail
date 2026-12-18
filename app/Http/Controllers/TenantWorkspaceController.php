@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Services\Saas\CentralAuthService;
 use App\Services\Saas\EntitlementService;
 use App\Services\Saas\ProductRegistryService;
+use App\Services\Saas\WhiteLabelService;
 use App\Support\Saas\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -118,6 +119,16 @@ class TenantWorkspaceController extends Controller
             ? SaasNotificationPreference::where('user_type', 'global')->where('user_id', $globalUser->getKey())->get()
                 ->keyBy(fn ($p) => $p->event.'|'.$p->channel)
             : collect();
+        $whiteLabel = app(WhiteLabelService::class);
+        $brandingProfile = $whiteLabel->ensureTenantProfile($tenant);
+        $branding = $whiteLabel->brandForTenant($tenant);
+        $blueprintService = app(\App\Services\Saas\ProductBlueprintService::class);
+        $productBlueprints = collect();
+        foreach ($products as $product) {
+            if ($product->getAttribute('entitled')) {
+                $productBlueprints->put($product->slug, $blueprintService->publicPayload($product));
+            }
+        }
 
         return view('app.pages.workspace', [
             'tenant' => $tenant,
@@ -145,7 +156,89 @@ class TenantWorkspaceController extends Controller
             'productTenants' => ProductTenant::with('product')->where('tenant_id', $tenant->getKey())->orderBy('id')->get(),
             'webhooks' => CompanyWebhook::where('tenant_id', $tenant->getKey())->latest('id')->get(),
             'apiKeys' => CompanyApiKey::where('tenant_id', $tenant->getKey())->latest('id')->get(),
+            'branding' => $branding,
+            'brandingProfile' => $brandingProfile,
+            'productBlueprints' => $productBlueprints,
         ]);
+    }
+
+    public function updateBranding(Request $request)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat mengubah white-label.');
+        $whiteLabel = app(WhiteLabelService::class);
+        $data = $request->validate([
+            'display_name' => 'nullable|string|max:190',
+            'logo_url' => 'nullable|string|max:500',
+            'favicon_url' => 'nullable|string|max:500',
+            'primary_color' => 'nullable|string|max:20',
+            'secondary_color' => 'nullable|string|max:20',
+            'accent_color' => 'nullable|string|max:20',
+            'email_from_name' => 'nullable|string|max:190',
+            'email_from_address' => 'nullable|email|max:190',
+            'email_footer' => 'nullable|string|max:2000',
+            'invoice_prefix' => 'nullable|string|max:20',
+            'custom_domain' => ['nullable', 'string', 'max:190', function ($attr, $value, $fail) use ($whiteLabel) {
+                if ($value !== null && $value !== '' && ! $whiteLabel->isValidDomain((string) $value)) {
+                    $fail('Format domain tidak valid.');
+                }
+            }],
+        ]);
+        $profile = $whiteLabel->ensureTenantProfile($tenant);
+        $oldDomain = $profile->custom_domain;
+        $newDomain = isset($data['custom_domain']) && trim((string) $data['custom_domain']) !== ''
+            ? strtolower(trim($data['custom_domain'])) : null;
+        $profile->fill([
+            'display_name' => $data['display_name'] ?? null,
+            'logo_url' => $data['logo_url'] ?? null,
+            'favicon_url' => $data['favicon_url'] ?? null,
+            'primary_color' => $data['primary_color'] ?? null,
+            'secondary_color' => $data['secondary_color'] ?? null,
+            'accent_color' => $data['accent_color'] ?? null,
+            'email_from_name' => $data['email_from_name'] ?? null,
+            'email_from_address' => $data['email_from_address'] ?? null,
+            'email_footer' => $data['email_footer'] ?? null,
+            'invoice_prefix' => $data['invoice_prefix'] ?? null,
+            'custom_domain' => $newDomain,
+            'hide_platform_branding' => $request->boolean('hide_platform_branding'),
+            'active' => $request->boolean('active', true),
+        ]);
+        $profile->save();
+        if ($newDomain !== $oldDomain) {
+            if ($newDomain) {
+                $whiteLabel->issueToken($profile);
+            } else {
+                $profile->update(['domain_token' => null, 'domain_verified_at' => null]);
+            }
+        }
+        app(CentralAuthService::class)->audit(auth()->id(), 'company.branding_updated', 'Profil white-label diperbarui.', $request->ip(), $tenant->getKey());
+
+        return back()->with('success', 'Profil white-label disimpan.');
+    }
+
+    public function verifyBrandingDomain(Request $request)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat memverifikasi domain.');
+        $whiteLabel = app(WhiteLabelService::class);
+        $profile = $whiteLabel->ensureTenantProfile($tenant);
+        if (empty($profile->custom_domain)) {
+            return back()->withErrors(['custom_domain' => 'Isi custom domain terlebih dahulu.']);
+        }
+        if (empty($profile->domain_token)) {
+            $whiteLabel->issueToken($profile);
+            $profile->refresh();
+        }
+        $ok = $whiteLabel->verifyDomain($profile);
+        app(CentralAuthService::class)->audit(auth()->id(), 'company.domain_verify', 'Verifikasi domain '.$profile->custom_domain.': '.($ok ? 'ok' : 'gagal').'.', $request->ip(), $tenant->getKey());
+
+        return back()->with($ok ? 'success' : 'error', $ok ? 'Domain terverifikasi.' : 'TXT record verifikasi belum ditemukan.');
     }
 
     public function storeWebhook(Request $request)
