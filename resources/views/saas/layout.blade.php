@@ -30,20 +30,55 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:13px}
 <div class="wrap">
 <div class="top">
 <strong>POS Retail · SaaS</strong>
-@auth('saas')
-<span class="mut">{{ auth('saas')->user()->email }}</span>
+@php($saasUser = auth('saas')->user())
+@if($saasUser)
+<span class="mut">{{ $saasUser->email }}</span>
 <a href="{{ route('saas.dashboard') }}">Dashboard</a>
-@if(auth('saas')->user()->isSuperadmin())
+@if($saasUser->hasPermission('tenants.manage'))
 <a href="{{ route('saas.tenants') }}">Tenant</a>
+@endif
+@if($saasUser->hasPermission('products.manage'))
+<a href="{{ route('saas.products') }}">Produk</a>
+<a href="{{ route('saas.licenses') }}">Lisensi</a>
+@endif
+@if($saasUser->hasPermission('servers.manage'))
 <a href="{{ route('saas.servers') }}">Server DB</a>
+@endif
+@if($saasUser->hasPermission('plans.view'))
 <a href="{{ route('saas.plans') }}">Plan</a>
+@endif
+@if($saasUser->hasPermission('billing.view'))
 <a href="{{ route('saas.billing') }}">Billing</a>
+@endif
+@if($saasUser->hasPermission('support.manage'))
+<a href="{{ route('saas.support') }}">Support</a>
+@endif
+@if($saasUser->hasPermission('resellers.manage'))
+<a href="{{ route('saas.resellers') }}">Reseller</a>
+@endif
+@if($saasUser->hasPermission('staff.manage'))
+<a href="{{ route('saas.staff') }}">Staf</a>
+@endif
+@if($saasUser->hasPermission('cms.manage'))
+<a href="{{ route('saas.cms') }}">CMS</a>
+@endif
+@if($saasUser->hasPermission('servers.manage'))
+<a href="{{ route('saas.backups') }}">Backup</a>
+@endif
+@if($saasUser->hasPermission('monitoring.view'))
+<a href="{{ route('saas.notifications') }}">Notifikasi</a>
+@endif
+@if($saasUser->hasPermission('audit.view'))
 <a href="{{ route('saas.audit') }}">Audit</a>
+@endif
+<a href="{{ route('saas.security') }}">Keamanan</a>
+@if($saasUser->role?->slug === 'reseller')
+<a href="{{ route('reseller.dashboard') }}">Dashboard Reseller</a>
 @endif
 <form class="inline" method="POST" action="{{ route('saas.logout') }}">@csrf<button class="btn sec" type="submit">Keluar</button></form>
 @else
 <a href="/saas/masuk">Masuk</a><a href="/daftar">Daftar</a>
-@endauth
+@endif
 </div>
 @if(session('success'))<div class="alert ok">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert err">{{ implode(' ', $errors->all()) }}</div>@endif

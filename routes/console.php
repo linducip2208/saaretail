@@ -29,3 +29,6 @@ Schedule::command('saas:for-each-tenant pos:birthday-rewards')->dailyAt('08:30')
 Schedule::command('saas:for-each-tenant pos:update-promos')->hourly();
 Schedule::command('saas:for-each-tenant pos:send-daily-report')->dailyAt('07:00');
 Schedule::command('saas:collect-usage')->dailyAt('01:15'); // snapshot usage (panel + enforcement kuota)
+Schedule::command('saas:billing-cycle')->dailyAt('00:30'); // lifecycle + scheduled + recurring invoice + dunning
+Schedule::command('saas:notifications:retry')->everyFiveMinutes(); // retry notifikasi failed (maks 3x)
+Schedule::command('saas:monitor')->everyFifteenMinutes(); // monitoring DB/queue/provisioning + alert

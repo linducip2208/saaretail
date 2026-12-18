@@ -72,6 +72,12 @@ class EnsureTenantSession
         }
 
         $request->attributes->set('tenant', $tenant);
+        if (! $this->entitlements->hasProduct($tenant, 'pos-retail')) {
+            if ($request->expectsJson() || $request->is('api/*') || $request->is('pos/*')) {
+                return response()->json(['message' => 'Produk POS Retail tidak aktif untuk tenant ini.', 'code' => 'PRODUCT_NOT_ENTITLED'], 403);
+            }
+            abort(403, 'Produk POS Retail tidak aktif untuk tenant ini.');
+        }
         $this->db->useTenant($tenant);
         try {
             return $next($request);

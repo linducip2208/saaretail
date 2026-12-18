@@ -330,6 +330,10 @@ Route::middleware('auth')->group(function () {
 Route::get('/undangan/{token}', [\App\Http\Controllers\TeamInvitationController::class, 'acceptForm'])->name('invitations.accept');
 Route::post('/undangan/{token}', [\App\Http\Controllers\TeamInvitationController::class, 'accept'])->middleware('throttle:10,1')->name('invitations.accept.store');
 Route::post('/logout', function (\Illuminate\Http\Request $request) {
+    app(\App\Services\Saas\LoginHistoryService::class)->record(
+        'central', Auth::guard('central')->id(), Auth::guard('central')->user()?->email,
+        'logout', true, $request->session()->get('tenant_id'), $request
+    );
     Auth::logout();
     Auth::guard('central')->logout();
     $request->session()->invalidate();
@@ -339,6 +343,25 @@ Route::post('/logout', function (\Illuminate\Http\Request $request) {
 })->name('logout')->middleware('auth');
 
 Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'index'])->name('tillora.dashboard')->middleware('auth');
+
+// Tenant Dashboard SaaS: profil perusahaan, cabang, produk, langganan, usage.
+Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(function () {
+    Route::get('/', [App\Http\Controllers\TenantWorkspaceController::class, 'index'])->name('index');
+    Route::post('/products/{product}/activate', [App\Http\Controllers\TenantWorkspaceController::class, 'activateProduct'])->name('products.activate');
+    Route::post('/products/{product}/deactivate', [App\Http\Controllers\TenantWorkspaceController::class, 'deactivateProduct'])->name('products.deactivate');
+    Route::post('/branches', [App\Http\Controllers\TenantWorkspaceController::class, 'storeBranch'])->name('branches.store');
+    Route::post('/branches/{outlet}/products', [App\Http\Controllers\TenantWorkspaceController::class, 'updateBranchProducts'])->name('branches.products');
+    Route::post('/subscription-request', [App\Http\Controllers\TenantWorkspaceController::class, 'requestPlan'])->name('subscription.request');
+    Route::post('/checkout', [App\Http\Controllers\TenantWorkspaceController::class, 'checkout'])->name('checkout');
+    Route::post('/notifications/preferences', [App\Http\Controllers\TenantWorkspaceController::class, 'updateNotificationPreferences'])->name('notifications.preferences');
+    Route::get('/support', [App\Http\Controllers\TenantSupportController::class, 'index'])->name('support');
+    Route::post('/support', [App\Http\Controllers\TenantSupportController::class, 'store'])->name('support.store');
+    Route::get('/support/{ticket}', [App\Http\Controllers\TenantSupportController::class, 'show'])->name('support.show');
+    Route::post('/support/{ticket}/reply', [App\Http\Controllers\TenantSupportController::class, 'reply'])->name('support.reply');
+    Route::post('/support/{ticket}/close', [App\Http\Controllers\TenantSupportController::class, 'close'])->name('support.close');
+    Route::get('/support/{ticket}/messages/{message}/attachment', [App\Http\Controllers\TenantSupportController::class, 'downloadAttachment'])->name('support.attachment');
+    Route::get('/kb/{article}', [App\Http\Controllers\TenantSupportController::class, 'article'])->name('kb.show');
+});
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
 // CRUD Finance di UI Tillora (akun, jurnal, biaya, anggaran, aset, ...).

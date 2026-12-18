@@ -129,6 +129,7 @@ class CentralAuthService
     {
         $email = strtolower(trim($email));
         if ($this->isLockedOut($email, $ip)) {
+            app(LoginHistoryService::class)->record('central', null, $email, 'login_locked', false, null, request());
             return ['status' => 'locked'];
         }
         $user = $this->findGlobal($email);
@@ -141,7 +142,19 @@ class CentralAuthService
             return $this->grant($migrated, $ip, 'tenant-legacy');
         }
         $this->recordFailure($email, $ip);
-        $this->audit(null, 'auth.login_failed', "Login gagal untuk {$email}.", $ip);
+        app(LoginHistoryService::class)->record('central', $user?->getKey(), $email, 'login_failed', false, null, request());
+        $this->audit($user?->getKey(), 'auth.login_failed', "Login gagal untuk {$email}.", $ip);
+        if ($this->isLockedOut($email, $ip)) {
+            try {
+                app(NotificationService::class)->dispatch('security.login_locked', [
+                    'title' => 'Akun terkunci sementara',
+                    'body' => "Terlalu banyak login gagal untuk {$email} dari IP ".($ip ?: '-').'.',
+                    'payload' => ['email' => $email, 'ip' => $ip],
+                    'channels' => ['in_app'],
+                ]);
+            } catch (\Throwable) {
+            }
+        }
         return ['status' => 'invalid'];
     }
 
@@ -154,6 +167,7 @@ class CentralAuthService
         $this->clearFailures($user->email, $ip);
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $ip])->save();
         $this->audit($user->getKey(), 'auth.login', "Login sukses via {$via}.", $ip);
+        app(LoginHistoryService::class)->record('central', $user->getKey(), $user->email, 'login', true, null, request());
         $status = $user->hasVerifiedEmail() ? 'ok' : 'unverified';
         return ['status' => $status, 'user' => $user, 'memberships' => $this->memberships($user)];
     }

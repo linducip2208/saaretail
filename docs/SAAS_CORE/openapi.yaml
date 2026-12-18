@@ -1,0 +1,157 @@
+openapi: 3.0.3
+info:
+  title: SaaS Core API
+  version: 1.0.0
+  description: Kontrak integrasi produk SaaS Core (v1).
+servers:
+  - url: /api/core/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    TenantSlug:
+      name: X-Tenant-Slug
+      in: header
+      required: false
+      schema: { type: string }
+    ProductSlug:
+      name: X-Product
+      in: header
+      required: false
+      schema: { type: string }
+    BranchId:
+      name: X-Branch-Id
+      in: header
+      required: false
+      schema: { type: integer }
+security:
+  - bearerAuth: []
+paths:
+  /contract:
+    get:
+      summary: Dokumen kontrak API Core
+      responses:
+        '200': { description: OK }
+  /context:
+    get:
+      summary: Konteks tenant, user, membership, cabang, produk
+      parameters:
+        - $ref: '#/components/parameters/TenantSlug'
+        - $ref: '#/components/parameters/ProductSlug'
+        - $ref: '#/components/parameters/BranchId'
+      responses:
+        '200': { description: OK }
+        '400': { description: TENANT_REQUIRED }
+        '403': { description: TENANT_FORBIDDEN / BRANCH_FORBIDDEN }
+  /plans:
+    get:
+      summary: Daftar plan aktif + harga & batas
+      responses:
+        '200': { description: OK }
+  /branding/{code}:
+    get:
+      summary: Branding white-label reseller (publik)
+      security: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+        '404': { description: BRANDING_NOT_FOUND }
+  /cms/pages/{slug}:
+    get:
+      summary: Halaman CMS published (publik)
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+        '404': { description: PAGE_NOT_FOUND }
+  /cms/banners:
+    get:
+      summary: Banner aktif (publik)
+      security: []
+      responses:
+        '200': { description: OK }
+  /leads:
+    post:
+      summary: Kirim lead/demo request (publik)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+                company: { type: string }
+                message: { type: string }
+                source: { type: string }
+      responses:
+        '201': { description: Created }
+  /products:
+    get:
+      summary: Katalog produk + status entitlement tenant
+      responses:
+        '200': { description: OK }
+  /products/{product}/activate:
+    post:
+      summary: Aktifkan produk untuk tenant (owner/admin)
+      parameters:
+        - name: product
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+        '402': { description: PRODUCT_LIMIT_REACHED }
+        '403': { description: FORBIDDEN }
+        '404': { description: PRODUCT_NOT_FOUND }
+  /products/{product}:
+    delete:
+      summary: Nonaktifkan produk (owner/admin)
+      parameters:
+        - name: product
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+  /health:
+    get:
+      summary: Health check core + DB tenant
+      responses:
+        '200': { description: OK }
+  /licenses/validate:
+    post:
+      summary: Validasi license key + aktivasi perangkat + token pendek
+      parameters:
+        - $ref: '#/components/parameters/ProductSlug'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [license_key]
+              properties:
+                license_key: { type: string }
+                device_id: { type: string }
+                device_name: { type: string }
+                platform: { type: string }
+      responses:
+        '200': { description: Lisensi valid + token }
+        '402': { description: DEVICE_LIMIT_REACHED }
+        '403': { description: PRODUCT_NOT_ENTITLED }
+        '422': { description: Lisensi tidak valid }

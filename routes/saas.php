@@ -1,5 +1,17 @@
 <?php
 
+use App\Http\Controllers\Saas\AuditController;
+use App\Http\Controllers\Saas\BackupController;
+use App\Http\Controllers\Saas\BillingController;
+use App\Http\Controllers\Saas\CmsController;
+use App\Http\Controllers\Saas\LicenseController;
+use App\Http\Controllers\Saas\MfaController;
+use App\Http\Controllers\Saas\NotificationController;
+use App\Http\Controllers\Saas\ProductController;
+use App\Http\Controllers\Saas\ResellerController;
+use App\Http\Controllers\Saas\StaffController;
+use App\Http\Controllers\Saas\SupportController;
+use App\Http\Controllers\Saas\TenantController;
 use App\Http\Middleware\Saas\EnsureSaasAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -13,33 +25,160 @@ Route::middleware('web')->group(function () {
     Route::get('/saas/masuk', [\App\Http\Controllers\Saas\AuthController::class, 'loginForm'])->name('saas.login');
     Route::post('/saas/masuk', [\App\Http\Controllers\Saas\AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/saas/keluar', [\App\Http\Controllers\Saas\AuthController::class, 'logout'])->name('saas.logout');
+
+    // MFA Admin Platform (challenge sebelum login penuh).
+    Route::get('/saas/mfa', [MfaController::class, 'challenge'])->name('saas.mfa.challenge');
+    Route::post('/saas/mfa', [MfaController::class, 'verify'])->middleware('throttle:10,1')->name('saas.mfa.verify');
 });
 
 // Webhook pembayaran SaaS (HMAC, tanpa auth sesi).
-Route::post('/api/v1/webhooks/saas/{provider}', [\App\Http\Controllers\Saas\BillingController::class, 'webhook'])
+Route::post('/api/v1/webhooks/saas/{provider}', [BillingController::class, 'webhook'])
     ->middleware('throttle:30,1');
 
-// Panel SaaS (guard saas; superadmin untuk operasional).
+// Panel SaaS (guard saas).
 Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(function () {
     Route::get('/', [\App\Http\Controllers\Saas\DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/tenants', [\App\Http\Controllers\Saas\TenantController::class, 'index'])->name('tenants');
-    Route::get('/tenants/{tenant}', [\App\Http\Controllers\Saas\TenantController::class, 'show'])->name('tenants.show');
-    Route::post('/tenants/{tenant}/retry', [\App\Http\Controllers\Saas\TenantController::class, 'retry'])->name('tenants.retry');
-    Route::post('/tenants/{tenant}/suspend', [\App\Http\Controllers\Saas\TenantController::class, 'suspend'])->name('tenants.suspend');
-    Route::post('/tenants/{tenant}/reactivate', [\App\Http\Controllers\Saas\TenantController::class, 'reactivate'])->name('tenants.reactivate');
-    Route::post('/tenants/{tenant}/subscription', [\App\Http\Controllers\Saas\TenantController::class, 'changeSubscription'])->name('tenants.subscription');
+    // Keamanan akun admin (MFA + riwayat login).
+    Route::get('/keamanan', [MfaController::class, 'manage'])->name('security');
+    Route::post('/keamanan/mfa/aktifkan', [MfaController::class, 'enable'])->name('security.mfa.enable');
+    Route::post('/keamanan/mfa/nonaktifkan', [MfaController::class, 'disable'])->name('security.mfa.disable');
 
-    Route::middleware(EnsureSaasAdmin::class)->group(function () {
+    // Tenant (scoped owner/customer di controller; aksi superadmin divalidasi controller).
+    Route::get('/tenants', [TenantController::class, 'index'])->name('tenants');
+    Route::get('/tenants/{tenant}', [TenantController::class, 'show'])->name('tenants.show');
+    Route::post('/tenants/{tenant}/retry', [TenantController::class, 'retry'])->name('tenants.retry');
+    Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
+    Route::post('/tenants/{tenant}/reactivate', [TenantController::class, 'reactivate'])->name('tenants.reactivate');
+    Route::post('/tenants/{tenant}/subscription', [TenantController::class, 'changeSubscription'])->name('tenants.subscription');
+
+    // Manajemen tenant lanjutan (permission tenants.manage).
+    Route::middleware('saas.can:tenants.manage')->group(function () {
+        Route::post('/tenants/{tenant}/archive', [TenantController::class, 'archive'])->name('tenants.archive');
+        Route::post('/tenants/{tenant}/request-deletion', [TenantController::class, 'requestDeletion'])->name('tenants.deletion');
+        Route::post('/tenants/{tenant}/products', [TenantController::class, 'activateProduct'])->name('tenants.products.activate');
+        Route::delete('/tenants/{tenant}/products/{product}', [TenantController::class, 'deactivateProduct'])->name('tenants.products.deactivate');
+        Route::post('/tenants/{tenant}/addons', [TenantController::class, 'activateAddon'])->name('tenants.addons.activate');
+        Route::delete('/tenants/{tenant}/addons/{addon}', [TenantController::class, 'deactivateAddon'])->name('tenants.addons.deactivate');
+        Route::post('/tenants/{tenant}/schedule-plan', [TenantController::class, 'schedulePlan'])->name('tenants.schedule');
+    });
+
+    // Product Registry.
+    Route::middleware('saas.can:products.manage')->group(function () {
+        Route::get('/products', [ProductController::class, 'index'])->name('products');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::post('/products/{product}/status', [ProductController::class, 'transition'])->name('products.status');
+    });
+
+    // License & device.
+    Route::middleware('saas.can:products.manage')->group(function () {
+        Route::get('/licenses', [LicenseController::class, 'index'])->name('licenses');
+        Route::post('/tenants/{tenant}/licenses', [LicenseController::class, 'store'])->name('licenses.store');
+        Route::post('/licenses/{license}/renew', [LicenseController::class, 'renew'])->name('licenses.renew');
+        Route::post('/licenses/{license}/suspend', [LicenseController::class, 'suspend'])->name('licenses.suspend');
+        Route::post('/licenses/{license}/revoke', [LicenseController::class, 'revoke'])->name('licenses.revoke');
+        Route::post('/licenses/{license}/devices/{device}/revoke', [LicenseController::class, 'revokeDevice'])->name('licenses.devices.revoke');
+    });
+
+    // Server DB & infrastruktur.
+    Route::middleware('saas.can:servers.manage')->group(function () {
         Route::get('/servers', [\App\Http\Controllers\Saas\ServerController::class, 'index'])->name('servers');
         Route::post('/servers', [\App\Http\Controllers\Saas\ServerController::class, 'store'])->name('servers.store');
         Route::patch('/servers/{server}', [\App\Http\Controllers\Saas\ServerController::class, 'update'])->name('servers.update');
+    });
+
+    // Plan: lihat (plans.view) & ubah (plans.manage).
+    Route::middleware('saas.can:plans.view')->group(function () {
         Route::get('/plans', [\App\Http\Controllers\Saas\PlanController::class, 'index'])->name('plans');
+    });
+    Route::middleware('saas.can:plans.manage')->group(function () {
         Route::post('/plans', [\App\Http\Controllers\Saas\PlanController::class, 'store'])->name('plans.store');
         Route::patch('/plans/{plan}', [\App\Http\Controllers\Saas\PlanController::class, 'update'])->name('plans.update');
-        Route::get('/billing', [\App\Http\Controllers\Saas\BillingController::class, 'index'])->name('billing');
-        Route::post('/billing/invoices', [\App\Http\Controllers\Saas\BillingController::class, 'storeInvoice'])->name('billing.invoice');
-        Route::post('/billing/payments/{payment}/verify', [\App\Http\Controllers\Saas\BillingController::class, 'verifyPayment'])->name('billing.verify');
+        Route::post('/plans/addons', [\App\Http\Controllers\Saas\PlanController::class, 'addonStore'])->name('plans.addons.store');
+        Route::patch('/plans/addons/{addon}', [\App\Http\Controllers\Saas\PlanController::class, 'addonUpdate'])->name('plans.addons.update');
+        Route::delete('/plans/addons/{addon}', [\App\Http\Controllers\Saas\PlanController::class, 'addonDestroy'])->name('plans.addons.destroy');
+    });
+
+    // Billing & finance.
+    Route::middleware('saas.can:billing.view')->group(function () {
+        Route::get('/billing', [BillingController::class, 'index'])->name('billing');
+        Route::get('/billing/invoices/{invoice}/pdf', [BillingController::class, 'invoicePdf'])->name('billing.invoice.pdf');
+        Route::get('/billing/export', [BillingController::class, 'exportInvoices'])->name('billing.export');
+    });
+    Route::middleware('saas.can:billing.manage')->group(function () {
+        Route::post('/billing/invoices', [BillingController::class, 'storeInvoice'])->name('billing.invoice');
+        Route::post('/billing/payments/{payment}/verify', [BillingController::class, 'verifyPayment'])->name('billing.verify');
+        Route::post('/billing/payments/{payment}/refund', [BillingController::class, 'refundPayment'])->name('billing.refund');
+        Route::post('/billing/coupons', [BillingController::class, 'storeCoupon'])->name('billing.coupons.store');
+        Route::post('/billing/coupons/{coupon}/toggle', [BillingController::class, 'toggleCoupon'])->name('billing.coupons.toggle');
+        Route::post('/billing/requests/{subscriptionRequest}/approve', [BillingController::class, 'approveRequest'])->name('billing.requests.approve');
+        Route::post('/billing/requests/{subscriptionRequest}/reject', [BillingController::class, 'rejectRequest'])->name('billing.requests.reject');
+    });
+
+    // Audit & monitoring.
+    Route::middleware('saas.can:audit.view')->group(function () {
         Route::get('/audit', [\App\Http\Controllers\Saas\AuditController::class, 'index'])->name('audit');
     });
+    Route::middleware('saas.can:monitoring.view')->group(function () {
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+        Route::post('/notifications/retry', [NotificationController::class, 'retryFailed'])->name('notifications.retry');
+        Route::post('/notifications/templates', [NotificationController::class, 'storeTemplate'])->name('notifications.templates.store');
+        Route::patch('/notifications/templates/{template}', [NotificationController::class, 'updateTemplate'])->name('notifications.templates.update');
+        Route::delete('/notifications/templates/{template}', [NotificationController::class, 'destroyTemplate'])->name('notifications.templates.destroy');
+    });
+
+    // Backup & restore per tenant.
+    Route::middleware('saas.can:servers.manage')->group(function () {
+        Route::get('/backups', [BackupController::class, 'index'])->name('backups');
+        Route::post('/backups/{tenant}/run', [BackupController::class, 'run'])->name('backups.run');
+        Route::post('/backups/{tenant}/restore', [BackupController::class, 'restore'])->name('backups.restore');
+    });
+
+    // CMS & leads marketing.
+    Route::middleware('saas.can:cms.manage')->group(function () {
+        Route::get('/cms', [CmsController::class, 'index'])->name('cms');
+        Route::post('/cms/pages', [CmsController::class, 'pageStore'])->name('cms.pages.store');
+        Route::patch('/cms/pages/{page}', [CmsController::class, 'pageUpdate'])->name('cms.pages.update');
+        Route::delete('/cms/pages/{page}', [CmsController::class, 'pageDestroy'])->name('cms.pages.destroy');
+        Route::post('/cms/banners', [CmsController::class, 'bannerStore'])->name('cms.banners.store');
+        Route::patch('/cms/banners/{banner}', [CmsController::class, 'bannerUpdate'])->name('cms.banners.update');
+        Route::delete('/cms/banners/{banner}', [CmsController::class, 'bannerDestroy'])->name('cms.banners.destroy');
+        Route::patch('/cms/leads/{lead}', [CmsController::class, 'leadUpdate'])->name('cms.leads.update');
+    });
+
+    // Support Center.
+    Route::middleware('saas.can:support.manage')->group(function () {
+        Route::get('/support', [SupportController::class, 'index'])->name('support');
+        Route::get('/support/{ticket}', [SupportController::class, 'show'])->name('support.show');
+        Route::post('/support/{ticket}/reply', [SupportController::class, 'reply'])->name('support.reply');
+        Route::post('/support/{ticket}/update', [SupportController::class, 'update'])->name('support.update');
+        Route::get('/support/{ticket}/messages/{message}/attachment', [SupportController::class, 'downloadAttachment'])->name('support.attachment');
+        Route::post('/support/kb', [SupportController::class, 'kbStore'])->name('support.kb.store');
+        Route::patch('/support/kb/{article}', [SupportController::class, 'kbUpdate'])->name('support.kb.update');
+        Route::delete('/support/kb/{article}', [SupportController::class, 'kbDestroy'])->name('support.kb.destroy');
+    });
+
+    // Reseller, referral & white-label.
+    Route::middleware('saas.can:resellers.manage')->group(function () {
+        Route::get('/resellers', [ResellerController::class, 'index'])->name('resellers');
+        Route::post('/resellers', [ResellerController::class, 'store'])->name('resellers.store');
+        Route::patch('/resellers/{reseller}', [ResellerController::class, 'update'])->name('resellers.update');
+        Route::post('/resellers/commissions/{commission}/approve', [ResellerController::class, 'approveCommission'])->name('resellers.commissions.approve');
+        Route::post('/resellers/commissions/{commission}/pay', [ResellerController::class, 'payCommission'])->name('resellers.commissions.pay');
+        Route::post('/resellers/payouts', [ResellerController::class, 'storePayout'])->name('resellers.payouts.store');
+    });
+
+    // Staf admin & role/permission.
+    Route::middleware('saas.can:staff.manage')->group(function () {
+        Route::get('/staff', [StaffController::class, 'index'])->name('staff');
+        Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+        Route::patch('/staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+        Route::post('/staff/roles/{role}/permissions', [StaffController::class, 'updateRolePermissions'])->name('staff.roles.permissions');
+    });
+});
+
+// Dashboard reseller (guard saas + role reseller/superadmin).
+Route::prefix('reseller')->name('reseller.')->middleware(['web', 'auth:saas', 'saas.reseller'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\ResellerDashboardController::class, 'index'])->name('dashboard');
 });

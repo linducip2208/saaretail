@@ -115,6 +115,14 @@ class RedirectAdminToTillora
         }
 
         $path = trim($request->path(), '/');
+
+        // Alias Admin Platform SaaS: /admin/platform/* -> /saas/*.
+        if ($path === 'admin/platform' || str_starts_with($path, 'admin/platform/')) {
+            $rest = ltrim(substr($path, strlen('admin/platform')), '/');
+
+            return redirect('/saas'.($rest !== '' ? '/'.$rest : ''));
+        }
+
         $rest = $path === 'admin' ? '' : substr($path, strlen('admin/'));
         $segments = $rest === '' ? [] : explode('/', $rest);
         $key = $segments[0] ?? '';

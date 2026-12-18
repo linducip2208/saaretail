@@ -63,7 +63,9 @@ class ResolveTenant
             $record = TenantDomain::where('domain', $host)->first();
             if ($record) {
                 $tenant = $record->tenant;
-            } elseif ($slug = $request->header('X-Tenant-Slug')) {
+            } elseif ($request->is('api/*') && ($slug = $request->header('X-Tenant-Slug'))) {
+                // Header slug hanya diterima di jalur API; web memakai sesi
+                // + cookie httpOnly. API tetap memvalidasi token & membership.
                 $slug = strtolower(trim((string) $slug));
                 if (\App\Services\Saas\TenantProvisioner::validSlug($slug)) {
                     $tenant = \App\Models\Saas\Tenant::where('slug', $slug)->first();

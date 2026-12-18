@@ -192,6 +192,7 @@ class CentralAuthController extends Controller
         $request->session()->put('tenant_id', $tenant->getKey());
         $request->session()->regenerate();
         $this->central->audit($user->getKey(), 'auth.enter_tenant', "Masuk toko {$tenant->slug}.", $request->ip(), $tenant->getKey());
+        app(\App\Services\Saas\LoginHistoryService::class)->record('central', $user->getKey(), $user->email, 'enter_tenant', true, $tenant->getKey(), $request);
         $this->central->syncDirectory($tenant, (string) $user->email);
         return redirect()->intended('/app')->withCookie(cookie('tenant_slug', $tenant->slug, 525600));
     }
@@ -223,7 +224,11 @@ class CentralAuthController extends Controller
 
     public function logout(Request $request)
     {
-        $this->central->audit(Auth::guard('central')->id(), 'auth.logout', 'Keluar.', $request->ip(), $request->session()->get('tenant_id'));
+        $centralId = Auth::guard('central')->id();
+        $centralEmail = Auth::guard('central')->user()?->email;
+        $tenantId = $request->session()->get('tenant_id');
+        $this->central->audit($centralId, 'auth.logout', 'Keluar.', $request->ip(), $tenantId);
+        app(\App\Services\Saas\LoginHistoryService::class)->record('central', $centralId, $centralEmail, 'logout', true, $tenantId, $request);
         Auth::logout();
         Auth::guard('central')->logout();
         $request->session()->invalidate();

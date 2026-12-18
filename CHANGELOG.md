@@ -3,6 +3,83 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.27.0] - 2026-12-18
+
+### SaaS Core v1.2: auto-recurring/dunning, add-on, scheduled plan, checkout, template notifikasi, backup admin, CMS/leads, monitoring
+
+- Subscription: `auto_renew`, recurring invoice otomatis H-3 (idempoten `period_key`),
+  dunning harian (`payment.reminder`, `dunning_attempts`), scheduled plan change
+  (`scheduled_plan_id/at` + eksekusi di `saas:billing-cycle`), marketplace checkout
+  (`purpose=plan_checkout`, plan aktif setelah invoice lunas via verifikasi/webhook).
+- Add-on: `plan_addons` + `tenant_addons`; menambah kuota numerik atau mengaktifkan fitur
+  di `EntitlementService`; aktivasi admin & request tenant; UI di `/saas/plans`,
+  `/saas/tenants/{id}`, `/app/workspace`.
+- Notifikasi: template per event/channel (`saas_notification_templates`, placeholder
+  `{title}`, `{body}`, `{tenant}`, `{event}`) + command `saas:notifications:retry`
+  (terjadwal 5 menit, maks 3 percobaan) + tombol retry & kelola template di `/saas/notifications`.
+- Backup admin: `/saas/backups` (daftar backup per tenant, tombol backup terenkripsi,
+  restore dengan konfirmasi slug tenant) + audit `backup.run/backup.restore`.
+- CMS & leads central: `saas_cms_pages`, `saas_cms_banners`, `saas_leads`; admin `/saas/cms`
+  (permission `cms.manage`), publik `GET /api/core/v1/cms/pages/{slug}`,
+  `GET /api/core/v1/cms/banners`, `POST /api/core/v1/leads`.
+- Monitoring: command `saas:monitor` (DB central, failed queue jobs, provisioning gagal,
+  maintenance mode + alert `system.alert`) terjadwal 15 menit; API usage counter di
+  `/app/workspace` + riwayat `usage_metrics`.
+- Seeder: permission `cms.manage` untuk administrator/sales.
+- Test baru `AdvancedPlatformTest` (10 test).
+
+## [2.26.0] - 2026-12-18
+
+### SaaS Core v1.1: billing lanjutan, notifikasi, support, reseller, RBAC+MFA admin, kuota API
+
+- Billing: kupon (`billing_coupons`), pajak, subtotal/diskon/total, invoice PDF,
+  export CSV, refund + credit note (`billing_credit_notes`), verifikasi idempoten,
+  webhook paid idempoten (tanpa double charge/perpanjang ganda), ringkasan MRR/ARR/outstanding.
+- Subscription: `saas:billing-cycle` (pengingat trial, trial expired, active→past_due+grace,
+  grace→expired) terjadwal harian + notifikasi; prorasi upgrade/downgrade via
+  `SubscriptionService` (invoice selisih / credit note); permintaan langganan tenant
+  (`subscription_requests`) + approve/reject admin.
+- Notifikasi pusat (`saas_notifications`, `saas_notification_preferences`): channel in-app,
+  email, webhook (HMAC), adapter WhatsApp/push (aktif bila env diisi), retry/attempts,
+  rate limit, preferensi user, halaman `/saas/notifications`.
+- Support Center (`support_tickets`, `support_ticket_messages`, `knowledge_base_articles`):
+  tiket tenant + balasan admin (publik/internal) + lampiran aman + status/prioritas/assignee
+  + knowledge base; UI admin `/saas/support` dan tenant `/app/workspace/support`.
+- Reseller/referral/white-label (`resellers`, `reseller_commissions`, `reseller_payouts`):
+  atribusi registrasi via `ref`, komisi otomatis saat invoice lunas, approve/pay/payout,
+  dashboard `/reseller`, endpoint branding publik `/api/core/v1/branding/{code}`.
+- Admin Platform: RBAC granular (`saas_role_permissions` + middleware `saas.can`), role
+  administrator/finance/support/sales/technical_ops/auditor/reseller, manajemen staf
+  `/saas/staff`, MFA TOTP admin (`/saas/keamanan` + challenge `/saas/mfa`), lockout login admin,
+  riwayat login (`login_histories`) untuk central & admin.
+- Marketplace/plan tenant: `/api/core/v1/plans`, perbandingan plan di `/app/workspace`,
+  form permintaan upgrade/downgrade/renew/cancel.
+- Kuota API per plan (`plans.api_quota_monthly`) via middleware `EnforceApiQuota` (402
+  `API_QUOTA_EXCEEDED`) + header `X-Api-Quota-Limit/Remaining`.
+- Migrasi tenant: pre-backup terenkripsi otomatis sebelum `saas:tenant-migrate`
+  (opsional `--no-backup`).
+- Dashboard admin: metrik lengkap (tenant per status, MRR/ARR, churn, adopsi produk,
+  pertumbuhan 6 bulan, monitoring queue/failed jobs/event keamanan/maintenance).
+- Test baru `CommercialOpsTest` (13 test).
+
+## [2.25.0] - 2026-12-18
+
+### SaaS Core v1.0: Product Registry, Entitlement, License, Tenant Dashboard, Core API
+
+- Product Registry (`saas_products`, `saas_product_versions`) + katalog default 8 produk
+  + lifecycle status tervalidasi + panel `/saas/products`.
+- Entitlement produk per tenant (`tenant_product_entitlements`) + limit `plans.max_products`
+  + aktivasi/deaktivasi admin, tenant dashboard, dan API Core.
+- Mapping cabang → produk (tabel tenant `outlet_products`) + UI di `/app/workspace`.
+- License produk + perangkat (`product_licenses`, `license_devices`) + token HMAC pendek
+  (TTL 300 detik) + panel `/saas/licenses`.
+- Tenant lifecycle state machine (`TenantLifecycleService`) + archive/deletion request.
+- Tenant Dashboard SaaS `/app/workspace` (company, usage, produk, cabang, invoice).
+- API Core v1 `/api/core/v1/*` + middleware `EnsureCoreTenant`, `EnsureProductEntitlement`.
+- Hardening: `X-Tenant-Slug` hanya untuk `api/*`; gating entitlement `pos-retail` di web.
+- Plan: `price_quarterly`, `max_products`, `grace_days`; alias `/admin/platform/*` → `/saas/*`.
+- Dokumentasi `docs/SAAS_CORE/*` + test `CorePlatformTest` (16 test).
+
 ## [2.24.0] - 2026-12-06
 
 ### PRD retail: struk email + aging hutang (kompatibel mundur)

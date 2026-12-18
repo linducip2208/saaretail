@@ -1,0 +1,121 @@
+# TEST REPORT — SAAS CORE v1.0
+
+Tanggal: 2026-12-18. Semua angka di bawah berasal dari eksekusi nyata di environment ini
+(Windows, PHP CLI, SQLite `:memory:` untuk central + file sqlite per tenant).
+
+## 1. Baseline sebelum perubahan
+
+Perintah: `php artisan test --compact`
+Hasil: **504 passed / 0 failed / 2157 assertions** (durasi 276.357 ms).
+
+Subset SaaS sebelum perubahan: `php artisan test --compact tests/Feature/Saas` →
+**76 passed / 0 failed / 276 assertions** (setelah penyesuaian tabel central).
+
+## 2. Setelah implementasi SAAS CORE v1.0
+
+### Test baru — `tests/Feature/Saas/CorePlatformTest.php`
+
+Perintah: `php artisan test --compact tests/Feature/Saas/CorePlatformTest.php`
+Hasil: **16 passed / 0 failed / 113 assertions** (durasi ~41 detik).
+
+Cakupan:
+1. Seeder produk default idempoten.
+2. Product registry create + version + publish + transisi tidak valid ditolak.
+3. Provisioning grant `pos-retail` + mapping outlet `outlet_products`.
+4. Limit `max_products` plan ditegakkan (402 PRODUCT_LIMIT_REACHED).
+5. State machine lifecycle (suspend → archive → deletion_pending, transisi invalid ditolak).
+6. Route admin archive/deletion + render halaman detail tenant.
+7. Aktivasi produk oleh superadmin.
+8. License: issue butuh entitlement, validate + token, device limit 402, revoke mematikan token.
+9. Panel lisensi admin + penerbitan lisensi.
+10. API Core context/products/branch/activate/health/contract + header branch invalid 403.
+11. API Core menolak token non-member 403 TENANT_FORBIDDEN.
+12. API Core license validate + device limit 402 + key salah 422.
+13. Tenant Dashboard `/app/workspace` render + aktivasi produk + tambah cabang + mapping produk.
+14. Mutasi workspace ditolak untuk kasir (403).
+15. Akses retail ditolak 403 saat entitlement `pos-retail` nonaktif.
+16. Alias `/admin/platform/*` + header tenant diabaikan di jalur web.
+
+### Subset SaaS lengkap (existing + baru)
+
+Perintah: `php artisan test --compact tests/Feature/Saas`
+Hasil: **92 passed / 0 failed** (76 existing + 16 baru; assertions 276 + 113 = 389).
+
+### Full suite
+
+Perintah: `php artisan test --compact`
+Hasil final: **520 passed / 0 failed / 2271 assertions** (durasi 295.577 ms).
+
+## 2b. Setelah implementasi SAAS CORE v1.1
+
+### Test baru — `tests/Feature/Saas/CommercialOpsTest.php`
+
+Hasil: **13 passed / 0 failed / 162 assertions** (~43 detik).
+
+Cakupan: kupon/pajak/PDF/export/refund/idempotensi verify; webhook duplikat; lifecycle
+subscription command; prorasi upgrade & credit note downgrade; request langganan tenant +
+approval admin; preferensi & rate limit notifikasi; support center tenant/admin + lampiran
+internal filter + KB; reseller referral/commission/payout/branding/dashboard; staff RBAC +
+permission update + login history; MFA admin challenge/verify; kuota API per plan; pre-backup
+migrasi tenant; login/logout history central.
+
+### Subset SaaS lengkap (v1.0 + v1.1)
+
+Perintah: `php artisan test --compact tests/Feature/Saas`
+Hasil: **105 passed / 0 failed / 551 assertions**.
+
+### Full suite v1.1
+
+Perintah: `php artisan test --compact`
+Hasil final: **533 passed / 0 failed / 2433 assertions** (durasi 348.516 ms).
+
+## 2c. Setelah implementasi SAAS CORE v1.2
+
+### Test baru — `tests/Feature/Saas/AdvancedPlatformTest.php`
+
+Hasil: **10 passed / 0 failed / 83 assertions** (~24 detik).
+
+Cakupan: recurring invoice idempoten (`period_key`), dunning harian + scheduled plan apply,
+route schedule plan admin, add-on menambah limit & mengaktifkan fitur, request add-on tenant +
+approve admin, marketplace checkout (invoice → verifikasi → plan aktif), template notifikasi +
+retry failed via webhook (Http::fake), backup admin run/restore + konfirmasi slug, CMS
+admin/publik + leads + draft 404, command `saas:monitor`.
+
+### Subset SaaS + audit UI (v1.0-v1.2)
+
+Perintah: `php artisan test --compact tests/Feature/Saas tests/Feature/TilloraPageAuditTest.php tests/Feature/AdminRedirectTest.php`
+Hasil: **125 passed / 0 failed / 715 assertions**.
+
+### Full suite v1.2
+
+Perintah: `php artisan test --compact`
+Hasil final: **543 passed / 0 failed / 2516 assertions** (durasi 353.778 ms).
+
+## 3. Perbaikan pasca full-run pertama
+
+Full-run pertama: 518/520 passed; 2 test `TilloraPageAuditTest` gagal karena
+`/app/workspace` 500 di instalasi single-DB legacy (tabel central `tenants` belum ada).
+Diperbaiki: `TenantWorkspaceController::guardTenant()` menangani ketiadaan tabel central
+dan mengalihkan ke `/app` (302). `TilloraPageAuditTest` → **3 passed / 31 assertions**.
+Full-run ulang: **520 passed / 0 failed / 2271 assertions** (durasi 295.577 ms).
+
+## 4. Verifikasi tambahan
+
+- `php artisan view:cache` → Blade templates cached successfully.
+- `node --check public/sw.js` → sukses.
+- `php -l` seluruh file PHP baru → tidak ada syntax error.
+- `php artisan route:list --path=api/core` → 7 route Core API terdaftar dengan middleware
+  `api`, `auth:api`, `EnsureCoreTenant`, throttle, dan `EnsureProductEntitlement` pada
+  endpoint lisensi.
+
+## 5. Yang TIDAK dijalankan / BLOCKED
+
+- Restore/backup MySQL produksi (tidak ada server MySQL di environment ini; test memakai SQLite).
+- Webhook billing live dengan provider nyata (butuh secret/akun provider).
+- Browser QA visual untuk halaman SaaS baru `/saas/products`, `/saas/licenses`, `/app/workspace`
+  (Playwright tersedia untuk UI retail; belum dijalankan untuk halaman baru).
+- Uji beban konkuren multi-tenant (butuh harness beban).
+- Uji integrasi repo POS Resto (repo terpisah tidak ada di workspace).
+- Pentest eksternal / dependency scanner online.
+
+Tidak ada klaim lulus untuk item yang tidak dijalankan di atas.

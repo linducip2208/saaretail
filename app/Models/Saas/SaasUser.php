@@ -9,24 +9,43 @@ class SaasUser extends Authenticatable
 {
     use Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'saas_role_id', 'active', 'email_verified_at'];
+    protected $fillable = [
+        'name', 'email', 'password', 'saas_role_id', 'active', 'email_verified_at',
+        'mfa_secret', 'mfa_enabled', 'mfa_recovery_codes',
+    ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'active' => 'boolean', 'email_verified_at' => 'datetime'];
+        return [
+            'password' => 'hashed', 'active' => 'boolean', 'email_verified_at' => 'datetime',
+            'mfa_enabled' => 'boolean',
+        ];
+    }
+
+    /** Permission efektif role (superadmin = semua). */
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->isSuperadmin()) {
+            return true;
+        }
+        $role = $this->role;
+        if (! $role) {
+            return false;
+        }
+        return $role->permissions()->where('permission', $permission)->exists()
+            || $role->permissions()->where('permission', '*')->exists();
+    }
+
+    public function recoveryCodes(): array
+    {
+        $decoded = json_decode((string) $this->mfa_recovery_codes, true);
+        return is_array($decoded) ? $decoded : [];
     }
 
     public function getConnectionName()
     {
-        if (app()->runningUnitTests()) {
-            return null;
-        }
-        $driver = config('database.connections.central.database');
-        if ($driver === ':memory:' || config('database.default') === 'sqlite') {
-            return null;
-        }
         return 'central';
     }
 

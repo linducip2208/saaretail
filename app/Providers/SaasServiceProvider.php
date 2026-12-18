@@ -13,7 +13,10 @@ use App\Console\Commands\Saas\RestoreTenant;
 use App\Console\Commands\Saas\RotateTenantCredentials;
 use App\Console\Commands\Saas\MigrateCentral;
 use App\Console\Commands\Saas\MoveTenant;
+use App\Console\Commands\Saas\MonitorSystem;
+use App\Console\Commands\Saas\ProcessBillingCycle;
 use App\Console\Commands\Saas\ProvisionTenant;
+use App\Console\Commands\Saas\RetryNotifications;
 use App\Console\Commands\Saas\ResetTenantOwnerPassword;
 use App\Console\Commands\Saas\TenantMigrate;
 use App\Console\Commands\Saas\TenantsList;
@@ -65,12 +68,18 @@ class SaasServiceProvider extends ServiceProvider
                 BackupTenant::class,
                 MoveTenant::class,
                 CollectUsage::class,
+                ProcessBillingCycle::class,
+                RetryNotifications::class,
+                MonitorSystem::class,
                 ResetTenantOwnerPassword::class,
             ]);
         }
 
         if (file_exists(base_path('routes/saas.php'))) {
             $this->loadRoutesFrom(base_path('routes/saas.php'));
+        }
+        if (file_exists(base_path('routes/core.php'))) {
+            $this->loadRoutesFrom(base_path('routes/core.php'));
         }
 
         // Testing (sqlite :memory:): central ikut migrasi RefreshDatabase agar

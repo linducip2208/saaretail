@@ -13,7 +13,8 @@ class TenantMigrate extends Command
 {
     protected $signature = 'saas:tenant-migrate
         {--tenant= : ID/slug satu tenant (default: semua tenant active)}
-        {--retry-failed : Hanya tenant yang punya status migrasi failed}';
+        {--retry-failed : Hanya tenant yang punya status migrasi failed}
+        {--no-backup : Lewati backup terenkripsi sebelum migrasi}';
 
     protected $description = 'Menjalankan migrasi tenant dengan pelacakan per-tenant (tidak buta).';
 
@@ -36,6 +37,23 @@ class TenantMigrate extends Command
         $failed = 0;
         foreach ($tenants as $tenant) {
             $this->line('→ '.$tenant->slug.' ('.$tenant->database_name.')');
+            if (! $this->option('no-backup')) {
+                try {
+                    $code = Artisan::call('saas:backup-tenant', ['tenant' => $tenant->slug, '--encrypt' => true]);
+                    if ($code !== 0) {
+                        throw new \RuntimeException(trim(Artisan::output()) ?: 'backup gagal');
+                    }
+                    $this->line('  pre-backup OK');
+                } catch (\Throwable $e) {
+                    $failed++;
+                    TenantMigrationStatus::create([
+                        'tenant_id' => $tenant->getKey(), 'migration' => 'pre-backup-'.now()->format('YmdHis'),
+                        'status' => 'failed', 'last_error' => 'Pre-backup gagal: '.substr($e->getMessage(), 0, 1800),
+                    ]);
+                    $this->error('  GAGAL pre-backup: '.$e->getMessage());
+                    continue;
+                }
+            }
             try {
                 $db->useTenant($tenant);
                 Artisan::call('migrate', ['--database' => 'tenant', '--path' => 'database/migrations', '--force' => true]);

@@ -29,6 +29,7 @@
 <label>Email pemilik</label><input type="email" name="owner_email" required value="{{ old('owner_email') }}">
 <label>Password akun SaaS</label><input type="password" name="password" required minlength="8">
 @if($errors->has('password'))<p style="color:#b00">{{ $errors->first('password') }}</p>@endif
+<label>Kode referral reseller (opsional)</label><input name="ref" value="{{ old('ref', request('ref')) }}" placeholder="MAJU">
 <label>Plan</label>
 <select name="plan_slug">@foreach($plans as $p)<option value="{{ $p->slug }}" {{ old('plan_slug')===$p->slug?'selected':'' }}>{{ $p->name }} — Rp{{ number_format($p->price_monthly) }}/bln (trial {{ $p->trial_days }} hari)</option>@endforeach</select>
 @if($errors->has('plan_slug'))<p style="color:#b00">{{ $errors->first('plan_slug') }}</p>@endif

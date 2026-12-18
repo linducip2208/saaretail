@@ -36,5 +36,20 @@ return [
     'defaults' => [
         'max_outlets' => 3,
         'max_users' => 10,
+        'max_products' => null,
     ],
+
+    // Versi kontrak API Core (dikirim ke produk untuk validasi kompatibilitas).
+    'core_api_version' => env('SAAS_CORE_API_VERSION', '1.0.0'),
+    'app_version' => env('SAAS_APP_VERSION', '2.25.0'),
+
+    // Adapter notifikasi eksternal (kosong = channel skipped, tidak pernah hardcode).
+    'notification_webhook_url' => env('SAAS_NOTIFICATION_WEBHOOK_URL', ''),
+    'whatsapp_endpoint' => env('SAAS_WHATSAPP_ENDPOINT', ''),
+    'whatsapp_token' => env('SAAS_WHATSAPP_TOKEN', ''),
+    'push_endpoint' => env('SAAS_PUSH_ENDPOINT', ''),
+    'notification_rate_limit_per_minute' => (int) env('SAAS_NOTIFICATION_RATE_LIMIT', 60),
+
+    // Kebijakan prorasi ganti plan.
+    'proration_enabled' => (bool) env('SAAS_PRORATION_ENABLED', true),
 ];

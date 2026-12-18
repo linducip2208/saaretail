@@ -15,6 +15,10 @@ class QuotaExceededException extends HttpException
 
     public const STORAGE = 'STORAGE_LIMIT_REACHED';
 
+    public const PRODUCT = 'PRODUCT_LIMIT_REACHED';
+
+    public const DEVICE = 'DEVICE_LIMIT_REACHED';
+
     public function __construct(public readonly string $quotaCode, string $message)
     {
         parent::__construct(402, $message);

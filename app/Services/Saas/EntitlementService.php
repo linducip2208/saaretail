@@ -23,20 +23,51 @@ class EntitlementService
         return $sub?->plan;
     }
 
+    public function addonActiveFor(Tenant $tenant, string $featureKey)
+    {
+        return \App\Models\Saas\TenantAddon::with('addon')
+            ->where('tenant_id', $tenant->getKey())
+            ->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->whereHas('addon', fn ($q) => $q->where('active', true)->where('feature_key', $featureKey))
+            ->get();
+    }
+
     public function limit(Tenant $tenant, string $key, mixed $default = null): mixed
     {
         $plan = $this->planOf($tenant);
-        if (! $plan) {
-            return $default ?? config('saas.defaults.'.$key);
+        $numericKeys = ['max_outlets', 'max_users', 'max_products', 'max_storage_mb', 'max_transactions_monthly', 'api_quota_monthly'];
+        if (in_array($key, $numericKeys, true)) {
+            $base = $plan ? ($plan->{$key} ?? $default) : ($default ?? config('saas.defaults.'.$key));
+            if ($base === null) {
+                return null; // tanpa batas
+            }
+            $bonus = (int) $this->addonActiveFor($tenant, $key)
+                ->sum(fn ($ta) => is_numeric($ta->addon->limit_value) ? (int) $ta->addon->limit_value : 0);
+            return (int) $base + $bonus;
         }
-        if (in_array($key, ['max_outlets', 'max_users', 'max_storage_mb', 'max_transactions_monthly'], true)) {
-            return $plan->{$key} ?? $default;
+        $base = $default;
+        if ($plan) {
+            $ent = $plan->entitlements()->where('feature_key', $key)->first();
+            $base = (! $ent || ! $ent->enabled) ? $default : ($ent->limit_value ?? true);
         }
-        $ent = $plan->entitlements()->where('feature_key', $key)->first();
-        if (! $ent || ! $ent->enabled) {
-            return $default;
+        if ($base === true) {
+            return true;
         }
-        return $ent->limit_value ?? true;
+        $addons = $this->addonActiveFor($tenant, $key);
+        if ($addons->isNotEmpty()) {
+            foreach ($addons as $ta) {
+                if ($ta->addon->limit_value === null) {
+                    return true;
+                }
+                if (is_numeric($ta->addon->limit_value)) {
+                    return (int) $ta->addon->limit_value;
+                }
+            }
+            return true;
+        }
+
+        return $base;
     }
 
     public function canAddOutlet(Tenant $tenant, int $currentCount): bool
@@ -168,6 +199,29 @@ class EntitlementService
         ];
     }
 
+    public function productLimit(Tenant $tenant): ?int
+    {
+        $limit = $this->limit($tenant, 'max_products', config('saas.defaults.max_products'));
+        return $limit === null ? null : (int) $limit;
+    }
+
+    /** Apakah tenant berhak memakai produk (entitlement aktif + produk tersedia). */
+    public function hasProduct(Tenant $tenant, string $productSlug): bool
+    {
+        $product = \App\Models\Saas\Product::where('slug', $productSlug)
+            ->whereIn('status', ['published', 'active'])->first();
+        if (! $product) {
+            return false;
+        }
+        $ent = \App\Models\Saas\TenantProductEntitlement::where('tenant_id', $tenant->getKey())
+            ->where('product_id', $product->getKey())->first();
+        if ($ent?->isEnabled()) {
+            return true;
+        }
+        // Add-on dapat membuka akses produk dengan feature_key `product:{slug}`.
+        return $this->addonActiveFor($tenant, 'product:'.$productSlug)->isNotEmpty();
+    }
+
     public function subscriptionActive(Tenant $tenant): bool
     {
         $sub = $tenant->activeSubscription;
@@ -177,7 +231,7 @@ class EntitlementService
         if ($sub->status === 'trial' && $sub->trial_ends_at && $sub->trial_ends_at->isPast()) {
             return false;
         }
-        if (in_array($sub->status, ['suspended', 'cancelled'], true)) {
+        if (in_array($sub->status, ['suspended', 'cancelled', 'expired'], true)) {
             return false;
         }
         if ($sub->status === 'past_due' && $sub->grace_ends_at && $sub->grace_ends_at->isPast()) {

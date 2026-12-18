@@ -14,9 +14,10 @@ class Tenant extends SaasModel
     protected $keyType = 'string';
 
     protected $fillable = [
-        'company_name', 'slug', 'owner_email', 'owner_name', 'owner_saas_user_id', 'database_server_id',
+        'company_name', 'slug', 'owner_email', 'owner_name', 'owner_saas_user_id', 'reseller_id', 'database_server_id',
         'database_name', 'database_username_enc', 'database_password_enc',
         'status', 'subscription_status', 'provisioned_at', 'suspended_at',
+        'archived_at', 'deletion_requested_at', 'metadata',
     ];
 
     protected function casts(): array
@@ -24,6 +25,9 @@ class Tenant extends SaasModel
         return [
             'provisioned_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'archived_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
+            'metadata' => 'array',
         ];
     }
 
@@ -60,6 +64,26 @@ class Tenant extends SaasModel
     public function activeSubscription()
     {
         return $this->hasOne(Subscription::class, 'tenant_id')->whereIn('status', ['trial', 'active', 'past_due'])->latestOfMany();
+    }
+
+    public function reseller()
+    {
+        return $this->belongsTo(Reseller::class, 'reseller_id');
+    }
+
+    public function productEntitlements()
+    {
+        return $this->hasMany(TenantProductEntitlement::class, 'tenant_id');
+    }
+
+    public function licenses()
+    {
+        return $this->hasMany(ProductLicense::class, 'tenant_id');
+    }
+
+    public function addons()
+    {
+        return $this->hasMany(TenantAddon::class, 'tenant_id');
     }
 
     public function isActive(): bool

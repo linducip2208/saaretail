@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant.active' => \App\Http\Middleware\Saas\EnsureTenantActive::class,
             'saas.admin' => \App\Http\Middleware\Saas\EnsureSaasAdmin::class,
+            'saas.can' => \App\Http\Middleware\Saas\EnsureSaasPermission::class,
+            'saas.reseller' => \App\Http\Middleware\Saas\EnsureReseller::class,
             'saas.subscription' => \App\Http\Middleware\Saas\CheckSubscription::class,
         ]);
 
@@ -43,6 +45,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // di dalam middleware agar callback pembayaran tidak menggantung.
         $middleware->api(prepend: [
             \App\Http\Middleware\RequirePairApi::class,
+        ]);
+        $middleware->api(append: [
+            \App\Http\Middleware\Saas\EnforceApiQuota::class,
         ]);
 
         // Otoritas tenant sesi untuk request web (setelah StartSession):

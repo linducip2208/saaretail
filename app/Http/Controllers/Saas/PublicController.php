@@ -35,6 +35,9 @@ class PublicController extends Controller
             'owner_email' => 'required|email|max:190',
             'password' => 'required|string|min:8|max:100',
             'plan_slug' => 'required|exists:central.plans,slug',
+            'product_slug' => 'nullable|exists:central.saas_products,slug',
+            'ref' => 'nullable|string|max:40',
+            'reseller_code' => 'nullable|string|max:40',
         ], [
             'slug.regex' => 'Slug hanya huruf kecil/angka/underscore, 3-32 karakter, diawali huruf/angka.',
         ]);
@@ -52,6 +55,15 @@ class PublicController extends Controller
             $tenant = $provisioner->createTenant(
                 $data['company_name'], $data['slug'], $data['owner_email'], $data['plan_slug']
             );
+            if (! empty($data['product_slug']) && $data['product_slug'] !== 'pos-retail') {
+                $registry = app(\App\Services\Saas\ProductRegistryService::class);
+                $registry->ensureDefaults();
+                $registry->activate($tenant, $data['product_slug'], 'trial');
+            }
+            $refCode = $data['reseller_code'] ?? $data['ref'] ?? null;
+            if ($refCode) {
+                app(\App\Services\Saas\ResellerService::class)->attribute($tenant, $refCode);
+            }
             $tenant->update(['owner_saas_user_id' => $user->getKey(), 'owner_name' => $data['owner_name']]);
 
             // Identitas pusat: pakai ulang bila email sudah ada (cocokkan
@@ -87,6 +99,16 @@ class PublicController extends Controller
         } catch (\Throwable) {
         }
         SaasAuditLog::create(['tenant_id' => $tenant->getKey(), 'saas_user_id' => $user->getKey(), 'action' => 'tenant.registered', 'detail' => 'Registrasi via /daftar', 'ip' => $request->ip()]);
+        try {
+            app(\App\Services\Saas\NotificationService::class)->dispatch('tenant.registered', [
+                'tenant' => $tenant,
+                'email' => $data['owner_email'],
+                'title' => 'Registrasi tenant diterima',
+                'body' => 'Tenant '.$tenant->company_name.' sedang diproses. Kami informasikan setelah aktif.',
+                'payload' => ['tenant_id' => $tenant->getKey()],
+            ]);
+        } catch (\Throwable) {
+        }
 
         return view('saas.registered', ['tenant' => $tenant]);
     }

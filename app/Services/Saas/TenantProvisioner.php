@@ -124,6 +124,7 @@ class TenantProvisioner
             $this->step($jobId, 'create_database', fn () => $this->createDatabase($tenant));
             $this->step($jobId, 'migrate', fn () => $this->migrateTenant($tenant));
             $this->step($jobId, 'seed', fn () => $this->seedTenant($tenant));
+            $this->step($jobId, 'entitlements', fn () => app(ProductRegistryService::class)->grantDefaultForNewTenant($tenant));
             $this->step($jobId, 'health_check', fn () => $this->healthCheck($tenant));
 
             DB::transaction(function () use ($tenant, $job) {
@@ -132,6 +133,16 @@ class TenantProvisioner
                 $job->update(['status' => 'succeeded', 'finished_at' => now()]);
             });
             $this->log($jobId, 'activate', 'ok', 'Tenant ACTIVE.');
+            try {
+                app(NotificationService::class)->dispatch('tenant.provisioned', [
+                    'tenant' => $tenant->fresh(),
+                    'email' => $tenant->owner_email,
+                    'title' => 'Tenant '.$tenant->company_name.' aktif',
+                    'body' => 'Tenant Anda sudah aktif dan siap digunakan. Silakan login di halaman utama.',
+                    'payload' => ['tenant_id' => $tenant->getKey()],
+                ]);
+            } catch (\Throwable) {
+            }
         } catch (\Throwable $e) {
             $job->update(['status' => 'failed', 'last_error' => substr($e->getMessage(), 0, 2000), 'finished_at' => now()]);
             $this->log($jobId, 'failed', 'failed', substr($e->getMessage(), 0, 2000));
@@ -256,6 +267,13 @@ class TenantProvisioner
                     'user_id' => $userId, 'outlet_id' => $outletId,
                     'created_at' => now(), 'updated_at' => now(),
                 ]);
+                // Mapping awal cabang -> produk retail.
+                if (DB::connection('tenant')->getSchemaBuilder()->hasTable('outlet_products')) {
+                    DB::connection('tenant')->table('outlet_products')->insertOrIgnore([
+                        'outlet_id' => $outletId, 'product_slug' => 'pos-retail',
+                        'active' => true, 'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
                 // Notifikasi aktivasi: email (log driver di dev) + audit central.
                 try {
                     \Illuminate\Support\Facades\Mail::raw(

@@ -1,0 +1,88 @@
+# API REFERENCE — SAAS CORE v1
+
+Base URL: `https://<domain>/api`
+
+## Autentikasi
+1. `POST /v1/login`
+```json
+{"email":"owner@toko.test","password":"rahasia","device_name":"Flutter","tenant_slug":"pt_maju_jaya"}
+```
+Respons sukses: `{"token":"...","user":{"id":1,"name":"...","email":"...","role":"owner","outlets":[...]}}`.
+Multi-tenant tanpa `tenant_slug`: `409 {"code":"MULTIPLE_TENANTS","tenants":[...]}`.
+Header alternatif: `X-Tenant-Slug`.
+
+2. Gunakan `Authorization: Bearer <token>` di semua endpoint terautentikasi.
+
+## API Core v1 (`/api/core/v1`)
+
+### GET /contract
+Mengembalikan versi kontrak & daftar endpoint.
+
+### GET /context
+Header: `Authorization`, `X-Tenant-Slug`, opsional `X-Product`, `X-Branch-Id`.
+```json
+{"data":{"core_api_version":"1.0.0","tenant":{...},"user":{...},"branch_id":null,"product":null,"products":[...]}}
+```
+Error: `400 TENANT_REQUIRED`, `403 TENANT_FORBIDDEN`, `403 BRANCH_FORBIDDEN`.
+
+### GET /products
+Daftar produk registry + `entitled` boolean + `entitlement_status`.
+
+### GET /plans
+Daftar plan aktif + harga bulanan/kuartalan/tahunan + batas (outlet, user, produk,
+storage, transaksi, kuota API) untuk marketplace/upgrade tenant.
+
+### GET /branding/{code} (publik, tanpa auth)
+Branding white-label reseller: `{reseller_code, brand_name, logo_url, primary_color, email_from_name}`.
+404 `BRANDING_NOT_FOUND` bila kode tidak ada.
+
+### GET /cms/pages/{slug} (publik)
+Halaman CMS published; 404 `PAGE_NOT_FOUND` untuk draft/tidak ada.
+
+### GET /cms/banners (publik)
+Daftar banner aktif terurut posisi.
+
+### POST /leads (publik, throttle 10/menit)
+Body `{name*, email*, phone?, company?, message?, source?}` → 201 `{data:{id,status:"new"}}`.
+
+### POST /products/{product}/activate
+Aktifkan produk untuk tenant. Hanya membership role `owner`/`admin`.
+Error: `402 PRODUCT_LIMIT_REACHED`, `403 FORBIDDEN`, `404 PRODUCT_NOT_FOUND`.
+
+### DELETE /products/{product}
+Nonaktifkan produk (owner/admin).
+
+### GET /health
+`{"data":{"status":"ok|degraded","core_api_version":"1.0.0","tenant_status":"active","subscription_active":true,"database":"ok","checked_at":"..."}}`
+
+### POST /licenses/validate
+Header `X-Product` wajib (produk entitled).
+```json
+{"license_key":"LIC-...","device_id":"dev-1","device_name":"Kasir 1","platform":"android"}
+```
+Sukses: `{"data":{"valid":true,"license_id":1,"status":"active","expires_at":"...","device_limit":1,"token":"...","token_expires_at":"...","device":{"device_id":"dev-1","active":true,"last_seen_at":"..."}}}`
+Gagal validasi: `422 {"data":{"valid":false,"reason":"LICENSE_NOT_FOUND|LICENSE_INACTIVE|PRODUCT_NOT_ENTITLED"}}`
+Batas perangkat: `402 {"code":"DEVICE_LIMIT_REACHED"}`.
+
+## API Retail v1 (`/api/v1`)
+Kontrak lama tidak berubah (121 route): lihat `docs/API.md` dan
+`docs/API_CONTRACT_MOBILE_PARITY.md`. Endpoint utama: `/login`, `/user`, `/outlets`,
+`/products`, `/orders`, `/orders/sync-batch`, `/customers`, `/suppliers`, `/purchase-orders`,
+`/inventory/*`, `/returns`, `/shifts/*`, `/brand`, `/tokens`.
+
+## Webhook billing
+`POST /api/v1/webhooks/saas/{provider}`
+- provider generik: header `X-Saas-Signature` = HMAC-SHA256(raw body, `SAAS_WEBHOOK_SECRET`),
+  body `{invoice_number, reference, amount, status: paid|failed}`.
+- `midtrans`: verifikasi SHA512(order_id+status_code+gross_amount+MIDTRANS_SERVER_KEY).
+
+## Kode status & error
+| HTTP | Code | Arti |
+|---|---|---|
+| 400 | TENANT_REQUIRED / PRODUCT_REQUIRED | konteks tidak lengkap |
+| 401 | - | token/secret tidak valid |
+| 402 | SUBSCRIPTION_INACTIVE / PRODUCT_LIMIT_REACHED / DEVICE_LIMIT_REACHED / TRANSACTION_LIMIT_REACHED / STORAGE_LIMIT_REACHED / API_QUOTA_EXCEEDED | kuota/langganan |
+| 403 | TENANT_FORBIDDEN / BRANCH_FORBIDDEN / PRODUCT_NOT_ENTITLED / FORBIDDEN | otorisasi |
+| 409 | MULTIPLE_TENANTS | pilih toko |
+| 422 | - | validasi input / lisensi tidak valid |
+| 429 | - | rate limit / lockout |
