@@ -9,6 +9,7 @@ use App\Models\Saas\Plan;
 use App\Models\Saas\Product;
 use App\Models\Saas\ProductAudit;
 use App\Models\Saas\ProductLicense;
+use App\Models\Saas\ProductSubscription;
 use App\Models\Saas\ProductTenant;
 use App\Models\Saas\ProductTenantProvisioningJob;
 use App\Models\Saas\SaasAuditLog;
@@ -48,6 +49,9 @@ class ReportCenterService
         'tenant_health' => 'Tenant Health Report',
         'integration_health' => 'Integration Health Report',
         'audit_activity' => 'Audit Activity Report',
+        'plan_adoption' => 'Plan Adoption Report',
+        'plan_quota_pressure' => 'Plan Quota Pressure',
+        'mrr_by_plan' => 'MRR by Plan',
     ];
 
     public const COMPANY_REPORTS = [
@@ -146,6 +150,55 @@ class ReportCenterService
             'tenant_health' => $this->make($key, self::PLATFORM_REPORTS[$key], ['Product Tenant', 'Company', 'Produk', 'Status', 'Health', 'Last Check', 'Error'], ProductTenant::with(['tenant', 'product'])->orderBy('id')->get()->map(fn ($pt) => [$pt->slug, $pt->tenant?->company_name, $pt->product?->name, $pt->status, $pt->health_status, $pt->last_health_check_at?->toDateTimeString(), $pt->last_error])->all(), [], $meta),
             'integration_health' => $this->make($key, self::PLATFORM_REPORTS[$key], ['Produk', 'Integrasi', 'Repo Status', 'Last Sync', 'Commit', 'Skor Audit', 'Status Audit'], Product::with('latestAudit')->orderBy('sort_order')->get()->map(fn ($p) => [$p->name, $p->integration_status, $p->repository_status, $p->repository_last_synced_at?->toDateTimeString(), $p->repository_last_commit_sha ? substr($p->repository_last_commit_sha, 0, 7) : '-', $p->latestAudit?->overall_score, $p->latestAudit?->overall_status ?? 'not_audited'])->all(), [5], $meta),
             'audit_activity' => $this->make($key, self::PLATFORM_REPORTS[$key], ['Waktu', 'Aksi', 'Detail', 'Tenant', 'Admin', 'IP'], SaasAuditLog::with('tenant')->whereBetween('created_at', [$from, $to])->latest('id')->limit(200)->get()->map(fn ($a) => [$a->created_at?->toDateTimeString(), $a->action, $a->detail, $a->tenant?->slug, $a->saas_user_id, $a->ip])->all(), [], $meta),
+            'plan_adoption' => $this->make($key, self::PLATFORM_REPORTS[$key], ['Company', 'Aplikasi', 'Plan', 'Siklus', 'Status', 'Trial s.d.', 'Periode s.d.', 'Estimasi Nilai', 'Currency'], (function () {
+                $service = app(TenantPlanService::class);
+                return ProductSubscription::with(['tenant', 'plan', 'activeSeats'])
+                    ->whereIn('status', ['trial', 'active', 'past_due'])->orderBy('product_slug')->orderBy('id')->get()
+                    ->map(function ($s) use ($service) {
+                        $plan = $s->plan;
+                        $extra = max(0, $s->activeSeats->count() - (int) ($plan?->included_outlets ?? 0));
+                        $value = $plan ? $service->priceFor($plan, $s->billing_cycle) + $extra * $service->extraOutletPriceFor($plan, $s->billing_cycle) : 0;
+                        return [$s->tenant?->company_name, $s->product_slug, $plan?->name, $s->billing_cycle, $s->status, $s->trial_ends_at?->toDateString(), $s->current_period_ends_at?->toDateString(), $value, 'IDR'];
+                    })->values()->all();
+            })(), [7], $meta),
+            'plan_quota_pressure' => $this->make($key, self::PLATFORM_REPORTS[$key], ['Company', 'Aplikasi', 'Plan', 'Transaksi', 'Limit', 'Persen', 'Status', 'Estimasi Overage'], (function () {
+                $service = app(TenantPlanService::class);
+                $rows = [];
+                foreach (Tenant::where('status', 'active')->orderBy('company_name')->get() as $tenant) {
+                    foreach ($service->usageSummary($tenant) as $sub) {
+                        $quota = $sub['quota'] ?? [];
+                        $tx = collect($quota['metrics'] ?? [])->firstWhere('metric_key', 'transactions') ?? [];
+                        $rows[] = [
+                            $tenant->company_name, $sub['product_slug'], $sub['plan_name'],
+                            $tx['used'] ?? 0, $tx['limit'] ?? null, $tx['percent'] ?? null,
+                            $tx['status'] ?? 'unlimited', $quota['estimated_overage_total'] ?? 0,
+                        ];
+                    }
+                }
+                return $rows;
+            })(), [3, 4, 5, 7], $meta),
+            'mrr_by_plan' => $this->make($key, self::PLATFORM_REPORTS[$key], ['Aplikasi', 'Plan', 'Langganan Aktif', 'MRR (Rp)', 'Currency'], (function () {
+                $service = app(TenantPlanService::class);
+                $rows = [];
+                $groups = ProductSubscription::with(['plan', 'activeSeats'])->where('status', 'active')->get()
+                    ->groupBy(fn ($s) => $s->product_slug.'|'.($s->plan?->slug ?? '-'));
+                foreach ($groups as $group) {
+                    $first = $group->first();
+                    $plan = $first->plan;
+                    if (! $plan) {
+                        continue;
+                    }
+                    $mrr = 0;
+                    foreach ($group as $sub) {
+                        $extra = max(0, $sub->activeSeats->count() - (int) $plan->included_outlets);
+                        $value = $service->priceFor($plan, $sub->billing_cycle) + $extra * $service->extraOutletPriceFor($plan, $sub->billing_cycle);
+                        $months = match ($sub->billing_cycle) { 'yearly' => 12, 'quarterly' => 3, default => 1 };
+                        $mrr += (int) round($value / $months);
+                    }
+                    $rows[] = [$first->product_slug, $plan->name, $group->count(), $mrr, 'IDR'];
+                }
+                return $rows;
+            })(), [2, 3], $meta),
             default => abort(404, 'Report tidak ditemukan.'),
         };
     }

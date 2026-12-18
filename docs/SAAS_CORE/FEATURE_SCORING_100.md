@@ -4,11 +4,11 @@ Metode: Functional 25, Backend/DB 20, Security/Isolation 20, Automated Test 15, 
 Docs/Ops 10 = 100. Skor berbasis bukti; 100 hanya jika semua kriteria terpenuhi. Blueprint ≠
 implementation; mock ≠ production integration; unit test ≠ isolation/E2E.
 
-## Skor aktual (v2.35.0 host)
+## Skor aktual (v2.36.0 host)
 
 | Aplikasi/Platform | Skor | Status |
 |---|---:|---|
-| SAAS CORE (host) | 91 | PARTIAL — external blockers |
+| SAAS CORE (host) | 92 | PARTIAL — external blockers |
 | POS Retail | 74 | PARTIAL / verifikasi repo eksternal BLOCKED |
 | POS RestO | 35 | BLOCKED (blueprint+kontrak) |
 | POS Bengkel | 35 | BLOCKED |
@@ -19,7 +19,7 @@ implementation; mock ≠ production integration; unit test ≠ isolation/E2E.
 
 | Fitur | Skor | Fitur | Skor |
 |---|---:|---|---:|
-| SAAS CORE | 91 | Dashboard | 86 |
+| SAAS CORE | 92 | Dashboard | 86 |
 | Company Management | 90 | Financial Reporting | 89 |
 | Product Management | 92 | Report Center | 93 |
 | Tenant Management | 88 | Print & Export | 91 |
@@ -34,7 +34,7 @@ implementation; mock ≠ production integration; unit test ≠ isolation/E2E.
 | Location Management | 88 | POS Bengkel | 35 |
 | Integration API | 89 | POS Laundry | 28 |
 | Event Bus | 92 | POS Apotek | 35 |
-| Inventory & Transfer | 88 | Plan per Aplikasi & Cabang | 88 |
+| Inventory & Transfer | 88 | Plan per Aplikasi & Cabang | 90 |
 
 ## Syarat naik ke 100 (ringkas)
 

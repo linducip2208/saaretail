@@ -1,3 +1,29 @@
+# TEST REPORT — SAAS CORE v2.36.0 (Scheduled Change, Quota/Overage, Laporan Plan, MySQL)
+
+Tanggal: 2026-12-19
+Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` (test harness) + MySQL 8.4.9
+live (`saas_central`, tenant `toko_demo` & `asap_uji`).
+
+## 0. Hasil test suite terbaru (v2.36.0)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Plan governance | `php artisan test --compact tests/Feature/Saas/TenantPlanBillingTest.php` | **5 passed / 0 failed / 178 assertions** |
+| Full suite final v2.36.0 | `php artisan test --compact` | **595 passed / 0 failed / 3770 assertions** |
+
+Cakupan v2.36.0: scheduled plan change per aplikasi (API/web/`saas:billing-cycle`), quota
+summary + estimasi overage (soft/hard/unlimited, transaksi storage API), laporan platform
+`plan_adoption`/`plan_quota_pressure`/`mrr_by_plan`, migration central `000013` + field
+overage di MySQL, `saas:launch-check` cek migration central & tenant DB, verifikasi
+integritas backup terenkripsi (107 tabel termasuk `stock_balances`/`warehouses`). BLOCKED
+tetap: restore import nyata/PITR, queue worker/scheduler MySQL, test/CI MySQL, hardening
+grant provisioner via root, procedure charset, pembersihan tabel legacy central, env
+produksi, load test/APM, browser QA visual, provisioning POS eksternal.
+
+Detail bukti: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger: `docs/SAAS_CORE/EXECUTION_LEDGER.md`.
+
+---
+
 # TEST REPORT — SAAS CORE v2.35.0 (Plan per Aplikasi/Cabang + MySQL 8.4)
 
 Tanggal: 2026-12-18

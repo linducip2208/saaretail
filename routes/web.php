@@ -355,6 +355,8 @@ Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(f
     Route::delete('/plans/{product}/branches/{outlet}', [App\Http\Controllers\TenantPlanController::class, 'removeBranch'])->name('plans.branches.remove');
     Route::post('/plans/{product}/cancel', [App\Http\Controllers\TenantPlanController::class, 'cancel'])->name('plans.cancel');
     Route::post('/plans/{product}/sync', [App\Http\Controllers\TenantPlanController::class, 'sync'])->name('plans.sync');
+    Route::post('/plans/{product}/schedule', [App\Http\Controllers\TenantPlanController::class, 'scheduleChange'])->name('plans.schedule');
+    Route::delete('/plans/{product}/schedule', [App\Http\Controllers\TenantPlanController::class, 'cancelSchedule'])->name('plans.schedule.cancel');
     Route::post('/products/{product}/deactivate', [App\Http\Controllers\TenantWorkspaceController::class, 'deactivateProduct'])->name('products.deactivate');
     Route::post('/branches', [App\Http\Controllers\TenantWorkspaceController::class, 'storeBranch'])->name('branches.store');
     Route::post('/branches/{outlet}/products', [App\Http\Controllers\TenantWorkspaceController::class, 'updateBranchProducts'])->name('branches.products');

@@ -20,12 +20,18 @@
 
 - MySQL 8.4.9 aktif (127.0.0.1:3306); `central` = `saas_central`, `provisioning` OK,
   tenant DB `retail_tenant_toko_demo_76c8db` & `retail_tenant_asap_uji_fd6763` OK.
-- Migration central 2026_12_18_000001..000012 + migration tenant 6 file baru sudah
+- Migration central 2026_12_18_000001..000013 + migration tenant 6 file baru sudah
   diterapkan; pre-backup `.sql.gz.enc` tersimpan di `storage/app/backups/{slug}/`.
-- Katalog 15 `product_plans` + 76 `report_definitions` sudah di-seed.
+- Katalog 15 `product_plans` (termasuk quota/overage) + 79 `report_definitions` sudah
+  di-seed; `saas:launch-check` kini mengecek semua migration central + koneksi/skema baru
+  tenant DB (fail=0, warn=3).
+- Backup terenkripsi baru `asap_uji` & `toko_demo` (2026-12-19 00:00) terverifikasi dapat
+  didekripsi + gunzip berisi 107 tabel termasuk `stock_balances`/`warehouses`; restore
+  import nyata ke DB scratch/PITR belum.
 - Belum: queue worker/scheduler MySQL, test/CI MySQL terpisah, hardening grant
-  provisioner, restore drill, pembersihan tabel retail legacy di `saas_central`,
-  mail/webhook/payment produksi — daftar lengkap di `docs/TODO.md`.
+  provisioner via root, procedure charset, pembersihan tabel retail legacy di
+  `saas_central`, restore import drill/PITR, mail/webhook/payment produksi — daftar
+  lengkap di `docs/TODO.md`.
 
 ## Operasional harian
 

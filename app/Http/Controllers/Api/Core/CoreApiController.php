@@ -893,6 +893,50 @@ class CoreApiController extends Controller
         return response()->json(['data' => $sub ? ['id' => $sub->getKey(), 'status' => $sub->status] : null]);
     }
 
+    public function productSubscriptionUsage(Request $request, string $product): JsonResponse
+    {
+        $tenant = $this->tenant();
+
+        return response()->json(['data' => $this->planService()->quotaSummary($tenant, $product)]);
+    }
+
+    public function productSubscriptionSchedule(Request $request, string $product): JsonResponse
+    {
+        if ($denied = $this->requirePlanManager($request)) {
+            return $denied;
+        }
+        $data = $request->validate([
+            'plan_slug' => 'required|string|max:60',
+            'billing_cycle' => 'nullable|in:monthly,quarterly,yearly',
+            'effective_at' => 'required|date|after:now',
+        ]);
+        $sub = $this->planService()->scheduledChange(
+            $this->tenant(), $product, $data['plan_slug'], $data['billing_cycle'] ?? 'monthly',
+            \Illuminate\Support\Carbon::parse($data['effective_at']), $request->user()?->getKey()
+        );
+
+        return response()->json(['data' => [
+            'subscription_id' => $sub->getKey(), 'product_slug' => $sub->product_slug,
+            'scheduled_plan_id' => $sub->scheduled_plan_id,
+            'scheduled_plan_slug' => $sub->scheduledPlan?->slug,
+            'scheduled_billing_cycle' => $sub->scheduled_billing_cycle,
+            'scheduled_at' => $sub->scheduled_at?->toIso8601String(),
+        ]]);
+    }
+
+    public function productSubscriptionCancelSchedule(Request $request, string $product): JsonResponse
+    {
+        if ($denied = $this->requirePlanManager($request)) {
+            return $denied;
+        }
+        $sub = $this->planService()->cancelScheduledChange($this->tenant(), $product, $request->user()?->getKey());
+
+        return response()->json(['data' => $sub ? [
+            'subscription_id' => $sub->getKey(), 'scheduled_plan_id' => $sub->scheduled_plan_id,
+            'scheduled_at' => $sub->scheduled_at?->toIso8601String(),
+        ] : null]);
+    }
+
     /** @param array<string,mixed> $result */
     private function subscriptionPayload(array $result): array
     {
@@ -957,6 +1001,9 @@ class CoreApiController extends Controller
                     'POST /api/core/v1/subscription/products/{product}/change' => 'Ganti plan aplikasi dengan guard downgrade.',
                     'POST /api/core/v1/subscription/products/{product}/branches' => 'Tambah branch seat/outlet aplikasi.',
                     'DELETE /api/core/v1/subscription/products/{product}/branches/{outlet}' => 'Lepas branch seat aplikasi.',
+                    'GET /api/core/v1/subscription/products/{product}/usage' => 'Ringkasan kuota/overage aplikasi periode berjalan.',
+                    'POST /api/core/v1/subscription/products/{product}/schedule' => 'Jadwalkan ganti plan aplikasi.',
+                    'DELETE /api/core/v1/subscription/products/{product}/schedule' => 'Batalkan jadwal ganti plan aplikasi.',
                     'GET /api/core/v1/contract' => 'Dokumen kontrak ini.',
                 ],
             ],

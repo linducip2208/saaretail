@@ -222,6 +222,47 @@ class TenantPlanController extends Controller
         return back()->with('success', 'Langganan aplikasi '.$product.' dibatalkan.');
     }
 
+    public function scheduleChange(Request $request, string $product)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin/manager yang dapat menjadwalkan ganti plan aplikasi.');
+        $data = $request->validate([
+            'plan_slug' => 'required|string|max:60',
+            'billing_cycle' => 'required|in:monthly,quarterly,yearly',
+            'effective_at' => 'required|date|after:now',
+        ]);
+        $sub = $this->plans->scheduledChange(
+            $tenant, $product, $data['plan_slug'], $data['billing_cycle'],
+            \Illuminate\Support\Carbon::parse($data['effective_at']), auth()->id()
+        );
+        app(CentralAuthService::class)->audit(
+            auth()->id(), 'product_plan.scheduled_web',
+            'Jadwal ganti plan '.$product.' ke #'.$sub->scheduled_plan_id.' pada '.$sub->scheduled_at.'.',
+            $request->ip(), $tenant->getKey()
+        );
+
+        return back()->with('success', 'Perubahan plan aplikasi dijadwalkan pada '.$sub->scheduled_at.'.');
+    }
+
+    public function cancelSchedule(Request $request, string $product)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin/manager yang dapat membatalkan jadwal ganti plan.');
+        $this->plans->cancelScheduledChange($tenant, $product, auth()->id());
+        app(CentralAuthService::class)->audit(
+            auth()->id(), 'product_plan.schedule_cancelled_web',
+            'Jadwal ganti plan '.$product.' dibatalkan via workspace.', $request->ip(), $tenant->getKey()
+        );
+
+        return back()->with('success', 'Jadwal ganti plan aplikasi '.$product.' dibatalkan.');
+    }
+
     public function sync(Request $request, string $product)
     {
         $tenant = $this->guardTenant();

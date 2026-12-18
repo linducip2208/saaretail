@@ -1,6 +1,6 @@
-﻿# TEST EVIDENCE - SAAS CORE v2.35.0
+﻿# TEST EVIDENCE - SAAS CORE v2.36.0
 
-Tanggal: 2026-12-18
+Tanggal: 2026-12-19
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqlite per tenant
 (`SaasTestCase`), DomPDF, SimpleXlsxService. Semua angka di bawah adalah hasil eksekusi nyata.
 
@@ -16,6 +16,7 @@ Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqli
 | Full regression suite v2.33.0 | `php artisan test --compact` | **585 passed / 0 failed / 3462 assertions** (durasi 543.839 ms) |
 | Full regression suite v2.34.0 | `php artisan test --compact` | **590 passed / 0 failed / 3589 assertions** |
 | Full regression suite v2.35.0 | `php artisan test --compact` | **594 passed / 0 failed / 3718 assertions** |
+| Full regression suite v2.36.0 | `php artisan test --compact` | **595 passed / 0 failed / 3770 assertions** |
 
 Tidak ada test yang dinonaktifkan, dilewati, atau dihapus untuk memperoleh hasil hijau.
 Baseline sebelumnya 554 passed / 2719 assertions; total penambahan 12 test / 163 assertions
@@ -203,6 +204,28 @@ Cakupan:
   `asap_uji`) + pre-backup `.sql.gz.enc`; seed 15 `product_plans` + 76
   `report_definitions`; `saas:health` DB OK; `saas:launch-check` fail=0 warn=3 (mail log,
   webhook secret kosong, Midtrans kosong).
+
+## 4g. Hasil v2.36.0 (Scheduled Change, Quota/Overage, Laporan Plan, MySQL)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Plan per aplikasi/cabang + governance | `php artisan test --compact tests/Feature/Saas/TenantPlanBillingTest.php` | **5 passed / 0 failed / 178 assertions** |
+| Full regression suite v2.36.0 | `php artisan test --compact` | **595 passed / 0 failed / 3770 assertions** |
+
+Cakupan tambahan v2.36.0:
+- Jadwal ganti plan aplikasi (API POST/DELETE schedule, web form + batal, `saas:billing-cycle`
+  menerapkan setelah `scheduled_at` lewat → sub baru pro quarterly, audit; sebelum jatuh
+  tempo belum diterapkan).
+- Quota API `GET /subscription/products/{product}/usage`: 2.400/3.000 → `soft` 80%;
+  3.200/3.000 → `hard`, `overage_units` 200, estimasi overage 140.000 (200×700); setelah
+  upgrade ke Pro limit 15.000 → `ok`; ditampilkan di workspace.
+- Laporan platform `plan_adoption`, `plan_quota_pressure` (status `hard` sebelum upgrade,
+  data transaksi 3.200/15.000 setelah), `mrr_by_plan`; halaman `/saas/reports/{key}` 200;
+  katalog API memuat scope platform.
+- MySQL: `000013` applied (24 migration central); 15 plan + 79 report definitions; seed
+  overage fields; `saas:launch-check` mengecek 24 migration central + 2 tenant DB (fail=0
+  warn=3); backup `.sql.gz.enc` baru 2026-12-19 00:00 diverifikasi decrypt+gunzip: 107 tabel,
+  ada `stock_balances` & `warehouses` (restore import nyata belum).
 
 ## 5. Yang TIDAK diuji / BLOCKED (jujur)
 

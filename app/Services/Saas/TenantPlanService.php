@@ -57,6 +57,7 @@ class TenantPlanService
                 'extra_outlet_price_yearly' => $extra * 10,
                 'included_outlets' => 1, 'max_users_per_outlet' => 3, 'max_devices_per_outlet' => 2,
                 'max_transactions_monthly' => 3000, 'max_storage_mb' => 1024, 'api_quota_monthly' => 10000,
+                'overage_transaction_price' => $base >= 140000 ? 700 : 500, 'soft_limit_percent' => 80,
                 'trial_days' => 14, 'grace_days' => 7, 'features' => ['laporan-dasar', 'kasir', 'inventory-dasar'],
                 'active' => true, 'sort_order' => 1,
             ];
@@ -69,6 +70,7 @@ class TenantPlanService
                 'extra_outlet_price_yearly' => ($extra - 10000) * 10,
                 'included_outlets' => 3, 'max_users_per_outlet' => 10, 'max_devices_per_outlet' => 5,
                 'max_transactions_monthly' => 15000, 'max_storage_mb' => 5120, 'api_quota_monthly' => 50000,
+                'overage_transaction_price' => $base >= 140000 ? 500 : 350, 'soft_limit_percent' => 80,
                 'trial_days' => 14, 'grace_days' => 7, 'features' => ['laporan-dasar', 'kasir', 'inventory-lengkap', 'multi-cabang', 'api'],
                 'active' => true, 'sort_order' => 2,
             ];
@@ -81,6 +83,7 @@ class TenantPlanService
                 'extra_outlet_price_yearly' => max(10000, $extra - 20000) * 10,
                 'included_outlets' => 10, 'max_users_per_outlet' => 25, 'max_devices_per_outlet' => 10,
                 'max_transactions_monthly' => null, 'max_storage_mb' => 20480, 'api_quota_monthly' => null,
+                'overage_transaction_price' => 0, 'soft_limit_percent' => 80,
                 'trial_days' => 14, 'grace_days' => 7, 'features' => ['laporan-dasar', 'kasir', 'inventory-lengkap', 'multi-cabang', 'api', 'white-label', 'priority-support'],
                 'active' => true, 'sort_order' => 3,
             ];
@@ -677,25 +680,38 @@ class TenantPlanService
 
     public function recordUsage(Tenant $tenant, string $productSlug, string $metricKey, int $value, int $outletId = 0, ?Carbon $period = null): TenantUsageRecord
     {
-        $period = $period ?: now()->startOfMonth();
-        $row = TenantUsageRecord::firstOrNew([
-            'tenant_id' => $tenant->getKey(), 'product_slug' => $productSlug,
-            'outlet_id' => $outletId, 'metric_key' => $metricKey, 'period' => $period->toDateString(),
-        ]);
-        $row->value = $value;
-        $row->save();
-
-        return $row;
+        $period = ($period ?: now()->startOfMonth())->copy()->startOfDay();
+        return $this->saveUsage($tenant, $productSlug, $metricKey, $value, $outletId, $period);
     }
 
     public function incrementUsage(Tenant $tenant, string $productSlug, string $metricKey, int $by = 1, int $outletId = 0, ?Carbon $period = null): TenantUsageRecord
     {
-        $period = $period ?: now()->startOfMonth();
-        $row = TenantUsageRecord::firstOrNew([
-            'tenant_id' => $tenant->getKey(), 'product_slug' => $productSlug,
-            'outlet_id' => $outletId, 'metric_key' => $metricKey, 'period' => $period->toDateString(),
-        ]);
-        $row->value = (int) $row->value + $by;
+        $period = ($period ?: now()->startOfMonth())->copy()->startOfDay();
+        $row = $this->findUsage($tenant, $productSlug, $metricKey, $outletId, $period);
+
+        return $this->saveUsage($tenant, $productSlug, $metricKey, (int) ($row?->value ?? 0) + $by, $outletId, $period);
+    }
+
+    private function findUsage(Tenant $tenant, string $productSlug, string $metricKey, int $outletId, Carbon $period): ?TenantUsageRecord
+    {
+        return TenantUsageRecord::where('tenant_id', $tenant->getKey())
+            ->where('product_slug', $productSlug)
+            ->where('outlet_id', $outletId)
+            ->where('metric_key', $metricKey)
+            ->whereDate('period', $period->toDateString())
+            ->first();
+    }
+
+    private function saveUsage(Tenant $tenant, string $productSlug, string $metricKey, int $value, int $outletId, Carbon $period): TenantUsageRecord
+    {
+        $row = $this->findUsage($tenant, $productSlug, $metricKey, $outletId, $period);
+        if (! $row) {
+            $row = new TenantUsageRecord([
+                'tenant_id' => $tenant->getKey(), 'product_slug' => $productSlug,
+                'outlet_id' => $outletId, 'metric_key' => $metricKey, 'period' => $period->toDateString(),
+            ]);
+        }
+        $row->value = $value;
         $row->save();
 
         return $row;
@@ -734,6 +750,13 @@ class TenantPlanService
                 'extra_branches' => $extra,
                 'branch_price' => $extraUnit,
                 'estimated_period_total' => $plan ? $this->priceFor($plan, $sub->billing_cycle) + $extra * $extraUnit : 0,
+                'scheduled_plan' => $sub->scheduled_plan_id ? [
+                    'plan_id' => $sub->scheduled_plan_id,
+                    'plan_slug' => ProductPlan::find($sub->scheduled_plan_id)?->slug,
+                    'billing_cycle' => $sub->scheduled_billing_cycle,
+                    'effective_at' => $sub->scheduled_at?->toIso8601String(),
+                ] : null,
+                'quota' => $this->quotaSummary($tenant, $sub->product_slug),
                 'seats' => $seats->map(fn ($s) => [
                     'outlet_id' => (int) $s->outlet_id, 'outlet_name' => $s->outlet_name,
                     'outlet_code' => $s->outlet_code, 'is_included' => (bool) $s->is_included,
@@ -749,9 +772,137 @@ class TenantPlanService
         return $rows;
     }
 
+    /**
+     * Ringkasan kuota aplikasi (transaksi, storage, API) + estimasi overage.
+     * Sumber transaksi POS Retail: orders bulan berjalan (tenant DB) atau
+     * usage record; aplikasi lain memakai tenant_usage_records.
+     */
+    public function quotaSummary(Tenant $tenant, string $productSlug): array
+    {
+        $productSlug = strtolower(trim($productSlug));
+        $sub = $this->activeSubscription($tenant, $productSlug);
+        $period = now()->startOfMonth()->toDateString();
+        if (! $sub || ! $sub->plan) {
+            return ['product_slug' => $productSlug, 'plan_slug' => null, 'plan_name' => null,
+                'status' => null, 'period' => $period, 'soft_limit_percent' => 80, 'metrics' => [],
+                'estimated_overage_total' => 0, 'active_branches' => 0, 'included_outlets' => 0];
+        }
+        $plan = $sub->plan;
+        $records = TenantUsageRecord::where('tenant_id', $tenant->getKey())
+            ->where('product_slug', $productSlug)
+            ->whereDate('period', now()->startOfMonth()->toDateString())->get();
+        $sum = fn (string $key) => (int) $records->where('metric_key', $key)->sum('value');
+        $transactions = $sum('transactions');
+        if ($productSlug === 'pos-retail') {
+            try {
+                $orders = (int) $this->onTenantDb($tenant, fn () => DB::connection('tenant')->table('orders')
+                    ->whereYear('created_at', now()->year)->whereMonth('created_at', now()->month)->count());
+                $transactions = max($transactions, $orders);
+            } catch (\Throwable) {
+            }
+        }
+        $soft = (int) ($plan->soft_limit_percent ?: 80);
+        $branchCount = $sub->activeSeats()->count();
+        $metrics = [];
+        $add = function (string $key, string $label, int $used, ?int $limit, int $overagePrice = 0, string $unit = '') use (&$metrics, $soft) {
+            $status = 'ok';
+            $percent = null;
+            $overageUnits = 0;
+            if ($limit === null) {
+                $status = 'unlimited';
+            } else {
+                $percent = $limit > 0 ? round($used / $limit * 100, 1) : ($used > 0 ? 100.0 : 0.0);
+                $status = $used >= $limit ? 'hard' : ($percent >= $soft ? 'soft' : 'ok');
+                $overageUnits = max(0, $used - $limit);
+            }
+            $metrics[] = [
+                'metric_key' => $key, 'label' => $label, 'unit' => $unit,
+                'used' => $used, 'limit' => $limit, 'percent' => $percent,
+                'status' => $status, 'overage_units' => $overageUnits,
+                'overage_price' => $overagePrice,
+                'overage_estimate' => $overageUnits * $overagePrice,
+            ];
+        };
+        $add('transactions', 'Transaksi bulan ini', $transactions, $plan->max_transactions_monthly === null ? null : (int) $plan->max_transactions_monthly, (int) $plan->overage_transaction_price);
+        $add('storage_mb', 'Storage (MB)', $sum('storage_mb'), $plan->max_storage_mb === null ? null : (int) $plan->max_storage_mb);
+        $add('api_calls', 'API call', $sum('api_calls'), $plan->api_quota_monthly === null ? null : (int) $plan->api_quota_monthly);
+
+        return [
+            'product_slug' => $productSlug, 'plan_slug' => $plan->slug, 'plan_name' => $plan->name,
+            'status' => $sub->status, 'period' => $period, 'soft_limit_percent' => $soft,
+            'metrics' => $metrics,
+            'estimated_overage_total' => (int) array_sum(array_column($metrics, 'overage_estimate')),
+            'active_branches' => $branchCount, 'included_outlets' => (int) $plan->included_outlets,
+        ];
+    }
+
+    /** Jadwalkan perubahan plan aplikasi pada periode mendatang. */
+    public function scheduledChange(Tenant $tenant, string $productSlug, string $planSlug, string $cycle, \DateTimeInterface $effectiveAt, ?int $actorId = null): ProductSubscription
+    {
+        $current = $this->activeSubscription($tenant, $productSlug);
+        if (! $current) {
+            throw ValidationException::withMessages(['product_slug' => 'Belum ada langganan aplikasi aktif untuk dijadwalkan.']);
+        }
+        $plan = $this->productPlan($productSlug, $planSlug);
+        $cycle = $this->normalizeCycle($cycle);
+        $effective = Carbon::parse($effectiveAt);
+        if ($effective->isPast()) {
+            throw ValidationException::withMessages(['effective_at' => 'Waktu efektif harus di masa depan.']);
+        }
+        if ((int) $plan->getKey() === (int) $current->product_plan_id && $cycle === $current->billing_cycle) {
+            throw ValidationException::withMessages(['plan_slug' => 'Plan dan siklus tujuan sama dengan langganan aktif.']);
+        }
+        $current->update([
+            'scheduled_plan_id' => $plan->getKey(),
+            'scheduled_billing_cycle' => $cycle,
+            'scheduled_at' => $effective,
+        ]);
+        SaasAuditLog::create([
+            'tenant_id' => $tenant->getKey(), 'saas_user_id' => $actorId,
+            'action' => 'product_plan.scheduled',
+            'detail' => 'Jadwal ganti '.$current->product_slug.' ke '.$plan->name.' ('.$cycle.') pada '.$effective->toDateTimeString().'.',
+        ]);
+
+        return $current->fresh('plan');
+    }
+
+    public function cancelScheduledChange(Tenant $tenant, string $productSlug, ?int $actorId = null): ?ProductSubscription
+    {
+        $current = $this->activeSubscription($tenant, $productSlug);
+        if (! $current) {
+            return null;
+        }
+        $current->update(['scheduled_plan_id' => null, 'scheduled_billing_cycle' => null, 'scheduled_at' => null]);
+        SaasAuditLog::create([
+            'tenant_id' => $tenant->getKey(), 'saas_user_id' => $actorId,
+            'action' => 'product_plan.schedule_cancelled',
+            'detail' => 'Jadwal ganti plan aplikasi '.$current->product_slug.' dibatalkan.',
+        ]);
+
+        return $current->fresh();
+    }
+
     public function processLifecycle(): array
     {
-        $stats = ['product_trial_expired' => 0, 'product_past_due' => 0, 'product_expired' => 0, 'product_recurring_invoices' => 0];
+        $stats = ['product_scheduled_applied' => 0, 'product_trial_expired' => 0, 'product_past_due' => 0, 'product_expired' => 0, 'product_recurring_invoices' => 0];
+        foreach (ProductSubscription::with(['scheduledPlan'])->whereIn('status', ['trial', 'active', 'past_due'])
+            ->whereNotNull('scheduled_plan_id')->whereNotNull('scheduled_at')
+            ->where('scheduled_at', '<=', now())->orderBy('id')->get() as $sub) {
+            $tenant = Tenant::find($sub->tenant_id);
+            $plan = $sub->scheduledPlan;
+            if (! $tenant || ! $plan) {
+                continue;
+            }
+            try {
+                $this->changePlan($tenant, $sub->product_slug, $plan->slug, $sub->scheduled_billing_cycle ?: 'monthly', null, null);
+                $stats['product_scheduled_applied']++;
+            } catch (\Throwable $e) {
+                SaasAuditLog::create([
+                    'tenant_id' => $sub->tenant_id, 'action' => 'product_plan.scheduled_failed',
+                    'detail' => 'Gagal menerapkan jadwal '.$sub->product_slug.': '.$e->getMessage(),
+                ]);
+            }
+        }
         foreach (ProductSubscription::with('plan')->where('status', 'trial')
             ->whereNotNull('trial_ends_at')->where('trial_ends_at', '<', now())->get() as $sub) {
             $sub->update(['status' => 'expired']);

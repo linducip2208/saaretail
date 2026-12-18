@@ -4,13 +4,8 @@ Tanggal: 2026-12-18 · Versi: 2.35.0 · Metode: pemeriksaan silang 36 dokumen + 
 (`TENANT_PLAN_AND_BRANCH_BILLING.md`, `COMPLETE_REPORTING_CATALOG_AND_PRINT_BLUEPRINT.md`)
 vs kode/migrasi/test.
 
-Status tambahan v2.35.0: MySQL 8.4.9 live terverifikasi; 12 migration central pending
-diterapkan (`saas:migrate-central`) dan 6 migration tenant baru diterapkan ke `toko_demo` &
-`asap_uji` (`saas:tenant-migrate` + pre-backup); plan per aplikasi/cabang
-(`product_plans`, `product_subscriptions`, `product_branch_seats`, `product_invoice_items`,
-`tenant_usage_records`) teruji `TenantPlanBillingTest`; gap MySQL lanjutan tercatat di
-`docs/TODO.md` § MYSQL PRODUCTION READINESS (queue worker/scheduler, test suite MySQL,
-hardening grant provisioner, restore drill, pembersihan tabel legacy central, env produksi).
+Status tambahan v2.36.0: MySQL 8.4.9 live; 24 migration central (termasuk `000013` quota/
+overage) dan migration tenant baru sudah diterapkan; 15 plan + 79 report definitions; `saas:launch-check` cek semua migration central + skema tenant DB; backup `.sql.gz.enc` diverifikasi decrypt+gunzip 107 tabel; scheduled plan change, quota/overage summary, laporan platform plan (`plan_adoption`, `plan_quota_pressure`, `mrr_by_plan`) teruji; gap lanjutan tetap tercatat di TODO.
 
 ## 1. Checklist dokumen (wajib ada)
 

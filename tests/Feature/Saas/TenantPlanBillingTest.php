@@ -65,7 +65,11 @@ class TenantPlanBillingTest extends SaasTestCase
 
     private function loginWeb(string $email = 'owner@plan.test'): void
     {
+        $this->app['auth']->forgetGuards();
+        \Illuminate\Support\Facades\Auth::shouldUse('web');
         $this->post('/login', ['email' => $email, 'password' => 'password'])->assertRedirect(route('tenant.continue'));
+        $this->app['auth']->forgetGuards();
+        \Illuminate\Support\Facades\Auth::shouldUse('web');
         $this->get('/lanjut')->assertRedirect('/app');
     }
 
@@ -398,5 +402,113 @@ class TenantPlanBillingTest extends SaasTestCase
         $this->assertNotNull($renewal);
         $this->assertSame(139000, (int) $renewal->subtotal);
         $this->assertTrue(ProductInvoiceItem::where('subscription_invoice_id', $renewal->getKey())->where('item_type', 'app_base')->exists());
+    }
+
+    public function test_scheduled_plan_change_usage_quota_and_plan_reports(): void
+    {
+        $tenant = $this->makeTenant('toko_plan_gov');
+        $this->owner($tenant, 'gov@plan.test');
+        $db = app(TenantDatabaseManager::class);
+        $db->useTenant($tenant->fresh());
+        try {
+            $outletA = (int) Outlet::query()->firstOrFail()->getKey();
+        } finally {
+            $db->restoreCentral();
+        }
+        $service = app(TenantPlanService::class);
+        $service->ensureDefaults();
+        ProductPlan::where('product_slug', 'pos-resto')->where('slug', 'starter')->update(['trial_days' => 0]);
+        $headers = $this->apiHeaders('toko_plan_gov', 'gov@plan.test');
+
+        $this->withHeaders($headers)->postJson('/api/core/v1/subscription/products/subscribe', [
+            'product_slug' => 'pos-resto', 'plan_slug' => 'starter', 'billing_cycle' => 'monthly',
+            'outlet_ids' => [$outletA],
+        ])->assertCreated();
+
+        // Quota: 2.400 / 3.000 = 80% -> soft; 3.200 -> hard + estimasi overage 200×700 = 140.000.
+        $service->recordUsage($tenant->fresh(), 'pos-resto', 'transactions', 2400, $outletA);
+        $usage = $this->withHeaders($headers)->getJson('/api/core/v1/subscription/products/pos-resto/usage')->assertOk();
+        $tx = collect($usage->json('data.metrics'))->firstWhere('metric_key', 'transactions');
+        $this->assertSame(2400, $tx['used']);
+        $this->assertSame(3000, $tx['limit']);
+        $this->assertSame(80.0, (float) $tx['percent']);
+        $this->assertSame('soft', $tx['status']);
+        $this->assertSame(0, $usage->json('data.estimated_overage_total'));
+
+        $service->recordUsage($tenant->fresh(), 'pos-resto', 'transactions', 3200, $outletA);
+        $usageHard = $this->withHeaders($headers)->getJson('/api/core/v1/subscription/products/pos-resto/usage')->assertOk();
+        $txHard = collect($usageHard->json('data.metrics'))->firstWhere('metric_key', 'transactions');
+        $this->assertSame('hard', $txHard['status']);
+        $this->assertSame(200, $txHard['overage_units']);
+        $this->assertSame(140000, $usageHard->json('data.estimated_overage_total'));
+
+        // Jadwalkan ganti plan ke Pro (quarterly) 5 hari lagi via API.
+        $effective = now()->addDays(5)->toDateTimeString();
+        $this->withHeaders($headers)->postJson('/api/core/v1/subscription/products/pos-resto/schedule', [
+            'plan_slug' => 'pro', 'billing_cycle' => 'quarterly', 'effective_at' => $effective,
+        ])->assertOk()->assertJsonPath('data.scheduled_plan_slug', 'pro')
+            ->assertJsonPath('data.scheduled_billing_cycle', 'quarterly');
+        $list = $this->withHeaders($headers)->getJson('/api/core/v1/subscription/products')->assertOk();
+        $row = collect($list->json('data'))->firstWhere('product_slug', 'pos-resto');
+        $this->assertSame('pro', $row['scheduled_plan']['plan_slug']);
+        $this->assertSame('quarterly', $row['scheduled_plan']['billing_cycle']);
+        $this->assertSame('hard', $row['quota']['metrics'][0]['status']);
+
+        // Sebelum jatuh tempo: belum diterapkan.
+        $this->artisan('saas:billing-cycle', ['--json' => true])->assertSuccessful();
+        $current = ProductSubscription::where('tenant_id', $tenant->getKey())->where('product_slug', 'pos-resto')
+            ->whereIn('status', ['trial', 'active'])->latest('id')->firstOrFail();
+        $this->assertSame('starter', $current->plan->slug);
+
+        // Paksa jatuh tempo -> command menerapkan jadwal (sub baru pro quarterly, audit).
+        $current->update(['scheduled_at' => now()->subMinute()]);
+        $this->artisan('saas:billing-cycle', ['--json' => true])->assertSuccessful();
+        $applied = ProductSubscription::where('tenant_id', $tenant->getKey())->where('product_slug', 'pos-resto')
+            ->whereIn('status', ['trial', 'active'])->latest('id')->firstOrFail();
+        $this->assertSame('pro', $applied->plan->slug);
+        $this->assertSame('quarterly', $applied->billing_cycle);
+        $this->assertNull($applied->scheduled_plan_id);
+
+        // Jadwal lalu dibatalkan.
+        $this->withHeaders($headers)->postJson('/api/core/v1/subscription/products/pos-resto/schedule', [
+            'plan_slug' => 'starter', 'billing_cycle' => 'monthly', 'effective_at' => now()->addDays(3)->toDateTimeString(),
+        ])->assertOk();
+        $this->withHeaders($headers)->deleteJson('/api/core/v1/subscription/products/pos-resto/schedule')->assertOk()
+            ->assertJsonPath('data.scheduled_plan_id', null);
+
+        // Laporan platform baru: plan_adoption, plan_quota_pressure, mrr_by_plan.
+        $super = $this->makeSuperadmin();
+        foreach (['plan_adoption', 'plan_quota_pressure', 'mrr_by_plan'] as $reportKey) {
+            $this->actingAs($super, 'saas')->get('/saas/reports/'.$reportKey)->assertOk();
+        }
+        $adoption = app(\App\Services\Saas\ReportCenterService::class)
+            ->platformReport('plan_adoption', \Illuminate\Http\Request::create('/saas/reports/plan_adoption', 'GET'));
+        $this->assertSame('pos-resto', $adoption['rows'][0][1]);
+        $mrr = app(\App\Services\Saas\ReportCenterService::class)
+            ->platformReport('mrr_by_plan', \Illuminate\Http\Request::create('/saas/reports/mrr_by_plan', 'GET'));
+        $this->assertNotEmpty($mrr['rows']);
+        $pressure = app(\App\Services\Saas\ReportCenterService::class)
+            ->platformReport('plan_quota_pressure', \Illuminate\Http\Request::create('/saas/reports/plan_quota_pressure', 'GET'));
+        $this->assertSame(3200, $pressure['rows'][0][3]);
+        $this->assertSame(15000, $pressure['rows'][0][4]);
+        $this->assertSame('ok', $pressure['rows'][0][6]);
+
+        // Katalog API memuat laporan plan baru (scope platform).
+        $catalog = $this->withHeaders($headers)->getJson('/api/core/v1/reports/catalog')->assertOk();
+        $items = collect($catalog->json('data'));
+        $this->assertSame('platform', $items->firstWhere('report_key', 'plan_adoption')['scope']);
+        $this->assertSame('platform', $items->firstWhere('report_key', 'mrr_by_plan')['scope']);
+
+        // Web workspace: jadwalkan ganti plan lalu batalkan.
+        $this->loginWeb('gov@plan.test');
+        $this->post(route('workspace.plans.schedule', 'pos-resto'), [
+            'plan_slug' => 'starter', 'billing_cycle' => 'monthly', 'effective_at' => now()->addDays(4)->toDateTimeString(),
+        ])->assertSessionHas('success');
+        $this->assertNotNull(ProductSubscription::where('tenant_id', $tenant->getKey())->where('product_slug', 'pos-resto')
+            ->whereIn('status', ['trial', 'active'])->latest('id')->firstOrFail()->scheduled_plan_id);
+        $this->delete(route('workspace.plans.schedule.cancel', 'pos-resto'))->assertSessionHas('success');
+        $this->assertNull(ProductSubscription::where('tenant_id', $tenant->getKey())->where('product_slug', 'pos-resto')
+            ->whereIn('status', ['trial', 'active'])->latest('id')->firstOrFail()->scheduled_plan_id);
+        $this->get('/app/workspace/plans')->assertOk()->assertSee('Transaksi bulan ini', false);
     }
 }

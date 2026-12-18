@@ -1,4 +1,15 @@
-# FINAL AUDIT — SAAS CORE v2.35.0 (2026-12-18)
+# FINAL AUDIT — SAAS CORE v2.36.0 (2026-12-19)
+
+> Update v2.36.0 (Plan Governance + MySQL hardening parsial):
+> scheduled plan change per aplikasi (API/web/`saas:billing-cycle`), quota & estimasi
+> overage (`000013` fields, `quotaSummary`, API `/{product}/usage`), laporan platform
+> `plan_adoption`/`plan_quota_pressure`/`mrr_by_plan`, `saas:launch-check` cek semua
+> migration central + tenant DB schema, backup terenkripsi baru terverifikasi decrypt+gunzip
+> 107 tabel termasuk `stock_balances`; MySQL 24 migration central + 15 plan + 79 report defs.
+> Full suite **595 passed / 0 failed / 3770 assertions**. Sisa gap tetap di `TODO.md`
+> (queue worker/scheduler, test/CI MySQL, grant provisioner via root, procedure charset,
+> cleanup tabel legacy central, restore import nyata/PITR, env produksi, metered billing/
+> prepaid wallet, event alert plan, bundle/reseller hierarchy, external POS blockers).
 
 > Update v2.35.0 (Plan per Aplikasi/Cabang + MySQL 8.4):
 > implementasi `TenantPlanService` + 5 tabel central MySQL-compatible (`product_plans`,

@@ -52,6 +52,9 @@ Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::c
     Route::post('/subscription/products/{product}/branches', [CoreApiController::class, 'productBranchAdd']);
     Route::delete('/subscription/products/{product}/branches/{outlet}', [CoreApiController::class, 'productBranchRemove']);
     Route::post('/subscription/products/{product}/cancel', [CoreApiController::class, 'productSubscriptionCancel']);
+    Route::get('/subscription/products/{product}/usage', [CoreApiController::class, 'productSubscriptionUsage']);
+    Route::post('/subscription/products/{product}/schedule', [CoreApiController::class, 'productSubscriptionSchedule']);
+    Route::delete('/subscription/products/{product}/schedule', [CoreApiController::class, 'productSubscriptionCancelSchedule']);
     Route::get('/product-tenants', [CoreApiController::class, 'productTenants']);
     Route::post('/product-tenants/{product}/provision', [CoreApiController::class, 'provisionProductTenant']);
     Route::get('/product-blueprints', [CoreApiController::class, 'productBlueprints']);

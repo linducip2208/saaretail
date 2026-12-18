@@ -369,28 +369,37 @@ halaman `/app/workspace/plans` + `/saas/product-plans`, test `TenantPlanBillingT
 - [x] **Add-on cabang per aplikasi**: `addBranch`/`removeBranch`/`rebalanceSeats` +
       `syncOutletSeats` dari `outlet_products` tenant DB; invoice otomatis untuk outlet
       berbayar (kecuali trial); API Core + halaman workspace.
-- [x] **Usage record & ringkasan**: `tenant_usage_records` (record/increment per
-      company/app/outlet/periode) + `usageSummary` di API/UI.
-- [ ] **Metered enforcement + prepaid wallet**: soft/hard limit, grace, overage, top-up
-      quota QRIS/VA, spend cap, billing pemakaian otomatis (belum).
+- [x] **Usage record, quota & estimasi overage**: `tenant_usage_records` +
+  `quotaSummary` (transaksi/storage/API, soft limit %, status ok/soft/hard, estimasi
+  overage dari `overage_transaction_price`) di API `GET /subscription/products/{product}/
+  usage`, `usageSummary`, dan tampilan workspace.
+- [ ] **Metered enforcement + prepaid wallet**: hard-block billing/overage otomatis,
+  top-up quota QRIS/VA, wallet/saldo & spend cap belum (estimasi overage sudah ada).
 - [x] **Lifecycle per aplikasi**: trial sekali per company+aplikasi, upgrade/downgrade
       prorata + invoice/credit note, downgrade guard (plan tanpa izin outlet tambahan
       ditolak bila cabang aktif melebihi jatah), cancel + disable entitlement, recurring
       invoice & grace/expired lewat `saas:billing-cycle`.
-- [ ] **Scheduled plan change per aplikasi**: kolom `scheduled_plan_id/at` sudah ada di
-      schema, UI/command penerapan belum diimplementasikan.
-- [x] **Entitlement-first + simulasi harga**: `EntitlementService` cek company → aplikasi →
-      cabang; quote simulasi harga + prorasi tampil di halaman tenant dan API
-      `POST /subscription/products/quote`.
+- [x] **Scheduled plan change per aplikasi**: `scheduledChange`/`cancelScheduledChange`,
+      field `scheduled_plan_id/at` diterapkan otomatis oleh `saas:billing-cycle`
+      (`product_scheduled_applied`), API POST/DELETE `/subscription/products/{product}/
+      schedule`, form & pembatalan di `/app/workspace/plans`, audit.
+- [x] **Entitlement-first + simulasi harga**:
+      `EntitlementService` cek company → aplikasi → cabang; quote simulasi harga + prorasi
+      tampil di halaman tenant dan API `POST /subscription/products/quote`.
 - [x] **Self-service tenant**: `/app/workspace/plans` (katalog per aplikasi, quote,
       subscribe, ganti plan, tambah/lepas cabang, sinkron outlet, cancel) + admin
       `/saas/product-plans`. Matriks langganan per company × aplikasi × cabang di admin
       masih partial (belum halaman khusus).
 - [x] **Peringatan produk**: katalog menampilkan 3 paket jelas per aplikasi + outlet
       tambahan; fleksibilitas engine 3 sumbu (aplikasi × cabang × usage) di backend.
+- [x] **Laporan & observability plan**: laporan platform `plan_adoption`,
+      `plan_quota_pressure`, `mrr_by_plan` (katalog + API + render/export) sudah ada.
+- [ ] **Event alert proaktif plan**: `plan.limit_approached`, `plan.limit_reached`,
+      `plan.upgraded/downgraded/cancelled` ke notifikasi/webhook tenant + laporan
+      Plan Adoption/Quota Pressure/MRR sudah ada laporannya, event alert belum.
 - [ ] **Bundle/shared-branch discount, template fitur industri detail** (kitchen station,
       mekanik, dll), reseller plan hierarchy/margin, analitik MRR/churn/plan adoption,
-      event `plan.limit_*`, eksperimen pricing/kurs/pajak — belum dikerjakan.
+      eksperimen pricing/kurs/pajak — belum dikerjakan.
 - [ ] **Level SaaS lanjutan**: SSO penuh, API/webhook/rate limit per plan, customer portal
       pembayaran, marketplace add-on, SLA/monitoring, export/migrasi data, backup/restore
       teruji penuh, rekonsiliasi pembayaran.
@@ -400,18 +409,20 @@ halaman `/app/workspace/plans` + `/saas/product-plans`, test `TenantPlanBillingT
 Status host: MySQL 8.4.9 aktif di 127.0.0.1:3306; koneksi central `saas_central` OK,
 koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
 
-- [x] Terapkan 12 migration central yang sebelumnya **PENDING** via
-      `php artisan saas:migrate-central` (2026_12_18_000001..000012) — tabel
+- [x] Terapkan 13 migration central yang sebelumnya **PENDING** via
+      `php artisan saas:migrate-central` (2026_12_18_000001..000013) — tabel
       `saas_products`, `product_tenants`, `report_definitions`, `product_plans`,
       `product_subscriptions`, `product_branch_seats`, `product_invoice_items`,
-      `tenant_usage_records` dll sekarang ada di MySQL.
+      `tenant_usage_records`, kolom quota/overage sekarang ada di MySQL.
 - [x] Terapkan 6 migration tenant baru ke `toko_demo` & `asap_uji` via
       `php artisan saas:tenant-migrate` (pre-backup `.sql.gz.enc` dibuat otomatis);
       tabel `outlet_products`, `warehouses`, `stock_balances`, kolom transfer baru ada.
-- [x] Seed katalog di MySQL central: 15 `product_plans` + 76 `report_definitions`.
-- [ ] **Queue worker + scheduler**: `QUEUE_CONNECTION=database`; provisioning tenant,
-      export report async, billing cycle, event outbox, usage collector belum berjalan
-      sebagai worker/Supervisor/cron di host ini.
+- [x] Seed katalog di MySQL central: 15 `product_plans` (termasuk quota/overage fields) +
+      79 `report_definitions` (3 laporan plan baru ikut ter-seed).
+- [ ] **Queue worker + scheduler**: `QUEUE_CONNECTION=database`; `schedule:list` sudah
+      memuat 21 jadwal (billing cycle, collect usage, event outbox, backup, monitor, dll),
+      tetapi `queue:work`/cron `schedule:run` belum berjalan sebagai service/Supervisor
+      di host ini.
 - [ ] **Test/CI MySQL**: suite otomatis masih SQLite in-memory; perlu database test khusus
       (mis. `saas_central_test`, bukan `saas_central`) + integration test MySQL untuk
       migration, relasi, unique index, dan query laporan/inventory.
@@ -425,17 +436,19 @@ koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
 - [ ] **Pisahkan legacy tables dari central**: `saas_central` berisi 185 tabel campuran
       (tabel retail legacy ikut termigrasi di DB central). Bersihkan/arsipkan tabel non-SaaS
       atau dokumentasikan topology single-server dengan benar; backup dulu sebelum cleanup.
-- [ ] **Restore drill MySQL + PITR**: pre-backup migrasi sukses dan `log_bin=ON`, tetapi
-      restore nyata dari file `.sql.gz.enc` ke DB non-produksi, off-site backup, retensi
-      binlog/PITR, dan jadwal backup otomatis belum dijalankan/diuji; RPO/RTO belum
-      terverifikasi.
+- [x] **Restore readiness parsial + PITR gap**: backup terenkripsi `.sql.gz.enc` baru
+      (`asap_uji`, `toko_demo`) berhasil didekripsi + gunzip + verifikasi 107 tabel
+      termasuk `stock_balances`/`warehouses`; `log_bin=ON`. Belum: restore import nyata
+      ke DB non-produksi (butuh akses/cleanup DB scratch), off-site backup, retensi
+      binlog/PITR, jadwal backup otomatis, RPO/RTO terverifikasi.
 - [ ] **Environment produksi**: `MAIL_MAILER=log` (warn), `SAAS_WEBHOOK_SECRET` kosong,
       `MIDTRANS_SERVER_KEY` kosong, `APP_URL`/`SAAS_CENTRAL_DOMAIN` masih `.test`,
       session/cookie secure + TLS/wildcard DNS belum; cache/config/route cache produksi
       belum dioptimalkan.
-- [ ] **Perbaiki `saas:launch-check`**: tabel baru (product/report/product_plan) sudah
-      ditambahkan ke pengecekan Central DB; masih belum mengecek migration central/tenant
-      pending, grant procedure, worker queue, atau kesehatan DB tenant.
+- [x] **Perbaiki `saas:launch-check` (parsial)**: sekarang mengecek semua tabel baru,
+      migration central pending (`database/saas-migrations` vs tabel `migrations`),
+      serta koneksi & skema baru tiap tenant DB aktif; masih belum mengecek grant
+      procedure, worker queue, atau pending migration tenant per DB.
 - [ ] **Tenant `toko_demo` trial berakhir** (2026-12-18 20:41, terdeteksi `saas:health`
       langganan nonaktif) — cek/renew atau biarkan suspended terkontrol; server
       `db-kedua-3307` terdaftar aktif belum diverifikasi reachability-nya.

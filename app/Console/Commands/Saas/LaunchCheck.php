@@ -59,6 +59,21 @@ class LaunchCheck extends Command
             $add('Central DB', 'FAIL', substr($e->getMessage(), 0, 160));
         }
 
+        // 2b. Semua migration central (database/saas-migrations) sudah diterapkan?
+        try {
+            $files = collect(\Illuminate\Support\Facades\File::files(database_path('saas-migrations')))
+                ->map(fn ($f) => $f->getFilenameWithoutExtension())->all();
+            $ran = Schema::connection('central')->hasTable('migrations')
+                ? DB::connection('central')->table('migrations')->pluck('migration')->all()
+                : [];
+            $pending = array_values(array_diff($files, $ran));
+            $add('Central Migrations', $pending === [] ? 'OK' : 'FAIL', $pending === []
+                ? count($files).' migration central diterapkan'
+                : 'pending '.count($pending).': '.implode(',', array_slice($pending, 0, 5)).(count($pending) > 5 ? ' ...' : ''));
+        } catch (\Throwable $e) {
+            $add('Central Migrations', 'FAIL', substr($e->getMessage(), 0, 160));
+        }
+
         // 3. Plan + trial plan.
         try {
             $active = Plan::where('active', true)->count();
@@ -79,6 +94,35 @@ class LaunchCheck extends Command
             }
         } catch (\Throwable $e) {
             $add('DB Server', 'FAIL', substr($e->getMessage(), 0, 160));
+        }
+
+        // 4b. Kesehatan DB tenant aktif + skema baru (outlet_products/warehouses/stock_balances).
+        try {
+            $tenants = \App\Models\Saas\Tenant::where('status', 'active')->orderBy('slug')->limit(50)->get();
+            if ($tenants->isEmpty()) {
+                $add('Tenant DB', 'OK', 'belum ada tenant aktif (n/a)');
+            } else {
+                $bad = [];
+                foreach ($tenants as $tenant) {
+                    try {
+                        $db->useTenant($tenant);
+                        foreach (['users', 'outlets', 'products', 'orders', 'outlet_products', 'warehouses', 'stock_balances'] as $tbl) {
+                            if (! Schema::connection('tenant')->hasTable($tbl)) {
+                                $bad[] = $tenant->slug.':missing '.$tbl;
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                        $bad[] = $tenant->slug.':'.substr($e->getMessage(), 0, 80);
+                    } finally {
+                        $db->restoreCentral();
+                    }
+                }
+                $add('Tenant DB', $bad === [] ? 'OK' : 'FAIL', $bad === []
+                    ? $tenants->count().' tenant DB terhubung & skema baru lengkap'
+                    : implode('; ', array_slice($bad, 0, 3)));
+            }
+        } catch (\Throwable $e) {
+            $add('Tenant DB', 'FAIL', substr($e->getMessage(), 0, 160));
         }
 
         // 5. Roles SaaS.

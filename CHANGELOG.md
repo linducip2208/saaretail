@@ -3,6 +3,40 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.36.0] - 2026-12-19
+
+### Scheduled Plan Change, Quota/Overage per Aplikasi, Laporan Plan & Perbaikan MySQL
+
+- **Scheduled plan change per aplikasi**: `TenantPlanService::scheduledChange`/
+  `cancelScheduledChange`; field `scheduled_plan_id/scheduled_billing_cycle/scheduled_at`
+  pada `product_subscriptions` diterapkan otomatis oleh `saas:billing-cycle`
+  (`product_scheduled_applied`, audit `product_plan.scheduled`/`scheduled_failed`).
+  API `POST`/`DELETE /api/core/v1/subscription/products/{product}/schedule` + form
+  jadwal/batal di `/app/workspace/plans`.
+- **Quota & estimasi overage**: migration central `2026_12_18_000013_product_plan_quota_fields`
+  (`overage_transaction_price`, `soft_limit_percent`); `TenantPlanService::quotaSummary`
+  menghitung pemakaian transaksi (orders bulan berjalan untuk POS Retail + usage record),
+  storage, API; status `ok`/`soft`/`hard`/`unlimited`, persen, estimasi overage. API
+  `GET /api/core/v1/subscription/products/{product}/usage`; ditampilkan di workspace.
+  `recordUsage`/`incrementUsage` diperbaiki idempoten untuk periode tanggal.
+- **Laporan platform plan**: `plan_adoption`, `plan_quota_pressure`, `mrr_by_plan` masuk
+  katalog report (kini 21 laporan platform + total 79 definisi ter-seed); tersedia di
+  `/saas/reports` dan API Core `/reports/catalog`.
+- **MySQL**: migration `000013` diterapkan di `saas_central` (24 migration central total);
+  15 plan default di-update dengan field overage; `saas:launch-check` kini cek pending
+  migration central + koneksi/skema baru tiap tenant DB aktif (hasil: fail=0 warn=3);
+  backup terenkripsi baru `asap_uji` & `toko_demo` diverifikasi bisa didekripsi/gunzip
+  berisi 107 tabel termasuk `stock_balances`/`warehouses` (restore import nyata & PITR
+  tetap TODO).
+- **Tests**: `TenantPlanBillingTest` 5 test / 178 assertions; full suite
+  **595 passed / 0 failed / 3767 assertions**.
+- **BLOCKED/TODO tetap**: metered overage billing otomatis/prepaid wallet, event alert
+  proaktif plan, bundle/shared-branch discount, reseller plan hierarchy, queue worker &
+  scheduler service di MySQL, test/CI MySQL, hardening grant provisioner via root,
+  procedure charset, pembersihan tabel legacy central, restore drill import nyata/PITR,
+  env produksi (mail/webhook/Midtrans/TLS), performance/load test, browser QA visual,
+  provisioning POS eksternal (migration bundle repo).
+
 ## [2.35.0] - 2026-12-18
 
 ### Plan per Aplikasi + per Cabang (MySQL) & Verifikasi MySQL 8.4

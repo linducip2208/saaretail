@@ -154,6 +154,19 @@ Tidak ada temuan Critical/High baru pada kode yang diaudit v2.34.0.
 Tidak ada temuan Critical/High baru pada kode yang diaudit v2.35.0; temuan grant provisioner
 dicatat sebagai TODO MySQL (bukan kode aplikasi, butuh akses root server).
 
+## 2j. Kontrol tambahan v2.36.0 (Schedule, Quota, Reports, Backup)
+
+| Kontrol | Implementasi | Bukti |
+|---|---|---|
+| Jadwal plan tervalidasi | `effective_at` wajib setelah sekarang, plan harus aktif & milik aplikasi, role owner/admin/manager; penerapan di command cek ulang guard downgrade, audit sukses/gagal | `TenantPlanBillingTest` |
+| Quota read-only terisolasi | `quotaSummary` hanya membaca subscription/usage tenant sendiri; POS Retail hitung `orders` via switch DB tenant + restore `finally`; tidak menerima input tenant dari client | `TenantPlanBillingTest` |
+| Laporan platform plan | Laporan `plan_adoption`/`plan_quota_pressure`/`mrr_by_plan` hanya di scope platform (permission `reports.view`/admin), definisi tersimpan di katalog | `TenantPlanBillingTest`, `ReportEngineTest` |
+| Backup integrity | Backup `.sql.gz.enc` diverifikasi: decrypt sodium secretstream + gunzip + parses 107 CREATE TABLE termasuk tabel baru; file temp dihapus | verifikasi manual 2026-12-19 |
+| Launch check | Cek migration central vs file `database/saas-migrations`, koneksi & tabel inti+baru tenant DB; fail=0 warn=3 di MySQL | `LaunchCheckTest`, output live |
+
+Tidak ada temuan Critical/High baru pada kode yang diaudit v2.36.0; grant provisioner &
+restore import/PITR tetap TODO MySQL (butuh akses root/scratch DB).
+
 ## 3. Kontrol terverifikasi lewat test
 
 - `tests/Feature/Saas/TenantIsolationTest.php` — isolasi DB A≠B, `tenant_id` client diabaikan.

@@ -1,4 +1,4 @@
-# FEATURE COMPLETION MATRIX & SCORING — SAAS CORE v2.35.0
+# FEATURE COMPLETION MATRIX & SCORING — SAAS CORE v2.36.0
 
 Metode: skor berbasis bukti (implementasi + test + keamanan + dokumentasi). Bobot: functional
 25, backend/DB 20, security/isolation 20, automated test 15, UI/UX 10, docs/ops 10.
@@ -8,7 +8,7 @@ Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/10
 
 | Aplikasi/Platform | Actual | Status | Bukti utama |
 |---|---:|---|---|
-| SAAS CORE (host) | 91 | PARTIAL (external blockers) | 594 test hijau; Plan per aplikasi+cabang (quote/prorasi/branch seat/downgrade guard), Report Center Engine, inventory ledger/transfer, 37 dokumen arsitektur, MySQL 8.4 migration central+tenant diterapkan; integrasi eksternal/load/browser QA/queue worker/restore drill MySQL masih BLOCKED |
+| SAAS CORE (host) | 92 | PARTIAL (external blockers) | 595 test hijau; Plan per aplikasi+cabang (schedule, quota/overage, laporan plan), Report Center Engine, inventory ledger/transfer, 37 dokumen arsitektur, MySQL 8.4 migration central+tenant + backup terverifikasi; integrasi eksternal/load/browser QA/queue worker/restore import MySQL masih BLOCKED |
 | POS Retail | 74 | PARTIAL/BLOCKED verify | legacy Product Tenant + aplikasi host + test retail; repo `posretail` audit ulang belum |
 | POS RestO | 35 | BLOCKED | blueprint 100/100 kontrak + event + media path; app repo belum di-mount; audit 66/100 WARNING |
 | POS Bengkel | 35 | BLOCKED | blueprint + event + isolasi media bengkel; app repo belum di-mount; audit 69/100 WARNING |
@@ -19,7 +19,7 @@ Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/10
 
 | # | Fitur | Target | Actual | Status | Implementasi | Bukti test | Limitasi / remaining | Evidence |
 |---:|---|---:|---:|---|---|---|---|---|
-| 1 | SAAS CORE | 100 | 91 | PARTIAL | platform inti, registry, tenant, billing, event, report engine, inventory ledger/transfer, plan per aplikasi+cabang, CMS, white-label runtime, lokasi/histori, RBAC industri, API, 37 dokumen arsitektur, MySQL migration applied | 594 passed / 3718 assertions | integration eksternal, load, MySQL worker/test suite/restore drill, browser QA baru | `TEST_EVIDENCE.md`, `FINAL_AUDIT.md` |
+| 1 | SAAS CORE | 100 | 92 | PARTIAL | platform inti, registry, tenant, billing, event, report engine, inventory ledger/transfer, plan per aplikasi+cabang (schedule/quota/overage), CMS, white-label runtime, lokasi/histori, RBAC industri, API, 37 dokumen arsitektur, MySQL migration applied | 595 passed / 3770 assertions | integration eksternal, load, MySQL worker/test suite/restore import, browser QA baru | `TEST_EVIDENCE.md`, `FINAL_AUDIT.md` |
 | 2 | Company Management | 100 | 90 | COMPLETE host | profil legal/tax/bisnis/alamat/kontak/billing/timezone, admin + workspace, audit | `CompanyProfileAndApiTest` | dokumen legal upload/verifikasi belum | `TENANT_ARCHITECTURE.md` |
 | 3 | Product Management | 100 | 92 | COMPLETE host | CRUD registry, versi, status, repo sync read-only, integrasi, 13 produk (6 rencana), blueprint, audit 13 kategori | `ProductManagementAuditTest`, `ProductBlueprintTest` | audit repo eksternal penuh belum | `PRODUCT_REGISTRY.md` |
 | 4 | Tenant Management | 100 | 88 | COMPLETE host | lifecycle, provisioning async, suspend/reactivate/archive/deletion request, retry, UI/API | `TenantLifecycleTest`, `ProductTenantTest` | hapus fisik terkendali belum; MySQL prod belum | `TENANT_ARCHITECTURE.md` |
@@ -50,7 +50,7 @@ Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/10
 | 29 | POS Laundry | 100 | 28 | BLOCKED | blueprint kontrak, event contract, media path | `ProductBlueprintTest`, `ProductMediaIsolationTest` | repo private NOT AUDITED; app belum di-mount | `POS_LAUNDRY_INTEGRATION.md` |
 | 30 | POS Apotek | 100 | 35 | BLOCKED | blueprint kontrak, event contract, media path | `ProductBlueprintTest`, `ProductMediaIsolationTest` | app repo belum di-mount; audit 66/100 WARNING | `POS_APOTEK_INTEGRATION.md` |
 | 31 | Inventory & Stock Transfer | 100 | 88 | COMPLETE host | ledger `stock_balances`/`stock_movements` per outlet-gudang-produk-varian-batch, FEFO, expired, `InventoryService`, transfer workflow 6 tahap + selisih, 12 laporan inventory, API Core `/inventory/*`, rekonsiliasi ledger | `InventoryArchitectureTest`, `ReportEngineTest` | UI transfer/approval detail, opname workflow lengkap, load test belum; adapter app eksternal BLOCKED | `INVENTORY_STOCK_ARCHITECTURE.md`, `CENTRAL_WAREHOUSE_AND_STOCK_TRANSFER.md` |
-| 32 | Plan per Aplikasi & Cabang | 100 | 88 | COMPLETE host | `product_plans` 15 default (5 aplikasi × 3 paket, harga beda), `product_subscriptions`, `product_branch_seats`, `product_invoice_items`, `tenant_usage_records`; quote/prorasi, subscribe trial/paid, branch add/remove + rebalance, sync outlet, downgrade guard, cancel, recurring/grace lifecycle, entitlement per aplikasi+cabang, middleware BRANCH_NOT_ENTITLED, API Core + UI workspace/admin, MySQL migration applied | `TenantPlanBillingTest` (4 test / 129 assertions); MySQL 8.4 migrate central+tenant sukses | metered overage/prepaid, scheduled change UI/command, bundle/reseller hierarchy, analitik MRR/churn, MySQL test suite/worker | `TENANT_PLAN_AND_BRANCH_BILLING.md` |
+| 32 | Plan per Aplikasi & Cabang | 100 | 90 | COMPLETE host | `product_plans` 15 default + quota/overage fields, `product_subscriptions`, `product_branch_seats`, `product_invoice_items`, `tenant_usage_records`; quote/prorasi, subscribe, branch seat, sync outlet, downgrade guard, cancel, recurring/grace lifecycle, scheduled plan change + command, quotaSummary + overage estimate, laporan platform `plan_adoption`/`plan_quota_pressure`/`mrr_by_plan`, entitlement per aplikasi+cabang, middleware BRANCH_NOT_ENTITLED, API Core + UI, MySQL applied | `TenantPlanBillingTest` (5 test / 178 assertions); MySQL 8.4 migrate central 24 migration + tenant 107 tabel | metered billing/prepaid wallet otomatis, event alert plan, bundle/reseller hierarchy, MySQL test suite/worker, restore import | `TENANT_PLAN_AND_BRANCH_BILLING.md` |
 
 ## C. Status lama (v1.0–v2.31.0)
 
@@ -60,7 +60,18 @@ Audit Dashboard), v2.30.0 (Product Tenant, event bus, consolidated reporting, Re
 payment adapter, company API key/webhook), dan v2.31.0 (blueprint 5 POS, CMS besar,
 white-label + custom domain) tercatat COMPLETE dengan bukti test di `EXECUTION_LEDGER.md`.
 
-## D. Bukti regression terbaru (v2.35.0)
+## D. Bukti regression terbaru (v2.36.0)
+
+- Full suite: **595 passed / 0 failed / 3770 assertions**.
+- Test v2.36.0: `TenantPlanBillingTest` bertambah 1 test (total 5 test / 178 assertions):
+  scheduled plan change API/web/`saas:billing-cycle`, quota soft/hard/ok + estimasi overage,
+  laporan platform plan, katalog API, jadwal web + batal.
+- MySQL: migration `000013` diterapkan (24 migration central), seed 15 plan + 79 report
+  definitions; `saas:launch-check` cek pending migration central & tenant DB; backup
+  `.sql.gz.enc` diverifikasi decrypt+gunzip 107 tabel termasuk `stock_balances`.
+- Tidak ada test dinonaktifkan/dilewati.
+
+## D1. Bukti regression sebelumnya (v2.35.0)
 
 - Full suite: **594 passed / 0 failed / 3718 assertions**.
 - Test baru v2.35.0: `TenantPlanBillingTest` (4 test / 129 assertions).

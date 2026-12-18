@@ -30,7 +30,8 @@ API/UI, aturan hitung, isolasi, dan hasil verifikasi MySQL.
 | `tenant_usage_records` | Usage counter | `tenant_id`, `product_slug`, `outlet_id` (default 0), `metric_key`, `value`, `period`; unique `(tenant_id, product_slug, outlet_id, metric_key, period)` |
 
 Semua tabel kompatibel MySQL 8 (utf8mb4, index composite aman < 64 char, FK cascade).
-Migration berhasil diterapkan pada MySQL 8.4.9 di `saas_central` (12 migration central batch).
+Migration berhasil diterapkan pada MySQL 8.4.9 di `saas_central` (24 migration central total,
+termasuk `000013` quota/overage).
 
 ## 3. Katalog default (`TenantPlanService::ensureDefaults`)
 
@@ -99,15 +100,39 @@ transaksi/bulan 3.000/15.000/tanpa batas, storage 1/5/20 GB, API 10k/50k/tanpa b
 - Admin: `GET /saas/product-plans`, `POST /saas/product-plans`,
   `PATCH /saas/product-plans/{productPlan}` di bawah permission plan.
 
-## 7. Bukti test & MySQL
+## 7. v2.36.0 — Scheduled Change, Quota/Overage & Laporan Plan
 
-- `tests/Feature/Saas/TenantPlanBillingTest.php` (4 test): katalog + admin, quote/harga beda
-  per aplikasi, subscribe 2 aplikasi = 2 subscription + invoice line item + branch seat,
-  isolasi tenant/role/branch API, alur web workspace, downgrade guard, upgrade prorasi,
-  cancel, lifecycle/recurring invoice.
-- MySQL 8.4.9: `saas:migrate-central` (12 migration baru) + `saas:tenant-migrate` untuk
-  `toko_demo` & `asap_uji` (6 migration baru per tenant + pre-backup `.sql.gz.enc`) sukses;
-  15 `product_plans` + 76 `report_definitions` ter-seed.
-- Belum (jujur): metered overage/prepaid wallet, scheduled plan change per aplikasi,
-  bundle/shared-branch discount, reseller plan hierarchy, analitik plan, queue worker/
-  scheduler MySQL, test suite MySQL, hardening grant provisioner, restore drill.
+- **Jadwal ganti plan**: `scheduledChange()` menyimpan `scheduled_plan_id`,
+  `scheduled_billing_cycle`, `scheduled_at`; `cancelScheduledChange()` membersihkan;
+  `processLifecycle()` menerapkan yang jatuh tempo lewat `changePlan()` (audit
+  `product_plan.scheduled`/`scheduled_failed`, stat `product_scheduled_applied`).
+  API `POST`/`DELETE /subscription/products/{product}/schedule`; form & batal di
+  `/app/workspace/plans`.
+- **Kuota & overage**: kolom `product_plans.overage_transaction_price` (default 500/700
+  starter, 350/500 pro) dan `soft_limit_percent` (default 80). `quotaSummary()` mengembalikan
+  metrik transaksi (orders bulan berjalan untuk POS Retail + usage record), storage, API:
+  `used`, `limit`, `percent`, `status` (`ok`/`soft`/`hard`/`unlimited`), `overage_units`,
+  `overage_price`, `overage_estimate`, serta `estimated_overage_total`. API
+  `GET /subscription/products/{product}/usage`; ditampilkan di workspace.
+- **Laporan platform plan**: `plan_adoption` (company/aplikasi/plan/status/estimasi nilai),
+  `plan_quota_pressure` (transaksi/limit/persen/status/estimasi overage per tenant),
+  `mrr_by_plan` (MRR normalisasi bulanan per aplikasi+plan). Masuk katalog report
+  (79 definisi ter-seed).
+- **Test**: `TenantPlanBillingTest` 5 test / 178 assertions; full suite
+  **595 passed / 0 failed / 3770 assertions**.
+
+## 8. Bukti test & MySQL
+
+- `tests/Feature/Saas/TenantPlanBillingTest.php` (5 test / 178 assertions): katalog + admin,
+  quote/harga beda per aplikasi, subscribe 2 aplikasi = 2 subscription + invoice line item +
+  branch seat, isolasi tenant/role/branch API, alur web workspace, downgrade guard, upgrade
+  prorasi, cancel, lifecycle/recurring invoice, scheduled change, quota/overage, laporan
+  platform plan.
+- MySQL 8.4.9: `saas:migrate-central` (13 migration baru 000001..000013) +
+  `saas:tenant-migrate` untuk `toko_demo` & `asap_uji` (6 migration baru per tenant +
+  pre-backup `.sql.gz.enc`) sukses; 15 `product_plans` (dengan quota/overage) + 79
+  `report_definitions` ter-seed; `saas:launch-check` cek migration central + tenant DB
+  (fail=0 warn=3); backup `.sql.gz.enc` baru terverifikasi decrypt+gunzip 107 tabel.
+- Belum (jujur): metered billing/prepaid wallet otomatis, event alert plan, bundle/
+  shared-branch discount, reseller plan hierarchy, analitik churn, queue worker/scheduler
+  MySQL, test suite MySQL, hardening grant provisioner, restore import nyata/PITR.

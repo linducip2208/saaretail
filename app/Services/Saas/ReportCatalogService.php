@@ -22,6 +22,7 @@ class ReportCatalogService
             'invoices' => 'financial', 'payments' => 'financial', 'reconciliation' => 'financial',
             'refunds' => 'financial', 'revenue_by_product' => 'financial', 'revenue_by_company' => 'financial',
             'licenses' => 'operational', 'devices' => 'operational', 'audit_activity' => 'audit_security',
+            'plan_adoption' => 'operational', 'plan_quota_pressure' => 'operational', 'mrr_by_plan' => 'financial',
         ];
         foreach (ReportCenterService::PLATFORM_REPORTS as $key => $name) {
             $defs[] = [

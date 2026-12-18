@@ -25,6 +25,10 @@
             @if($sub['trial_ends_at']) Trial s.d. {{ $sub['trial_ends_at'] }} · @endif
             @if($sub['current_period_ends_at']) Periode s.d. {{ $sub['current_period_ends_at'] }} · @endif
             Estimasi periode Rp{{ number_format($sub['estimated_period_total']) }}
+            @if(!empty($sub['quota']['metrics']))
+                · @foreach($sub['quota']['metrics'] as $m){{ $m['label'] }} {{ number_format($m['used']) }}/{{ $m['limit'] === null ? '∞' : number_format($m['limit']) }} ({{ $m['status'] }})@if(!$loop->last) · @endif @endforeach
+                @if(($sub['quota']['estimated_overage_total'] ?? 0) > 0) · Estimasi overage Rp{{ number_format($sub['quota']['estimated_overage_total']) }}@endif
+            @endif
         </div>
         <table>
             <thead><tr><th>Outlet</th><th>Kode</th><th>Status</th><th>Termasuk</th><th>Harga/bln</th>@if($isManager)<th>Aksi</th>@endif</tr></thead>
@@ -82,6 +86,28 @@
             </div>
             <div><button class="btn sec sm" type="submit">Simpan Ganti Plan</button></div>
         </form>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+            @if(!empty($sub['scheduled_plan']))
+            <p class="mut">Terjadwal ganti ke <strong>{{ $sub['scheduled_plan']['plan_slug'] }}</strong> ({{ $sub['scheduled_plan']['billing_cycle'] }}) pada {{ $sub['scheduled_plan']['effective_at'] }}.</p>
+            <form method="POST" action="{{ route('workspace.plans.schedule.cancel', $sub['product_slug']) }}" class="inline">
+                @csrf @method('DELETE')
+                <button class="btn sec sm" type="submit">Batalkan Jadwal</button>
+            </form>
+            @endif
+            <form method="POST" action="{{ route('workspace.plans.schedule', $sub['product_slug']) }}" class="grid-2" style="margin-top:8px">
+                @csrf
+                <div><label>Jadwalkan ganti plan</label>
+                    <select name="plan_slug">
+                        @foreach($catalogForProduct as $p)<option value="{{ $p->slug }}">{{ $p->name }} — Rp{{ number_format($p->price_monthly) }}/bln</option>@endforeach
+                    </select>
+                </div>
+                <div><label>Siklus</label>
+                    <select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select>
+                </div>
+                <div><label>Efektif pada</label><input type="datetime-local" name="effective_at" required></div>
+                <div><button class="btn sec sm" type="submit">Jadwalkan</button></div>
+            </form>
+        </div>
         @endif
     </div>
     @empty

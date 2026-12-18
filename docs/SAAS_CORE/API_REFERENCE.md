@@ -32,6 +32,18 @@ Daftar produk registry + `entitled` boolean + `entitlement_status`.
 Daftar plan aktif + harga bulanan/kuartalan/tahunan + batas (outlet, user, produk,
 storage, transaksi, kuota API) untuk marketplace/upgrade tenant.
 
+### Plan Governance v2.36.0
+- `GET /subscription/products/{product}/usage` — ringkasan kuota periode berjalan: metrik
+  `transactions`/`storage_mb`/`api_calls` (`used`, `limit`, `percent`, `status`
+  `ok|soft|hard|unlimited`, `overage_units`, `overage_price`, `overage_estimate`) +
+  `estimated_overage_total`.
+- `POST /subscription/products/{product}/schedule` — body `plan_slug`, `billing_cycle`,
+  `effective_at` (wajib setelah sekarang); jadwalkan ganti plan aplikasi (owner/admin/
+  manager); diterapkan oleh `saas:billing-cycle`.
+- `DELETE /subscription/products/{product}/schedule` — batalkan jadwal ganti plan.
+- Laporan platform tambahan: `plan_adoption`, `plan_quota_pressure`, `mrr_by_plan`
+  (tersedia di `/saas/reports/{key}` & katalog report).
+
 ### Report Engine v2.35.0 — Plan per Aplikasi & Cabang
 - `GET /product-plans` — katalog plan per aplikasi (harga bulanan/kuartalan/tahunan,
   outlet termasuk, harga outlet tambahan, limit user/device/transaksi/storage/API, fitur).
