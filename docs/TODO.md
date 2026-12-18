@@ -329,3 +329,41 @@ per produk** yang bisa dipilih tenant dan ditegakkan terpusat.
 
 Catatan: butuh migration `subscription_plans` lanjutan/perluasan `plans`,
 `tenant_addons`, `usage_metrics`; belum ada implementasi kode untuk item di atas.
+
+### Usulan konkret: Plan per Aplikasi + per Cabang (v2.35+)
+
+Prinsip: **1 aplikasi = 1 subscription produk** (harga sendiri, termasuk 1 toko/outlet);
+cabang tambahan = branch seat add-on per aplikasi; pemakaian besar = metered usage.
+
+- [ ] **Hierarki billing**: `Billing Account (Company)` → `Subscription per Product
+      Tenant/Aplikasi` → `Branch Seat per aplikasi (outlet)` → `User/Device/Usage`.
+      Satu invoice company berisi banyak line item (app, branch add-on, usage, addon).
+- [ ] **Harga per aplikasi berbeda**: `product_plans` atau `plan_items` per slug produk
+      (POS Retail, RestO, Bengkel, Laundry, Apotek) dengan `base_price`, `included_outlets`
+      (default 1), `included_users`, `included_devices`, kuota transaksi/storage/API, dan
+      `feature_key` masing-masing. Contoh: Retail Starter 1 toko Rp99k; RestO Starter 1 toko
+      Rp149k; Laundry Starter 1 toko Rp129k.
+- [ ] **Aturan hitung cabang & aplikasi**: 1 aplikasi di 1 toko = 1 app subscription;
+      1 aplikasi di 2 toko = 1 app subscription + 1 branch seat add-on; 2 aplikasi di toko
+      yang sama = 2 app subscription (masing-masing termasuk 1 toko), opsional diskon bundle
+      multi-app / shared-branch discount. Jangan hitung cabang dua kali bila model shared
+      branch seat dipilih — putuskan satu kebijakan dan dokumentasikan di invoice.
+- [ ] **Add-on cabang per aplikasi**: `subscription_items` (`item_type=app|branch|addon|usage`,
+      `product_slug`, `outlet_id`, `qty`, `unit_price`, `period_start/end`); integrasi ke
+      `outlet_products` tenant DB via sync `tenant_outlets`/seat registry central.
+- [ ] **Metered usage + prepaid wallet**: kuota transaksi/storage/API per periode, soft limit
+      → grace → hard limit → overage atau top-up quota (QRIS/VA), spend cap; usage dicatat
+      per company/app/outlet.
+- [ ] **Lifecycle per aplikasi**: trial sekali per company+produk, upgrade/downgrade
+      prorata, scheduled change, downgrade guard jumlah cabang/user, dunning, price lock;
+      semua dicek lewat `EntitlementService` di level company → app → outlet → user/device.
+- [ ] **Self-service & transparansi**: halaman paket menampilkan harga per aplikasi, cabang
+      terpakai, usage bar, preview invoice/prorasi, dan tombol tambah cabang/aplikasi;
+      admin platform melihat matriks langganan per company/app/branch.
+- [ ] **Level SaaS lengkap yang perlu menyusul**: SSO/identitas pusat, RBAC granular,
+      API key + webhook + rate limit per plan, audit log, white-label/reseller margin,
+      multi-currency/pajak, dunning + reminder, SLA/monitoring, export/migrasi data,
+      backup/restore teruji, customer portal, marketplace add-on, analitik MRR/churn/usage.
+- [ ] **Peringatan produk**: jangan terlalu granular di depan customer; tampilkan 2–3 paket
+      jelas per aplikasi + "tambah cabang" + "tambah kuota". Fleksibilitas 3 sumbu
+      (aplikasi × cabang × usage) disimpan di engine, bukan di UI billing tenant.
