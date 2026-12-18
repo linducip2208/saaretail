@@ -84,3 +84,4 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
    provisioning company×product → health check) dengan test isolasi.
 4. Lanjut Phase 4-12 per aplikasi POS, integrasi, reporting/printing, security, backup,
    performance, production readiness.
+- **Workflow engine**: `packages/workflow-engine` WorkflowEngine transisi tervalidasi + riwayat append-only; unit suite terbaru 52 passed / 238 assertions; ledger mesin `docs/EXECUTION_STATUS.md`.

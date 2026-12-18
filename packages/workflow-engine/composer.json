@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/workflow-engine",
+    "description": "Generic validated workflow engine with append-only history",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\WorkflowEngine\\": "src/"
+        }
+    }
+}
