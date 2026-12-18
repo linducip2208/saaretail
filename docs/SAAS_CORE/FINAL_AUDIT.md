@@ -1,4 +1,19 @@
-# FINAL AUDIT — SAAS CORE v2.33.0 (2026-12-18)
+# FINAL AUDIT — SAAS CORE v2.34.0 (2026-12-18)
+
+> Update v2.34.0 (Report Center Engine + Inventory Ledger):
+> **590 passed / 0 failed / 3589 assertions**; 5 test baru (`ReportEngineTest` 3 +
+> `InventoryArchitectureTest` 2). 36 dokumen arsitektur-first + addendum
+> `COMPLETE_REPORTING_CATALOG_AND_PRINT_BLUEPRINT.md`; Report Catalog (`report_definitions`
+> unik scope+report_key, 46 laporan available + 30 produk planned), Report Engine dengan
+> `report_runs`/audit, export async CSV/XLSX/PDF (`ExportReportJob`, private storage, expiry
+> 24 jam, download berotorisasi), scheduler `saas:reports:run-scheduled`, 12 laporan
+> inventory tenant dari ledger + rekonsiliasi; inventory `stock_balances` per outlet/gudang/
+> batch/expired, `InventoryService` FEFO, `StockTransferService` workflow 6 tahap, API Core
+> `/inventory/balances` & `/inventory/transfers`. BLOCKED tetap: aplikasi POS eksternal
+> (migration bundle belum di-mount), audit repo eksternal, browser QA visual halaman baru,
+> load test/APM, export async dataset jutaan baris, restore MySQL produksi/off-site, live
+> payment sandbox, Flutter runtime/device test. Rencana besar plan-ke-tenant ditambahkan
+> sebagai TODO ide (belum diimplementasikan).
 
 > Update v2.33.0 (White-Label Runtime, Lokasi/Histori, RBAC Industri):
 > **585 passed / 0 failed / 3462 assertions**; 4 test baru/tambahan (lokasi/histori/RBAC 3 +

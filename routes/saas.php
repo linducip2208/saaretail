@@ -161,7 +161,10 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     // Report Center (platform).
     Route::middleware('saas.can:reports.view')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+        Route::get('/reports/exports/{export}/download', [ReportController::class, 'downloadExport'])->name('reports.export.download');
         Route::get('/reports/{report}', [ReportController::class, 'show'])->name('reports.show');
+        Route::post('/reports/{report}/export', [ReportController::class, 'exportAsync'])->name('reports.export');
+        Route::post('/reports/{report}/schedule', [ReportController::class, 'schedule'])->name('reports.schedule');
     });
 
     // RBAC platform & template role industri.

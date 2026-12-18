@@ -20,6 +20,7 @@ use App\Console\Commands\Saas\MonitorSystem;
 use App\Console\Commands\Saas\SeedTenantIndustryRoles;
 use App\Console\Commands\Saas\ProcessBillingCycle;
 use App\Console\Commands\Saas\ProcessEventOutbox;
+use App\Console\Commands\Saas\RunScheduledReports;
 use App\Console\Commands\Saas\ProvisionTenant;
 use App\Console\Commands\Saas\RetryNotifications;
 use App\Console\Commands\Saas\SyncProductRepositories;
@@ -100,6 +101,7 @@ class SaasServiceProvider extends ServiceProvider
                 BackfillProductTenants::class,
                 IsolateProductMedia::class,
                 SeedTenantIndustryRoles::class,
+                RunScheduledReports::class,
                 ProcessEventOutbox::class,
                 ResetTenantOwnerPassword::class,
             ]);

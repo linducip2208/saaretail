@@ -66,6 +66,18 @@ class ReportCenterService
         'tax_summary' => 'Tax Summary',
         'payment_report' => 'Payment Collection Report',
         'reconciliation' => 'Financial Reconciliation Report',
+        'stock_balance' => 'Stock Balance Report',
+        'stock_card' => 'Stock Card Report',
+        'stock_movement' => 'Stock Movement Report',
+        'stock_transfer' => 'Stock Transfer Report',
+        'stock_adjustment' => 'Stock Adjustment Report',
+        'stock_opname' => 'Stock Opname Report',
+        'low_stock' => 'Low Stock Report',
+        'stock_valuation' => 'Stock Valuation Report',
+        'expired_stock' => 'Expired Stock Report',
+        'batch_report' => 'Batch / Lot Report',
+        'warehouse_report' => 'Warehouse Report',
+        'branch_stock_comparison' => 'Branch Stock Comparison',
         'data_completeness' => 'Data Completeness Report',
     ];
 
@@ -169,12 +181,38 @@ class ReportCenterService
             'payment_report' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Cash Collected', 'Receivables', 'Refunds', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['cash_collected'], $r['receivables'], $r['refunds'], $r['currency']], $rows), [2, 3, 4], $meta),
             'reconciliation' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Entries', 'Complete', 'Missing', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['entries'], $r['complete'] ? 'ya' : 'tidak', implode(',', $r['missing']) ?: '-', $r['currency']], $rows), [2], $meta),
             'data_completeness' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Entries', 'Complete', 'Missing', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['entries'], $r['complete'] ? 'ya' : 'tidak', implode(',', $r['missing']) ?: '-', $r['currency']], $rows), [2], $meta),
+            'stock_balance' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->stockBalance($allowedOutletIds, $productId, $outletId, $request->integer('warehouse_id') ?: null)),
+            'stock_card' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->stockCard($allowedOutletIds, $productId ?: null)),
+            'stock_movement' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->stockMovement($allowedOutletIds, $productId ?: null, $outletId, $request->integer('warehouse_id') ?: null)),
+            'stock_transfer' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->stockTransfer($allowedOutletIds)),
+            'stock_adjustment' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->stockAdjustment($allowedOutletIds, $productId ?: null, $outletId, $request->integer('warehouse_id') ?: null)),
+            'stock_opname' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->stockOpnameReport($allowedOutletIds)),
+            'low_stock' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->lowStock($allowedOutletIds, (float) ($request->query('threshold', 5)))),
+            'stock_valuation' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->valuation($allowedOutletIds, $productId ?: null, $outletId, $request->integer('warehouse_id') ?: null)),
+            'expired_stock' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->expiredStock($allowedOutletIds)),
+            'batch_report' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->batchReport($allowedOutletIds, $productId ?: null, $outletId, $request->integer('warehouse_id') ?: null)),
+            'warehouse_report' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->warehouseReport($allowedOutletIds)),
+            'branch_stock_comparison' => $this->inventoryReport($key, $meta, fn ($inv) => $inv->branchStockComparison($allowedOutletIds, $productId ?: null)),
             default => abort(404, 'Report tidak ditemukan.'),
         };
         $res['totals'] = $data['totals'];
         $res['totals_complete'] = $data['totals_complete'];
 
         return $res;
+    }
+
+    private function inventoryReport(string $key, array $meta, callable $resolver): array
+    {
+        $data = $resolver(app(\App\Services\Saas\InventoryReportService::class));
+
+        return $this->make(
+            $key,
+            self::COMPANY_REPORTS[$key],
+            $data['columns'],
+            $data['rows'],
+            $data['numeric'] ?? [],
+            array_merge($meta, ['source' => 'inventory_ledger', 'reconciliation' => 'stock_balances_vs_stock_movements'])
+        );
     }
 
     private function aggregate(array $rows, string $groupKey, array $metrics, string $currencyKey = 'currency', bool $performance = false): array

@@ -366,7 +366,10 @@ Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(f
     Route::post('/notifications/preferences', [App\Http\Controllers\TenantWorkspaceController::class, 'updateNotificationPreferences'])->name('notifications.preferences');
     Route::get('/support', [App\Http\Controllers\TenantSupportController::class, 'index'])->name('support');
     Route::get('/reports', [App\Http\Controllers\TenantReportController::class, 'index'])->name('reports');
+    Route::get('/reports/exports/{export}/download', [App\Http\Controllers\TenantReportController::class, 'downloadExport'])->name('reports.export.download');
     Route::get('/reports/{report}', [App\Http\Controllers\TenantReportController::class, 'show'])->name('reports.show');
+    Route::post('/reports/{report}/export', [App\Http\Controllers\TenantReportController::class, 'exportAsync'])->name('reports.export');
+    Route::post('/reports/{report}/schedule', [App\Http\Controllers\TenantReportController::class, 'schedule'])->name('reports.schedule');
     Route::post('/support', [App\Http\Controllers\TenantSupportController::class, 'store'])->name('support.store');
     Route::get('/support/{ticket}', [App\Http\Controllers\TenantSupportController::class, 'show'])->name('support.show');
     Route::post('/support/{ticket}/reply', [App\Http\Controllers\TenantSupportController::class, 'reply'])->name('support.reply');

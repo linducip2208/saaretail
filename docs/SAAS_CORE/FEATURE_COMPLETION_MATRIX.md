@@ -1,4 +1,4 @@
-# FEATURE COMPLETION MATRIX & SCORING — SAAS CORE v2.32.0
+# FEATURE COMPLETION MATRIX & SCORING — SAAS CORE v2.34.0
 
 Metode: skor berbasis bukti (implementasi + test + keamanan + dokumentasi). Bobot: functional
 25, backend/DB 20, security/isolation 20, automated test 15, UI/UX 10, docs/ops 10.
@@ -8,7 +8,7 @@ Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/10
 
 | Aplikasi/Platform | Actual | Status | Bukti utama |
 |---|---:|---|---|
-| SAAS CORE (host) | 88 | PARTIAL (external blockers) | 585 test hijau; modul internal lengkap termasuk white-label runtime, lokasi/histori, RBAC industri; integrasi eksternal/MySQL/load/browser QA baru BLOCKED |
+| SAAS CORE (host) | 90 | PARTIAL (external blockers) | 590 test hijau; Report Center Engine (katalog, export async, scheduler, 12 laporan inventory), inventory ledger/transfer, 36 dokumen arsitektur; integrasi eksternal/MySQL/load/browser QA baru BLOCKED |
 | POS Retail | 74 | PARTIAL/BLOCKED verify | legacy Product Tenant + aplikasi host + test retail; repo `posretail` audit ulang belum |
 | POS RestO | 35 | BLOCKED | blueprint 100/100 kontrak + event + media path; app repo belum di-mount; audit 66/100 WARNING |
 | POS Bengkel | 35 | BLOCKED | blueprint + event + isolasi media bengkel; app repo belum di-mount; audit 69/100 WARNING |
@@ -19,7 +19,7 @@ Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/10
 
 | # | Fitur | Target | Actual | Status | Implementasi | Bukti test | Limitasi / remaining | Evidence |
 |---:|---|---:|---:|---|---|---|---|---|
-| 1 | SAAS CORE | 100 | 88 | PARTIAL | platform inti, registry, tenant, billing, event, report, CMS, white-label runtime, lokasi/histori, RBAC industri, API | 585 passed / 3462 assertions | integration eksternal, load, MySQL prod, browser QA baru | `TEST_EVIDENCE.md`, `FINAL_AUDIT.md` |
+| 1 | SAAS CORE | 100 | 90 | PARTIAL | platform inti, registry, tenant, billing, event, report engine, inventory ledger/transfer, CMS, white-label runtime, lokasi/histori, RBAC industri, API, 36 dokumen arsitektur | 590 passed / 3589 assertions | integration eksternal, load, MySQL prod, browser QA baru | `TEST_EVIDENCE.md`, `FINAL_AUDIT.md` |
 | 2 | Company Management | 100 | 90 | COMPLETE host | profil legal/tax/bisnis/alamat/kontak/billing/timezone, admin + workspace, audit | `CompanyProfileAndApiTest` | dokumen legal upload/verifikasi belum | `TENANT_ARCHITECTURE.md` |
 | 3 | Product Management | 100 | 92 | COMPLETE host | CRUD registry, versi, status, repo sync read-only, integrasi, 13 produk (6 rencana), blueprint, audit 13 kategori | `ProductManagementAuditTest`, `ProductBlueprintTest` | audit repo eksternal penuh belum | `PRODUCT_REGISTRY.md` |
 | 4 | Tenant Management | 100 | 88 | COMPLETE host | lifecycle, provisioning async, suspend/reactivate/archive/deletion request, retry, UI/API | `TenantLifecycleTest`, `ProductTenantTest` | hapus fisik terkendali belum; MySQL prod belum | `TENANT_ARCHITECTURE.md` |
@@ -36,8 +36,8 @@ Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/10
 | 15 | Event Bus | 100 | 92 | COMPLETE host | inbox/outbox, HMAC, idempotent, retry backoff, DLQ, replay, audit, scheduler, domain events | `EventReportingTest`, `ProductBlueprintTest` | rotasi secret per-produk belum; live webhook BLOCKED | `EVENT_BUS.md` |
 | 16 | Dashboard | 100 | 85 | COMPLETE host | platform dashboard, product dashboard, workspace company, API health | feature test render/aksi; browser QA product | QA visual halaman baru belum | `TESTING_STANDARD.md` |
 | 17 | Financial Reporting | 100 | 88 | COMPLETE host | consolidated multi-product/currency/completeness/reconciliation, 16 report company + 18 platform | `EventReportingTest`, `CompanyProfileAndApiTest` | bank reconciliation & konversi kurs belum | `FINANCIAL_REPORTING.md` |
-| 18 | Report Center | 100 | 88 | COMPLETE host | single data source, filter, outlet scope, platform/company reports | `EventReportingTest`, `CompanyProfileAndApiTest` | export async dataset besar belum | `REPORT_PRINT_STANDARD.md` |
-| 19 | Print & Export | 100 | 90 | COMPLETE host | HTML/PDF DomPDF/XLSX/CSV/print, branding, totals, formula-injection guard | `EventReportingTest`, `WhiteLabelPlatformTest`, `CompanyProfileAndApiTest` | page number PDF explicit & styling Excel minim | `REPORT_PRINT_STANDARD.md` |
+| 18 | Report Center | 100 | 93 | COMPLETE host | single data source, katalog `report_definitions` per scope, 46 laporan available (18 platform/16 company/12 inventory) + 30 produk planned, filter/outlet scope, export async CSV/XLSX/PDF, scheduler, run/audit history | `ReportEngineTest`, `EventReportingTest`, `CompanyProfileAndApiTest` | adapter 30 laporan produk eksternal butuh repo; export dataset jutaan baris/bank recon belum | `COMPLETE_REPORTING_CATALOG_AND_PRINT_BLUEPRINT.md` |
+| 19 | Print & Export | 100 | 91 | COMPLETE host | HTML/PDF DomPDF/XLSX/CSV/print, branding, totals, formula-injection guard, async export progress + expiry 24 jam + authorized download | `EventReportingTest`, `WhiteLabelPlatformTest`, `CompanyProfileAndApiTest`, `ReportEngineTest` | page number PDF explicit, chunk query jutaan baris, load test belum | `REPORT_PRINT_EXPORT_STANDARD.md` |
 | 20 | CMS | 100 | 90 | COMPLETE host | pages/posts/categories/banners/FAQ/testimonial/menu/media/settings/leads/export + public API + XSS sanitize | `CmsPlatformTest` | browser QA visual baru belum | `CMS_GUIDE.md` |
 | 21 | White-Label | 100 | 92 | COMPLETE host | reseller/tenant branding, custom domain TXT verify + host routing tenant, well-known, login runtime brand, BrandService chrome/API, PDF/email, public API | `WhiteLabelPlatformTest` | login page produk eksternal relay via host; browser QA visual belum | `WHITE_LABEL_STANDARD.md` |
 | 22 | Security | 100 | 88 | PARTIAL | authz, CSRF, XSS, upload allowlist, signature, replay, hash/encrypt, audit, rate limit, white-label host verified-only | `SECURITY_AUDIT.md` + test keamanan | pentest eksternal/dependency scan belum | `SECURITY_AUDIT.md` |
@@ -49,6 +49,7 @@ Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/10
 | 28 | POS Bengkel | 100 | 35 | BLOCKED | blueprint kontrak, event contract, media isolation bengkel | `ProductBlueprintTest`, `ProductMediaIsolationTest` | app repo belum di-mount; audit 69/100 WARNING | `POS_BENGKEL_INTEGRATION.md` |
 | 29 | POS Laundry | 100 | 28 | BLOCKED | blueprint kontrak, event contract, media path | `ProductBlueprintTest`, `ProductMediaIsolationTest` | repo private NOT AUDITED; app belum di-mount | `POS_LAUNDRY_INTEGRATION.md` |
 | 30 | POS Apotek | 100 | 35 | BLOCKED | blueprint kontrak, event contract, media path | `ProductBlueprintTest`, `ProductMediaIsolationTest` | app repo belum di-mount; audit 66/100 WARNING | `POS_APOTEK_INTEGRATION.md` |
+| 31 | Inventory & Stock Transfer | 100 | 88 | COMPLETE host | ledger `stock_balances`/`stock_movements` per outlet-gudang-produk-varian-batch, FEFO, expired, `InventoryService`, transfer workflow 6 tahap + selisih, 12 laporan inventory, API Core `/inventory/*`, rekonsiliasi ledger | `InventoryArchitectureTest`, `ReportEngineTest` | UI transfer/approval detail, opname workflow lengkap, load test belum; adapter app eksternal BLOCKED | `INVENTORY_STOCK_ARCHITECTURE.md`, `CENTRAL_WAREHOUSE_AND_STOCK_TRANSFER.md` |
 
 ## C. Status lama (v1.0–v2.31.0)
 
@@ -58,7 +59,17 @@ Audit Dashboard), v2.30.0 (Product Tenant, event bus, consolidated reporting, Re
 payment adapter, company API key/webhook), dan v2.31.0 (blueprint 5 POS, CMS besar,
 white-label + custom domain) tercatat COMPLETE dengan bukti test di `EXECUTION_LEDGER.md`.
 
-## D. Bukti regression terbaru (v2.33.0)
+## D. Bukti regression terbaru (v2.34.0)
+
+- Full suite: **590 passed / 0 failed / 3589 assertions**.
+- Test baru v2.34.0: `ReportEngineTest` (3) + `InventoryArchitectureTest` (2) → 5 test / 115
+  assertions; regresi `EventReportingTest` 6 test / 132 assertions.
+- Cakupan: katalog 46 laporan available + 30 planned, API Core `/reports/catalog`, `report_runs`
+  + audit, export async CSV/XLSX/PDF + download berotorisasi + cross-company 404, scheduler
+  command, 12 laporan inventory, ledger FEFO/batch + rekonsiliasi qty/nilai, transfer workflow.
+- Tidak ada test dinonaktifkan/dilewati.
+
+## D1. Bukti regression sebelumnya (v2.33.0)
 
 - Full suite: **585 passed / 0 failed / 3462 assertions**.
 - Test baru v2.33.0: `LocationHistoryAndRbacTest` (3) + method white-label runtime di

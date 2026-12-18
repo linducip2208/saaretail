@@ -1,3 +1,34 @@
+# TEST REPORT — SAAS CORE v2.34.0 (Report Center Engine + Inventory Ledger)
+
+Tanggal: 2026-12-18
+Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` (central) + file sqlite per tenant,
+DomPDF, SimpleXlsxService.
+
+## 0. Hasil test suite terbaru (v2.34.0)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Report Engine + Inventory | `php artisan test --compact tests/Feature/Saas/ReportEngineTest.php tests/Feature/Saas/InventoryArchitectureTest.php` | **5 passed / 0 failed / 115 assertions** |
+| Event/Reporting/Report Center regresi | `php artisan test --compact tests/Feature/Saas/EventReportingTest.php` | **6 passed / 0 failed / 132 assertions** |
+| Full suite final v2.34.0 | `php artisan test --compact` | **590 passed / 0 failed / 3589 assertions** |
+
+Cakupan v2.34.0: Report Catalog Engine (`report_definitions` unik per scope+report_key, 18
+platform + 16 company + 12 inventory available + 30 produk planned, API Core
+`GET /reports/catalog`), Report Engine (`report_runs`, audit, filter/outlet scope server),
+export async CSV/XLSX/PDF (`report_exports` + `ExportReportJob`, download berotorisasi, cross
+company 404), scheduler (`saas:reports:run-scheduled`), 12 laporan inventory dari ledger tenant,
+inventory ledger `stock_balances` + `InventoryService` (FEFO/batch/expired), transfer workflow
+`StockTransferService`, API Core `/inventory/balances` & `/inventory/transfers`. Rekonsiliasi
+inventory teruji: qty 120 = saldo `StockBalance` = `companyStock`, valuasi 1.800.000 = 120 ×
+15.000 pada 2 baris outlet. BLOCKED tetap: provisioning aplikasi POS eksternal (migration bundle
+belum di-mount), audit ulang `posretail`/`ciptacms`/`laundrypro`, browser QA visual 3 viewport
+halaman baru, load test/APM, export async dataset jutaan baris, restore MySQL produksi/off-site,
+live payment sandbox, Flutter runtime/device test.
+
+Detail bukti: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger: `docs/SAAS_CORE/EXECUTION_LEDGER.md`.
+
+---
+
 # TEST REPORT — SAAS CORE v2.33.0 (White-Label Runtime, Lokasi/Histori, RBAC Industri)
 
 Tanggal: 2026-12-18

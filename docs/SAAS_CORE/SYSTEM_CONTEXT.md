@@ -1,30 +1,37 @@
-# SYSTEM CONTEXT — SAAS CORE v2.32.0
+# 04 — SYSTEM CONTEXT
 
-## Aktor
+## Aktor & sistem
 
-- **Admin Platform** (`auth:saas` + role/permission): mengelola Product Registry, tenant,
-  product tenant, plan/billing, lisensi, reseller, CMS, laporan platform, audit.
-- **Company Owner/Admin/Manager** (`auth` tenant + `tenant_memberships`): profil perusahaan,
-  cabang, produk/entitlement, product tenant, API key/webhook, white-label, laporan company,
-  support.
-- **Company Staff** (kasir/operator/mekanik/dll): akses terbatas outlet yang ditugaskan;
-  laporan keuangan hanya outlet yang accessible (backend filter) dan role manajerial.
-- **Aplikasi POS** (Retail/RestO/Bengkel/Laundry/Apotek): memanggil API Core dengan token
-  user + `X-Tenant-Slug`/`X-Product` atau API key company, mengirim event POS bertanda tangan.
-- **Reseller** (`auth:saas` role reseller): branding white-label, referral/komisi.
+- **Admin Platform** (`auth:saas`, role `saas_roles` + `saas_role_permissions`): mengelola
+  Product Registry, Company/Tenant, Product Tenant, Plan/Billing, License, Reseller, CMS,
+  RBAC matrix, Report Center platform, Audit, Backup, Monitoring.
+- **Company Owner/Admin/Manager** (login tenant + `tenant_memberships`): profil company,
+  cabang, gudang/area kerja, produk/entitlement, Product Tenant, API key/webhook, white-label,
+  laporan company, support.
+- **Company Staff/Kasir/Mekanik/Operator/Apoteker** (role tenant hasil `TenantRbacService`):
+  akses terbatas outlet (`user_outlet`) dan permission modul; laporan & export hanya outlet
+  accessible (non-owner 403 di luar scope).
+- **Aplikasi POS** (Retail, RestO, Bengkel, Laundry, Apotek): produk mandiri; berkomunikasi
+  lewat API Core (`Authorization`, `X-Tenant-Slug`, `X-Product`, `X-Branch-Id`) atau
+  `X-Api-Key` untuk server-to-server; mengirim event domain POS bertanda tangan.
+- **Reseller** (`auth:saas` role reseller): branding white-label + komisi/referral.
+- **Payment Provider**: webhook `/api/v1/webhooks/saas/{provider}` dengan signature.
 
-## Batas sistem
+## Batas sistem (trust boundaries)
 
-- Central DB: platform metadata + event/ledger konsolidasi + CMS/white-label + audit.
-- Product Tenant DB: data operasional produk (outlet, user, produk, transaksi, stok, dll).
-- Aplikasi POS eksternal berada di repo masing-masing; di host ini hanya POS Retail legacy
-  yang berjalan sebagai tenant DB company + blueprint/kontrak untuk 4 produk lain.
+1. Internet → Nginx/PHP: wajib HTTPS, CSRF untuk web, rate limit API/login/webhook.
+2. Central DB vs Tenant DB/Product Tenant DB: `TenantContext`, `ProductTenantContext`,
+   `TenantDatabaseManager`, `ProductTenantDatabaseManager`; restore di `finally`.
+3. File storage: `TenantFiles` scope `pt/{productTenantSlug}` / `t/{companySlug}`.
+4. Event boundary: signature HMAC-SHA256, inbox idempoten, outbox webhook HMAC.
+5. Admin/tenant boundaries: middleware `saas.can`, `EnsureCoreTenant`, `EnsureTenantSession`,
+   role/permission + outlet scope.
 
-## Integrasi
+## Integrasi eksternal & status
 
-- API Core v1 authenticated (`/api/core/v1/*`) dan API key integration (`/integration/context`).
-- Event Bus `POST /api/core/v1/events` → inbox → financial ledger → outbox webhook company.
-- Payment webhook `/api/v1/webhooks/saas/{provider}` dengan adapter HMAC/Midtrans.
-- Report Center `/saas/reports*` (platform) dan `/app/workspace/reports*` (company) dengan
-  HTML/PDF/XLSX/CSV/print, branding white-label.
-- CMS publik `/api/core/v1/cms/*` + branding publik `/api/core/v1/branding/*`.
+- POS eksternal (RestO/Bengkel/Laundry/Apotek): kontrak + blueprint + event + isolasi siap;
+  provisioning nyata BLOCKED (migration bundle belum di-mount). POS Retail legacy aktif.
+- Payment gateway live: adapter generic/Midtrans siap diuji unit; sandbox/live BLOCKED kredensial.
+- CMS publik/white-label/API branding: aktif.
+- Batasan: tidak ada microservice; satu codebase modular monolith; tidak ada database per cabang
+  secara default (cabang di dalam DB Product Tenant; dukungan pemisahan lanjutan dimungkinkan).

@@ -241,3 +241,91 @@ di `docs/SAAS_CORE/FEATURE_COMPLETION_MATRIX.md`. Status eksekusi continuous:
       restore, off-site backup, live payment sandbox, Flutter runtime/device test.
 - [ ] Role industri lanjutan per produk eksternal (mapping detail mekanik/operator/apoteker
       ke endpoint aplikasi produk masing-masing) menunggu app repo di-mount.
+
+## MASTER CODE — DOCUMENTATION FIRST (v2.34.0)
+
+Prompt "MASTER CODE — SAAS CORE, ARCHITECTURE DOCUMENTATION FIRST" dijalankan dengan urutan
+DOCOUMENT → VALIDATE → IMPLEMENT → TEST → AUDIT. Seluruh 36 dokumen arsitektur ada di
+`docs/SAAS_CORE/` (daftar & validasi di `ARCHITECTURE_AUDIT.md`).
+
+- [x] 36 dokumen arsitektur berdasarkan audit repo aktual (bukan kerangka kosong).
+- [x] Keputusan teknis & ADR-001..ADR-012 ditulis (`TECHNICAL_DECISION_RECORDS.md`).
+- [x] Architecture consistency audit (`ARCHITECTURE_AUDIT.md`).
+- [x] Implementasi inventory ledger + saldo per cabang/gudang + workflow transfer
+      (`stock_balances`, `InventoryService`, `StockTransferService`, API Core `/inventory/*`).
+- [ ] Implementasi aplikasi POS eksternal (RestO/Bengkel/Laundry/Apotek): BLOCKED migration
+      bundle repo belum di-mount.
+- [ ] Integration test end-to-end repo eksternal & audit ulang repo (BLOCKED akses/lingkungan).
+- [ ] Browser QA 3 viewport halaman baru, load test/APM, export async, restore MySQL
+      produksi/off-site, live payment sandbox, Flutter runtime/device test (BLOCKED lingkungan).
+
+## ADDENDUM — COMPLETE REPORT CENTER (v2.34.0)
+
+Katalog & blueprint lengkap: `docs/SAAS_CORE/COMPLETE_REPORTING_CATALOG_AND_PRINT_BLUEPRINT.md`.
+
+- [x] Dokumentasi katalog laporan lengkap (platform 18, financial 6, company consolidated/
+      financial 16, inventory 12, produk POS 30 planned) + aturan print/export/scoring.
+- [x] Report Catalog Engine (`report_definitions`, `ReportCatalogService`, API
+      `/reports/catalog`, halaman katalog admin & workspace).
+- [x] Report Engine (`ReportEngineService`): generate + `report_runs` history/audit,
+      filter scope backend, preview, export & format.
+- [x] Async export queue (`report_exports`, `ExportReportJob`, progress, private storage,
+      expiry 24 jam, authorized download + audit, isolasi tenant).
+- [x] Scheduler laporan (`report_schedules`, command `saas:reports:run-scheduled`, audit,
+      scope user tersimpan).
+- [x] Inventory reports 12 (stock balance/card/movement/transfer/adjustment/opname/low stock/
+      valuation/expired/batch/warehouse/branch comparison) dari ledger + rekonsiliasi.
+- [x] Inventory ledger engine + warehouse/transfer workflow (`stock_balances`,
+      `InventoryService`, `StockTransferService`, API Core `/inventory/*`).
+- [x] Tests: `ReportEngineTest` (3 test) + `InventoryArchitectureTest` (2 test) —
+      5 passed / 115 assertions; full suite **590 passed / 0 failed / 3589 assertions**.
+- [ ] Adapter laporan produk POS eksternal (30 laporan planned) → menunggu migration
+      bundle/repo produk di-mount; saat ini status `planned` dan ditolak generate.
+- [ ] Bank reconciliation, konversi kurs otomatis, laporan pajak detail, chunk query jutaan
+      baris, page number PDF eksplisit, load test export besar (belum).
+- [ ] Browser QA visual halaman Report Center baru 3 viewport (belum).
+
+## IDE BESAR �?" PLAN KE TENANT (v2.35+, BELUM DIKERJAKAN)
+
+Fokus: plan bukan sekadar angka limit, tetapi **kontrak kapasitas + entitlement + harga
+per produk** yang bisa dipilih tenant dan ditegakkan terpusat.
+
+- [ ] **Plan 2 dimensi: kapasitas platform x entitlement produk**. Plan dasar mengatur
+      kapasitas (outlet, user, storage, transaksi, API quota); pembelian produk (POS Retail,
+      RestO, Bengkel, Laundry, Apotek) menjadi paket terpisah per Product Tenant dengan
+      limit/fitur sendiri (`tenant_product_entitlements` + `product_plan_templates`),
+      sehingga satu tenant bisa punya plan berbeda per produk.
+- [ ] **Hybrid usage-based + add-on metered**. `usage_metrics` menjadi dasar billing
+      pemakaian: pack transaksi, storage, API call, outlet/user tambahan; ada soft limit
+      (peringatan), grace period, hard limit, overage price, dan spend cap agar tenant
+      tidak kaget tagihan.
+- [ ] **Add-on marketplace + ekspansi per unit**. Tenant bisa membeli outlet slot, user
+      slot, storage pack, transaksi pack, API quota, atau feature flag (advanced report,
+      multi-branch consolidation) dengan prorasi otomatis di tengah siklus dan credit note
+      saat turun/berhenti.
+- [ ] **Lifecycle plan otomatis**. Trial ?+' paid, upgrade instan, dowgrade di akhir periode
+      dengan **guard** (cek jumlah outlet/user/produk aktif; blokir atau minta arsipkan dulu),
+      scheduled plan change, dunning/grace, price lock/grandfathering, dan audit setiap
+      perubahan.
+- [ ] **Entitlement-first + impact simulator**. Semua fitur membaca `EntitlementService`
+      terpusat (tanpa hardcode di controller/view); sebelum ganti plan tampilkan simulasi
+      dampak (limit sekarang vs target, fitur yang hilang, estimasi prorasi/tagihan).
+- [ ] **Plan per industri & template produk**. Template paket RestO (kitchen station,
+      meja, resep), Bengkel (mekanik, work order), Laundry (stage, pickup-delivery), Apotek
+      (batch/FEFO, resep) memakai `feature_key` yang sama dengan blueprint dan event contract;
+      status fitur tetap `planned` sampai repo produk di-mount.
+- [ ] **Reseller/white-label plan hierarchy**. Reseller punya paket & margin sendiri, bisa
+      mengalokasikan kuota pool ke sub-tenant, dan branding/domain ikut paket white-label.
+- [ ] **Self-service billing transparan**. Halaman paket tenant: usage bar real-time,
+      rekomendasi upgrade, preview invoice + prorasi, kupon, metode bayar, riwayat perubahan
+      plan; admin platform punya matriks plan/entitlement/usage per tenant.
+- [ ] **Event, guard, dan observability plan**. Event `plan.limit_approached`,
+      `plan.limit_reached`, `plan.upgraded/downgraded/cancelled`; alert proaktif ke tenant;
+      laporan platform (Plan Adoption, Quota Pressure, MRR/Churn by Plan); API Core
+      `GET /plans`, `GET /subscription/usage`, `POST /subscription/change` dengan preview.
+- [ ] **Pricing & packaging eksperimen**. Dukungan harga berbeda per segmen/region/kurs,
+      trial fleksibel, kupon time-bound, dan alat bantu analisis fitur mana yang mendorong
+      upgrade (butuh data usage nyata; belum dikerjakan).
+
+Catatan: butuh migration `subscription_plans` lanjutan/perluasan `plans`,
+`tenant_addons`, `usage_metrics`; belum ada implementasi kode untuk item di atas.

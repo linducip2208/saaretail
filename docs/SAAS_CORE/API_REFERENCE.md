@@ -32,6 +32,26 @@ Daftar produk registry + `entitled` boolean + `entitlement_status`.
 Daftar plan aktif + harga bulanan/kuartalan/tahunan + batas (outlet, user, produk,
 storage, transaksi, kuota API) untuk marketplace/upgrade tenant.
 
+### Report Engine v2.34.0
+- `GET /reports/catalog` — katalog definisi laporan sesuai scope akses (platform/company/
+  produk); mengembalikan `report_key`, `name`, `scope`, `product_slug`, `category`,
+  `data_source`, `permission`, `filters`, `formats`, `status` (`available`/`planned`),
+  `reconciliation_method`.
+- Halaman web: `/saas/reports` (admin, katalog+preview+export async+schedule+download),
+  `/app/workspace/reports` (company, scope outlet user).
+- `POST /saas/reports/{report}/export|schedule` dan
+  `POST /app/workspace/reports/{report}/export|schedule`; download
+  `GET .../exports/{export}/download` (otorisasi tenant/user, expiry 24 jam, audit).
+- Command scheduler: `php artisan saas:reports:run-scheduled`.
+
+### Inventory Engine v2.34.0
+- `GET /inventory/balances` — saldo `stock_balances` tenant (filter outlet/gudang/produk/
+  varian/batch; dibatasi akses cabang user/API key).
+- `GET /inventory/transfers` — daftar `stock_transfers` tenant + status workflow & item.
+- Service: `InventoryService` (`recordIn`/`recordOut` FEFO, batch/expired, sinkron
+  `current_stock`), `StockTransferService` (`draft→requested→approved→in_transit→received→
+  completed`, selisih penerimaan).
+
 ### GET /branding/{code} (publik, tanpa auth)
 Branding white-label reseller: `{reseller_code, source, brand_name, tagline, description,
 logo_url, favicon_url, primary_color, secondary_color, accent_color, theme, email_from_name,

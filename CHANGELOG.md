@@ -3,6 +3,39 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.34.0] - 2026-12-18
+
+### Report Center Engine (Katalog, Export Async, Scheduler, Print) & Inventory Ledger/Transfer
+
+- **Dokumentasi arsitektur-first**: 36 dokumen di `docs/SAAS_CORE/` (master blueprint,
+  repository inventory, 5 blueprint POS, isolasi DB/tenant, inventory, laporan keuangan,
+  keamanan, deployment, ADR-001..ADR-012, audit, scoring, roadmap) + addendum katalog
+  lengkap `COMPLETE_REPORTING_CATALOG_AND_PRINT_BLUEPRINT.md`.
+- **Report Catalog Engine**: tabel `report_definitions` (unik per `scope`+`report_key`),
+  `ReportCatalogService`; katalog 18 platform + 16 company + 12 inventory (`available`) +
+  30 laporan produk POS (`planned`, adapter belum di-mount); API Core `GET /reports/catalog`;
+  halaman admin `/saas/reports` & workspace `/app/workspace/reports`.
+- **Report Engine**: `ReportEngineService` mendelegasikan generate ke `ReportCenterService`,
+  mencatat `report_runs` + audit `report.generated`; filter/filter outlet scope ditentukan
+  server; 12 laporan inventory baru (stock balance/card/movement/transfer/adjustment/opname/
+  low stock/valuation/expired/batch/warehouse/branch comparison) dari ledger tenant.
+- **Export async**: tabel `report_exports`, job `ExportReportJob` (progress, retry, private
+  storage, expiry 24 jam), format CSV (UTF-8 BOM + formula-injection guard), XLSX
+  (`SimpleXlsxService`), PDF (DomPDF + branding); download berotorisasi + audit; isolasi
+  tenant/scope (cross-company 404). Form export/jadwal & daftar status di halaman report.
+- **Scheduler**: tabel `report_schedules` + command `saas:reports:run-scheduled`; menyimpan
+  scope user/outlet, membuat export berkala, audit `report.schedule_run`.
+- **Inventory ledger**: migrasi tenant `stock_balances` + `InventoryService` (in/out FEFO,
+  batch/expired, saldo per outlet-gudang-produk-varian-batch, sinkron `current_stock`);
+  `StockTransferService` workflow `draft→requested→approved→in_transit→received→completed`
+  + selisih penerimaan; API Core `GET /inventory/balances`, `GET /inventory/transfers`.
+- **Tests**: `ReportEngineTest` (3) + `InventoryArchitectureTest` (2); full suite
+  **590 passed / 0 failed / 3589 assertions**.
+- **BLOCKED tetap**: provisioning aplikasi POS eksternal (migration bundle belum di-mount),
+  audit ulang `posretail`/verifikasi `ciptacms`/`laundrypro` private, browser QA visual 3
+  viewport halaman baru, load test/APM, export async dataset jutaan baris, restore MySQL
+  produksi/off-site, live payment sandbox, Flutter runtime/device test.
+
 ## [2.33.0] - 2026-12-18
 
 ### White-Label Runtime, Lokasi Fisik & Snapshot Alamat Historis, RBAC Role Industri

@@ -37,7 +37,10 @@ Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::c
     Route::get('/warehouses', [CoreApiController::class, 'warehouses']);
     Route::get('/users', [CoreApiController::class, 'users']);
     Route::get('/rbac/roles', [CoreApiController::class, 'rbacRoles']);
+    Route::get('/inventory/balances', [CoreApiController::class, 'inventoryBalances']);
+    Route::get('/inventory/transfers', [CoreApiController::class, 'inventoryTransfers']);
     Route::get('/financial/summary', [CoreApiController::class, 'financialSummary']);
+    Route::get('/reports/catalog', [CoreApiController::class, 'reportCatalog']);
     Route::get('/reports/metadata', [CoreApiController::class, 'reportMetadata']);
     Route::get('/products', [CoreApiController::class, 'products']);
     Route::get('/plans', [CoreApiController::class, 'plans']);

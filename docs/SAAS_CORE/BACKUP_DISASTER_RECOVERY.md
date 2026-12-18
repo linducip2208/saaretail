@@ -1,25 +1,26 @@
-# BACKUP & DISASTER RECOVERY — SAAS CORE v2.32.0
+# 27 — BACKUP & DISASTER RECOVERY
 
-## Implementasi
+## Implementasi aktual
 
-- Backup tenant: `saas:backup-tenant {tenant}` (SQLite file / mysqldump `.gz`), enkripsi
-  opsional, disimpan `storage/app/backups/{tenant}/`; admin panel `/saas/backups` dengan
-  restore berkonfirmasi slug tenant + audit.
-- Pre-backup terenkripsi otomatis sebelum `saas:tenant-migrate` (opsional `--no-backup`).
-- Restore tenant: `saas:restore-tenant` (SQLite roundtrip diuji; MySQL butuh prosedur restore
-  yang belum dijalankan di produksi).
-- Central DB backup mengikuti prosedur deployment MySQL standar (`DEPLOYMENT_GUIDE.md`,
-  `BACKUP_RESTORE_RUNBOOK.md`, `DISASTER_RECOVERY.md`).
-- Isolasi restore: target berdasarkan tenant slug/database; restore tidak menimpa tenant lain.
+- Backup tenant: `php artisan saas:backup-tenant {tenant}` — SQLite file copy /
+  mysqldump `.sql.gz`, opsi enkripsi, disimpan `storage/app/backups/{tenant}/`.
+- Restore tenant: `php artisan saas:restore-tenant` + admin panel `/saas/backups` dengan
+  konfirmasi slug tenant + audit. Restore SQLite roundtrip teruji; tidak menimpa tenant lain.
+- Pre-backup otomatis sebelum `saas:tenant-migrate` (opsional `--no-backup`).
+- Central DB: prosedur backup/restore MySQL standar (runbook `BACKUP_RESTORE_RUNBOOK.md`,
+  `DISASTER_RECOVERY.md`, `DEPLOYMENT_GUIDE.md`); jangan jalankan migration destructive.
+- Tenant provisioning cleanup parsial (file/DB) saat gagal; restore/rotate credential command
+  `saas:rotate-tenant-credentials` tersedia.
 
 ## Bukti test
 
 `AdvancedPlatformTest::test_admin_backup_panel_run_and_restore_confirm`,
-`AdvancedPlatformTest::test_tenant_migrate_creates_pre_backup_by_default`,
-suite backup existing.
+`AdvancedPlatformTest::test_tenant_migrate_creates_pre_backup_by_default`, suite backup
+existing.
 
-## Gap / BLOCKED
+## Target RPO/RTO & gap
 
-- Restore MySQL produksi & off-site backup (S3/remote) belum diuji/dikonfigurasi.
-- RPO/RTO berbasis pengujian nyata belum tersedia.
-- Backup central otomatis berkala belum diimplementasikan (cron/host).
+- RPO/RTO belum diukur dari pengujian nyata; target disarankan RPO ≤ 24 jam (backup harian +
+  WAL/log MySQL), RTO ≤ 4 jam untuk restore staging.
+- BLOCKED: restore MySQL produksi, off-site backup (S3/remote), backup central otomatis
+  berkala, uji DR penuh. Tidak ada klaim DR siap sebelum restore benar-benar diuji.

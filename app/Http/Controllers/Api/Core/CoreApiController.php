@@ -535,6 +535,58 @@ class CoreApiController extends Controller
         ]]);
     }
 
+    public function inventoryBalances(Request $request): JsonResponse
+    {
+        $allowed = $request->user()?->getAccessibleOutletIds() ?? [];
+        $role = strtolower((string) ($request->attributes->get('tenant_membership')?->role ?? ''));
+        if (! in_array($role, ['owner', 'admin', 'manager'], true) && ! $request->user()?->isSuperAdmin()) {
+            $allowedFilter = $allowed;
+        } else {
+            $allowedFilter = null;
+        }
+        $query = \App\Models\StockBalance::with(['outlet', 'warehouse', 'product']);
+        if ($allowedFilter !== null) {
+            $query->whereIn('outlet_id', $allowedFilter ?: [0]);
+        }
+        if ($branch = $request->header('X-Branch-Id')) {
+            $query->where('outlet_id', (int) $branch);
+        }
+        if ($warehouse = $request->query('warehouse_id')) {
+            $query->where('warehouse_id', (int) $warehouse);
+        }
+        if ($product = $request->query('product_id')) {
+            $query->where('product_id', (int) $product);
+        }
+        $rows = $query->orderBy('outlet_id')->orderBy('product_id')->get()->map(fn ($b) => [
+            'id' => $b->getKey(), 'outlet_id' => $b->outlet_id, 'outlet_name' => $b->outlet?->name,
+            'warehouse_id' => $b->warehouse_id, 'warehouse_name' => $b->warehouse?->name,
+            'product_id' => $b->product_id, 'product_name' => $b->product?->name,
+            'product_variant_id' => $b->product_variant_id, 'batch_number' => $b->batch_number,
+            'expired_date' => $b->expired_date?->toDateString(), 'quantity' => (float) $b->quantity,
+        ])->values();
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function inventoryTransfers(Request $request): JsonResponse
+    {
+        $allowed = array_map('intval', $request->user()?->getAccessibleOutletIds() ?? []);
+        $query = \App\Models\StockTransfer::with('stockTransferItems')->latest('id');
+        if (! $request->user()?->isSuperAdmin()) {
+            $query->where(fn ($w) => $w->whereIn('from_outlet_id', $allowed ?: [0])->orWhereIn('to_outlet_id', $allowed ?: [0]));
+        }
+        $rows = $query->limit(100)->get()->map(fn ($t) => [
+            'id' => $t->getKey(), 'transfer_number' => $t->transfer_number,
+            'from_outlet_id' => $t->from_outlet_id, 'to_outlet_id' => $t->to_outlet_id,
+            'from_warehouse_id' => $t->from_warehouse_id, 'to_warehouse_id' => $t->to_warehouse_id,
+            'status' => $t->status, 'items' => $t->stockTransferItems->map(fn ($i) => [
+                'product_id' => $i->product_id, 'quantity' => (float) $i->quantity,
+            ])->values()->all(),
+        ])->values();
+
+        return response()->json(['data' => $rows]);
+    }
+
     public function financialSummary(Request $request, \App\Services\Saas\FinancialReportService $financial): JsonResponse
     {
         $role = strtolower((string) ($request->attributes->get('tenant_membership')?->role ?? ''));
@@ -558,13 +610,27 @@ class CoreApiController extends Controller
         ]]);
     }
 
+    public function reportCatalog(\App\Services\Saas\ReportCatalogService $catalog): JsonResponse
+    {
+        $rows = $catalog->catalog()->map(fn ($d) => [
+            'report_key' => $d->report_key, 'name' => $d->name, 'description' => $d->description,
+            'scope' => $d->scope, 'product_slug' => $d->product_slug, 'category' => $d->category,
+            'data_source' => $d->data_source, 'permission' => $d->permission, 'filters' => $d->filters,
+            'formats' => $d->formats, 'branch_scope' => $d->branch_scope,
+            'tenant_scope' => $d->tenant_scope, 'reconciliation_method' => $d->reconciliation_method,
+            'status' => $d->status,
+        ])->values();
+
+        return response()->json(['data' => $rows]);
+    }
+
     public function reportMetadata(): JsonResponse
     {
         return response()->json(['data' => [
             'platform_reports' => \App\Services\Saas\ReportCenterService::PLATFORM_REPORTS,
             'company_reports' => \App\Services\Saas\ReportCenterService::COMPANY_REPORTS,
             'formats' => ['html', 'pdf', 'xlsx', 'csv', 'print'],
-            'filters' => ['from', 'to', 'currency', 'product_id', 'outlet_id', 'branch_id'],
+            'filters' => ['from', 'to', 'currency', 'product_id', 'outlet_id', 'branch_id', 'warehouse_id'],
         ]]);
     }
 

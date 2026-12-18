@@ -128,6 +128,19 @@ Tidak ada temuan Critical/High baru pada kode yang diaudit v2.32.0.
 
 Tidak ada temuan Critical/High baru pada kode yang diaudit v2.33.0.
 
+## 2h. Kontrol tambahan v2.34.0 (Report Engine & Inventory Ledger)
+
+| Kontrol | Implementasi | Bukti |
+|---|---|---|
+| Katalog laporan unik per scope | `report_definitions` unique `(scope, report_key)`, lookup `definition($key, $scope)`; produk `planned` ditolak generate/export/schedule | `ReportEngineTest` |
+| Isolasi data laporan | `tenant_id` dari sesi/token; `_allowed_outlet_ids`/outlet scope ditentukan server; parameter client diabaikan; API Core `reports/catalog` butuh token+tenant | `ReportEngineTest`, `CompanyProfileAndApiTest` |
+| Export async berotorisasi | `report_exports` terikat tenant/user/scope; file private storage; download cek scope tenant → 404 lintas company; expiry 24 jam; audit `report.exported`/`report.downloaded` | `ReportEngineTest` |
+| Scheduler aman | `report_schedules` menyimpan tenant/user/filter; command memproses due schedule, restore koneksi di `finally`, audit `report.schedule_run` | `ReportEngineTest` |
+| Ledger inventory konsisten | `stock_balances` per outlet/gudang/produk/varian/batch; `InventoryService` validasi stok cukup & FEFO; transaksi DB; transfer state machine + selisih; API Core ter-scope tenant/outlet | `InventoryArchitectureTest`, `ReportEngineTest` |
+| Integritas nilai laporan | Rekonsiliasi qty 120 = saldo ledger = `companyStock`; valuasi 120 × 15.000 = 1.800.000; multi-currency dipisah; nilai kosong = INCOMPLETE (bukan nol) | `ReportEngineTest`, `EventReportingTest` |
+
+Tidak ada temuan Critical/High baru pada kode yang diaudit v2.34.0.
+
 ## 3. Kontrol terverifikasi lewat test
 
 - `tests/Feature/Saas/TenantIsolationTest.php` — isolasi DB A≠B, `tenant_id` client diabaikan.

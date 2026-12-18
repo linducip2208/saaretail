@@ -1,4 +1,4 @@
-﻿# TEST EVIDENCE — SAAS CORE v2.33.0
+﻿# TEST EVIDENCE - SAAS CORE v2.34.0
 
 Tanggal: 2026-12-18
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqlite per tenant
@@ -14,6 +14,7 @@ Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqli
 | Full regression suite v2.31.0 | `php artisan test --compact` | **575 passed / 0 failed / 3238 assertions** |
 | Full regression suite v2.32.0 | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** (durasi 476.741 ms) |
 | Full regression suite v2.33.0 | `php artisan test --compact` | **585 passed / 0 failed / 3462 assertions** (durasi 543.839 ms) |
+| Full regression suite v2.34.0 | `php artisan test --compact` | **590 passed / 0 failed / 3589 assertions** |
 
 Tidak ada test yang dinonaktifkan, dilewati, atau dihapus untuk memperoleh hasil hijau.
 Baseline sebelumnya 554 passed / 2719 assertions; total penambahan 12 test / 163 assertions
@@ -145,6 +146,32 @@ Cakupan:
   `posretail`/verifikasi `ciptacms`/`laundrypro` private, browser QA visual halaman baru,
   load test/APM, export async, restore MySQL produksi/off-site, live payment sandbox,
   Flutter runtime/device test.
+
+## 4e. Hasil v2.34.0 (Report Center Engine + Inventory Ledger)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Report Engine + Inventory | `php artisan test --compact tests/Feature/Saas/ReportEngineTest.php tests/Feature/Saas/InventoryArchitectureTest.php` | **5 passed / 0 failed / 115 assertions** |
+| Event/Reporting/Report Center regresi | `php artisan test --compact tests/Feature/Saas/EventReportingTest.php` | **6 passed / 0 failed / 132 assertions** |
+| Full regression suite v2.34.0 | `php artisan test --compact` | **590 passed / 0 failed / 3589 assertions** |
+
+Cakupan:
+- Katalog laporan: API Core `GET /api/core/v1/reports/catalog` mengembalikan >60 definisi;
+  scope platform/company/product, 12 inventory `available`, 30 produk POS `planned`, halaman
+  `/saas/reports` & `/app/workspace/reports` menampilkan katalog per kategori.
+- Report Engine: generate laporan mencatat `report_runs` + audit `report.generated`;
+  scope outlet/filter server-side; export CSV/XLSX/PDF async (job queue sync di test)
+  menyimpan file privat, progress 100%, row_count, BOM CSV, download berotorisasi;
+  company B mendapat 404 untuk export company A; scheduler `saas:reports:run-scheduled`
+  membuat export + next_run_at + audit `report.schedule_run`; export platform admin lulus.
+- Inventory: ledger `stock_balances`/`stock_movements` + `InventoryService` (in/out FEFO,
+  batch/expired, saldo gudang), transfer workflow lengkap + selisih; 12 laporan inventory
+  dirender; rekonsiliasi qty 120 = saldo `StockBalance` = `companyStock`, nilai valuasi
+  1.800.000 (120 × 15.000) pada 2 baris outlet; laporan stock_balance/movement/transfer/
+  expired/batch menampilkan data sumber; report engine menolak produk `planned`.
+- Perbaikan yang ditemukan saat full-run: katalog `report_definitions` unik `(scope,
+  report_key)` (platform & company sama-sama punya key `reconciliation`), `ReportCatalogService
+  ::definition($key, $scope)`; 500 `/saas/reports/reconciliation` hilang dan full suite hijau.
 
 ## 5. Yang TIDAK diuji / BLOCKED (jujur)
 
