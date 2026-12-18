@@ -70,7 +70,7 @@ Dokumen ini adalah sumber kebenaran finalisasi. Skor tidak pernah 100 tanpa bukt
 
 - [x] Repository host diaudit & boundary produk terdokumentasi (`REPOSITORY_BOUNDARIES.md`).
 - [x] Arsitektur, DB, isolasi tenant, API contract, report, print, backup, security, testing docs tersedia.
-- [x] Automated regression host lulus (lihat `TEST_EVIDENCE.md`; 596 test untuk v2.36.1).
+- [x] Automated regression host lulus (lihat `TEST_EVIDENCE.md`; 598 test untuk v2.37.0).
 - [x] Tenant/branch/product isolation test & security test host lulus.
 - [x] MySQL central+tenant migration diterapkan; `saas:launch-check` fail=0; data backfill produk/
       role/entitlement selesai; trial `toko_demo` diperpanjang, `asap_uji` aktif.

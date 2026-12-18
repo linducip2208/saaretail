@@ -15,7 +15,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 - Tabel skor aktual 28 fitur + daftar 10 blocker/TODO (B-01..B-10); membaca JSON via
   `?format=json`/Accept JSON. Permission `monitoring.view`, link sidebar.
 - Test `FinalizationReadinessTest` 2 test / 19 assertions (superadmin HTML+JSON, role tanpa
-  permission 403; skor maksimum < 100 untuk mencegah klaim palsu).
+  permission 403; skor maksimum < 100 untuk mencegah klaim palsu). Full suite v2.37.0:
+  **598 passed / 0 failed / 3796 assertions** (608.196 ms).
 - TODO dokumentasi MySQL diperjelas: MySQL 8.4.9 **sudah menyala**; blocker restore drill
   adalah hak `CREATE DATABASE` (`1044` untuk `saas_provisioner`), bukan service mati.
 - Audit database lanjutan + backfill: 13 product versions, 5 domain blueprint, 154 feature
