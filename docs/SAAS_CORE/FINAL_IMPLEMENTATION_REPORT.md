@@ -30,6 +30,12 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
   FEFO, transaksi atomik tidak mendukung stok negatif) + `SalesEngine` (subtotal/diskon/pajak,
   multi-payment, rollback penuh bila stok/payment gagal, movement `sale`). Test
   `PosCoreFoundationTest` (3 test / 29 assertions) → total `tests/Unit` **41 passed / 152 assertions**.
+- **Workflow domain 5 POS**: `RestoWorkflow` (order/KDS state machine, bill service charge/tax,
+  split bill), `BengkelWorkflow` (work order estimate→approval→work→QC→rework→invoice→paid,
+  estimasi jasa+sparepart+diskon+pajak), `LaundryWorkflow` (workflow produksi/rewash/pickup,
+  harga berat/satuan/paket+express+deposit+sisa), `ApotekWorkflow` (resep wajib farmasis,
+  FEFO alokasi batch, expired dikecualikan, expiring soon). Test `PosWorkflowsTest` (4 test)
+  → total `tests/Unit` **42 passed / 0 failed / 168 assertions**.
 - Phase 3 lanjutan: bungkus service ke HTTP Laravel app `apps/saas-core` (checkout, webhook
   route, auth, admin UI) + registry koneksi DB nyata + job queue provisioning + migrasi/API
   per aplikasi POS di atas `packages/pos-core`.
