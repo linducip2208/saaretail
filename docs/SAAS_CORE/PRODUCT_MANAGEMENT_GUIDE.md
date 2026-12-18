@@ -4,12 +4,14 @@
 Pusat pengelolaan seluruh produk POS di SAAS CORE tanpa menggabungkan source code aplikasi POS.
 Setiap produk tetap memiliki repository, database, tenant, dan siklus rilis sendiri.
 
-## 6 produk terdaftar
-`SAAS CORE` (platform induk, bukan tenant POS), `SAARetail` (`pos-retail`), `POS RestO`
-(`pos-resto`), `POS Bengkel` (`pos-bengkel`), `POS Laundry` (`pos-laundry`, private),
-`POS Apotek` (`pos-apotek`). Masing-masing memiliki `product_code`, `repository_url`,
-`repository_visibility`, `framework`, `tech_stack`, `development_status`,
-`production_status`, `integration_status`, `flutter_repo_url`, dan metadata audit.
+## 6 produk terdaftar + 1 repository terkait (koreksi 2026-12-18)
+`SAAS CORE` (platform induk, bukan tenant POS), `POS Retail` (`pos-retail`, repo utama
+`linducip2208/posretail`), `POS RestO` (`pos-resto`), `POS Bengkel` (`pos-bengkel`),
+`POS Laundry` (`pos-laundry`, private), `POS Apotek` (`pos-apotek`), dan `SAARetail`
+(`saaretail`, repository terkait `is_related_repository=true`, `related_to_product_id=pos-retail`,
+bukan produk tenant POS sampai keputusan final). Masing-masing memiliki `product_code`,
+`repository_url`, `repository_visibility`, `framework`, `tech_stack`, `development_status`,
+`production_status`, `integration_status`, `flutter_repo_url`, metadata audit, dan field relasi.
 
 ## Halaman
 - `/saas/products` — Dashboard Produk: KPI, grafik skor per produk & per kategori,

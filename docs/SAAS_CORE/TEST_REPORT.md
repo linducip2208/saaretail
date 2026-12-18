@@ -108,6 +108,16 @@ auditor/viewer, metrik dashboard aktual.
 Perintah: `php artisan test --compact`
 Hasil final: **554 passed / 0 failed / 2694 assertions** (durasi 417.402 ms).
 
+### Koreksi repository POS Retail (v1.3.1)
+
+- POS Retail (`pos-retail`) → repository utama `posretail`; SAARetail disimpan sebagai
+  repository terkait (`is_related_repository=true`, `related_to_product_id=pos-retail`).
+- Audit perbandingan: `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md`
+  (1.066 file identik dari 1.189 file bersama, 299 file SaaS Core unik).
+- TODO: `docs/TODO.md` bagian `## REPOSITORY CORRECTION — POS RETAIL`.
+- Full suite ulang: **554 passed / 0 failed / 2719 assertions** (durasi 410.541 ms).
+- Browser QA ulang: desktop 6/6, tablet 6/6, mobile 7/7, 0 JS error.
+
 ## 3. Perbaikan pasca full-run pertama
 
 Full-run pertama: 518/520 passed; 2 test `TilloraPageAuditTest` gagal karena

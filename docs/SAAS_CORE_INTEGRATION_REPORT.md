@@ -20,12 +20,13 @@ metadata produk, repository read-only, status integrasi, dan hasil audit berbasi
 
 | Produk | Status integrasi | Keterangan |
 |---|---|---|
-| SAAS CORE | integrated (platform induk) | Bukan produk tenant POS; `is_platform=true`, `is_tenant_product=false` |
-| SAARetail | integrated | Tenant DB per perusahaan, sesi pusat, entitlement produk, API Core v1, API Retail v1 kompatibel Flutter |
-| POS RestO | not_integrated | Repo terpisah; belum ada kontrak API Core/tenant manager di tree repo |
-| POS Bengkel | not_integrated | Repo terpisah; belum ada kontrak API Core/tenant manager di tree repo |
-| POS Laundry | not_integrated | Repo private; belum dapat diaudit tanpa token |
-| POS Apotek | not_integrated | Repo terpisah; belum ada kontrak API Core/tenant manager di tree repo |
+| SAAS CORE | integrated (platform induk) | Bukan produk tenant POS; `is_platform=true`, `is_tenant_product=false`; kode berada di repo `saaretail` bersama SAARetail (menunggu keputusan pemisahan) |
+| POS Retail (`pos-retail` → `posretail`) | in_progress | **Repository utama POS Retail = posretail** (koreksi 2026-12-18); belum ada kontrak API Core/tenant manager di tree repo; audit GitHub tertunda rate limit (NOT AUDITED) |
+| SAARetail (`saaretail`) | integrated (repository terkait) | Repository terkait kandidat evolusi SaaS POS Retail; berisi SAAS CORE + aplikasi retail; bukan produk tenant POS; menunggu keputusan final |
+| POS RestO | not_integrated | Repo terpisah; audit 66/100 WARNING; belum ada kontrak API Core/tenant manager di tree repo |
+| POS Bengkel | not_integrated | Repo terpisah; audit 69/100 WARNING; belum ada kontrak API Core/tenant manager di tree repo |
+| POS Laundry | not_integrated | Repo private; belum dapat diaudit tanpa token (NOT AUDITED) |
+| POS Apotek | not_integrated | Repo terpisah; audit 66/100 WARNING; belum ada kontrak API Core/tenant manager di tree repo |
 
 Status integrasi dapat diubah admin Product Manager melalui tab **Integration Status** di
 `/saas/products/{product}` (tercatat audit log). Perubahan status di SAAS CORE tidak
@@ -50,8 +51,13 @@ Mengacu `docs/SAAS_CORE/PRODUCT_INTEGRATION.md` & `PRODUCT_INTEGRATION_GUIDE.md`
   `tests/Feature/Saas/TenantIsolationTest.php`.
 - API Core v1 (context/products/plans/activate/health/license/branding/cms/leads):
   `tests/Feature/Saas/CorePlatformTest.php`, `CommercialOpsTest.php`, `AdvancedPlatformTest.php`.
-- Product Registry 6 produk + SAAS CORE bukan tenant POS + product management/audit:
-  `tests/Feature/Saas/ProductManagementAuditTest.php`.
+- Product Registry 6 produk + SAARetail sebagai repository terkait + SAAS CORE bukan tenant POS
+  + product management/audit: `tests/Feature/Saas/ProductManagementAuditTest.php`.
+- Koreksi repository POS Retail → `posretail` dan audit perbandingan POS Retail vs SAARetail:
+  `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md` (1.066 file identik dari 1.189 file bersama,
+  299 file SaaS Core unik, 3 migrasi tenant tambahan di SAARetail).
+- Audit repository nyata: POS RestO 66/100 WARNING, POS Bengkel 69/100 WARNING,
+  POS Apotek 66/100 WARNING; SAAS CORE 90/100 PASS; SAARetail 89/100 PASS.
 - Browser QA modul Product Management & Audit: `docs/BROWSER_QA_REPORT.md`
   (desktop 6/6, tablet 6/6, mobile 7/7, 0 JS error).
 - Full test suite: lihat `docs/TEST_REPORT.md` (angka final eksekusi nyata).

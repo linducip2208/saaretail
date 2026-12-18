@@ -26,28 +26,36 @@ Setiap produk POS → repository sendiri → database tenant terpisah per perusa
 Satu perusahaan dapat memiliki banyak outlet/cabang (multi-outlet)
 ```
 
-## 2. Enam produk terdaftar
+## 2. Enam produk resmi + satu repository terkait (koreksi 2026-12-18)
 
-Seeder/registry `ProductRegistryService::ensureDefaults()` mendaftarkan 6 produk resmi
-(idempoten; baris lama di-backfill metadata tanpa duplikasi):
+> **REPOSITORY CORRECTION — POS RETAIL:** repository utama POS Retail adalah
+> `https://github.com/linducip2208/posretail`. SAARetail
+> (`https://github.com/linducip2208/saaretail`) disimpan sebagai produk/repository terkait
+> (`is_related_repository=true`, `related_to_product_id=pos-retail`) sampai keputusan final.
+> Lihat `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md` dan `docs/TODO.md`.
+
+Seeder/registry `ProductRegistryService::ensureDefaults()` mendaftarkan 6 produk resmi +
+SAARetail sebagai repository terkait (total 7 baris; idempoten; baris lama di-backfill):
 
 | # | Produk | Kode | Slug | Repository | Visibilitas | Companion Flutter | Versi/Framework | Dev | Produksi | Integrasi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | SAAS CORE | SAASCORE | `saas-core` | github.com/linducip2208/saaretail | public | - | 2.28.0 / Laravel 13 + Blade + Tailwind 4 | stable | ready | integrated (platform induk) |
-| 2 | SAARetail | SAARETAIL | `pos-retail` | github.com/linducip2208/saaretail | public | github.com/linducip2208/posretailflutter | 2.28.0 / Laravel 13 + Tillora | stable | ready | integrated |
+| 1 | SAAS CORE | SAASCORE | `saas-core` | github.com/linducip2208/saaretail | public | - | 2.29.0 / Laravel 13 + Blade + Tailwind 4 | stable | ready | integrated (platform induk) |
+| 2 | POS Retail | POSRETAIL | `pos-retail` | github.com/linducip2208/posretail | public | github.com/linducip2208/posretailflutter | 2.14.0 / Laravel 13 + Tillora | stable | not_ready | in_progress |
 | 3 | POS RestO | POSRESTO | `pos-resto` | github.com/linducip2208/posresto | public | github.com/linducip2208/posrestoflutter | 1.0.0 / Laravel 13 + Tillora | stable | not_ready | not_integrated |
 | 4 | POS Bengkel | POSBENGKEL | `pos-bengkel` | github.com/linducip2208/bengkel | public | github.com/linducip2208/bengkelflutter | 1.0.0 / Laravel 13 + Tailwind 4 | stable | not_ready | not_integrated |
 | 5 | POS Laundry | POSLAUNDRY | `pos-laundry` | github.com/linducip2208/laundrypro | private | github.com/linducip2208/laundrypro-flutter | 1.0.0 / Laravel | development | not_ready | not_integrated |
 | 6 | POS Apotek | POSAPOTEK | `pos-apotek` | github.com/linducip2208/apotik | public | (tidak ditemukan repo Flutter apotek) | 1.0.0 / Laravel 13 + Tillora | stable | not_ready | not_integrated |
+| - | SAARetail (terkait) | SAARETAIL | `saaretail` | github.com/linducip2208/saaretail | public | github.com/linducip2208/posretailflutter | 2.29.0 / Laravel 13 + Tillora + SAAS CORE | stable | ready | integrated (kandidat evolusi SaaS POS Retail, menunggu keputusan) |
 
 Catatan Flutter: daftar repo publik `linducip2208` (GitHub API, 2026-12-18) memuat
 `posretailflutter`, `posrestoflutter`, `bengkelflutter`, `laundrypro-flutter`, dan
 `saaposretailflutter`. Keberadaan repo belum berarti integrasi selesai — audit runtime
 aplikasi Flutter tetap terpisah dan belum dilakukan.
 
-SAAS CORE (`is_platform=true`, `is_tenant_product=false`) tidak dapat diaktifkan sebagai
+SAAS CORE (`is_platform=true`, `is_tenant_product=false`) dan SAARetail terkait
+(`is_related_repository=true`, `is_tenant_product=false`) tidak dapat diaktifkan sebagai
 produk tenant; daftar produk tenant (`/app/workspace`, API Core `/products`) hanya memuat
-5 produk POS.
+5 produk POS (POS Retail, POS RestO, POS Bengkel, POS Laundry, POS Apotek).
 
 ## 3. Halaman yang dibangun
 
@@ -137,7 +145,8 @@ php artisan saas:products:audit [--product=slug] [--local-only]  # audit berbasi
 
 ## 9. File utama yang berubah/ditambah
 
-- Migrasi: `database/saas-migrations/2026_12_18_000004_product_management_audit_tables.php`
+- Migrasi: `database/saas-migrations/2026_12_18_000004_product_management_audit_tables.php`,
+  `2026_12_18_000005_product_relation_repository_correction.php`
 - Model: `Product` (diperluas), `ProductAudit`, `ProductAuditCategory`, `ProductRepositorySync`
 - Service: `GitHubRepositoryService`, `ApplicationAuditService`, `ProductRegistryService` (6 produk)
 - Controller: `Saas\ProductController`, `Saas\ProductAuditController`
@@ -153,11 +162,15 @@ php artisan saas:products:audit [--product=slug] [--local-only]  # audit berbasi
 
 ## 10. Pekerjaan tertunda / dependency eksternal (jujur)
 
-- Audit otomatis repo eksternal (POS RestO, POS Bengkel, POS Laundry, POS Apotek) membutuhkan
-  akses GitHub API yang belum terkena rate limit atau `GITHUB_TOKEN` dengan izin read;
-  saat sesi ini kuota unauthenticated GitHub habis (remaining 0), sehingga audit tersimpan
-  sebagai `NOT AUDITED` (tanpa skor) — lihat `APPLICATION_AUDIT_REPORT.md`.
+- **Koreksi repository POS Retail** sudah diterapkan (POS Retail → `posretail`; SAARetail
+  sebagai repository terkait) dan TODO tindak lanjut dicatat di `docs/TODO.md`
+  (`## REPOSITORY CORRECTION — POS RETAIL`). Keputusan final hubungan SAARetail ↔ POS Retail
+  tetap menunggu pemilik produk.
+- Audit otomatis POS Retail (`posretail`) pada sesi ini terblokir rate limit GitHub
+  unauthenticated (remaining 0) → tersimpan `NOT AUDITED` tanpa skor; inspeksi clone
+  read-only tercatat di `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md`.
 - Repository `laundrypro` private: tanpa token yang diberi akses, tidak dapat diaudit.
 - Audit runtime aplikasi Flutter & aplikasi POS eksternal (menjalankan test/browser QA
   masing-masing repo) belum dilakukan dari SAAS CORE; skor kategori terkait tidak diklaim PASS.
-- Integrasi aplikasi POS eksternal ke kontrak API Core v1 tetap pekerjaan repo masing-masing.
+- Integrasi aplikasi POS eksternal (termasuk `posretail`) ke kontrak API Core v1 tetap
+  pekerjaan repo masing-masing.

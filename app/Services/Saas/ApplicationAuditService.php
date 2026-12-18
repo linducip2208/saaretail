@@ -172,7 +172,8 @@ class ApplicationAuditService
         $testReport = $exists('docs/SAAS_CORE/TEST_REPORT.md') ? File::get($base.'/docs/SAAS_CORE/TEST_REPORT.md') : '';
         $passMatches = [];
         preg_match_all('/(\d+)\s+passed\s*\/\s*0\s+failed\s*\/\s*(\d+)\s+assertions/', $testReport, $passMatches, PREG_SET_ORDER);
-        $lastPass = end($passMatches) ?: null;
+        usort($passMatches, fn ($a, $b) => ((int) $a[1]) <=> ((int) $b[1]));
+        $lastPass = $passMatches ? end($passMatches) : null;
         $browserReport = $exists('docs/BROWSER_QA_REPORT.md') ? File::get($base.'/docs/BROWSER_QA_REPORT.md') : '';
         $browserPass = str_contains($browserReport, 'PASS') && ! str_contains($browserReport, 'FAIL');
 
@@ -207,6 +208,7 @@ class ApplicationAuditService
             'Pertahankan backward compatibility; dokumentasikan perubahan breaking hanya di versi path baru.',
             'routes/api.php; routes/core.php; docs/SAAS_CORE/API_REFERENCE.md; docs/API_CONTRACT_MOBILE_PARITY.md; tests/Feature/MobileParityApiTest.php; tests/Feature/Saas/CorePlatformTest.php'
         );
+        $isRelated = (bool) $product->is_related_repository;
         if (! $isPlatform && $product->flutter_repo_url) {
             $categories['flutter_compatibility'] = $this->category(
                 72,
@@ -283,12 +285,19 @@ class ApplicationAuditService
                 'Lanjutkan integrasi repo produk eksternal melalui kontrak API Core v1.',
                 'routes/core.php; app/Http/Controllers/Api/Core/CoreApiController.php; app/Http/Middleware/Saas/EnsureCoreTenant.php; tests/Feature/Saas/CorePlatformTest.php; CommercialOpsTest.php; AdvancedPlatformTest.php'
             )
-            : $this->category(
-                94,
-                'SAARetail terintegrasi dengan SAAS CORE: tenant DB per perusahaan, sesi pusat, entitlement produk, API Core, dan Flutter API tetap kompatibel.',
-                'Lanjutkan integrasi produk lain mengikuti kontrak API Core v1.',
-                'routes/core.php; EnsureTenantSession.php; EnsureCoreTenant.php; tests/Feature/Saas/TenantIsolationTest.php; CorePlatformTest.php; docs/SAAS_CORE/PRODUCT_INTEGRATION.md'
-            );
+            : ($isRelated
+                ? $this->category(
+                    94,
+                    'SAARetail (repository terkait): berisi kode SAAS CORE (central + tenant DB per perusahaan) dan aplikasi retail; hubungan final dengan POS Retail (posretail) menunggu keputusan (lihat docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md).',
+                    'Putuskan apakah SAARetail menjadi evolusi SaaS POS Retail, fork, atau dipisah; jangan menggabungkan/menghapus sebelum keputusan final.',
+                    'routes/core.php; EnsureTenantSession.php; EnsureCoreTenant.php; tests/Feature/Saas/TenantIsolationTest.php; CorePlatformTest.php; docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md'
+                )
+                : $this->category(
+                    94,
+                    'SAARetail terintegrasi dengan SAAS CORE: tenant DB per perusahaan, sesi pusat, entitlement produk, API Core, dan Flutter API tetap kompatibel.',
+                    'Lanjutkan integrasi produk lain mengikuti kontrak API Core v1.',
+                    'routes/core.php; EnsureTenantSession.php; EnsureCoreTenant.php; tests/Feature/Saas/TenantIsolationTest.php; CorePlatformTest.php; docs/SAAS_CORE/PRODUCT_INTEGRATION.md'
+                ));
 
         $audit = $this->record($product, $categories, [
             'title' => 'Audit lokal '.$product->name,
@@ -312,7 +321,7 @@ class ApplicationAuditService
      */
     public function runRepositoryAudit(Product $product, ?int $actorId = null): ProductAudit
     {
-        if (in_array($product->slug, ['pos-retail', 'saas-core'], true)) {
+        if (in_array($product->slug, ['saas-core', 'saaretail'], true)) {
             return $this->runLocalAudit($product, $actorId);
         }
 

@@ -106,10 +106,12 @@ class ProductManagementAuditTest extends SaasTestCase
     public function test_six_products_registered_with_repository_and_companion_metadata(): void
     {
         app(ProductRegistryService::class)->ensureDefaults();
-        $this->assertSame(6, Product::count());
+        // 6 produk resmi + 1 repository terkait (SAARetail) sampai keputusan final.
+        $this->assertSame(7, Product::count());
         $expected = [
             'saas-core' => ['SAASCORE', 'SAAS CORE'],
-            'pos-retail' => ['SAARETAIL', 'SAARetail'],
+            'pos-retail' => ['POSRETAIL', 'POS Retail'],
+            'saaretail' => ['SAARETAIL', 'SAARetail'],
             'pos-resto' => ['POSRESTO', 'POS RestO'],
             'pos-bengkel' => ['POSBENGKEL', 'POS Bengkel'],
             'pos-laundry' => ['POSLAUNDRY', 'POS Laundry'],
@@ -126,20 +128,36 @@ class ProductManagementAuditTest extends SaasTestCase
         $this->assertFalse($core->is_tenant_product);
         $this->assertSame('integrated', $core->integration_status);
         $this->assertSame('https://github.com/linducip2208/saaretail', $core->repository_url);
+
+        // Repository correction: POS Retail utama = posretail, bukan saaretail.
+        $retail = Product::where('slug', 'pos-retail')->firstOrFail();
+        $this->assertSame('https://github.com/linducip2208/posretail', $retail->repository_url);
+        $this->assertTrue($retail->is_tenant_product);
+        $this->assertFalse($retail->is_related_repository);
+        $saaretail = Product::where('slug', 'saaretail')->firstOrFail();
+        $this->assertSame('https://github.com/linducip2208/saaretail', $saaretail->repository_url);
+        $this->assertTrue($saaretail->is_related_repository);
+        $this->assertFalse($saaretail->is_tenant_product);
+        $this->assertSame($retail->getKey(), (int) $saaretail->related_to_product_id);
+        $this->assertSame('saas_evolution_candidate', $saaretail->relation_type);
+        $this->assertNotEmpty($saaretail->relation_notes);
+
         $this->assertSame('https://github.com/linducip2208/posresto', Product::where('slug', 'pos-resto')->value('repository_url'));
         $this->assertSame('https://github.com/linducip2208/bengkel', Product::where('slug', 'pos-bengkel')->value('repository_url'));
         $this->assertSame('https://github.com/linducip2208/laundrypro', Product::where('slug', 'pos-laundry')->value('repository_url'));
         $this->assertSame('private', Product::where('slug', 'pos-laundry')->value('repository_visibility'));
         $this->assertSame('https://github.com/linducip2208/apotik', Product::where('slug', 'pos-apotek')->value('repository_url'));
-        $this->assertSame('https://github.com/linducip2208/posretailflutter', Product::where('slug', 'pos-retail')->value('flutter_repo_url'));
+        $this->assertSame('https://github.com/linducip2208/posretailflutter', $retail->flutter_repo_url);
         $this->assertSame('https://github.com/linducip2208/posrestoflutter', Product::where('slug', 'pos-resto')->value('flutter_repo_url'));
         $this->assertSame('https://github.com/linducip2208/bengkelflutter', Product::where('slug', 'pos-bengkel')->value('flutter_repo_url'));
         $this->assertSame('https://github.com/linducip2208/laundrypro-flutter', Product::where('slug', 'pos-laundry')->value('flutter_repo_url'));
 
-        // SAAS CORE bukan produk tenant POS.
+        // SAAS CORE & SAARetail (terkait) bukan produk tenant POS.
         $available = app(ProductRegistryService::class)->availableProducts();
         $this->assertCount(5, $available);
         $this->assertFalse($available->contains('slug', 'saas-core'));
+        $this->assertFalse($available->contains('slug', 'saaretail'));
+        $this->assertTrue($available->contains('slug', 'pos-retail'));
     }
 
     public function test_saas_core_cannot_be_activated_as_tenant_product(): void
@@ -161,13 +179,17 @@ class ProductManagementAuditTest extends SaasTestCase
             ->assertSee('Product Management', false)
             ->assertSee('SAAS CORE', false)
             ->assertSee('SAARetail', false)
+            ->assertSee('POS Retail', false)
             ->assertSee('POS RestO', false)
-            ->assertSee('PLATFORM INDUK', false);
+            ->assertSee('PLATFORM INDUK', false)
+            ->assertSee('REPOSITORY TERKAIT', false);
         $this->actingAs($super, 'saas')->get('/saas/products/list')->assertOk()->assertSee('Daftar Produk', false);
         $this->actingAs($super, 'saas')->get('/saas/products/list?q=Resto')->assertOk()
             ->assertSee('POS RestO', false)->assertDontSee('POS Apotek', false);
         $this->actingAs($super, 'saas')->get('/saas/products/list?type=platform')->assertOk()
             ->assertSee('SAAS CORE', false)->assertDontSee('SAARetail', false);
+        $this->actingAs($super, 'saas')->get('/saas/products/list?type=related')->assertOk()
+            ->assertSee('SAARetail', false)->assertDontSee('POS Apotek', false);
 
         $product = Product::where('slug', 'pos-retail')->firstOrFail();
         $this->actingAs($super, 'saas')->get(route('saas.products.show', $product->getKey()))->assertOk()
@@ -176,7 +198,8 @@ class ProductManagementAuditTest extends SaasTestCase
             ->assertSee('Product Version', false)
             ->assertSee('Integration Status', false)
             ->assertSee('Audit History', false)
-            ->assertSee('https://github.com/linducip2208/saaretail', false);
+            ->assertSee('https://github.com/linducip2208/posretail', false)
+            ->assertSee('Repository terkait', false);
     }
 
     public function test_product_versions_integration_update_and_audit_log(): void
@@ -350,9 +373,15 @@ class ProductManagementAuditTest extends SaasTestCase
         $this->assertStringContainsString('docs/SAAS_CORE/TEST_REPORT.md', (string) $cats['automated_testing']->evidence);
 
         $retail = Product::where('slug', 'pos-retail')->firstOrFail();
-        $audit2 = app(ApplicationAuditService::class)->runRepositoryAudit($retail);
+        $this->assertSame('https://github.com/linducip2208/posretail', $retail->repository_url);
+        $saaretail = Product::where('slug', 'saaretail')->firstOrFail();
+        $this->assertSame('https://github.com/linducip2208/saaretail', $saaretail->repository_url);
+        $audit2 = app(ApplicationAuditService::class)->runRepositoryAudit($saaretail);
         $this->assertSame('local', $audit2->audit_type);
         $this->assertSame('warning', $audit2->categories()->where('category_key', 'flutter_compatibility')->value('status'));
+        $this->assertStringContainsString('REPOSITORY_CORRECTION_POS_RETAIL_AUDIT', (string) $audit2->categories()->where('category_key', 'saas_core_integration_readiness')->value('evidence'));
+        $this->assertSame('in_progress', $retail->fresh()->integration_status);
+        $this->assertSame('https://github.com/linducip2208/posretail', $retail->fresh()->repository_url);
     }
 
     // ── RBAC Product Manager / Auditor / Viewer ────────────────────────

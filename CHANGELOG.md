@@ -3,6 +3,26 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.29.0] - 2026-12-18
+
+### Repository correction POS Retail + audit SAARetail vs POS Retail
+
+- POS Retail (`pos-retail`, kode `POSRETAIL`) kini mereferensikan repository utama
+  `https://github.com/linducip2208/posretail` (bukan saaretail).
+- SAARetail disimpan sebagai produk/repository terkait (`slug=saaretail`,
+  `is_related_repository=true`, `related_to_product_id=pos-retail`,
+  `relation_type=saas_evolution_candidate`, `is_tenant_product=false`) sampai keputusan final.
+- Migrasi `2026_12_18_000005_product_relation_repository_correction.php` (kolom relasi produk).
+- UI Product Management menandai REPOSITORY TERKAIT + filter tipe `related` + status relasi.
+- Audit perbandingan POS Retail vs SAARetail berbasis clone read-only
+  (`docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md`): 1.066 file identik dari 1.189 file
+  bersama; SAARetail menambah SAAS CORE + 3 migrasi; POS Retail tanpa file SaaS Core.
+- TODO tindak lanjut di `docs/TODO.md` bagian `## REPOSITORY CORRECTION — POS RETAIL`.
+- Audit repository nyata dijalankan: POS RestO 66/100 WARNING, POS Bengkel 69/100 WARNING,
+  POS Apotek 66/100 WARNING, SAAS CORE 90/100 PASS, SAARetail 89/100 PASS; POS Laundry &
+  POS Retail `NOT AUDITED` (private/rate limit GitHub) tanpa skor palsu.
+- Audit engine: parsing laporan test memilih angka suite terbesar (554 passed).
+
 ## [2.28.0] - 2026-12-18
 
 ### SAAS CORE v1.3: Product Management & Application Audit Dashboard

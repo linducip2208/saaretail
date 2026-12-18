@@ -15,7 +15,7 @@
 </div>
 
 <div class="grid">
-    <div class="card stat"><div class="n">{{ $totalProducts }}</div><div class="l">Total produk ({{ $platformCount }} platform induk)</div></div>
+    <div class="card stat"><div class="n">{{ $totalProducts }}</div><div class="l">Total produk ({{ $platformCount }} platform induk, {{ $relatedCount }} repository terkait)</div></div>
     <div class="card stat"><div class="n">{{ $activeProducts }}</div><div class="l">Produk POS aktif</div></div>
     <div class="card stat"><div class="n">{{ $productionReady }}</div><div class="l">Siap produksi</div></div>
     <div class="card stat"><div class="n">{{ $notAudited }}</div><div class="l">Belum diaudit / NOT AUDITED</div></div>
@@ -59,7 +59,7 @@
         @forelse($products as $p)
         @php($a = $p->latestAudit)
         <tr>
-            <td><strong>{{ $p->name }}</strong><br><code>{{ $p->product_code ?? $p->slug }}</code> @if($p->is_platform)<span class="badge">PLATFORM INDUK</span>@endif</td>
+            <td><strong>{{ $p->name }}</strong><br><code>{{ $p->product_code ?? $p->slug }}</code> @if($p->is_platform)<span class="badge">PLATFORM INDUK</span>@endif @if($p->is_related_repository)<span class="badge warn">REPOSITORY TERKAIT</span>@endif</td>
             <td>
                 @if($p->repository_url)<a href="{{ $p->repository_url }}" target="_blank" rel="noopener">{{ preg_replace('#^https?://github.com/#', '', $p->repository_url) }}</a>@else<span class="mut">-</span>@endif
                 <br><span class="badge {{ $p->repository_visibility === 'public' ? 'ok' : 'muted' }}">{{ $p->repository_visibility }}</span>

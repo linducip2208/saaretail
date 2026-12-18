@@ -8,6 +8,7 @@
         <h1 style="margin:0">{{ $product->name }}
             <span class="badge {{ in_array($product->status, ['published','active']) ? 'ok' : ($product->status === 'archived' ? 'bad' : 'warn') }}">{{ $product->status }}</span>
             @if($product->is_platform)<span class="badge">PLATFORM INDUK</span>@endif
+            @if($product->is_related_repository)<span class="badge warn">REPOSITORY TERKAIT</span>@endif
         </h1>
         <p class="mut" style="margin:2px 0 0"><code>{{ $product->product_code ?? $product->slug }}</code> · slug <code>{{ $product->slug }}</code> · {{ $product->category ?? '-' }} · v{{ $product->version ?? '-' }}</p>
     </div>
@@ -53,6 +54,18 @@
                 <dt>API base / app route</dt><dd><code>{{ $product->api_base_path ?? '-' }}</code> · <code>{{ $product->app_route ?? '-' }}</code></dd>
                 <dt>Audit terakhir</dt><dd>{{ $product->last_audit_at?->format('Y-m-d H:i') ?? '-' }}</dd>
                 <dt>Catatan audit</dt><dd>{{ $product->audit_notes ?? '-' }}</dd>
+                <dt>Status relasi</dt><dd>
+                    @if($product->is_related_repository)
+                        <span class="badge warn">REPOSITORY TERKAIT</span>
+                        @if($product->relatedTo) dari <a href="{{ route('saas.products.show', $product->relatedTo->getKey()) }}">{{ $product->relatedTo->name }}</a>@endif
+                        <br><span class="mut">Tipe: {{ $product->relation_type ?? '-' }}</span>
+                        <br>{{ $product->relation_notes ?? '-' }}
+                    @elseif($product->relatedRepositories->isNotEmpty())
+                        Repository terkait: @foreach($product->relatedRepositories as $rel)<a href="{{ route('saas.products.show', $rel->getKey()) }}">{{ $rel->name }}</a>@if(!$loop->last), @endif @endforeach
+                    @else
+                        -
+                    @endif
+                </dd>
             </dl>
         </div>
         <div class="card">

@@ -10,7 +10,7 @@ Chrome headless (Puppeteer Core) untuk browser QA.
 |---|---|---|
 | Baseline sebelum v1.3 | `php artisan test --compact` | 543 passed / 0 failed / 2516 assertions |
 | Test baru v1.3 | `php artisan test --compact tests/Feature/Saas/ProductManagementAuditTest.php` | **11 passed / 0 failed / 177 assertions** |
-| Full suite final v1.3 | `php artisan test --compact` | **554 passed / 0 failed / 2694 assertions** (durasi 417.402 ms) |
+| Full suite final v1.3.1 (koreksi repository) | `php artisan test --compact` | **554 passed / 0 failed / 2719 assertions** (durasi 410.541 ms) |
 
 Tidak ada test yang dinonaktifkan atau dilewati untuk membuat hasil PASS.
 
@@ -53,11 +53,19 @@ Lihat `docs/BROWSER_QA_REPORT.md`:
 ## 5. Audit aplikasi (evidence-based)
 
 - SAAS CORE: **90/100 PASS** (12/13 kategori; Flutter NOT AUDITED) — audit lokal.
-- SAARetail: **89/100 PASS** (13/13 kategori; Flutter WARNING) — audit lokal.
-- POS RestO, POS Bengkel, POS Apotek: observasi statis GitHub API (tree/manifest) tercatat
-  di `docs/APPLICATION_AUDIT_REPORT.md`; audit otomatis tersimpan NOT AUDITED karena kuota
-  GitHub unauthenticated habis (remaining 0) — jalankan ulang dengan `GITHUB_TOKEN`.
+- SAARetail (repository terkait): **89/100 PASS** (13/13 kategori; Flutter WARNING) — audit lokal.
+- POS RestO: **66/100 WARNING** (13/13) — audit repository GitHub `8d95750`.
+- POS Bengkel: **69/100 WARNING** (12/13) — audit repository GitHub `56847e2`.
+- POS Apotek: **66/100 WARNING** (12/13) — audit repository GitHub `d916b48`.
+- POS Retail (`posretail`): audit GitHub terblokir rate limit pada sesi ini → `NOT AUDITED`
+  tanpa skor; perbandingan clone read-only dengan SAARetail ada di
+  `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md`.
 - POS Laundry: private repo (404 tanpa token) → NOT AUDITED.
+- Koreksi referensi POS Retail → `posretail`, SAARetail sebagai repository terkait
+  (`is_related_repository=true`) — lihat `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md`.
+- Browser QA diulang setelah koreksi (7 produk + badge REPOSITORY TERKAIT): desktop 6/6,
+  tablet 6/6, mobile 7/7, 0 JS error — PASS.
+- Full suite setelah koreksi: **554 passed / 0 failed / 2719 assertions** (410.541 ms).
 
 ## 6. Yang tidak dijalankan / BLOCKED (jujur)
 

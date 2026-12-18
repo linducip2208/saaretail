@@ -85,3 +85,25 @@ curl -X POST http://127.0.0.1:8765/api/v1/login -H "X-Tenant-Slug: asap_uji" \
 - [ ] Isi `SAAS_WEBHOOK_SECRET` + `MIDTRANS_SERVER_KEY` (auto-billing).
 - [ ] Wildcard DNS `*.domain.id` + TLS; worker + scheduler prod.
 - [ ] Procedure `saas_procedures.sql` per server MySQL baru.
+
+## REPOSITORY CORRECTION — POS RETAIL
+
+Koreksi referensi repository POS Retail (2026-12-18):
+- [x] Tetapkan **POS Retail** di Product Registry menggunakan repository utama
+      `https://github.com/linducip2208/posretail` (slug `pos-retail`, kode `POSRETAIL`).
+      Jangan menetapkan SAARetail sebagai POS Retail utama.
+- [x] Simpan **SAARetail** (`https://github.com/linducip2208/saaretail`) sebagai
+      produk/repository terkait (`is_related_repository=true`,
+      `related_to_product_id=pos-retail`, `relation_type=saas_evolution_candidate`,
+      `is_tenant_product=false`) sampai keputusan final dibuat.
+- [x] Audit perbandingan POS Retail vs SAARetail berbasis bukti (clone/inspeksi read-only):
+      lihat `docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md`.
+- [ ] Keputusan final hubungan SAARetail ↔ POS Retail (evolusi SaaS POS Retail / fork /
+      dipisah) — menunggu keputusan pemilik produk. Jangan gabung/hapus/ganti sebelum itu.
+- [ ] Implementasi kontrak integrasi API Core v1 SAAS CORE di repository `posretail`
+      (setelah keputusan arsitektur).
+- [ ] Audit runtime/test suite & browser QA di repository `posretail` dan companion Flutter
+      (`posretailflutter`).
+- [ ] Evaluasi pemisahan repository SAAS CORE dari SAARetail bila diputuskan.
+- [ ] Pastikan tidak ada duplikasi source code jangka panjang antara POS Retail dan
+      SAARetail (saat ini 1.066 file identik dari 1.189 file bersama).

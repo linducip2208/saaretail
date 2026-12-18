@@ -30,20 +30,37 @@ class ProductRegistryService
                 'repository_url' => 'https://github.com/linducip2208/saaretail', 'repository_visibility' => 'public',
                 'framework' => 'Laravel 13 + Blade + Tailwind 4', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Alpine.js',
                 'development_status' => 'stable', 'production_status' => 'ready', 'integration_status' => 'integrated',
-                'is_platform' => true, 'is_tenant_product' => false, 'sort_order' => 0,
+                'is_platform' => true, 'is_tenant_product' => false, 'is_related_repository' => false, 'sort_order' => 0,
+                'relation_type' => 'platform_repository',
+                'relation_notes' => 'Kode SAAS CORE saat ini berada di repository saaretail bersama SAARetail; pemisahan repository menunggu keputusan final.',
                 'description' => 'Platform induk SAAS CORE: identitas pusat, tenant, produk, langganan, lisensi, billing, audit, integrasi.',
                 'icon' => 'bi-diagram-3', 'docs_url' => '/docs/SAAS_CORE/MASTER_ARCHITECTURE.md',
             ],
             [
-                'slug' => 'pos-retail', 'product_code' => 'SAARETAIL', 'name' => 'SAARetail', 'category' => 'retail',
+                'slug' => 'pos-retail', 'product_code' => 'POSRETAIL', 'name' => 'POS Retail', 'category' => 'retail',
+                'version' => '2.14.0', 'api_base_path' => '/api/v1', 'app_route' => '/app', 'status' => 'published',
+                'repository_url' => 'https://github.com/linducip2208/posretail', 'repository_visibility' => 'public',
+                'flutter_repo_url' => 'https://github.com/linducip2208/posretailflutter',
+                'framework' => 'Laravel 13 + Tillora', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Alpine.js, Sanctum',
+                'development_status' => 'stable', 'production_status' => 'not_ready', 'integration_status' => 'in_progress',
+                'is_platform' => false, 'is_tenant_product' => true, 'is_related_repository' => false, 'sort_order' => 1,
+                'integration_notes' => 'Repository utama POS Retail (referensi utama). Kontrak API Core v1 SAAS CORE belum ditemukan di tree posretail; perlu integrasi terpisah.',
+                'description' => 'POS Retail: kasir, inventory, purchasing, CRM, keuangan, laporan, CMS, API Flutter. Repository utama: posretail.',
+                'icon' => 'bi-shop', 'docs_url' => '/docs/API.md',
+            ],
+            [
+                'slug' => 'saaretail', 'product_code' => 'SAARETAIL', 'name' => 'SAARetail', 'category' => 'related',
                 'version' => $appVersion, 'api_base_path' => '/api/v1', 'app_route' => '/app', 'status' => 'published',
                 'repository_url' => 'https://github.com/linducip2208/saaretail', 'repository_visibility' => 'public',
                 'flutter_repo_url' => 'https://github.com/linducip2208/posretailflutter',
-                'framework' => 'Laravel 13 + Tillora', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Alpine.js, Sanctum',
+                'framework' => 'Laravel 13 + Tillora + SAAS CORE', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Alpine.js, Sanctum',
                 'development_status' => 'stable', 'production_status' => 'ready', 'integration_status' => 'integrated',
-                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 1,
-                'description' => 'POS Retail (SAARetail): kasir, inventory, purchasing, CRM, keuangan, laporan, CMS, API Flutter.',
-                'icon' => 'bi-shop', 'docs_url' => '/docs/API.md',
+                'is_platform' => false, 'is_tenant_product' => false, 'is_related_repository' => true, 'sort_order' => 2,
+                'relation_type' => 'saas_evolution_candidate',
+                'relation_notes' => 'Produk/repository terkait yang sedang diperiksa: kandidat pengembangan SaaS dari POS Retail (berbagi 1.066 file identik dengan posretail + menambah SAAS CORE/tenant DB). Belum diputuskan apakah evolusi POS Retail, fork, atau dipisah. Tidak diaktifkan sebagai produk tenant sampai keputusan final.',
+                'integration_notes' => 'Mengandung kode SAAS CORE (central + tenant DB) dan aplikasi retail; menunggu keputusan final hubungan dengan repository posretail.',
+                'description' => 'SAARetail (repository terkait): berisi SAAS CORE + aplikasi retail SaaS; sedang diaudit hubungannya dengan POS Retail (posretail).',
+                'icon' => 'bi-diagram-2', 'docs_url' => '/docs/REPOSITORY_CORRECTION_POS_RETAIL_AUDIT.md',
             ],
             [
                 'slug' => 'pos-resto', 'product_code' => 'POSRESTO', 'name' => 'POS RestO', 'category' => 'fnb',
@@ -52,7 +69,7 @@ class ProductRegistryService
                 'flutter_repo_url' => 'https://github.com/linducip2208/posrestoflutter',
                 'framework' => 'Laravel 13 + Tillora', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Sanctum',
                 'development_status' => 'stable', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
-                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 2,
+                'is_platform' => false, 'is_tenant_product' => true, 'is_related_repository' => false, 'sort_order' => 3,
                 'description' => 'POS RestO: floor plan, KDS, reservasi, resep & food cost, QR order, laporan restoran.',
                 'icon' => 'bi-egg-fried', 'docs_url' => '/docs',
             ],
@@ -63,7 +80,7 @@ class ProductRegistryService
                 'flutter_repo_url' => 'https://github.com/linducip2208/bengkelflutter',
                 'framework' => 'Laravel 13 + Tailwind 4', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Spatie Permission',
                 'development_status' => 'stable', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
-                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 3,
+                'is_platform' => false, 'is_tenant_product' => true, 'is_related_repository' => false, 'sort_order' => 4,
                 'description' => 'POS Bengkel: ERP bengkel multi-cabang (servis kendaraan, jobcard, estimasi, invoice, inventory, akuntansi).',
                 'icon' => 'bi-tools', 'docs_url' => '/docs',
             ],
@@ -74,7 +91,7 @@ class ProductRegistryService
                 'flutter_repo_url' => 'https://github.com/linducip2208/laundrypro-flutter',
                 'framework' => 'Laravel', 'tech_stack' => 'Laravel, PHP, MySQL',
                 'development_status' => 'development', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
-                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 4,
+                'is_platform' => false, 'is_tenant_product' => true, 'is_related_repository' => false, 'sort_order' => 5,
                 'description' => 'POS Laundry (LaundryPro): manajemen order laundry, pelanggan, cabang, pembayaran (repository private).',
                 'icon' => 'bi-basket', 'docs_url' => '/docs',
             ],
@@ -85,7 +102,7 @@ class ProductRegistryService
                 'flutter_repo_url' => null,
                 'framework' => 'Laravel 13 + Tillora', 'tech_stack' => 'Laravel 13, PHP 8.3, MySQL 8, Blade, Tailwind 4, Sanctum',
                 'development_status' => 'stable', 'production_status' => 'not_ready', 'integration_status' => 'not_integrated',
-                'is_platform' => false, 'is_tenant_product' => true, 'sort_order' => 5,
+                'is_platform' => false, 'is_tenant_product' => true, 'is_related_repository' => false, 'sort_order' => 6,
                 'description' => 'POS Apotek (Pharma POS): batch/lot FEFO, resep, racikan, pembelian, retur, laporan keuangan apotek.',
                 'icon' => 'bi-capsule', 'docs_url' => '/docs',
             ],
@@ -103,11 +120,20 @@ class ProductRegistryService
                 'subscription_eligible' => true,
             ];
             $product = Product::firstOrCreate(['slug' => $row['slug']], $defaults);
-            // Backfill metadata untuk row lama (mis. pos-retail sebelum Product Management).
-            if (! $product->product_code) {
+            $oldPosRetail = $row['slug'] === 'pos-retail'
+                && (str_contains((string) $product->repository_url, 'saaretail') || $product->product_code === 'SAARETAIL');
+            $needsBackfill = ! $product->product_code || $oldPosRetail
+                || ($row['slug'] === 'saas-core' && ! $product->relation_notes);
+            if ($needsBackfill) {
                 $product->fill($defaults)->save();
             }
             $products->push($product->fresh());
+        }
+        // Tautkan SAARetail sebagai repository terkait POS Retail (tanpa menggabungkan/menghapus).
+        $retail = Product::where('slug', 'pos-retail')->first();
+        $saaretail = Product::where('slug', 'saaretail')->first();
+        if ($retail && $saaretail && ! $saaretail->related_to_product_id) {
+            $saaretail->update(['related_to_product_id' => $retail->getKey()]);
         }
 
         return $products;

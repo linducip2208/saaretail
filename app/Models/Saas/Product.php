@@ -33,7 +33,8 @@ class Product extends SaasModel
         'repository_last_synced_at', 'repository_last_error', 'repository_meta',
         'framework', 'tech_stack', 'development_status', 'production_status',
         'integration_status', 'integration_notes', 'flutter_repo_url', 'last_audit_at',
-        'audit_notes', 'is_platform', 'is_tenant_product', 'sort_order', 'metadata',
+        'audit_notes', 'is_platform', 'is_tenant_product', 'is_related_repository',
+        'related_to_product_id', 'relation_type', 'relation_notes', 'sort_order', 'metadata',
     ];
 
     protected function casts(): array
@@ -42,6 +43,7 @@ class Product extends SaasModel
             'subscription_eligible' => 'boolean',
             'is_platform' => 'boolean',
             'is_tenant_product' => 'boolean',
+            'is_related_repository' => 'boolean',
             'repository_last_commit_at' => 'datetime',
             'repository_last_synced_at' => 'datetime',
             'last_audit_at' => 'datetime',
@@ -63,6 +65,16 @@ class Product extends SaasModel
     public function repositorySyncs()
     {
         return $this->hasMany(ProductRepositorySync::class)->latest('id');
+    }
+
+    public function relatedTo()
+    {
+        return $this->belongsTo(self::class, 'related_to_product_id');
+    }
+
+    public function relatedRepositories()
+    {
+        return $this->hasMany(self::class, 'related_to_product_id');
     }
 
     public function versions()

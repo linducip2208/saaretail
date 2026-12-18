@@ -33,7 +33,7 @@ BLOCKED (butuh dependency/lingkungan eksternal), NOT IMPLEMENTED.
 | 26 | Performance & scalability | PARTIAL | index, pagination, queue, connection cleanup, rate limit; Redis/pooling/load test belum terverifikasi |
 | 27 | Backup, DR & operations | PARTIAL | backup/restore tenant terenkripsi teruji SQLite; restore MySQL produksi & off-site belum dijalankan |
 | 28 | Documentation | COMPLETE | seluruh dokumen `docs/SAAS_CORE/*` |
-| 30 | Product Management & Application Audit Dashboard (v1.3) | COMPLETE | 6 produk + metadata repo/Flutter, dashboard/list/detail tabs, repository sync read-only, 13 kategori audit berbasis bukti, audit history, RBAC product_manager/auditor/viewer, `ProductManagementAuditTest`, browser QA 3 viewport |
+| 30 | Product Management & Application Audit Dashboard (v1.3) | COMPLETE | 6 produk resmi + SAARetail repository terkait, metadata repo/Flutter, dashboard/list/detail tabs, repository sync read-only, 13 kategori audit berbasis bukti, audit history, RBAC product_manager/auditor/viewer, `ProductManagementAuditTest`, browser QA 3 viewport, koreksi POS Retail → posretail |
 | 29 | Final production readiness | PARTIAL | blocker eksternal: verifikasi MySQL produksi, webhook live, repo POS eksternal/Flutter audit (rate limit/token), browser QA retail existing |
 
 ## Ringkasan

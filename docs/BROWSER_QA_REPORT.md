@@ -17,6 +17,9 @@ Screenshot: `tests/Browser/shots/saas-{viewport}-*.png`
 
 Status keseluruhan: **PASS**
 
+Rerun setelah koreksi repository POS Retail/SAARetail (7 produk + badge REPOSITORY TERKAIT):
+desktop 6/6, tablet 6/6, mobile 7/7, 0 JS error — hasil tetap PASS.
+
 ## Cakupan langkah QA
 1. Login superadmin `/saas/masuk` → `/saas`, sidebar tampil.
 2. Dashboard produk `/saas/products`: metrik, grafik skor per produk & per kategori,

@@ -258,7 +258,7 @@ class CorePlatformTest extends SaasTestCase
             'product_slug' => 'pos-retail', 'device_limit' => 2, 'expires_days' => 30,
         ])->assertSessionHas('success');
         $this->assertSame(1, ProductLicense::where('tenant_id', $tenant->getKey())->count());
-        $this->actingAs($super, 'saas')->get('/saas/licenses')->assertOk()->assertSee('SAARetail', false);
+        $this->actingAs($super, 'saas')->get('/saas/licenses')->assertOk()->assertSee('POS Retail', false);
     }
 
     // ── Core API ───────────────────────────────────────────────────────
@@ -377,7 +377,7 @@ class CorePlatformTest extends SaasTestCase
 
         $this->get('/app/workspace')->assertOk()
             ->assertSee('Toko toko_work', false)
-            ->assertSee('SAARetail', false)
+            ->assertSee('POS Retail', false)
             ->assertSee('POS RestO', false);
 
         // Aktivasi produk dari Tenant Dashboard.

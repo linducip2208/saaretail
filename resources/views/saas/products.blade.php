@@ -13,7 +13,7 @@
 <form method="GET" action="{{ route('saas.products.list') }}">
     <div class="filters">
         <div><label>Cari</label><input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="nama / kode / repo"></div>
-        <div><label>Tipe</label><select name="type"><option value="">Semua</option><option value="tenant" @selected(($filters['type'] ?? '')==='tenant')>Produk POS</option><option value="platform" @selected(($filters['type'] ?? '')==='platform')>Platform induk</option></select></div>
+        <div><label>Tipe</label><select name="type"><option value="">Semua</option><option value="tenant" @selected(($filters['type'] ?? '')==='tenant')>Produk POS</option><option value="platform" @selected(($filters['type'] ?? '')==='platform')>Platform induk</option><option value="related" @selected(($filters['type'] ?? '')==='related')>Repository terkait</option></select></div>
         <div><label>Status registry</label><select name="status"><option value="">Semua</option>@foreach(\App\Models\Saas\Product::STATUSES as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '')===$s)>{{ $s }}</option>@endforeach</select></div>
         <div><label>Pengembangan</label><select name="development_status"><option value="">Semua</option>@foreach(\App\Models\Saas\Product::DEVELOPMENT_STATUSES as $s)<option value="{{ $s }}" @selected(($filters['development_status'] ?? '')===$s)>{{ $s }}</option>@endforeach</select></div>
         <div><label>Produksi</label><select name="production_status"><option value="">Semua</option>@foreach(\App\Models\Saas\Product::PRODUCTION_STATUSES as $s)<option value="{{ $s }}" @selected(($filters['production_status'] ?? '')===$s)>{{ $s }}</option>@endforeach</select></div>
@@ -32,7 +32,7 @@
 @forelse($products as $p)
 @php($a = $p->latestAudit)
 <tr>
-    <td><strong>{{ $p->name }}</strong> @if($p->is_platform)<span class="badge">PLATFORM</span>@endif<br><code>{{ $p->product_code ?? $p->slug }}</code></td>
+    <td><strong>{{ $p->name }}</strong> @if($p->is_platform)<span class="badge">PLATFORM</span>@endif @if($p->is_related_repository)<span class="badge warn">TERKAIT</span>@endif<br><code>{{ $p->product_code ?? $p->slug }}</code></td>
     <td>@if($p->repository_url)<a href="{{ $p->repository_url }}" target="_blank" rel="noopener">{{ \Illuminate\Support\Str::limit(preg_replace('#^https?://#', '', $p->repository_url), 36) }}</a>@else<span class="mut">-</span>@endif<br><span class="badge {{ $p->repository_visibility === 'public' ? 'ok' : 'muted' }}">{{ $p->repository_visibility }}</span> <span class="badge {{ $p->repository_status === 'accessible' ? 'ok' : 'muted' }}">{{ $p->repository_status }}</span></td>
     <td>{{ $p->version ?? '-' }}</td>
     <td class="mut">{{ $p->framework ?? '-' }}</td>

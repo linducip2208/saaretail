@@ -23,7 +23,7 @@ class AuditProducts extends Command
             $query->where(fn ($q) => $q->where('slug', $slug)->orWhere('product_code', strtoupper($slug)));
         }
         if ($this->option('local-only')) {
-            $query->whereIn('slug', ['saas-core', 'pos-retail']);
+            $query->whereIn('slug', ['saas-core', 'saaretail']);
         }
         $products = $query->get();
         if ($products->isEmpty()) {

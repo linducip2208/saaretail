@@ -26,7 +26,7 @@ class ProductController extends Controller
             ->withCount(['entitlements as active_entitlements_count' => fn ($q) => $q->where('status', 'enabled')])
             ->orderBy('sort_order')->orderBy('name')->get();
 
-        $tenantProducts = $products->where('is_platform', false);
+        $tenantProducts = $products->where('is_platform', false)->where('is_related_repository', false);
         $latestAudits = $products->pluck('latestAudit')->filter();
         $scored = $latestAudits->filter(fn ($a) => $a->overall_score !== null);
 
@@ -55,6 +55,7 @@ class ProductController extends Controller
             'categoryStats' => $categoryStats,
             'recentAudits' => ProductAudit::with(['product', 'auditor'])->latest('audited_at')->latest('id')->limit(10)->get(),
             'platformCount' => $products->where('is_platform', true)->count(),
+            'relatedCount' => $products->where('is_related_repository', true)->count(),
             'plansActive' => Plan::where('active', true)->count(),
         ]);
     }
@@ -87,8 +88,10 @@ class ProductController extends Controller
         }
         if ($request->input('type') === 'platform') {
             $query->where('is_platform', true);
+        } elseif ($request->input('type') === 'related') {
+            $query->where('is_related_repository', true);
         } elseif ($request->input('type') === 'tenant') {
-            $query->where('is_platform', false);
+            $query->where('is_platform', false)->where('is_related_repository', false)->where('is_tenant_product', true);
         }
         $sort = $request->input('sort', 'default');
         match ($sort) {
@@ -113,6 +116,8 @@ class ProductController extends Controller
             'audits.auditor',
             'repositorySyncs' => fn ($q) => $q->limit(10),
             'latestAudit.categories',
+            'relatedTo',
+            'relatedRepositories',
         ]);
         $product->loadCount(['entitlements as active_entitlements_count' => fn ($q) => $q->where('status', 'enabled')]);
 
@@ -266,6 +271,10 @@ class ProductController extends Controller
             'flutter_repo_url' => 'nullable|string|max:255',
             'is_platform' => 'nullable|boolean',
             'is_tenant_product' => 'nullable|boolean',
+            'is_related_repository' => 'nullable|boolean',
+            'related_to_product_id' => 'nullable|exists:central.saas_products,id',
+            'relation_type' => 'nullable|string|max:40',
+            'relation_notes' => 'nullable|string|max:3000',
             'sort_order' => 'nullable|integer|min:0|max:9999',
         ]);
         if (isset($data['product_code'])) {
@@ -275,12 +284,13 @@ class ProductController extends Controller
             $data['subscription_eligible'] = $request->boolean('subscription_eligible', true);
             $data['is_platform'] = $request->boolean('is_platform', false);
             $data['is_tenant_product'] = $request->boolean('is_tenant_product', true);
+            $data['is_related_repository'] = $request->boolean('is_related_repository', false);
             $data['status'] = $data['status'] ?? 'draft';
             $data['development_status'] = $data['development_status'] ?? 'development';
             $data['production_status'] = $data['production_status'] ?? 'not_ready';
             $data['integration_status'] = $data['integration_status'] ?? 'not_integrated';
         } else {
-            foreach (['subscription_eligible', 'is_platform', 'is_tenant_product'] as $flag) {
+            foreach (['subscription_eligible', 'is_platform', 'is_tenant_product', 'is_related_repository'] as $flag) {
                 if ($request->has($flag)) {
                     $data[$flag] = $request->boolean($flag);
                 }
