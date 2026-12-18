@@ -35,6 +35,12 @@ Ledger ini mencatat setiap modul yang benar-benar dikerjakan, bukti test, dan st
 | M19 | **CMS besar (halaman, posts/blog, kategori, banner, FAQ, testimonial, menu builder, media, settings, lead pipeline + export, sanitasi XSS, public API)** | COMPLETE | `CmsPlatformTest` (3 test), `CMS_GUIDE.md` |
 | M20 | **White-label besar (reseller branding lengkap, tenant branding override, custom domain token + DNS TXT verification, well-known endpoint, branding di PDF, public branding API)** | COMPLETE | `WhiteLabelPlatformTest` (2 test), `WHITELABEL_GUIDE.md` |
 | M21 | Security audit v2.31.0 (XSS sanitization, upload allowlist, menu URL, domain validation, RBAC, cross-company isolation, audit log) | COMPLETE (tidak ada Critical/High terbuka pada kode yang diaudit) | `SECURITY_AUDIT.md` bagian 2e, `TEST_EVIDENCE.md` |
+| M22 | **Isolasi foto/media produk per Product Tenant (`pt/{slug}` vs `t/{company}`, model guard, delete owned, command isolate media legacy)** | COMPLETE | `ProductMediaIsolationTest` (3 test), `TenantFileIsolationTest` |
+| M23 | **Company profile (legal/tax/alamat/kontak/billing/timezone) admin + workspace** | COMPLETE host | `CompanyProfileAndApiTest` |
+| M24 | **Branch/location fields + report outlet scope backend + 6 laporan tambahan + meta laporan** | COMPLETE host | `CompanyProfileAndApiTest`, `ReportCenterService`, `FinancialReportService` |
+| M25 | **API Core lanjutan (subscription, branches, users, financial summary, report metadata) + Company API key middleware (X-Api-Key)** | COMPLETE host | `CompanyProfileAndApiTest`, `AuthenticateCompanyApiKey` |
+| M26 | **Product Registry rencana aplikasi (GOERP, MULTIVENDOR, TOPUP, HOSPITAL, MESSAGE, JODOHKU) draft/not_integrated** | COMPLETE registry (tidak diklaim terintegrasi) | `ProductManagementAuditTest` |
+| M27 | **Dokumentasi standar ekosistem + scoring 30 fitur + 5 dokumen integrasi POS** | COMPLETE untuk cakupan host; scorer aktual tercatat | `FEATURE_COMPLETION_MATRIX.md`, `README.md`, `MASTER_EXECUTION_PROMPT.md` |
 
 ## Keputusan arsitektur kunci
 

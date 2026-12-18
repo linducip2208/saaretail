@@ -107,7 +107,7 @@ class ProductManagementAuditTest extends SaasTestCase
     {
         app(ProductRegistryService::class)->ensureDefaults();
         // 6 produk resmi + 1 repository terkait (SAARetail) sampai keputusan final.
-        $this->assertSame(7, Product::count());
+        $this->assertSame(13, Product::count());
         $expected = [
             'saas-core' => ['SAASCORE', 'SAAS CORE'],
             'pos-retail' => ['POSRETAIL', 'POS Retail'],
@@ -158,6 +158,14 @@ class ProductManagementAuditTest extends SaasTestCase
         $this->assertFalse($available->contains('slug', 'saas-core'));
         $this->assertFalse($available->contains('slug', 'saaretail'));
         $this->assertTrue($available->contains('slug', 'pos-retail'));
+        // Rencana aplikasi lain terdaftar di registry tetapi belum dapat diaktifkan.
+        foreach (['goerp', 'multivendor', 'topup', 'hospital', 'message', 'jodohku'] as $plannedSlug) {
+            $planned = Product::where('slug', $plannedSlug)->firstOrFail();
+            $this->assertSame('draft', $planned->status);
+            $this->assertSame('not_integrated', $planned->integration_status);
+            $this->assertFalse($planned->is_tenant_product);
+            $this->assertFalse($available->contains('slug', $plannedSlug));
+        }
     }
 
     public function test_saas_core_cannot_be_activated_as_tenant_product(): void

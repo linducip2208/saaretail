@@ -61,7 +61,7 @@
                     <div class="col-xl-4">
                         <div class="card mb-4">
                             <div class="card-body text-center">
-                                <img src="{{ tillora_pimg($product->image) }}" alt="{{ $product->name }}" class="img-fluid rounded mb-3" style="max-height:220px" onerror="this.src='/app-assets/images/products/mug.svg'">
+                                <img src="{{ tillora_pimg($product->image_url) }}" alt="{{ $product->name }}" class="img-fluid rounded mb-3" style="max-height:220px" onerror="this.src='/app-assets/images/products/mug.svg'">
                                 <h2 class="h5 mb-1">{{ $product->name }}</h2>
                                 <p class="text-muted small mb-3">{{ $product->category->name ?? 'Tanpa kategori' }} · {{ $product->brand->name ?? 'Tanpa merek' }} · {{ $product->unit->name ?? '-' }}</p>
                                 @if($product->description)<p class="text-muted small text-start">{{ $product->description }}</p>@endif

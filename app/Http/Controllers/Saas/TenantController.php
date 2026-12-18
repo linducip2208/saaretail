@@ -196,6 +196,35 @@ class TenantController extends Controller
         return back()->with('success', 'Langganan dipindah ke '.$plan->name.'.'.$extra);
     }
 
+    public function updateProfile(Request $request, Tenant $tenant)
+    {
+        $this->authorizeTenant($tenant);
+        $data = $request->validate([
+            'company_name' => 'required|string|max:190',
+            'legal_name' => 'nullable|string|max:190',
+            'tax_id' => 'nullable|string|max:60',
+            'business_type' => 'nullable|string|max:80',
+            'phone' => 'nullable|string|max:60',
+            'website_url' => 'nullable|url|max:255',
+            'address' => 'nullable|string|max:500',
+            'province' => 'nullable|string|max:120',
+            'city' => 'nullable|string|max:120',
+            'district' => 'nullable|string|max:120',
+            'postal_code' => 'nullable|string|max:20',
+            'timezone' => 'nullable|string|max:60',
+            'billing_email' => 'nullable|email|max:190',
+            'billing_address' => 'nullable|string|max:500',
+        ]);
+        $data['timezone'] = ($data['timezone'] ?? null) ?: 'Asia/Jakarta';
+        $tenant->update($data);
+        SaasAuditLog::create([
+            'tenant_id' => $tenant->getKey(), 'saas_user_id' => Auth::guard('saas')->id(),
+            'action' => 'tenant.profile_updated', 'detail' => 'Profil perusahaan diperbarui.', 'ip' => $request->ip(),
+        ]);
+
+        return back()->with('success', 'Profil perusahaan disimpan.');
+    }
+
     private function authorizeTenant(Tenant $tenant): void
     {
         $user = Auth::guard('saas')->user();

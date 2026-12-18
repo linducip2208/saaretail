@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\SafeNumber;
+use App\Support\Saas\TenantFiles;
 use App\Traits\HasOutletScope;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,6 +47,14 @@ class Product extends Model
 
             if (blank($product->barcode)) {
                 $product->barcode = static::generateBarcode();
+            }
+
+            // Foto produk tidak boleh menunjuk path milik tenant/produk lain.
+            if ($product->isDirty('image')) {
+                $img = $product->image;
+                if (is_string($img) && $img !== '' && ! TenantFiles::isExternal($img) && ! TenantFiles::pathAllowed($img)) {
+                    throw new \InvalidArgumentException('Path foto produk berada di luar cakupan tenant/produk aktif.');
+                }
             }
         });
 
@@ -167,46 +176,7 @@ class Product extends Model
      */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(function (): ?string {
-            $image = $this->attributes['image'] ?? null;
-
-            if (blank($image)) {
-                return null;
-            }
-
-            // Sudah URL penuh (mis. dari import lama) → pakai apa adanya.
-            if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
-                return $image;
-            }
-
-            // Normalisasi: hilangkan prefix storage// yang umum dari data lama.
-            $path = ltrim(preg_replace('#^(/?storage/|/)+#', '', $image) ?? '', '/');
-
-            if ($path === '') {
-                return null;
-            }
-
-            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
-                return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
-            }
-
-            // Fallback untuk data lama yang tersimpan di disk privat
-            // (FILESYSTEM_DISK=local sebelum perbaikan): coba pindahkan ke public.
-            if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
-                try {
-                    \Illuminate\Support\Facades\Storage::disk('public')->put(
-                        $path,
-                        \Illuminate\Support\Facades\Storage::disk('local')->get($path)
-                    );
-
-                    return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
-                } catch (\Throwable) {
-                    return null;
-                }
-            }
-
-            return null;
-        });
+        return Attribute::get(fn (): ?string => TenantFiles::publicUrl($this->attributes['image'] ?? null, true));
     }
 
     protected function casts(): array

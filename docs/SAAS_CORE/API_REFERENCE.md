@@ -64,6 +64,28 @@ Error: `402 PRODUCT_LIMIT_REACHED`, `403 FORBIDDEN`, `404 PRODUCT_NOT_FOUND`.
 ### DELETE /products/{product}
 Nonaktifkan produk (owner/admin).
 
+### GET /subscription
+Status langganan tenant + plan + periode + daftar produk entitled.
+
+### GET /branches
+Daftar outlet aktif sesuai scope user: id, name, code, address, province, city, district,
+postal_code, timezone, phone, active.
+
+### GET /users
+Daftar user tenant (id, name, email, role, active). Hanya membership role owner/admin/manager.
+
+### GET /financial/summary?from=&to=&currency=&product_id=&outlet_id=
+Ringkasan konsolidasi keuangan sesuai outlet scope user (`meta`, `totals`, `totals_complete`,
+`rows`). Outlet di luar scope → 403 `BRANCH_FORBIDDEN`.
+
+### GET /reports/metadata
+Daftar laporan platform/company, format (`html,pdf,xlsx,csv,print`), filter yang didukung.
+
+### GET /integration/context (header `X-Api-Key: sk_live_...`)
+Konteks integrasi server-to-server via Company API key (hash SHA-256): tenant, produk
+entitled, jumlah cabang, versi core, `last_used_at`. Tanpa key/invalid/revoked → 401; tenant
+tidak cocok/`X-Tenant-Slug` beda → 403.
+
 ### GET /product-tenants
 Daftar Product Tenant milik company dari token (`X-Tenant-Slug`): `{data:[{id, product_slug, product_name, slug, status, health_status, database, legacy_shared_company_db, provisioned_at, last_error}]}`.
 

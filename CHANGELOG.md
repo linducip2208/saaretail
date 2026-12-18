@@ -3,6 +3,46 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.32.0] - 2026-12-18
+
+### Isolasi Foto/Data Produk per Product Tenant, Company Profile, Branch Scope, API Core Lanjutan
+
+- **Isolasi media/foto produk per Company+Product**: `TenantFiles` kini membedakan
+  `pt/{productTenantSlug}/...` (RestO/Bengkel/Laundry/Apotek) vs `t/{companySlug}/...`
+  (company/legacy POS Retail); `Product`/`ProductVariant` menyimpan guard path (tolak path
+  tenant/produk lain), accessor `image_url` menolak path asing, `deleteOwned` hanya menghapus
+  file sendiri, view produk memakai `image_url` aman. Command
+  `saas:products:isolate-media --tenant=` menyalin foto legacy `products/...` ke scope tenant
+  (idempoten, path tenant lain dihitung foreign). MediaService CMS ikut scope product tenant.
+- **Company profile**: kolom legal_name, tax_id, business_type, phone, website_url, alamat
+  lengkap (province/city/district/postal_code/timezone), billing_email/address; UI admin
+  `/saas/tenants/{id}` + workspace company (`company-profile.update`), audit log.
+- **Branch/location**: kolom alamat/lokasi/timezone/catatan di `outlets` (tenant DB), form
+  tambah cabang workspace menyimpan field baru, API Core `/branches` mengembalikan field
+  lokasi, scope outlet user.
+- **Report scope & ekspansi**: laporan company memfilter outlet sesuai `user_outlet` (non-owner
+  hanya outlet assigned; outlet di luar scope 403 untuk HTML/CSV/XLSX/PDF/print); tambah
+  laporan `purchase_summary`, `cash_flow`, `tax_summary`, `payment_report`, `reconciliation`,
+  `branch_performance` + meta company legal/address/tax/timezone/generated_by/outlet_scope.
+- **API Core lanjutan**: `GET /subscription`, `/branches`, `/users`, `/financial/summary`,
+  `/reports/metadata`; middleware `AuthenticateCompanyApiKey` (`X-Api-Key`, hash SHA-256,
+  revoked check, tenant mismatch 403, `last_used_at`) untuk
+  `GET /api/core/v1/integration/context`.
+- **Product Registry**: 6 aplikasi rencana terdaftar extensible (`goerp`, `multivendor`,
+  `topup`, `hospital`, `message`, `jodohku`) status draft/not_integrated, tidak dapat
+  diaktifkan/diprovisioning (total 13 produk; 5 tenant product tersedia).
+- **Docs**: `docs/SAAS_CORE_ISOLATION_STANDARD.md`, `ISOLATION_STANDARD` alias, `README.md`,
+  `SYSTEM_CONTEXT.md`, `PRODUCT_REGISTRY.md`, `PRODUCT_INTEGRATION_STANDARD.md`,
+  `API_CONTRACT.md`, `RBAC_PERMISSION_MATRIX.md`, `SUBSCRIPTION_BILLING.md`,
+  `REPORT_PRINT_STANDARD.md`, `WHITE_LABEL_STANDARD.md`, `PERFORMANCE_AUDIT.md`,
+  `BACKUP_DISASTER_RECOVERY.md`, `TESTING_STANDARD.md`, `OPERATIONS_GUIDE.md`,
+  `MASTER_EXECUTION_PROMPT.md`, 5 dokumen integrasi POS, update matrix scoring 30 fitur.
+- **Tests**: `ProductMediaIsolationTest` (3) + `CompanyProfileAndApiTest` (3) baru, update
+  `ProductManagementAuditTest`; full suite **581 passed / 0 failed / 3394 assertions**.
+- **BLOCKED (jujur)**: provisioning aplikasi POS eksternal (migration bundle belum di-mount),
+  audit ulang `posretail` (rate limit), verifikasi `ciptacms`, repo private Laundry, live
+  payment sandbox, MySQL production restore, load test, browser QA visual halaman baru.
+
 ## [2.31.0] - 2026-12-18
 
 ### Product Blueprints 5 POS, CMS besar, White-Label + Custom Domain

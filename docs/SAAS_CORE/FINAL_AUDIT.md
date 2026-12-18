@@ -1,5 +1,18 @@
-# FINAL AUDIT — SAAS CORE v2.30.0 (2026-12-18)
+# FINAL AUDIT — SAAS CORE v2.32.0 (2026-12-18)
 
+> Update v2.32.0 (Isolasi Media, Company Profile, Branch Scope, API Core Lanjutan):
+> **581 passed / 0 failed / 3394 assertions**; 6 test baru (ProductMediaIsolationTest 3 +
+> CompanyProfileAndApiTest 3, 126 assertions). Foto/data produk per Product Tenant:
+> `pt/{productTenantSlug}/...` vs `t/{companySlug}/...`, path tenant/produk lain ditolak/
+> tidak ditampilkan, command isolasi media legacy; company profile + alamat cabang lengkap;
+> laporan company dibatasi outlet user (403 di luar scope) + 6 laporan tambahan; API Core
+> subscription/branches/users/financial summary/report metadata + API key integration
+> (hash SHA-256, revoked, tenant mismatch); 6 aplikasi rencana terdaftar draft di registry.
+> Scoring 30 fitur ada di `FEATURE_COMPLETION_MATRIX.md` (aktual, bukan semua 100).
+> BLOCKED tetap: provisioning aplikasi POS eksternal (migration bundle belum di-mount),
+> audit ulang `posretail`/verifikasi `ciptacms`/`laundrypro` private, live payment, MySQL
+> production restore, load test, browser QA visual halaman baru.
+>
 > Update v2.31.0 (Product Blueprints, CMS besar, White-Label): lihat bagian 4e di bawah.
 > Ringkasan: **575 passed / 0 failed / 3238 assertions**; 9 test baru (Blueprint/CMS/
 > White-Label). Blueprint 5 produk platform_score 100/100 (kontrak); implementation_score
@@ -156,15 +169,49 @@ security/backup/deployment/troubleshooting/migration/release, OpenAPI, final aud
   (`implementation_score` 0/100 tanpa bukti repo); migration bundle belum di-mount; browser
   QA visual halaman baru, webhook live, restore MySQL produksi, load test belum dijalankan.
 
+## 4f. Tambahan v2.32.0 — Isolasi Media & Data per Product Tenant, Company Profile, Branch Scope, API Core Lanjutan
+
+- **Isolasi foto/media produk**: `TenantFiles` scope `pt/{productTenantSlug}/...` untuk
+  produk non-legacy, `t/{companySlug}/...` untuk company/legacy POS Retail; `Product` dan
+  `ProductVariant` menyimpan guard path + `image_url` menolak path asing; `deleteOwned` hanya
+  menghapus file milik scope; controller upload/hapus memakai guard; view produk memakai
+  `image_url`; `MediaService` CMS mengikuti scope; command `saas:products:isolate-media`
+  menyalin foto legacy per tenant secara idempoten tanpa menyalin path tenant lain.
+- **Company profile**: kolom legal/tax/business/phone/website/alamat lengkap/timezone/
+  billing; form admin `/saas/tenants/{id}` dan workspace company; audit.
+- **Branch/location**: kolom alamat/lokasi/timezone/catatan di `outlets` tenant DB; form
+  tambah cabang workspace; API `/branches`.
+- **Report scope**: `TenantReportController` membatasi outlet non-owner (403 di luar scope);
+  `FinancialReportService`/`ReportCenterService` memfilter `allowedOutletIds` backend;
+  6 laporan baru (`purchase_summary`, `cash_flow`, `tax_summary`, `payment_report`,
+  `reconciliation`, `branch_performance`); meta laporan memuat legal/address/tax/timezone/
+  generated_by/outlet_scope.
+- **API Core**: `/subscription`, `/branches`, `/users`, `/financial/summary`,
+  `/reports/metadata`, `/integration/context` (middleware API key `X-Api-Key` hash SHA-256,
+  revoked, tenant mismatch, last_used_at).
+- **Product Registry**: 6 aplikasi rencana (`goerp`, `multivendor`, `topup`, `hospital`,
+  `message`, `jodohku`) draft/not_integrated; 13 produk total, 5 tenant product tersedia.
+- **Dokumentasi**: `docs/SAAS_CORE_ISOLATION_STANDARD.md`, `README.md`, `SYSTEM_CONTEXT.md`,
+  `PRODUCT_REGISTRY.md`, `PRODUCT_INTEGRATION_STANDARD.md`, `API_CONTRACT.md`,
+  `RBAC_PERMISSION_MATRIX.md`, `SUBSCRIPTION_BILLING.md`, `REPORT_PRINT_STANDARD.md`,
+  `WHITE_LABEL_STANDARD.md`, `PERFORMANCE_AUDIT.md`, `BACKUP_DISASTER_RECOVERY.md`,
+  `TESTING_STANDARD.md`, `OPERATIONS_GUIDE.md`, `MASTER_EXECUTION_PROMPT.md`, 5 dokumen
+  integrasi POS, scoring 30 fitur di `FEATURE_COMPLETION_MATRIX.md`.
+- **Test**: 6 test baru / 126 assertion; full suite **581 passed / 0 failed / 3394 assertions**.
+- **BLOCKED (jujur)**: aplikasi POS eksternal belum di-mount, audit ulang `posretail`
+  (rate limit), `ciptacms` belum diverifikasi, `laundrypro` private, live payment sandbox,
+  MySQL production restore, load test, browser QA visual halaman baru.
+
 ## 5. Klasifikasi akhir
 
-Lihat `FEATURE_COMPLETION_MATRIX.md`:
-- COMPLETE: 27 area inti (termasuk Product Tenant, event bus, consolidated financial
-  reporting + Report Center, payment adapter, company API key/webhook, Product Blueprints
-  5 POS, CMS besar, White-Label + custom domain).
-- PARTIAL: 10 area (gap terdokumentasi di `TECHNICAL_DEBT.md`/`ROADMAP.md`).
-- BLOCKED: 2 area (integrasi repo POS eksternal + verifikasi eksternal MySQL/webhook/load).
-- NOT IMPLEMENTED: 0 area.
+Lihat `FEATURE_COMPLETION_MATRIX.md` (scoring 30 fitur aktual):
+- COMPLETE host: modul internal platform (identity, RBAC, registry, tenant/product tenant,
+  billing/payment adapter, event bus, reporting/report center, CMS, white-label, isolasi media).
+- PARTIAL: sejumlah fitur dengan gap terdokumentasi (payment live, backup MySQL, performance,
+  white-label runtime login/CSS, location warehouse & snapshot alamat historis, browser QA baru).
+- BLOCKED: integrasi aplikasi POS eksternal (migration bundle belum di-mount + repo private/
+  rate limit) dan verifikasi eksternal MySQL/webhook/load/Flutter.
+- Verdict keseluruhan: **READY WITH EXTERNAL BLOCKERS** — bukan PRODUCTION READY penuh.
 
 ## 5. Pemenuhan kriteria penerimaan (ringkas)
 

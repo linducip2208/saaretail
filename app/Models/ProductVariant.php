@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Support\SafeNumber;
+use App\Support\Saas\TenantFiles;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +19,13 @@ class ProductVariant extends Model
         'product_id', 'name', 'sku', 'barcode', 'image',
         'cost_price', 'selling_price', 'current_stock',
     ];
+
+    protected $appends = ['image_url'];
+
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => TenantFiles::publicUrl($this->attributes['image'] ?? null));
+    }
 
     protected static function booted(): void
     {
@@ -33,6 +42,13 @@ class ProductVariant extends Model
 
             if (blank($variant->barcode)) {
                 $variant->barcode = Product::generateBarcode();
+            }
+
+            if ($variant->isDirty('image')) {
+                $img = $variant->image;
+                if (is_string($img) && $img !== '' && ! TenantFiles::isExternal($img) && ! TenantFiles::pathAllowed($img)) {
+                    throw new \InvalidArgumentException('Path foto varian berada di luar cakupan tenant/produk aktif.');
+                }
             }
         });
     }

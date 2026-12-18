@@ -14,6 +14,7 @@ class Outlet extends Model
 
     protected $fillable = [
         'name', 'code', 'address', 'phone', 'active',
+        'province', 'city', 'district', 'postal_code', 'timezone', 'location_notes',
     ];
 
     public function products(): HasMany

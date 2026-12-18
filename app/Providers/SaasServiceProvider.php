@@ -15,6 +15,7 @@ use App\Console\Commands\Saas\MigrateCentral;
 use App\Console\Commands\Saas\MoveTenant;
 use App\Console\Commands\Saas\AuditProducts;
 use App\Console\Commands\Saas\BackfillProductTenants;
+use App\Console\Commands\Saas\IsolateProductMedia;
 use App\Console\Commands\Saas\MonitorSystem;
 use App\Console\Commands\Saas\ProcessBillingCycle;
 use App\Console\Commands\Saas\ProcessEventOutbox;
@@ -96,6 +97,7 @@ class SaasServiceProvider extends ServiceProvider
                 SyncProductRepositories::class,
                 AuditProducts::class,
                 BackfillProductTenants::class,
+                IsolateProductMedia::class,
                 ProcessEventOutbox::class,
                 ResetTenantOwnerPassword::class,
             ]);

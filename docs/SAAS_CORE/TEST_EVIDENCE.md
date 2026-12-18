@@ -1,4 +1,4 @@
-﻿# TEST EVIDENCE â€” SAAS CORE v2.30.0
+﻿# TEST EVIDENCE — SAAS CORE v2.32.0
 
 Tanggal: 2026-12-18
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqlite per tenant
@@ -10,7 +10,9 @@ Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqli
 |---|---|---|
 | Product Tenant | `php artisan test --compact tests/Feature/Saas/ProductTenantTest.php` | **6 passed / 0 failed / 48 assertions** |
 | Event, Reporting, Payment, Webhook | `php artisan test --compact tests/Feature/Saas/EventReportingTest.php` | **6 passed / 0 failed / 114 assertions** |
-| Full regression suite | `php artisan test --compact` | **566 passed / 0 failed / 2882 assertions** (265.661 ms) |
+| Full regression suite v2.30.0 | `php artisan test --compact` | **566 passed / 0 failed / 2882 assertions** (265.661 ms) |
+| Full regression suite v2.31.0 | `php artisan test --compact` | **575 passed / 0 failed / 3238 assertions** |
+| Full regression suite v2.32.0 | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** (durasi 476.741 ms) |
 
 Tidak ada test yang dinonaktifkan, dilewati, atau dihapus untuk memperoleh hasil hijau.
 Baseline sebelumnya 554 passed / 2719 assertions; total penambahan 12 test / 163 assertions
@@ -96,6 +98,31 @@ end-to-end POS eksternal (migration bundle repo belum di-mount), `implementation
 fitur aplikasi eksternal (butuh bukti repo), browser QA visual halaman baru, webhook live,
 restore MySQL produksi, load test.
 
+## 4c. Hasil v2.32.0 (Isolasi Media, Company Profile, Branch Scope, API Core Lanjutan)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Test baru media + company/API | `php artisan test --compact tests/Feature/Saas/ProductMediaIsolationTest.php tests/Feature/Saas/CompanyProfileAndApiTest.php` | **6 passed / 0 failed / 126 assertions** |
+| Full regression suite | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** (durasi 476.741 ms) |
+
+Cakupan baru:
+- `ProductMediaIsolationTest`: folder `pt/{productTenantSlug}/products` per produk (bengkel ≠
+  laundry), path tenant/produk lain tidak bisa diakses/dihapus/ditampilkan (`image_url` null),
+  model `Product`/`ProductVariant` menolak simpan path asing, legacy POS Retail tetap
+  `t/{company}`, command `saas:products:isolate-media` menyalin 2 media legacy ke scope dan
+  menghitung 1 path asing `foreign`, idempoten (`migrated:0` di run kedua), file global lama
+  tidak dihapus.
+- `CompanyProfileAndApiTest`: profi legal/tax/alamat/billing/timezone via admin + workspace +
+  audit; non-manager 403; tambah cabang dengan alamat/lokasi/timezone; laporan kasir hanya
+  outlet assigned (100000 muncul, 200000 tidak muncul), outlet lain HTML/CSV 403; 6 laporan
+  tambahan lulus; owner melihat keduanya + filter outlet 2; CSV/XLSX/PDF lulus; API Core
+  subscription/branches/users/reports/financial summary; API key hash: valid 200 + last_used,
+  tanpa key 401, tenant mismatch 403, revoked 401.
+
+BLOCKED tetap: aplikasi POS eksternal (repo migration bundle belum di-mount), audit ulang
+`posretail` (rate limit GitHub), `ciptacms` belum diverifikasi, `laundrypro` private, live
+payment sandbox, restore MySQL produksi, load test, browser QA visual halaman baru.
+
 ## 5. Yang TIDAK diuji / BLOCKED (jujur)
 
 - Provisioning end-to-end POS RestO/Bengkel/Laundry/Apotek dengan migrasi repo asli: BLOCKED
@@ -105,4 +132,5 @@ restore MySQL produksi, load test.
 - Browser QA visual untuk halaman Product Tenant/Report Center baru belum dijalankan pada
   rilis ini (feature test render + aksi lulus; QA browser sebelumnya mencakup Product
   Management).
+
 

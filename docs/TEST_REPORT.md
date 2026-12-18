@@ -1,10 +1,19 @@
-# TEST REPORT — SAAS CORE v2.31.0 (Product Blueprints, CMS besar, White-Label)
+# TEST REPORT — SAAS CORE v2.32.0 (Isolasi Media, Company Profile, Branch Scope, API Core)
 
 Tanggal: 2026-12-18
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` (central) + file sqlite per tenant,
 Chrome headless (Puppeteer Core) untuk browser QA.
 
-## 0. Hasil test suite terbaru (v2.31.0)
+## 0. Hasil test suite terbaru (v2.32.0)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Test baru media + company/API | `php artisan test --compact tests/Feature/Saas/ProductMediaIsolationTest.php tests/Feature/Saas/CompanyProfileAndApiTest.php` | **6 passed / 0 failed / 126 assertions** |
+| Full suite final v2.32.0 | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** |
+
+Detail bukti: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger: `docs/SAAS_CORE/EXECUTION_LEDGER.md`.
+
+## 0a. Hasil v2.31.0 (Product Blueprints, CMS besar, White-Label)
 
 | Suite | Perintah | Hasil |
 |---|---|---|
@@ -32,6 +41,7 @@ Detail bukti: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger: `docs/SAAS_CORE/EXECUTI
 | Full suite final v1.3.1 (koreksi repository) | `php artisan test --compact` | **554 passed / 0 failed / 2719 assertions** (durasi 410.541 ms) |
 | Full suite final v2.30.0 (Multi-Product Platform) | `php artisan test --compact` | **566 passed / 0 failed / 2882 assertions** |
 | Full suite final v2.31.0 (Blueprint/CMS/White-Label) | `php artisan test --compact` | **575 passed / 0 failed / 3238 assertions** |
+| Full suite final v2.32.0 (Isolasi Media/Company/API) | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** |
 
 Tidak ada test yang dinonaktifkan atau dilewati untuk membuat hasil PASS.
 

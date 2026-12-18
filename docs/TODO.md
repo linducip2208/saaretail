@@ -179,3 +179,51 @@ Status v2.30.0 yang sudah selesai (lihat `docs/SAAS_CORE/EXECUTION_LEDGER.md`):
 - [ ] Export async dataset besar, rotasi secret per-produk event, adapter provider payment
       tambahan, sandbox live, restore MySQL produksi, load test.
 - [ ] Terapkan branding white-label ke halaman login publik & CSS runtime aplikasi (TD-21).
+
+## MASTER EXECUTION PROMPT — SAAS CORE ECOSYSTEM (v2.32.0)
+
+Prompt induk lengkap dirangkum di `docs/SAAS_CORE/MASTER_EXECUTION_PROMPT.md`; scoring 30 fitur
+di `docs/SAAS_CORE/FEATURE_COMPLETION_MATRIX.md`. Status eksekusi continuous:
+
+### Selesai (bukti test 581 passed / 3394 assertions)
+
+- [x] Isolasi foto & data produk per Company + Product Tenant: folder `pt/{productTenantSlug}/`
+      untuk produk non-legacy, `t/{companySlug}/` untuk company/legacy POS Retail; guard path
+      `Product`/`ProductVariant`, `image_url` menolak path asing, `deleteOwned` hanya file
+      sendiri, command `saas:products:isolate-media --tenant=`.
+- [x] Company profile lengkap (legal_name, tax_id, business_type, kontak, alamat
+      provinsi/kota/kecamatan/kodepos/timezone, billing) di admin & workspace + audit.
+- [x] Branch/outlet location fields + form tambah cabang + API Core `/branches`.
+- [x] Scope outlet laporan company di backend (kasir hanya outlet assigned; outlet lain 403
+      untuk HTML/CSV/XLSX/PDF/print); 6 laporan tambahan (`purchase_summary`, `cash_flow`,
+      `tax_summary`, `payment_report`, `reconciliation`, `branch_performance`); meta laporan
+      company legal/address/tax/timezone/generated_by/outlet_scope.
+- [x] API Core lanjutan: `/subscription`, `/branches`, `/users`, `/financial/summary`,
+      `/reports/metadata`, `/integration/context` via `X-Api-Key` (hash SHA-256, revoked,
+      tenant mismatch, `last_used_at`).
+- [x] Product Registry extensible: 6 aplikasi rencana (`goerp`, `multivendor`, `topup`,
+      `hospital`, `message`, `jodohku`) draft/not_integrated, tidak bisa diaktifkan tanpa
+      implementasi (13 produk total, 5 tenant product tersedia).
+- [x] Standar & dokumen wajib: `docs/SAAS_CORE_ISOLATION_STANDARD.md` + alias, `README.md`,
+      `SYSTEM_CONTEXT.md`, `PRODUCT_REGISTRY.md`, `PRODUCT_INTEGRATION_STANDARD.md`,
+      `API_CONTRACT.md`, `RBAC_PERMISSION_MATRIX.md`, `SUBSCRIPTION_BILLING.md`,
+      `REPORT_PRINT_STANDARD.md`, `WHITE_LABEL_STANDARD.md`, `PERFORMANCE_AUDIT.md`,
+      `BACKUP_DISASTER_RECOVERY.md`, `TESTING_STANDARD.md`, `OPERATIONS_GUIDE.md`,
+      `MASTER_EXECUTION_PROMPT.md`, 5 dokumen integrasi POS, scoring 30 fitur.
+
+### Belum / BLOCKED (jujur, tidak diklaim 100)
+
+- [ ] Provisioning end-to-end & implementasi aplikasi POS RestO/Bengkel/Laundry/Apotek:
+      migration bundle repo eksternal belum di-mount di host; `implementation_score` 0/100.
+- [ ] Audit ulang repo `posretail` (rate limit GitHub), verifikasi repo `ciptacms`, akses
+      repo private `laundrypro`; jangan klaim integrated tanpa bukti repo.
+- [ ] Terapkan white-label ke halaman login publik/CSS runtime aplikasi + routing custom
+      domain host (baru API/verifikasi/PDF/email).
+- [ ] Location management lanjutan (warehouse/work area entity) & snapshot alamat historis
+      pada dokumen transaksi lama.
+- [ ] Browser QA visual 3 viewport untuk halaman baru (Product Tenant, Report Center,
+      Product Blueprint, CMS, White-Label); baru feature test.
+- [ ] Performance/load test konkuren, APM, export async dataset besar, MySQL production
+      restore, off-site backup, live payment sandbox, Flutter runtime/device test.
+- [ ] Role industri tenant (Branch Supervisor, Mechanic, Laundry Operator, Pharmacist, dll)
+      dipetakan ke platform; saat ini role tenant aplikasi masing-masing.

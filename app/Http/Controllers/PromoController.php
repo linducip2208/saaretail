@@ -384,8 +384,8 @@ class PromoController extends Controller
 
         // Hapus file lama bila diganti (gagal tulis DB tak menghilangkan foto).
         $new = (string) ($variant->fresh()->image ?? '');
-        if ($old !== '' && $new !== '' && $old !== $new && Storage::disk('public')->exists($old)) {
-            Storage::disk('public')->delete($old);
+        if ($old !== '' && $old !== $new) {
+            \App\Support\Saas\TenantFiles::deleteOwned($old);
         }
 
         return redirect('/app/product-variants')->with('success', 'Varian disimpan.');

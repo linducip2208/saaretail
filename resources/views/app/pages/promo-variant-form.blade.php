@@ -64,8 +64,8 @@
             <div class="col-md-6">
                 <label class="form-label">Foto varian (opsional, maks 5 MB)</label>
                 <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp">
-                @if(!empty($variant->image))
-                <div class="mt-2"><img src="{{ Storage::url($variant->image) }}" alt="Foto varian" style="max-height:120px" class="img-thumbnail"></div>
+                @if($variant->image_url)
+                <div class="mt-2"><img src="{{ $variant->image_url }}" alt="Foto varian" style="max-height:120px" class="img-thumbnail"></div>
                 @endif
             </div>
         </div>

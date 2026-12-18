@@ -18,6 +18,8 @@ class Tenant extends SaasModel
         'database_name', 'database_username_enc', 'database_password_enc',
         'status', 'subscription_status', 'provisioned_at', 'suspended_at',
         'archived_at', 'deletion_requested_at', 'metadata',
+        'legal_name', 'tax_id', 'business_type', 'phone', 'website_url', 'address',
+        'province', 'city', 'district', 'postal_code', 'timezone', 'billing_email', 'billing_address',
     ];
 
     protected function casts(): array

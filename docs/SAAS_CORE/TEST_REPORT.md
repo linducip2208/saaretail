@@ -138,6 +138,15 @@ Detail bukti per skenario: `docs/SAAS_CORE/TEST_EVIDENCE.md`; ledger eksekusi:
 Detail per skenario ada di `docs/SAAS_CORE/TEST_EVIDENCE.md` bagian 4b. Tidak ada test
 dinonaktifkan/dilewati.
 
+## 6. v2.32.0 — Isolasi Media, Company Profile, Branch Scope, API Core Lanjutan
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Test baru media + company/API | `php artisan test --compact tests/Feature/Saas/ProductMediaIsolationTest.php tests/Feature/Saas/CompanyProfileAndApiTest.php` | **6 passed / 0 failed / 126 assertions** |
+| Full suite final v2.32.0 | `php artisan test --compact` | **581 passed / 0 failed / 3394 assertions** (durasi 476.741 ms) |
+
+Detail: `docs/SAAS_CORE/TEST_EVIDENCE.md` bagian 4c. BLOCKED tidak diklaim lulus.
+
 Cakupan baru:
 - Product Tenant: legacy POS Retail, database terisolasi produk kedua, adapter produk belum
   tersedia gagal aman, halaman/aksi superadmin, workspace + API Core + 403 belum entitled,

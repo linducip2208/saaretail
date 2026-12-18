@@ -1,61 +1,67 @@
-# FEATURE COMPLETION MATRIX — SAAS CORE v1.0
+# FEATURE COMPLETION MATRIX & SCORING — SAAS CORE v2.32.0
 
-Klasifikasi: COMPLETE (implementasi + bukti test), PARTIAL (sebagian + gap terdokumentasi),
-BLOCKED (butuh dependency/lingkungan eksternal), NOT IMPLEMENTED.
+Metode: skor berbasis bukti (implementasi + test + keamanan + dokumentasi). Bobot: functional
+25, backend/DB 20, security/isolation 20, automated test 15, UI/UX 10, docs/ops 10.
+Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/100.
 
-| # | Fitur | Status | Bukti / Gap |
-|---|---|---|---|
-| 1 | POS Retail existing tetap beroperasi | COMPLETE | suite regresi existing; tidak ada fitur dihapus |
-| 2 | Central identity: registrasi, verifikasi email, login, logout, reset password, MFA, lockout, token revocation, deaktivasi | COMPLETE | `CentralSecurityTest`, `TenantWebLoginTest`, `CentralApiAuthTest`, `TotpTest` |
-| 3 | Session/device tracking & login history UI | PARTIAL | `login_histories` + UI riwayat login admin `/saas/keamanan`; UI riwayat login untuk user tenant pusat belum ada |
-| 4 | Admin staff roles (Finance/Support/Sales/Technical/Auditor) | COMPLETE | `saas_role_permissions`, middleware `saas.can`, `/saas/staff`, seeder role; `CommercialOpsTest` |
-| 5 | Tenant lifecycle state machine + suspend/reactivate/archive/deletion request | COMPLETE | `TenantLifecycleService`, `CorePlatformTest`, `SubscriptionBillingTest` |
-| 6 | Tenant export/migration antar server | PARTIAL | `saas:move-tenant` ada; export data tenant terstruktur belum ada |
-| 7 | Automated provisioning async (lock, retry, idempotent, cleanup, logs, health) | COMPLETE | `TenantProvisioner`, `ProvisioningTest`, `TenantLifecycleTest` |
-| 8 | Product Registry (CRUD, versioning, status lifecycle, panel) | COMPLETE | `saas_products`, `ProductRegistryService`, `CorePlatformTest` |
-| 9 | Entitlement produk per tenant + limit `max_products` | COMPLETE | `tenant_product_entitlements`, `EntitlementService`, `CorePlatformTest` |
-| 10 | Branch–product mapping | COMPLETE | `outlet_products`, `/app/workspace`, `CorePlatformTest` |
-| 11 | Subscription engine (plan, trial, quarterly/yearly, prorasi, request, lifecycle, recurring, dunning, scheduled change, add-on) | COMPLETE | `CommercialOpsTest`, `AdvancedPlatformTest`; checkout marketplace otomatis + add-on + scheduled + auto-recurring + dunning |
-| 12 | Billing engine (invoice, kupon, pajak, refund/credit note, PDF, export, webhook HMAC/Midtrans, idempoten, recurring, checkout) | PARTIAL | `CommercialOpsTest`, `AdvancedPlatformTest`; belum ada rekonsiliasi bank & laporan pajak detail |
-| 13 | License engine (issue, validate, device limit, renew, suspend, revoke, token HMAC pendek) | PARTIAL | `CorePlatformTest`; grace period offline validation belum |
-| 14 | Admin Platform `/saas` (dashboard metrik, tenant, produk, lisensi, server, plan+addon, billing, audit, notifikasi+template, support, reseller, staf, MFA, backup/restore, CMS/leads) | PARTIAL | test render + aksi; belum ada export finansial lengkap & analitik lanjutan |
-| 15 | Tenant Dashboard `/app/workspace` (company, usage+API, produk, marketplace plan+checkout, add-on, cabang, invoice, request, notifikasi, preferensi, support) | COMPLETE | `CorePlatformTest`, `CommercialOpsTest`, `AdvancedPlatformTest`; API key/webhook tenant belum (P3) |
-| 16 | API Core v1 (contract, context, products, plans, activate, health, license validate, branding) | COMPLETE | `routes/core.php`, `CoreApiController`, `CorePlatformTest`, `CommercialOpsTest` |
-| 17 | Product integration contract (auth, tenant, branch, entitlement, license, audit, health) | COMPLETE | dokumen `PRODUCT_INTEGRATION.md` + test API Core; usage/notifikasi produk pihak ketiga tetap tanggung jawab produk |
-| 18 | POS Retail integration (central auth, tenant DB, branch, subscription, entitlement, audit, Flutter API) | PARTIAL | `TenantIsolationTest`, `CorePlatformTest`, `CentralApiAuthTest`; license enforcement di UI retail belum dipasang (hanya API Core) |
-| 19 | POS Resto integration readiness | BLOCKED | registry + kontrak siap; repo POS Resto terpisah tidak ada di workspace |
-| 20 | Notification engine multi-channel (in-app/email/webhook/WA/push adapter, template, rate limit, preferensi, riwayat, retry) | COMPLETE | `NotificationService`, `/saas/notifications`, `CommercialOpsTest`, `AdvancedPlatformTest` |
-| 21 | Marketplace / Reseller / White-label central | COMPLETE | reseller, referral, komisi, payout, branding, marketplace plan + checkout invoice otomatis (verifikasi/webhook), add-on; `AdvancedPlatformTest` |
-| 22 | Security hardening (isolasi, authz, CSRF, XSS, upload, rate limit, webhook, audit) | COMPLETE | `SECURITY_AUDIT.md`; tidak ada temuan critical/high pada kode yang diaudit; pentest eksternal belum |
-| 23 | UI/UX design system Admin & Tenant Dashboard | PARTIAL | halaman fungsional responsif; QA browser visual untuk halaman SaaS baru belum dijalankan |
-| 24 | Database & migration governance | COMPLETE | migrasi central/tenant aditif, tracking, retry, pre-backup terenkripsi otomatis sebelum migrate tenant (`AdvancedPlatformTest`) |
-| 25 | Testing & QA otomatis (unit/feature/security/integration) | COMPLETE | lihat `TEST_REPORT.md`; browser QA SaaS baru & load test BLOCKED |
-| 26 | Performance & scalability | PARTIAL | index, pagination, queue, connection cleanup, rate limit; Redis/pooling/load test belum terverifikasi |
-| 27 | Backup, DR & operations | PARTIAL | backup/restore tenant terenkripsi teruji SQLite; restore MySQL produksi & off-site belum dijalankan |
-| 28 | Documentation | COMPLETE | seluruh dokumen `docs/SAAS_CORE/*` |
-| 30 | Product Management & Application Audit Dashboard (v1.3) | COMPLETE | 6 produk resmi + SAARetail repository terkait, metadata repo/Flutter, dashboard/list/detail tabs, repository sync read-only, 13 kategori audit berbasis bukti, audit history, RBAC product_manager/auditor/viewer, `ProductManagementAuditTest`, browser QA 3 viewport, koreksi POS Retail → posretail |
-| 29 | Final production readiness | PARTIAL | blocker eksternal: verifikasi MySQL produksi, webhook live, repo POS eksternal/Flutter audit (rate limit/token), browser QA retail existing |
-| 31 | **Product Tenant (Company + Product = database terisolasi, provisioning async, adapter produk, health/retry/suspend, UI+API)** | COMPLETE untuk arsitektur + POS Retail legacy; integrasi produk eksternal BLOCKED | `ProductTenantTest` (6 test/48 assertion), `PRODUCT_TENANT_ARCHITECTURE.md`; POS RestO/Bengkel/Laundry/Apotek menunggu migration bundle repo di-mount |
-| 32 | **Cross-product event bus (inbox idempoten, outbox webhook company HMAC, retry backoff, dead-letter, replay, audit)** | COMPLETE | `EventBusService`, `EventReportingTest`, command `saas:events:process`, `EVENT_BUS.md` |
-| 33 | **Consolidated financial reporting & Report Center (18 laporan platform + 10 laporan company; HTML/PDF/XLSX/CSV/print; completeness, reconciliation, multi-currency)** | COMPLETE | `FinancialReportService`, `ReportCenterService`, `EventReportingTest`, `FINANCIAL_REPORTING.md` |
-| 34 | **Payment provider adapter (generic HMAC + Midtrans) dengan validasi currency, replay/duplicate event key** | COMPLETE (live sandbox BLOCKED) | `PaymentGatewayManager`, `ManualPaymentAdapter`, `MidtransPaymentAdapter`, `EventReportingTest`, `PAYMENT_ADAPTERS.md` |
-| 35 | **Company API keys (hash SHA-256, sekali tampil) & company webhooks (secret terenkripsi, filter event, toggle/hapus)** | COMPLETE | `TenantWorkspaceController`, `/app/workspace`, `EventReportingTest`, audit log |
-| 36 | **Product Domain Blueprint 5 POS (Retail, RestO, Bengkel, Laundry, Apotek) + readiness evidence-based + UI/API/workspace** | COMPLETE untuk blueprint/kontrak platform; implementasi aplikasi eksternal BLOCKED | `ProductBlueprintTest` (4 test), `PRODUCT_BLUEPRINTS.md`; platform_score 100/100, implementation_score 0/100 (jujur) |
-| 37 | **Domain-specific event contracts 5 produk + mapping consolidated financial ledger** | COMPLETE | `EventBusService`, `FinancialReportService`, `ProductBlueprintTest` |
-| 38 | **CMS besar (pages, posts/blog, kategori, banner, FAQ, testimonial, menu builder, media library, settings, lead pipeline + export CSV, sanitasi XSS, public API)** | COMPLETE | `CmsPlatformTest` (3 test), `CMS_GUIDE.md` |
-| 39 | **White-label besar (reseller branding lengkap, tenant branding override, custom domain token + DNS TXT verification, well-known endpoint, branding di PDF, public branding API)** | COMPLETE | `WhiteLabelPlatformTest` (2 test), `WHITELABEL_GUIDE.md` |
+## A. Ringkasan skor per aplikasi/platform
 
-## Ringkasan
+| Aplikasi/Platform | Actual | Status | Bukti utama |
+|---|---:|---|---|
+| SAAS CORE (host) | 86 | PARTIAL (external blockers) | 581 test hijau; modul internal lengkap; integrasi eksternal/MySQL/load/browser QA baru BLOCKED |
+| POS Retail | 74 | PARTIAL/BLOCKED verify | legacy Product Tenant + aplikasi host + test retail; repo `posretail` audit ulang belum |
+| POS RestO | 35 | BLOCKED | blueprint 100/100 kontrak + event + media path; app repo belum di-mount; audit 66/100 WARNING |
+| POS Bengkel | 35 | BLOCKED | blueprint + event + isolasi media bengkel; app repo belum di-mount; audit 69/100 WARNING |
+| POS Laundry | 28 | BLOCKED | blueprint + event + isolasi media; repo private NOT AUDITED |
+| POS Apotek | 35 | BLOCKED | blueprint + event + isolasi media; app repo belum di-mount; audit 66/100 WARNING |
 
-- COMPLETE: 27 item inti (termasuk Product Tenant, event bus, consolidated financial
-  reporting + Report Center, payment adapter, company API key/webhook, Product Blueprints
-  5 POS, CMS besar, White-Label + custom domain).
-- PARTIAL: 10 item dengan gap terdokumentasi di `TECHNICAL_DEBT.md` & `ROADMAP.md`.
-- BLOCKED: 2 area — integrasi repo POS eksternal (migrasi produk belum di-mount; audit
-  repo POS Resto/Bengkel/Apotek sudah ada, Laundry/Retail terblokir private/rate limit;
-  implementasi fitur aplikasi eksternal belum terverifikasi) dan verifikasi lingkungan
-  eksternal (MySQL produksi, webhook live, load test, Flutter runtime).
-- NOT IMPLEMENTED: 0 item.
+## B. Scoring 30 fitur wajib
 
-Bukti eksekusi terbaru: **575 passed / 0 failed / 3238 assertions**
-(`docs/SAAS_CORE/TEST_EVIDENCE.md`, `EXECUTION_LEDGER.md`).
+| # | Fitur | Target | Actual | Status | Implementasi | Bukti test | Limitasi / remaining | Evidence |
+|---:|---|---:|---:|---|---|---|---|---|
+| 1 | SAAS CORE | 100 | 86 | PARTIAL | platform inti, registry, tenant, billing, event, report, CMS, white-label, API | 581 passed / 3394 assertions | integration eksternal, load, MySQL prod, browser QA baru | `TEST_EVIDENCE.md`, `FINAL_AUDIT.md` |
+| 2 | Company Management | 100 | 90 | COMPLETE host | profil legal/tax/bisnis/alamat/kontak/billing/timezone, admin + workspace, audit | `CompanyProfileAndApiTest` | dokumen legal upload/verifikasi belum | `TENANT_ARCHITECTURE.md` |
+| 3 | Product Management | 100 | 92 | COMPLETE host | CRUD registry, versi, status, repo sync read-only, integrasi, 13 produk (6 rencana), blueprint, audit 13 kategori | `ProductManagementAuditTest`, `ProductBlueprintTest` | audit repo eksternal penuh belum | `PRODUCT_REGISTRY.md` |
+| 4 | Tenant Management | 100 | 88 | COMPLETE host | lifecycle, provisioning async, suspend/reactivate/archive/deletion request, retry, UI/API | `TenantLifecycleTest`, `ProductTenantTest` | hapus fisik terkendali belum; MySQL prod belum | `TENANT_ARCHITECTURE.md` |
+| 5 | Application Management | 100 | 82 | PARTIAL | Product Tenant DB terisolasi, health, suspend/reactivate, adapter registry, UI/API | `ProductTenantTest`, `ProductMediaIsolationTest` | 4 app eksternal BLOCKED migration bundle | `PRODUCT_TENANT_ARCHITECTURE.md` |
+| 6 | Subscription | 100 | 90 | COMPLETE host | plan/trial/cycle/prorasi/scheduled/recurring/dunning/addon/checkout | `CommercialOpsTest`, `AdvancedPlatformTest` | live payment eksternal BLOCKED | `SUBSCRIPTION_BILLING.md` |
+| 7 | License | 100 | 84 | COMPLETE host | issue/renew/suspend/revoke/device/token HMAC pendek/validate | `CorePlatformTest` | grace period offline belum | `SUBSCRIPTION_BILLING.md` |
+| 8 | Billing | 100 | 88 | PARTIAL | invoice, coupon, tax, refund, credit note, PDF, CSV, recurring | `CommercialOpsTest`, `AdvancedPlatformTest` | rekonsiliasi bank & laporan pajak detail belum | `SUBSCRIPTION_BILLING.md` |
+| 9 | Payment | 100 | 82 | PARTIAL | adapter HMAC generic + Midtrans, currency, replay/duplicate, notifications | `EventReportingTest` | sandbox/live BLOCKED; provider lain belum | `PAYMENT_ADAPTERS.md` |
+| 10 | User Management | 100 | 85 | PARTIAL | identitas pusat, register/verify/login/reset/MFA/invite/membership, API users | `CentralSecurityTest`, `CommercialOpsTest`, `CompanyProfileAndApiTest` | UI riwayat login tenant belum | `RBAC_PERMISSION_MATRIX.md` |
+| 11 | RBAC | 100 | 86 | PARTIAL | role/permission platform + tenant + outlet scope + middleware; matrix doc | `CommercialOpsTest`, `CompanyProfileAndApiTest` | role industri baru di app masing-masing | `RBAC_PERMISSION_MATRIX.md` |
+| 12 | Branch Management | 100 | 88 | COMPLETE host | outlet CRUD/add, product mapping, alamat/lokasi/timezone, scope laporan | `CompanyProfileAndApiTest`, `CorePlatformTest` | edit/hapus cabang UI existing belum lengkap diaudit | `TENANT_ARCHITECTURE.md` |
+| 13 | Location Management | 100 | 72 | PARTIAL | provinsi/kota/kecamatan/kodepos/timezone/catatan lokasi di company & outlet | `CompanyProfileAndApiTest` | entity warehouse/work area & snapshot alamat historis belum | `SAAS_CORE_ISOLATION_STANDARD.md` |
+| 14 | Integration API | 100 | 88 | COMPLETE host | API Core v1 endpoints + API key integration + errors + throttle + OpenAPI/ref | `EventReportingTest`, `CompanyProfileAndApiTest`, `CorePlatformTest` | product registration eksternal/live sync repo belum | `API_CONTRACT.md` |
+| 15 | Event Bus | 100 | 92 | COMPLETE host | inbox/outbox, HMAC, idempotent, retry backoff, DLQ, replay, audit, scheduler, domain events | `EventReportingTest`, `ProductBlueprintTest` | rotasi secret per-produk belum; live webhook BLOCKED | `EVENT_BUS.md` |
+| 16 | Dashboard | 100 | 85 | COMPLETE host | platform dashboard, product dashboard, workspace company, API health | feature test render/aksi; browser QA product | QA visual halaman baru belum | `TESTING_STANDARD.md` |
+| 17 | Financial Reporting | 100 | 88 | COMPLETE host | consolidated multi-product/currency/completeness/reconciliation, 16 report company + 18 platform | `EventReportingTest`, `CompanyProfileAndApiTest` | bank reconciliation & konversi kurs belum | `FINANCIAL_REPORTING.md` |
+| 18 | Report Center | 100 | 88 | COMPLETE host | single data source, filter, outlet scope, platform/company reports | `EventReportingTest`, `CompanyProfileAndApiTest` | export async dataset besar belum | `REPORT_PRINT_STANDARD.md` |
+| 19 | Print & Export | 100 | 90 | COMPLETE host | HTML/PDF DomPDF/XLSX/CSV/print, branding, totals, formula-injection guard | `EventReportingTest`, `WhiteLabelPlatformTest`, `CompanyProfileAndApiTest` | page number PDF explicit & styling Excel minim | `REPORT_PRINT_STANDARD.md` |
+| 20 | CMS | 100 | 90 | COMPLETE host | pages/posts/categories/banners/FAQ/testimonial/menu/media/settings/leads/export + public API + XSS sanitize | `CmsPlatformTest` | browser QA visual baru belum | `CMS_GUIDE.md` |
+| 21 | White-Label | 100 | 85 | PARTIAL | reseller/tenant branding, custom domain TXT verify, well-known, PDF/email, public API | `WhiteLabelPlatformTest` | login page & CSS runtime + routing custom domain belum | `WHITE_LABEL_STANDARD.md` |
+| 22 | Security | 100 | 86 | PARTIAL | authz, CSRF, XSS, upload allowlist, signature, replay, hash/encrypt, audit, rate limit | `SECURITY_AUDIT.md` + test keamanan | pentest eksternal/dependency scan belum | `SECURITY_AUDIT.md` |
+| 23 | Data Isolation | 100 | 92 | COMPLETE host | DB product tenant, file `pt/`/`t/`, media guard, outlet report scope, cross-company, API key | `ProductTenantTest`, `ProductMediaIsolationTest`, `CompanyProfileAndApiTest` | external app e2e/queue context product tenant belum | `SAAS_CORE_ISOLATION_STANDARD.md` |
+| 24 | Backup & Recovery | 100 | 78 | PARTIAL | backup/restore tenant SQLite+encrypted, pre-backup migrate, admin panel | `AdvancedPlatformTest` | restore MySQL produksi/off-site/RPO-RTO belum | `BACKUP_DISASTER_RECOVERY.md` |
+| 25 | Performance | 100 | 70 | PARTIAL | index, pagination, queue, connection cleanup, streaming CSV, lock | static review + suite | load test/APM/profiling/async export belum | `PERFORMANCE_AUDIT.md` |
+| 26 | POS Retail | 100 | 74 | PARTIAL/BLOCKED verify | legacy Product Tenant, app host, event/accounting, media isolation, API Core | suite retail + `ProductMediaIsolationTest` | repo `posretail` audit ulang & sinkronisasi belum | `POS_RETAIL_INTEGRATION.md` |
+| 27 | POS RestO | 100 | 35 | BLOCKED | blueprint kontrak 100/100, event contract, media path | `ProductBlueprintTest` | app repo belum di-mount; audit 66/100 WARNING | `POS_RESTO_INTEGRATION.md` |
+| 28 | POS Bengkel | 100 | 35 | BLOCKED | blueprint kontrak, event contract, media isolation bengkel | `ProductBlueprintTest`, `ProductMediaIsolationTest` | app repo belum di-mount; audit 69/100 WARNING | `POS_BENGKEL_INTEGRATION.md` |
+| 29 | POS Laundry | 100 | 28 | BLOCKED | blueprint kontrak, event contract, media path | `ProductBlueprintTest`, `ProductMediaIsolationTest` | repo private NOT AUDITED; app belum di-mount | `POS_LAUNDRY_INTEGRATION.md` |
+| 30 | POS Apotek | 100 | 35 | BLOCKED | blueprint kontrak, event contract, media path | `ProductBlueprintTest`, `ProductMediaIsolationTest` | app repo belum di-mount; audit 66/100 WARNING | `POS_APOTEK_INTEGRATION.md` |
+
+## C. Status lama (v1.0–v2.31.0)
+
+Seluruh modul v1.0–v1.3 (identity, RBAC/MFA, product registry, entitlement, subscription,
+billing, notification, support, reseller, CMS, backup, monitoring, Product Management &
+Audit Dashboard), v2.30.0 (Product Tenant, event bus, consolidated reporting, Report Center,
+payment adapter, company API key/webhook), dan v2.31.0 (blueprint 5 POS, CMS besar,
+white-label + custom domain) tercatat COMPLETE dengan bukti test di `EXECUTION_LEDGER.md`.
+
+## D. Bukti regression terbaru
+
+- Full suite: **581 passed / 0 failed / 3394 assertions**.
+- Test baru v2.32.0: `ProductMediaIsolationTest` (3) + `CompanyProfileAndApiTest` (3) =
+  6 passed / 126 assertions; update `ProductManagementAuditTest` (13 produk registry,
+  5 available, 6 planned not integrated).
+- Tidak ada test dinonaktifkan/dilewati.

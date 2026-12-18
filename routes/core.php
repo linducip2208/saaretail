@@ -23,10 +23,20 @@ Route::prefix('api/core/v1')->middleware(['api', 'throttle:120,1'])->group(funct
     Route::post('/leads', [CoreApiController::class, 'leadStore'])->middleware('throttle:10,1');
 });
 
+// Autentikasi API key company (server-to-server) untuk integrasi produk.
+Route::prefix('api/core/v1/integration')->middleware(['api', 'throttle:120,1', \App\Http\Middleware\Saas\AuthenticateCompanyApiKey::class])->group(function () {
+    Route::get('/context', [CoreApiController::class, 'integrationContext']);
+});
+
 // API Core v1: kontrak integrasi produk di bawah satu domain tetap.
 Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::class, 'throttle:120,1'])->group(function () {
     Route::get('/contract', [CoreApiController::class, 'contract']);
     Route::get('/context', [CoreApiController::class, 'context']);
+    Route::get('/subscription', [CoreApiController::class, 'subscription']);
+    Route::get('/branches', [CoreApiController::class, 'branches']);
+    Route::get('/users', [CoreApiController::class, 'users']);
+    Route::get('/financial/summary', [CoreApiController::class, 'financialSummary']);
+    Route::get('/reports/metadata', [CoreApiController::class, 'reportMetadata']);
     Route::get('/products', [CoreApiController::class, 'products']);
     Route::get('/plans', [CoreApiController::class, 'plans']);
     Route::get('/product-tenants', [CoreApiController::class, 'productTenants']);

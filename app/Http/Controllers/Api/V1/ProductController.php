@@ -119,7 +119,7 @@ class ProductController extends Controller
         $newImage = $this->storeImage($request, $data, $product->image);
         if ($newImage !== null || $request->boolean('remove_image')) {
             if ($this->isLocalPath($product->image)) {
-                Storage::disk('public')->delete($this->normalizePath($product->image));
+                \App\Support\Saas\TenantFiles::deleteOwned($product->image);
             }
             $data['image'] = $newImage;
         } else {

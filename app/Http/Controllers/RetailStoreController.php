@@ -192,9 +192,7 @@ class RetailStoreController extends Controller
         ];
 
         if ($request->hasFile('image')) {
-            if ($product->image && Storage::disk('public')->exists($product->image)) {
-                Storage::disk('public')->delete($product->image);
-            }
+            \App\Support\Saas\TenantFiles::deleteOwned($product->image);
             $payload['image'] = $request->file('image')->store(\App\Support\Saas\TenantFiles::dir('products'), 'public');
         }
 

@@ -60,6 +60,12 @@ class ReportCenterService
         'expense_by_outlet' => 'Expense by Outlet',
         'product_performance' => 'Product Performance',
         'outlet_performance' => 'Outlet Performance',
+        'branch_performance' => 'Branch Performance',
+        'purchase_summary' => 'Purchase Summary',
+        'cash_flow' => 'Cash Flow Report',
+        'tax_summary' => 'Tax Summary',
+        'payment_report' => 'Payment Collection Report',
+        'reconciliation' => 'Financial Reconciliation Report',
         'data_completeness' => 'Data Completeness Report',
     ];
 
@@ -132,16 +138,18 @@ class ReportCenterService
         };
     }
 
-    public function companyReport(Tenant $company, string $key, Request $request): array
+    public function companyReport(Tenant $company, string $key, Request $request, ?array $allowedOutletIds = null): array
     {
         $from = $request->input('from') ? Carbon::parse($request->input('from'))->toDateString() : now()->startOfMonth()->toDateString();
         $to = $request->input('to') ? Carbon::parse($request->input('to'))->toDateString() : now()->toDateString();
         $currency = strtoupper((string) $request->input('currency', 'IDR'));
         $productId = $request->integer('product_id') ?: null;
-        $outletId = $request->input('outlet_id') ?: null;
-        $data = $this->financial->consolidated($company, $from, $to, $currency, $productId, $outletId);
+        $outletId = $request->input('outlet_id') ?: $request->input('branch_id') ?: null;
+        $data = $this->financial->consolidated($company, $from, $to, $currency, $productId, $outletId, $allowedOutletIds);
         $rows = $data['rows'];
         $meta = $data['meta'];
+        $meta['generated_by'] = auth()->check() ? (string) auth()->user()->name : 'system';
+        $meta['timezone'] = $company->timezone ?: 'Asia/Jakarta';
         $numericSales = [2, 3, 4, 5, 6, 7];
         $numericPnl = [2, 3, 4, 5, 6];
 
@@ -154,7 +162,12 @@ class ReportCenterService
             'expense_by_product' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Operating Expense', 'Purchase Cost', 'COGS', 'Currency'], $this->aggregate($rows, 'product', ['operating_expenses', 'purchase_costs', 'cogs'], 'currency'), [1, 2, 3], $meta),
             'expense_by_outlet' => $this->make($key, self::COMPANY_REPORTS[$key], ['Outlet', 'Operating Expense', 'Purchase Cost', 'COGS', 'Currency'], $this->aggregate($rows, 'outlet', ['operating_expenses', 'purchase_costs', 'cogs'], 'currency'), [1, 2, 3], $meta),
             'product_performance' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Gross Sales', 'Net Sales', 'COGS', 'Gross Profit', 'Operating Expense', 'Net Profit', 'Complete'], array_map(fn ($r) => [$r[0], $r[1], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8] ?? ''], $this->aggregate($rows, 'product', ['gross_sales', 'discounts', 'refunds', 'net_sales', 'cogs', 'operating_expenses', 'gross_profit', 'net_profit'], 'currency', true)), [1, 2, 3, 4, 5, 6], $meta),
-            'outlet_performance' => $this->make($key, self::COMPANY_REPORTS[$key], ['Outlet', 'Gross Sales', 'Net Sales', 'COGS', 'Gross Profit', 'Operating Expense', 'Net Profit', 'Complete'], array_map(fn ($r) => [$r[0], $r[1], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8] ?? ''], $this->aggregate($rows, 'outlet', ['gross_sales', 'discounts', 'refunds', 'net_sales', 'cogs', 'operating_expenses', 'gross_profit', 'net_profit'], 'currency', true)), [1, 2, 3, 4, 5, 6], $meta),
+            'outlet_performance', 'branch_performance' => $this->make($key, self::COMPANY_REPORTS[$key], ['Outlet', 'Gross Sales', 'Net Sales', 'COGS', 'Gross Profit', 'Operating Expense', 'Net Profit', 'Complete'], array_map(fn ($r) => [$r[0], $r[1], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8] ?? ''], $this->aggregate($rows, 'outlet', ['gross_sales', 'discounts', 'refunds', 'net_sales', 'cogs', 'operating_expenses', 'gross_profit', 'net_profit'], 'currency', true)), [1, 2, 3, 4, 5, 6], $meta),
+            'purchase_summary' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Purchase Cost', 'Cash Collected', 'Receivables', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['purchase_costs'], $r['cash_collected'], $r['receivables'], $r['currency']], $rows), [2, 3, 4], $meta),
+            'cash_flow' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Cash Collected', 'Operating Expense', 'Net Cash', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['cash_collected'], $r['operating_expenses'], ($r['cash_collected'] !== null && $r['operating_expenses'] !== null) ? round((float) $r['cash_collected'] - (float) $r['operating_expenses'], 2) : null, $r['currency']], $rows), [2, 3, 4], $meta),
+            'tax_summary' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Tax', 'Net Sales', 'Gross Sales', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['tax'], $r['net_sales'], $r['gross_sales'], $r['currency']], $rows), [2, 3, 4], $meta),
+            'payment_report' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Cash Collected', 'Receivables', 'Refunds', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['cash_collected'], $r['receivables'], $r['refunds'], $r['currency']], $rows), [2, 3, 4], $meta),
+            'reconciliation' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Entries', 'Complete', 'Missing', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['entries'], $r['complete'] ? 'ya' : 'tidak', implode(',', $r['missing']) ?: '-', $r['currency']], $rows), [2], $meta),
             'data_completeness' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Entries', 'Complete', 'Missing', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['entries'], $r['complete'] ? 'ya' : 'tidak', implode(',', $r['missing']) ?: '-', $r['currency']], $rows), [2], $meta),
             default => abort(404, 'Report tidak ditemukan.'),
         };

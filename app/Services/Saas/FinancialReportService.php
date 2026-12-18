@@ -152,7 +152,7 @@ class FinancialReportService
      * Laporan konsolidasi lintas produk POS untuk satu company.
      * Nilai null berarti data sumber tidak lengkap (bukan nol).
      */
-    public function consolidated(Tenant $company, string $from, string $to, string $currency = 'IDR', ?int $productId = null, ?string $outletId = null): array
+    public function consolidated(Tenant $company, string $from, string $to, string $currency = 'IDR', ?int $productId = null, ?string $outletId = null, ?array $allowedOutletIds = null): array
     {
         $currency = strtoupper($currency);
         $fromDate = Carbon::parse($from)->toDateString();
@@ -161,6 +161,14 @@ class FinancialReportService
             ->whereBetween('occurred_on', [$fromDate, $toDate])
             ->when($productId, fn ($q) => $q->where('product_id', $productId))
             ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId));
+        if ($allowedOutletIds !== null) {
+            $allowed = array_values(array_map('strval', $allowedOutletIds));
+            if ($allowed === []) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->whereIn('outlet_id', $allowed);
+            }
+        }
         $otherCurrencies = (clone $query)->where('currency', '!=', $currency)->distinct()->pluck('currency')->all();
         $entries = (clone $query)->where('currency', $currency)->get();
 
@@ -268,6 +276,11 @@ class FinancialReportService
             'meta' => [
                 'company' => $company->company_name,
                 'company_slug' => $company->slug,
+                'company_legal_name' => $company->legal_name,
+                'company_address' => $company->address,
+                'company_tax_id' => $company->tax_id,
+                'company_timezone' => $company->timezone ?: 'Asia/Jakarta',
+                'outlet_scope' => $allowedOutletIds === null ? 'all' : implode(',', array_map('strval', $allowedOutletIds)),
                 'from' => $fromDate, 'to' => $toDate, 'currency' => $currency,
                 'included_products' => collect($rows)->pluck('product')->unique()->values()->all(),
                 'included_outlets' => array_values(array_unique($includedOutlets)),

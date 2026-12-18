@@ -17,6 +17,26 @@
 <form class="inline" method="POST" action="{{ route('saas.tenants.deletion', $tenant->getKey()) }}">@csrf<input type="hidden" name="reason" value="Diajukan via panel"><button class="btn danger" type="submit" onclick="return confirm('Ajukan penghapusan tenant?')">Ajukan penghapusan</button></form>
 @endif
 </div>
+<div class="card"><h2>Profil Perusahaan</h2>
+<form method="POST" action="{{ route('saas.tenants.profile', $tenant->getKey()) }}">@csrf
+<div class="grid">
+<div><label>Nama perusahaan</label><input name="company_name" value="{{ $tenant->company_name }}" required></div>
+<div><label>Nama legal</label><input name="legal_name" value="{{ $tenant->legal_name }}"></div>
+<div><label>NPWP / Tax ID</label><input name="tax_id" value="{{ $tenant->tax_id }}"></div>
+<div><label>Jenis bisnis</label><input name="business_type" value="{{ $tenant->business_type }}"></div>
+<div><label>Telepon</label><input name="phone" value="{{ $tenant->phone }}"></div>
+<div><label>Website</label><input name="website_url" value="{{ $tenant->website_url }}"></div>
+<div><label>Provinsi</label><input name="province" value="{{ $tenant->province }}"></div>
+<div><label>Kota</label><input name="city" value="{{ $tenant->city }}"></div>
+<div><label>Kecamatan</label><input name="district" value="{{ $tenant->district }}"></div>
+<div><label>Kode pos</label><input name="postal_code" value="{{ $tenant->postal_code }}"></div>
+<div><label>Timezone</label><input name="timezone" value="{{ $tenant->timezone ?: 'Asia/Jakarta' }}"></div>
+<div><label>Email billing</label><input type="email" name="billing_email" value="{{ $tenant->billing_email }}"></div>
+</div>
+<label>Alamat perusahaan</label><textarea name="address" rows="2">{{ $tenant->address }}</textarea>
+<label>Alamat billing</label><textarea name="billing_address" rows="2">{{ $tenant->billing_address }}</textarea>
+<button class="btn" type="submit">Simpan profil</button></form></div>
+
 <div class="card"><h2>Produk &amp; Entitlement</h2>
 <table><tr><th>Produk</th><th>Status</th><th>Sumber</th><th></th></tr>
 @foreach($availableProducts as $p)

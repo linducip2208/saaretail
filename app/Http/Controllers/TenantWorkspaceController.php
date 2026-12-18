@@ -162,6 +162,36 @@ class TenantWorkspaceController extends Controller
         ]);
     }
 
+    public function updateCompanyProfile(Request $request)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat mengubah profil perusahaan.');
+        $data = $request->validate([
+            'company_name' => 'required|string|max:190',
+            'legal_name' => 'nullable|string|max:190',
+            'tax_id' => 'nullable|string|max:60',
+            'business_type' => 'nullable|string|max:80',
+            'phone' => 'nullable|string|max:60',
+            'website_url' => 'nullable|url|max:255',
+            'address' => 'nullable|string|max:500',
+            'province' => 'nullable|string|max:120',
+            'city' => 'nullable|string|max:120',
+            'district' => 'nullable|string|max:120',
+            'postal_code' => 'nullable|string|max:20',
+            'timezone' => 'nullable|string|max:60',
+            'billing_email' => 'nullable|email|max:190',
+            'billing_address' => 'nullable|string|max:500',
+        ]);
+        $data['timezone'] = ($data['timezone'] ?? null) ?: 'Asia/Jakarta';
+        $tenant->update($data);
+        app(CentralAuthService::class)->audit(auth()->id(), 'company.profile_updated', 'Profil perusahaan diperbarui.', $request->ip(), $tenant->getKey());
+
+        return back()->with('success', 'Profil perusahaan disimpan.');
+    }
+
     public function updateBranding(Request $request)
     {
         $tenant = $this->guardTenant();
@@ -483,9 +513,16 @@ class TenantWorkspaceController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:150',
             'code' => 'required|string|max:40|unique:outlets,code',
-            'address' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:40',
+            'province' => 'nullable|string|max:120',
+            'city' => 'nullable|string|max:120',
+            'district' => 'nullable|string|max:120',
+            'postal_code' => 'nullable|string|max:20',
+            'timezone' => 'nullable|string|max:60',
+            'location_notes' => 'nullable|string|max:500',
         ]);
+        $data['timezone'] = ($data['timezone'] ?? null) ?: ($tenant->timezone ?: 'Asia/Jakarta');
         $count = Outlet::count();
         if (! $this->entitlements->canAddOutlet($tenant, $count)) {
             return back()->withErrors(['branch' => 'Batas jumlah cabang plan tercapai. Upgrade plan untuk menambah cabang.']);

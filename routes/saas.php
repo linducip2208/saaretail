@@ -54,6 +54,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     Route::post('/tenants/{tenant}/suspend', [TenantController::class, 'suspend'])->name('tenants.suspend');
     Route::post('/tenants/{tenant}/reactivate', [TenantController::class, 'reactivate'])->name('tenants.reactivate');
     Route::post('/tenants/{tenant}/subscription', [TenantController::class, 'changeSubscription'])->name('tenants.subscription');
+    Route::post('/tenants/{tenant}/profile', [TenantController::class, 'updateProfile'])->name('tenants.profile');
 
     // Product Tenant (Company + Product + database terisolasi).
     Route::middleware('saas.can:tenants.manage')->group(function () {

@@ -75,7 +75,7 @@
                                 @forelse($products as $p)
                                 <div class="card pos-item" data-id="{{ $p->id }}" data-cat="{{ $p->category_id }}" data-name="{{ strtolower($p->name.' '.$p->sku) }}">
                                     <div class="pos-item-media">
-                                        <img src="{{ tillora_pimg($p->image) }}" alt="{{ $p->name }}" loading="lazy" onerror="this.onerror=null;this.src='/app-assets/images/products/mug.svg'">
+                                        <img src="{{ tillora_pimg($p->image_url) }}" alt="{{ $p->name }}" loading="lazy" onerror="this.onerror=null;this.src='/app-assets/images/products/mug.svg'">
                                     </div>
                                     <div class="pos-item-body">
                                         <span class="pos-item-name">{{ $p->name }}</span>

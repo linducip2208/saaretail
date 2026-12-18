@@ -100,6 +100,21 @@ Tidak ada temuan Critical/High baru pada kode yang diaudit di rilis v2.30.0.
 
 Tidak ada temuan Critical/High baru pada kode yang diaudit di rilis v2.31.0.
 
+## 2f. Kontrol tambahan v2.32.0 (Isolasi Media, Company/Branch, API Key)
+
+| Kontrol | Implementasi | Bukti |
+|---|---|---|
+| Isolasi folder foto per Product Tenant | `pt/{productTenantSlug}/...` vs `t/{companySlug}/...` | `ProductMediaIsolationTest` |
+| Tolak path foto tenant/produk lain | guard `Product`/`ProductVariant` saving + `TenantFiles::pathAllowed` + `image_url` null | test yang sama |
+| Hapus file hanya milik scope | `TenantFiles::deleteOwned` cek `ownsPath` | test yang sama |
+| Migrasi media legacy aman | command `saas:products:isolate-media`: salin hanya legacy global milik tenant, `foreign` tidak disalin, idempoten | test yang sama |
+| Scope outlet laporan backend | `TenantReportController` 403 outlet luar scope; `FinancialReportService` whereIn allowed outlets; export sama | `CompanyProfileAndApiTest` |
+| API key integration | hash SHA-256, revoked check, tenant mismatch 403, `last_used_at` | test yang sama |
+| Company profile & branch | validasi field + RBAC manager + audit | test yang sama |
+| Product Registry rencana | 6 aplikasi draft/not_integrated tidak dapat diaktifkan/diprovisioning | `ProductManagementAuditTest` |
+
+Tidak ada temuan Critical/High baru pada kode yang diaudit v2.32.0.
+
 ## 3. Kontrol terverifikasi lewat test
 
 - `tests/Feature/Saas/TenantIsolationTest.php` — isolasi DB A≠B, `tenant_id` client diabaikan.

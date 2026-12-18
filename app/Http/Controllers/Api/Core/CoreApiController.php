@@ -424,6 +424,113 @@ class CoreApiController extends Controller
         ]]);
     }
 
+    public function integrationContext(Request $request): JsonResponse
+    {
+        $tenant = $request->attributes->get('api_key_tenant') ?? $this->tenant();
+        $key = $request->attributes->get('api_key');
+        $products = $this->products->entitledProducts($tenant)->map(fn (Product $p) => [
+            'slug' => $p->slug, 'name' => $p->name, 'version' => $p->version,
+        ])->values();
+
+        return response()->json(['data' => [
+            'tenant' => ['id' => $tenant->getKey(), 'slug' => $tenant->slug, 'company_name' => $tenant->company_name, 'timezone' => $tenant->timezone ?: 'Asia/Jakarta'],
+            'api_key' => $key ? ['name' => $key->name, 'prefix' => $key->key_prefix, 'last_used_at' => $key->last_used_at?->toIso8601String()] : null,
+            'products' => $products,
+            'branch_count' => \App\Models\Outlet::where('active', true)->count(),
+            'core_api_version' => config('saas.core_api_version'),
+            'generated_at' => now()->toIso8601String(),
+        ]]);
+    }
+
+    public function subscription(Request $request): JsonResponse
+    {
+        $tenant = $this->tenant();
+        $sub = $tenant->activeSubscription()->with('plan')->first();
+        $products = $this->products->entitledProducts($tenant)->map(fn (Product $p) => [
+            'slug' => $p->slug, 'name' => $p->name, 'version' => $p->version,
+            'entitled' => $this->entitlements->hasProduct($tenant, $p->slug),
+        ])->values();
+
+        return response()->json(['data' => [
+            'tenant' => ['id' => $tenant->getKey(), 'slug' => $tenant->slug, 'status' => $tenant->status],
+            'subscription' => $sub ? [
+                'id' => $sub->getKey(), 'status' => $sub->status, 'billing_cycle' => $sub->billing_cycle,
+                'plan' => $sub->plan ? ['slug' => $sub->plan->slug, 'name' => $sub->plan->name, 'price_monthly' => (int) $sub->plan->price_monthly] : null,
+                'trial_ends_at' => $sub->trial_ends_at?->toIso8601String(),
+                'current_period_ends_at' => $sub->current_period_ends_at?->toIso8601String(),
+                'grace_ends_at' => $sub->grace_ends_at?->toIso8601String(),
+                'auto_renew' => (bool) $sub->auto_renew,
+            ] : null,
+            'products' => $products,
+        ]]);
+    }
+
+    public function branches(Request $request): JsonResponse
+    {
+        $allowed = $request->user()?->getAccessibleOutletIds() ?? [];
+        $query = \App\Models\Outlet::where('active', true);
+        if (! $request->user()?->isSuperAdmin()) {
+            $query->whereIn('id', $allowed ?: [0]);
+        }
+        $rows = $query->orderBy('name')->get()->map(fn ($o) => [
+            'id' => $o->getKey(), 'name' => $o->name, 'code' => $o->code,
+            'address' => $o->address, 'phone' => $o->phone,
+            'province' => $o->province, 'city' => $o->city, 'district' => $o->district,
+            'postal_code' => $o->postal_code, 'timezone' => $o->timezone ?: 'Asia/Jakarta',
+            'active' => (bool) $o->active,
+        ])->values();
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function users(Request $request): JsonResponse
+    {
+        $role = strtolower((string) ($request->attributes->get('tenant_membership')?->role ?? ''));
+        if (! in_array($role, ['owner', 'admin', 'manager'], true)) {
+            return response()->json(['message' => 'Hanya owner/admin/manager yang dapat membaca daftar pengguna.', 'code' => 'FORBIDDEN'], 403);
+        }
+        $tenant = $this->tenant();
+        $rows = \App\Models\User::orderBy('name')->get(['id', 'name', 'email', 'role', 'active'])->map(fn ($u) => [
+            'id' => $u->getKey(), 'name' => $u->name, 'email' => $u->email,
+            'role' => $u->role, 'active' => (bool) $u->active,
+        ])->values();
+
+        return response()->json(['data' => $rows, 'meta' => ['company' => $tenant->company_name]]);
+    }
+
+    public function financialSummary(Request $request, \App\Services\Saas\FinancialReportService $financial): JsonResponse
+    {
+        $role = strtolower((string) ($request->attributes->get('tenant_membership')?->role ?? ''));
+        if (! in_array($role, ['owner', 'admin', 'manager'], true)) {
+            return response()->json(['message' => 'Akses laporan keuangan ditolak.', 'code' => 'FORBIDDEN'], 403);
+        }
+        $tenant = $this->tenant();
+        $from = $request->query('from') ?: now()->startOfMonth()->toDateString();
+        $to = $request->query('to') ?: now()->toDateString();
+        $currency = strtoupper((string) ($request->query('currency') ?: 'IDR'));
+        $allowed = array_map('strval', $request->user()?->getAccessibleOutletIds() ?? []);
+        $outlet = $request->query('outlet_id') ?: $request->query('branch_id') ?: null;
+        if ($outlet && ! in_array((string) $outlet, $allowed, true)) {
+            return response()->json(['message' => 'Outlet di luar scope akses.', 'code' => 'BRANCH_FORBIDDEN'], 403);
+        }
+        $data = $financial->consolidated($tenant, (string) $from, (string) $to, $currency, $request->integer('product_id') ?: null, $outlet, $allowed);
+
+        return response()->json(['data' => [
+            'meta' => $data['meta'], 'totals' => $data['totals'],
+            'totals_complete' => $data['totals_complete'], 'rows' => $data['rows'],
+        ]]);
+    }
+
+    public function reportMetadata(): JsonResponse
+    {
+        return response()->json(['data' => [
+            'platform_reports' => \App\Services\Saas\ReportCenterService::PLATFORM_REPORTS,
+            'company_reports' => \App\Services\Saas\ReportCenterService::COMPANY_REPORTS,
+            'formats' => ['html', 'pdf', 'xlsx', 'csv', 'print'],
+            'filters' => ['from', 'to', 'currency', 'product_id', 'outlet_id', 'branch_id'],
+        ]]);
+    }
+
     public function products(Request $request): JsonResponse
     {
         $tenant = $this->tenant();
@@ -554,6 +661,12 @@ class CoreApiController extends Controller
                 ],
                 'endpoints' => [
                     'GET /api/core/v1/context' => 'Tenant, user, membership, cabang, produk aktif.',
+                    'GET /api/core/v1/subscription' => 'Status langganan, plan, periode, produk entitled.',
+                    'GET /api/core/v1/branches' => 'Daftar cabang/outlet sesuai scope pengguna.',
+                    'GET /api/core/v1/users' => 'Daftar pengguna tenant (owner/admin/manager).',
+                    'GET /api/core/v1/financial/summary' => 'Ringkasan keuangan konsolidasi sesuai scope & outlet.',
+                    'GET /api/core/v1/reports/metadata' => 'Daftar laporan & format export yang tersedia.',
+                    'GET /api/core/v1/integration/context' => 'Konteks integrasi via Company API key (X-Api-Key).',
                     'GET /api/core/v1/products' => 'Daftar produk + status entitlement tenant.',
                     'POST /api/core/v1/products/{product}/activate' => 'Aktifkan produk (owner/admin).',
                     'DELETE /api/core/v1/products/{product}' => 'Nonaktifkan produk (owner/admin).',

@@ -91,8 +91,8 @@
                                             </div>
                                             <div class="col-12">
                                                 <label class="form-label" for="peImage">Foto produk (JPEG/PNG/WebP ≤ 5 MB)</label>
-                                                @if($product->image)
-                                                <div class="mb-2"><img src="{{ \Illuminate\Support\Facades\Storage::url($product->image) }}" alt="" style="max-height:90px;border-radius:8px;"></div>
+                                                @if($product->image_url)
+                                                <div class="mb-2"><img src="{{ $product->image_url }}" alt="" style="max-height:90px;border-radius:8px;"></div>
                                                 @endif
                                                 <input type="file" name="image" id="peImage" accept="image/*" class="form-control @error('image') is-invalid @enderror">
                                                 <div class="form-text">Kosongkan untuk mempertahankan foto saat ini.</div>

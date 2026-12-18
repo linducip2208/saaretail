@@ -23,5 +23,8 @@
 | TD-19 | Browser QA | Halaman Product Tenant/Report Center/Product Blueprint/CMS/White-Label baru diuji feature test; QA visual browser 3 viewport untuk halaman baru belum dijalankan. | QA | P2 |
 | TD-20 | Product Blueprints | Blueprint 5 POS + readiness platform 100/100 selesai; implementation_score 0/100 sampai fitur diverifikasi dengan bukti di repo aplikasi masing-masing. | Integrasi produk | P1 |
 | TD-21 | White-label | Branding reseller/tenant + custom domain TXT + PDF + email notifikasi selesai; penerapan ke halaman login publik/CSS runtime belum, domain verification HTTP otomatis belum (baru TXT + endpoint well-known). | White-label | P2 |
+| TD-22 | Location/History | Alamat cabang/company lengkap tersedia; entity warehouse/work area dan snapshot alamat historis di dokumen transaksi lama belum diimplementasikan. | Data/history | P2 |
+| TD-23 | Performance/DR | Belum ada load test konkuren/APM/profiling MySQL; export async dataset besar; restore MySQL produksi/off-site belum diuji. | Ops | P1 |
+| TD-24 | External POS | Repo RestO/Bengkel/Laundry/Apotek belum di-mount; `implementation_score` 0/100; audit ulang posretail & ciptacms belum; laundrypro private. | Integrasi | P1 |
 
 Catatan: tidak ada debt yang menghalangi operasi POS Retail yang sudah berjalan.

@@ -113,7 +113,7 @@
                                     $mgn = (float)$p->selling_price > 0 ? ((float)$p->selling_price - (float)$p->cost_price) / (float)$p->selling_price * 100 : 0;
                                 @endphp
                                 <tr>
-                                    <td><div class="cell-product"><img class="product-thumb" src="{{ tillora_pimg($p->image) }}" alt="" loading="lazy" onerror="this.src='/app-assets/images/products/mug.svg'"><div><a class="cell-title" href="/app/product-details?id={{ $p->id }}">{{ $p->name }}</a><span class="cell-sub">{{ $p->sku }}</span></div></div></td>
+                                    <td><div class="cell-product"><img class="product-thumb" src="{{ tillora_pimg($p->image_url) }}" alt="" loading="lazy" onerror="this.src='/app-assets/images/products/mug.svg'"><div><a class="cell-title" href="/app/product-details?id={{ $p->id }}">{{ $p->name }}</a><span class="cell-sub">{{ $p->sku }}</span></div></div></td>
                                     <td><span class="font-mono text-xs">{{ $p->barcode ?? '-' }}</span></td>
                                     <td>{{ $p->category->name ?? '-' }}</td>
                                     <td class="table-num text-muted">{{ tillora_rp($p->cost_price) }}</td>
