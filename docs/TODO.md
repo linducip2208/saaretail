@@ -417,8 +417,19 @@ koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
 - [x] Terapkan 6 migration tenant baru ke `toko_demo` & `asap_uji` via
       `php artisan saas:tenant-migrate` (pre-backup `.sql.gz.enc` dibuat otomatis);
       tabel `outlet_products`, `warehouses`, `stock_balances`, kolom transfer baru ada.
-- [x] Seed katalog di MySQL central: 15 `product_plans` (termasuk quota/overage fields) +
+- [x] **Seed katalog di MySQL central**: 15 `product_plans` (termasuk quota/overage fields) +
       79 `report_definitions` (3 laporan plan baru ikut ter-seed).
+- [x] **Backfill registry/entitlement/RBAC untuk tenant lama di MySQL**:
+      `db:seed --class=SaasSeeder` → 13 `saas_products`, 12 `saas_roles` (56
+      `saas_role_permissions`), feature entitlement; `saas:product-tenants:backfill`
+      (diperbaiki ikut `grantDefaultForNewTenant`) → 2 `product_tenants` + 2
+      `tenant_product_entitlements` POS Retail enabled; `saas:rbac:seed-industry` → tiap
+      tenant DB 16 role (5 dasar + 11 industri) & 238 mapping permission, 6 user per
+      tenant (identitas pusat lazy-migrate saat login pertama). Test
+      `BackfillProductEntitlementTest`.
+- [ ] **Tenant `toko_demo` trial berakhir** (2026-12-18 20:41) → masih `402
+      SUBSCRIPTION_INACTIVE` sampai diperpanjang/checkout; `asap_uji` aktif s.d.
+      2026-12-19 13:43. Renew atau biarkan terkontrol.
 - [ ] **Queue worker + scheduler**: `QUEUE_CONNECTION=database`; `schedule:list` sudah
       memuat 21 jadwal (billing cycle, collect usage, event outbox, backup, monitor, dll),
       tetapi `queue:work`/cron `schedule:run` belum berjalan sebagai service/Supervisor
@@ -438,9 +449,11 @@ koneksi `provisioning` OK, 2 tenant DB MySQL (`toko_demo`, `asap_uji`) OK.
       atau dokumentasikan topology single-server dengan benar; backup dulu sebelum cleanup.
 - [x] **Restore readiness parsial + PITR gap**: backup terenkripsi `.sql.gz.enc` baru
       (`asap_uji`, `toko_demo`) berhasil didekripsi + gunzip + verifikasi 107 tabel
-      termasuk `stock_balances`/`warehouses`; `log_bin=ON`. Belum: restore import nyata
-      ke DB non-produksi (butuh akses/cleanup DB scratch), off-site backup, retensi
-      binlog/PITR, jadwal backup otomatis, RPO/RTO terverifikasi.
+      termasuk `stock_balances`/`warehouses`; `log_bin=ON`. Percobaan membuat DB scratch
+      `retail_tenant_restore_drill_*` via koneksi provisioning ditolak MySQL 1044
+      (`CREATE DATABASE` butuh root/akses lebih tinggi), jadi restore import nyata tetap
+      **BLOCKED** sampai root/scratch DB tersedia; off-site backup, retensi binlog/PITR,
+      jadwal backup otomatis, RPO/RTO belum terverifikasi.
 - [ ] **Environment produksi**: `MAIL_MAILER=log` (warn), `SAAS_WEBHOOK_SECRET` kosong,
       `MIDTRANS_SERVER_KEY` kosong, `APP_URL`/`SAAS_CENTRAL_DOMAIN` masih `.test`,
       session/cookie secure + TLS/wildcard DNS belum; cache/config/route cache produksi

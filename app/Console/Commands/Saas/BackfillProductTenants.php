@@ -24,6 +24,9 @@ class BackfillProductTenants extends Command
         $count = 0;
         foreach ($query->get() as $tenant) {
             $provisioner->registerLegacyRetail($tenant);
+            // Tenant lama (sebelum registry/entitlement ada di DB central) juga
+            // wajib mendapat entitlement POS Retail agar tidak terkena 403/402.
+            $registry->grantDefaultForNewTenant($tenant->fresh());
             $count++;
         }
         $this->info("Backfill product tenant retail selesai: {$count} company tenant diproses. Total product tenant: ".ProductTenant::count());

@@ -1,3 +1,22 @@
+# TEST REPORT — SAAS CORE v2.36.1 (Backfill Entitlement + Master Finalization Docs)
+
+Tanggal: 2026-12-19. Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` test
+harness + MySQL 8.4.9 live (`saas_central`, tenant `toko_demo` & `asap_uji`).
+
+## 0. Hasil test suite terbaru (v2.36.1)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Backfill entitlement + RBAC tenant | `php artisan test --compact tests/Feature/Saas/BackfillProductEntitlementTest.php tests/Feature/Saas/LocationHistoryAndRbacTest.php` | **4 passed / 0 failed / 66 assertions** |
+| Full suite final v2.36.1 | `php artisan test --compact` | **596 passed / 0 failed / 3777 assertions** (587.660 ms) |
+
+Perbaikan data MySQL: 13 produk registry, 12 role admin platform + 56 permission, 2 product
+tenant + 2 entitlement POS Retail, 16 role/tenant, trial `toko_demo` aktif s.d. 2027-01-02;
+backup `.sql.gz.enc` diverifikasi; restore import nyata BLOCKED 1044; detail gap di
+`docs/TODO.md` & `docs/SAAS_CORE/MASTER_FINALIZATION_100.md`.
+
+---
+
 # TEST REPORT — SAAS CORE v2.36.0 (Scheduled Change, Quota/Overage, Laporan Plan, MySQL)
 
 Tanggal: 2026-12-19

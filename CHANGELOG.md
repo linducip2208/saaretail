@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.36.1] - 2026-12-19
+
+### Backfill Entitlement Produk untuk Tenant Lama (Fix 402/403 di MySQL)
+
+- `saas:product-tenants:backfill` kini juga memanggil `grantDefaultForNewTenant()` agar
+  tenant lama (sebelum registry/entitlement ada di DB central) mendapat entitlement
+  `pos-retail` enabled, bukan hanya record `product_tenants`.
+- Backfill data MySQL live: `SaasSeeder` (13 produk, 12 role admin platform + 56
+  permission), 2 `product_tenants` + 2 `tenant_product_entitlements` POS Retail,
+  `saas:rbac:seed-industry` di `toko_demo` & `asap_uji` (16 role, 238 mapping permission).
+- Test baru `BackfillProductEntitlementTest`; full suite **596 passed / 0 failed / 3777
+  assertions** (durasi 587.660 ms). Dokumen finalisasi lengkap ditambahkan
+  (`MASTER_FINALIZATION_100.md`, `ARCHITECTURE.md`, `REPOSITORY_BOUNDARIES.md`,
+  `API_CONTRACTS.md`, `REPORTING_CATALOG.md`, `PRINTING_GUIDE.md`, `BACKUP_RECOVERY.md`,
+  `MOBILE_INTEGRATION.md`, `PERFORMANCE_REPORT.md`, `TESTING_EVIDENCE.md`,
+  `PRODUCTION_READINESS.md`).
+- Error 402 `toko_demo` diperbaiki dengan perpanjangan trial 14 hari (`trial_ends_at`
+  2027-01-02 00:28); `asap_uji` tetap aktif sampai 2026-12-19 13:43.
+- Restore drill MySQL dicoba: `CREATE DATABASE` scratch ditolak 1044 untuk `saas_provisioner`
+  (butuh root/scratch DB) → dicatat blocker; integritas backup tetap terverifikasi.
+
 ## [2.36.0] - 2026-12-19
 
 ### Scheduled Plan Change, Quota/Overage per Aplikasi, Laporan Plan & Perbaikan MySQL

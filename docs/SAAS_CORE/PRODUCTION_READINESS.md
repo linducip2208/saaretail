@@ -1,71 +1,43 @@
-# PRODUCTION READINESS — SAAS CORE v1.0
+# PRODUCTION READINESS — SAAS CORE v2.36.1
 
-## Status keseluruhan: **PARTIAL / SIAP TERKENDALI** (bukan klaim 100/100)
+Status keseluruhan: **READY WITH BLOCKERS (host SAAS CORE + POS Retail); bukan 100/100 penuh.**
+Sumber kebenaran: `MASTER_FINALIZATION_100.md`, `FINAL_AUDIT.md`, `FEATURE_COMPLETION_MATRIX.md`.
 
-Fondasi SaaS Core (identity, tenant DB-per-company, provisioning, product registry,
-entitlement, license, billing manual+webhook, API Core, dokumentasi, test) berfungsi dan
-teruji otomatis. Beberapa area komersial/operasional masih parsial atau butuh verifikasi
-lingkungan eksternal.
+## Siap (dengan bukti)
+- [x] Identity pusat/SSO satu domain, MFA, verifikasi, reset, lockout, undangan, membership.
+- [x] Company/Tenant lifecycle, profil legal/alamat/timezone, domain white-label terverifikasi.
+- [x] Product Registry 13 produk + Product Tenant DB provisioning (Retail legacy host;
+      produk baru `pt_*`) dengan retry/lock/log/rollback/health.
+- [x] Subscription/Plan/Billing/Invoice/Payment/Refund/Proration/Dunning/Recurring + Plan per
+      aplikasi & cabang, scheduled change, quota/overage estimate.
+- [x] License/device + token HMAC; RBAC platform (12 role, 56 permission) + tenant (16 role).
+- [x] API Core v1, API key company, Event Bus outbox/inbox HMAC, webhook payment adapter.
+- [x] Inventory ledger/saldo per gudang-batch + transfer workflow + 12 laporan inventory.
+- [x] Report Center 79 definisi (49 available + 30 planned), PDF/XLSX/CSV/print, export async,
+      scheduler, otorisasi download & isolasi tenant.
+- [x] MySQL 8.4.9 live: 24 migration central + migration tenant baru; `saas:launch-check`
+      fail=0 warn=3 (mail/webhook/Midtrans); backfill produk/entitlement/role selesai.
+- [x] Backup terenkripsi terverifikasi integritas (decrypt + gunzip 107 tabel).
+- [x] Suite regresi host lulus (596 test; lihat `TEST_EVIDENCE.md`).
 
-## Siap produksi (dengan bukti)
+## Belum siap / BLOCKED
+- [ ] Restore drill import MySQL nyata & PITR/off-site backup (butuh root/scratch DB; percobaan
+      `CREATE DATABASE` sebagai `saas_provisioner` ditolak 1044).
+- [ ] Grant provisioner hardening + recreate procedure utf8mb4 + cleanup tabel legacy central
+      (butuh root).
+- [ ] Queue worker/Supervisor & cron scheduler aktif di host (kode/command/jadwal ada).
+- [ ] Live payment sandbox Midtrans/webhook (credential kosong).
+- [ ] Provisioning & integration test 4 POS eksternal (repo/migration bundle belum di-mount).
+- [ ] Flutter build/runtime/device test (toolchain/device tidak tersedia).
+- [ ] Browser QA ulang 3 viewport untuk halaman plan/report/CMS/white-label terbaru.
+- [ ] Load test/APM/performance benchmark & pentest/dependency scan eksternal.
+- [ ] CI MySQL terpisah, SMTP/TLS/domain produksi, monitoring eksternal.
 
-- [x] POS Retail existing berjalan (suite regresi hijau).
-- [x] Identitas pusat + MFA + verifikasi + reset password + lockout.
-- [x] Satu tenant = satu database, kredensial terenkripsi, isolasi teruji.
-- [x] Provisioning otomatis async dengan retry/cleanup/log.
-- [x] Product Registry + entitlement produk + mapping cabang.
-- [x] License/device + token pendek HMAC.
-- [x] Lifecycle tenant (suspend/reactivate/archive/deletion request).
-- [x] Admin Platform `/saas` + alias `/admin/platform/*`.
-- [x] Tenant Dashboard `/app/workspace`.
-- [x] API Core v1 `/api/core/v1/*`.
-- [x] Backup/restore tenant (SQLite teruji; enkripsi streaming teruji).
-- [x] Dokumentasi lengkap `docs/SAAS_CORE/*`.
-
-## Selesai v1.1 (lanjutan)
-
-- [x] Billing otomatis lifecycle langganan (`saas:billing-cycle`) + notifikasi.
-- [x] Kupon, pajak, refund/credit note, invoice PDF, export CSV, prorasi, permintaan langganan.
-- [x] Notifikasi multi-channel (in-app/email/webhook/WA/push adapter) + preferensi + rate limit.
-- [x] Support center (tiket, lampiran privat, knowledge base).
-- [x] Reseller/referral/komisi/payout/white-label branding + dashboard `/reseller`.
-- [x] Admin RBAC granular + manajemen staf + MFA admin + riwayat login.
-- [x] Kuota API per plan.
-- [x] Pre-backup terenkripsi sebelum migrasi tenant.
-- [x] Dashboard admin metrik & monitoring.
-
-## Selesai v1.2 (lanjutan eksekusi kontinu)
-
-- [x] Auto-recurring invoice + dunning + scheduled plan change.
-- [x] Marketplace checkout otomatis (invoice → bayar → plan aktif) + add-on.
-- [x] Template notifikasi + retry worker otomatis.
-- [x] Backup/restore management admin.
-- [x] CMS & leads central + API publik.
-- [x] Monitoring command + alert.
-
-## Belum siap penuh / butuh tindak lanjut
-
-- [ ] Verifikasi restore MySQL produksi (butuh server MySQL nyata).
-- [ ] Webhook billing live dengan provider nyata (butuh kredensial).
-- [ ] Browser QA visual halaman SaaS baru.
-- [ ] Uji beban konkuren multi-tenant & connection leak under load.
-- [ ] Rekonsiliasi bank & laporan pajak/keuangan detail.
-- [ ] Integrasi repo POS Resto (repo terpisah belum diinspeksi).
-- [ ] HA/off-site backup central + observability eksternal.
-- [ ] API key/webhook tenant, analitik lanjutan, blog/FAQ/testimonial admin.
-
-## Checklist pra-rilis produksi
-
-1. `php artisan test --compact` hijau (lihat `TEST_REPORT.md`).
-2. `php artisan saas:launch-check` tanpa FAIL.
-3. Backup central & seluruh tenant aktif dibuat + disimpan off-site.
-4. `APP_KEY` & secret env tersimpan aman, `APP_DEBUG=false`, `LICENSE_DEV_BYPASS=false`.
-5. Queue worker + scheduler aktif di Supervisor/cron.
-6. Smoke test manual: daftar tenant baru → verifikasi → login → `/app/workspace` →
-   aktifkan produk → backup tenant → suspend/reactivate.
-7. Rollback plan & kontak insiden siap.
-
-## Pernyataan kejujuran
-
-- Perubahan sesi ini belum di-commit/push ke GitHub dan belum di-deploy ke produksi.
-- Tidak ada klaim uji yang tidak dijalankan; item BLOCKED dicantumkan eksplisit.
+## Checklist rilis
+1. `php artisan test --compact` hijau (lulus).
+2. `php artisan saas:launch-check` fail=0 (warn diketahui).
+3. Backup terenkripsi baru semua tenant + central, simpan off-site (belum off-site).
+4. `APP_DEBUG=false`, `APP_ENV=production`, `APP_URL`/domain+TLS, SMTP, webhook/payment secret.
+5. Worker `queue:work` + cron `schedule:run` + monitoring.
+6. Smoke test: login → `/app/workspace` → `/app/workspace/plans` → report → export → print.
+7. Rollback & kontak insiden siap.

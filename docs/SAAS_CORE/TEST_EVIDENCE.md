@@ -1,4 +1,4 @@
-﻿# TEST EVIDENCE - SAAS CORE v2.36.0
+﻿# TEST EVIDENCE - SAAS CORE v2.36.1
 
 Tanggal: 2026-12-19
 Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqlite per tenant
@@ -17,6 +17,7 @@ Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqli
 | Full regression suite v2.34.0 | `php artisan test --compact` | **590 passed / 0 failed / 3589 assertions** |
 | Full regression suite v2.35.0 | `php artisan test --compact` | **594 passed / 0 failed / 3718 assertions** |
 | Full regression suite v2.36.0 | `php artisan test --compact` | **595 passed / 0 failed / 3770 assertions** |
+| Full regression suite v2.36.1 | `php artisan test --compact` | **596 passed / 0 failed / 3777 assertions** |
 
 Tidak ada test yang dinonaktifkan, dilewati, atau dihapus untuk memperoleh hasil hijau.
 Baseline sebelumnya 554 passed / 2719 assertions; total penambahan 12 test / 163 assertions
@@ -226,6 +227,22 @@ Cakupan tambahan v2.36.0:
   overage fields; `saas:launch-check` mengecek 24 migration central + 2 tenant DB (fail=0
   warn=3); backup `.sql.gz.enc` baru 2026-12-19 00:00 diverifikasi decrypt+gunzip: 107 tabel,
   ada `stock_balances` & `warehouses` (restore import nyata belum).
+
+## 4h. Hasil v2.36.1 (Backfill Entitlement & Finalization Docs)
+
+| Suite | Perintah | Hasil |
+|---|---|---|
+| Backfill entitlement + RBAC tenant | `php artisan test --compact tests/Feature/Saas/BackfillProductEntitlementTest.php tests/Feature/Saas/LocationHistoryAndRbacTest.php` | **4 passed / 0 failed / 66 assertions** |
+| Full regression suite v2.36.1 | `php artisan test --compact` | **596 passed / 0 failed / 3777 assertions** (durasi 587.660 ms) |
+
+Cakupan v2.36.1: `saas:product-tenants:backfill` kini juga memberi entitlement POS Retail
+untuk tenant lama (gagal-before → `hasProduct` false, setelah command → `product_tenants`
+active + `tenant_product_entitlements` enabled source trial); backfill MySQL live
+`SaasSeeder` (13 produk, 12 role admin platform, 56 permission), 2 product tenant, 2
+entitlement, `saas:rbac:seed-industry` (16 role & 238 mapping permission per tenant DB);
+trial `toko_demo` diperpanjang ke 2027-01-02 sehingga 402 `SUBSCRIPTION_INACTIVE` hilang;
+restore drill MySQL import nyata gagal 1044 akses `CREATE DATABASE` (BLOCKED root); dokumen
+`MASTER_FINALIZATION_100.md` + 10 dokumen finalisasi ditambahkan.
 
 ## 5. Yang TIDAK diuji / BLOCKED (jujur)
 
