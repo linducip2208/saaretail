@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/accounting",
+    "description": "Shared double-entry accounting engine (journal, reversal, balance, trial balance)",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\Accounting\\": "src/"
+        }
+    }
+}

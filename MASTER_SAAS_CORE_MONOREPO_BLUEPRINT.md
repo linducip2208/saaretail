@@ -311,3 +311,66 @@ dengan seluruh acceptance checklist fitur terpenuhi. Target enam aplikasi produc
   `pos-retail`) bersifat read-only reference; tidak disalin/di-merge ke proyek baru ini.
 - Enam aplikasi baru belum diimplementasikan penuh; yang dibuat pada milestone awal ini
   adalah blueprint, struktur monorepo, shared package contracts, dan rencana test.
+
+## 38-50. ADDENDUM ENTERPRISE (CMS, White-Label, Engines, AI, Offline, Support, Reseller, Reliability)
+
+- **CMS**: dua scope — central SaaS CMS (landing/product/pricing/blog/category/tag/media/banner/
+  menu/SEO/sitemap/form/promo/testimonial/jadwal publish) dan tenant white-label CMS (logo,
+  favicon, warna, identitas, kontak, branch, login/receipt/email/document branding, custom
+  domain, halaman, tema, media, riwayat versi/rollback). Sanitasi HTML, upload allowlist,
+  permission publishing, CMS tidak boleh melewati otorisasi transaksi POS.
+- **White-label**: tenant > reseller > default; custom domain hanya setelah verifikasi
+  kepemilikan; isolasi aset per tenant/product; preview brand; export/import tema terkontrol.
+- **Accounting/Inventory/Reporting/Document/Notification/Workflow/Audit engines**:
+  double-entry `JournalLedger`, stock ledger FEFO `InventoryLedger`, report definition/result
+  `ReportResult`, dokumen A4/A5/thermal 58/80/PDF/print + reprint audit, notifikasi adapter
+  (in-app/email/WA/SMS/push) retry+log, workflow state machine tervalidasi, audit append-only.
+- **Support/Reseller/Affiliate/Add-on/Analytics/AI**: ticket+KB+FAQ+status page; reseller
+  margin/commission/payout teraudit; affiliate/referral; add-on marketplace; analytics event
+  historis; AI provider adapter dengan batas akses tenant/user, biaya, audit, rekomendasi
+  menampilkan basis data dan tidak mengeksekusi transaksi high-impact tanpa approval.
+- **Offline-first POS**: status koneksi, antrean lokal persisten, sync idempotent dengan
+  idempotency key, retry, deteksi/resolusi konflik tanpa menimpa transaksi keuangan/stok
+  diam-diam; definisi tegas workflow online-only.
+- **Deployment independen**: tiap app punya versi, env, migrasi, health check, rollback,
+  release note, CI/CD matrix; update satu POS tidak memaksa rilis POS lain.
+- **Performance/reliability**: index, pagination, cache tenant-aware, queue, concurrency
+  lock anti oversell/double payment/double post, slow query log, load test + target
+  p50/p95/p99 realistis, monitoring/alert.
+- **Compliance**: perlindungan data pribadi Indonesia (UU PDP) & regulasi farmasi; retensi,
+  ekspor, penghapusan, audit akses; keputusan klinis/dispensing tetap pada tenaga berwenang.
+
+### Diagram alur utama (Mermaid)
+
+```mermaid
+sequenceDiagram
+  Customer->>SaaS Core: Checkout multi-product
+  SaaS Core->>Payment Gateway: Create payment
+  Payment Gateway-->>SaaS Core: Webhook signed (idempotent)
+  SaaS Core->>BillingEngine: Verify amount/currency/reference
+  BillingEngine->>Subscription: Activate
+  BillingEngine->>TenantProvisioner: provision(company, product)
+  TenantProvisioner->>MySQL: create DB + least-privilege user
+  TenantProvisioner->>MySQL: run product migrations + seed
+  TenantProvisioner->>HealthCheck: verify schema/connection
+  HealthCheck-->>Customer: application ready
+```
+
+```mermaid
+flowchart LR
+  Master[(saas_core_master)] --> CompanyA[Company A]
+  CompanyA --> DB1[(company_a_retail)]
+  CompanyA --> DB2[(company_a_resto)]
+  CompanyA --> DB3[(company_a_bengkel)]
+  CompanyB[Company B] --> DB4[(company_b_retail)]
+  CompanyB --> DB5[(company_b_apotek)]
+```
+
+## 51. Checkpoint progres terkini (2026-12-19)
+
+- Selesai: Phase 0 audit referensi, Phase 1 blueprint, Phase 2 fondasi monorepo/shared package,
+  Phase 3 awal control-plane billing/provisioning + POS core (`InventoryLedger`, `SalesEngine`,
+  workflow Resto/Bengkel/Laundry/Apotek) + `JournalLedger`; unit suite **48 passed / 211 assertions**.
+- Belum: HTTP Laravel apps lengkap, auth/SSO, UI, CMS/white-label runtime, engine laporan/
+  print/dokumen penuh, migration tiap app, queue/DB registry nyata, test isolation/E2E/
+  security/performance, backup restore drill, deployment & remote `saas-core` (masih 404).

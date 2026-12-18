@@ -27,3 +27,4 @@ Laporan implementasi: `docs/SAAS_CORE/FINAL_IMPLEMENTATION_REPORT.md`.
 Blocker eksternal saat ini: repo `https://github.com/linducip2208/saas-core` 404/tidak ada
 (remote target belum bisa dibuat/di-push); infrastruktur MySQL/Redis tersedia lokal tetapi
 deployment produksi, payment gateway sandbox/live, domain/TLS belum dikonfigurasi.
+- [~] Phase 6 awal: `packages/accounting` JournalLedger double-entry + test; legacy parity matrix di `docs/SAAS_CORE/LEGACY_FEATURE_PARITY.md`.

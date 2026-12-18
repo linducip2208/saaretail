@@ -36,9 +36,14 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
   harga berat/satuan/paket+express+deposit+sisa), `ApotekWorkflow` (resep wajib farmasis,
   FEFO alokasi batch, expired dikecualikan, expiring soon). Test `PosWorkflowsTest` (4 test)
   → total `tests/Unit` **42 passed / 0 failed / 168 assertions**.
+- **Accounting engine dasar**: `packages/accounting/src/JournalLedger.php` — double-entry
+  jurnal (tolak tidak seimbang/baris invalid, rollback tanpa sisa), reversal immutable,
+  saldo akun per branch, trial balance. Test `AccountingEngineTest` (3 test) → total
+  `tests/Unit` **48 passed / 0 failed / 211 assertions**. Legacy parity matrix dibuat
+  (`docs/SAAS_CORE/LEGACY_FEATURE_PARITY.md`, read-only).
 - Phase 3 lanjutan: bungkus service ke HTTP Laravel app `apps/saas-core` (checkout, webhook
   route, auth, admin UI) + registry koneksi DB nyata + job queue provisioning + migrasi/API
-  per aplikasi POS di atas `packages/pos-core`.
+  per aplikasi POS di atas `packages/pos-core` & `packages/accounting`.
 
 ## Yang belum diimplementasikan (jujur)
 - Enam aplikasi Laravel baru (marketplace, subscription/billing/provisioning nyata, modul POS
