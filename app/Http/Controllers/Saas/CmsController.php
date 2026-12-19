@@ -35,6 +35,7 @@ class CmsController extends Controller
         private CmsService $cms,
         private LandingContentService $landingContent,
         private \App\Services\Saas\LandingAssetService $landingAssets,
+        private \App\Services\Saas\LandingFormService $landingForm,
     ) {}
 
     public function landingEditor()
@@ -52,7 +53,48 @@ class CmsController extends Controller
             'sectionAligns' => \App\Services\Saas\LandingContentService::SECTION_ALIGNS,
             'assets' => $this->landingAssets->resolve(),
             'canManageAssets' => (bool) auth('saas')->user()?->hasPermission('cms.assets'),
+            'contactFields' => $this->landingForm->fields(),
+            'formTypes' => \App\Services\Saas\LandingFormService::TYPES,
         ]);
+    }
+
+    /** Simpan field kustom form kontak landing (form builder). */
+    public function landingContactFormUpdate(Request $request)
+    {
+        $types = implode(',', array_keys(\App\Services\Saas\LandingFormService::TYPES));
+        $data = $request->validate([
+            'fields' => 'nullable|array|max:20',
+            'fields.*.id' => 'nullable|string|max:64',
+            'fields.*.key' => 'nullable|string|max:60',
+            'fields.*.label' => 'nullable|string|max:120',
+            'fields.*.type' => 'nullable|in:'.$types,
+            'fields.*.required' => 'nullable|boolean',
+            'fields.*.active' => 'nullable|boolean',
+            'fields.*.placeholder' => 'nullable|string|max:190',
+            'fields.*.options' => 'nullable|string|max:1000',
+        ]);
+        $rows = [];
+        foreach ($data['fields'] ?? [] as $row) {
+            $label = trim((string) ($row['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+            $rows[] = [
+                'id' => $row['id'] ?? null,
+                'key' => $row['key'] ?? '',
+                'label' => $label,
+                'type' => $row['type'] ?? 'text',
+                'required' => (bool) ($row['required'] ?? false),
+                'active' => (bool) ($row['active'] ?? false),
+                'placeholder' => $row['placeholder'] ?? '',
+                'options' => $row['options'] ?? '',
+            ];
+        }
+        $this->landingForm->save($rows);
+        $saved = $this->landingForm->fields();
+        $this->audit('cms.landing_form_updated', 'Form builder kontak landing diperbarui ('.count($saved).' field).');
+
+        return redirect()->route('saas.cms.landing')->with('success', 'Form builder kontak disimpan ('.count($saved).' field).');
     }
 
     /** Simpan custom CSS/JS landing (permission terpisah cms.assets). */
@@ -143,6 +185,7 @@ class CmsController extends Controller
     {
         $this->landingContent->reset();
         $this->landingAssets->reset();
+        $this->landingForm->reset();
         $this->audit('cms.landing_reset', 'Konten, template, section & aset landing SAAS CORE dikembalikan ke default.');
 
         return redirect()->route('saas.cms.landing')->with('success', 'Konten & template landing dikembalikan ke default (mockup SAAS CORE).');

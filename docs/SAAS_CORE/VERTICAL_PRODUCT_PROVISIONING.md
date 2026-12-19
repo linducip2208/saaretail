@@ -47,7 +47,6 @@ Override path tetap didukung lewat env:
 - Test terkait: `VerticalProductProvisioningTest` (2 test / 155 assertion) dan `VerticalApiTest` (3 test / 134 assertion).
 
 ## Batas jujur (belum)
-- Endpoint HTTP/API runtime dan UI operasional untuk RestO/Bengkel/Laundry/Apotek (CRUD order,
-  kitchen display, work order, tahap laundry, resep/FEFO) **belum** ada di host/repo aplikasi;
-  batch ini menyelesaikan database terisolasi + provisioning + subscription, belum aplikasi frontend/API.
-- Uji isolasi MySQL nyata (bukan SQLite test) dan provisioning async queue worker produksi belum dijalankan.
+- **v2.45.0/v2.46.0:** API operasional `/api/v1/vertical/{product}/...` dan UI operasional
+  `/app/workspace/vertical/{product}` sudah tersedia (`docs/SAAS_CORE/VERTICAL_WORKSPACE_UI.md`). Uji isolasi
+  MySQL fisik + async queue worker produksi dan uji browser UI vertikal di MySQL nyata tetap TODO.

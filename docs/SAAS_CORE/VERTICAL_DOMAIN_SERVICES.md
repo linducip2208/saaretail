@@ -41,7 +41,9 @@ Prefix: `/api/v1/vertical/{product}` — auth `Authorization: Bearer <token tena
   `PHARMACIST_REQUIRED`. Dispensing FEFO mengabaikan batch expired dan rollback bila stok kurang.
 - Uji: `tests/Feature/Saas/VerticalApiTest.php` (3 test / 134 assertions) — alur penuh 4 produk,
   validasi, state machine, FEFO, guard role, entitlement 403, tanpa token 401.
-- Belum: UI/tampilan operasional aplikasi vertikal dan uji MySQL fisik/queue worker.
+- **v2.46.0:** UI operasional `/app/workspace/vertical/{product}` tersedia (`docs/SAAS_CORE/VERTICAL_WORKSPACE_UI.md`),
+  memakai service pada dokumen ini. Uji browser end-to-end UI vertikal dengan MySQL produksi/HP fisik
+  dan uji isolasi MySQL fisik + async queue worker produksi tetap TODO.
 
 ## Bukti otomatis
 `tests/Feature/Saas/VerticalDomainRuntimeTest.php` (4 test / 88 assertions):

@@ -393,6 +393,38 @@ Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(f
     Route::get('/support/{ticket}/messages/{message}/attachment', [App\Http\Controllers\TenantSupportController::class, 'downloadAttachment'])->name('support.attachment');
     Route::get('/kb/{article}', [App\Http\Controllers\TenantSupportController::class, 'article'])->name('kb.show');
 });
+
+// UI operasional 4 produk vertikal (database Product Tenant terisolasi).
+Route::prefix('/app/workspace/vertical')->middleware('auth')->name('workspace.vertical.')->group(function () {
+    Route::get('/{product}', [App\Http\Controllers\TenantVerticalController::class, 'show'])->where('product', 'pos-resto|pos-bengkel|pos-laundry|pos-apotek')->name('show');
+
+    Route::prefix('pos-resto')->name('resto.')->group(function () {
+        Route::post('/tables', [App\Http\Controllers\TenantVerticalController::class, 'restoTableStore'])->name('table.store');
+        Route::post('/menu-items', [App\Http\Controllers\TenantVerticalController::class, 'restoMenuStore'])->name('menu.store');
+        Route::post('/orders', [App\Http\Controllers\TenantVerticalController::class, 'restoOrderStore'])->name('order.store');
+        Route::post('/orders/{order}/transition', [App\Http\Controllers\TenantVerticalController::class, 'restoOrderTransition'])->whereNumber('order')->name('order.transition');
+        Route::post('/orders/{order}/pay', [App\Http\Controllers\TenantVerticalController::class, 'restoOrderPay'])->whereNumber('order')->name('order.pay');
+        Route::post('/kitchen/{ticket}/transition', [App\Http\Controllers\TenantVerticalController::class, 'restoKitchenTransition'])->whereNumber('ticket')->name('kitchen.transition');
+    });
+    Route::prefix('pos-bengkel')->name('bengkel.')->group(function () {
+        Route::post('/work-orders', [App\Http\Controllers\TenantVerticalController::class, 'bengkelWorkOrderStore'])->name('work-order.store');
+        Route::post('/work-orders/{workOrder}/items', [App\Http\Controllers\TenantVerticalController::class, 'bengkelAddItem'])->whereNumber('workOrder')->name('work-order.item');
+        Route::post('/work-orders/{workOrder}/transition', [App\Http\Controllers\TenantVerticalController::class, 'bengkelTransition'])->whereNumber('workOrder')->name('work-order.transition');
+    });
+    Route::prefix('pos-laundry')->name('laundry.')->group(function () {
+        Route::post('/services', [App\Http\Controllers\TenantVerticalController::class, 'laundryServiceStore'])->name('service.store');
+        Route::post('/orders', [App\Http\Controllers\TenantVerticalController::class, 'laundryOrderStore'])->name('order.store');
+        Route::post('/orders/{order}/transition', [App\Http\Controllers\TenantVerticalController::class, 'laundryTransition'])->whereNumber('order')->name('order.transition');
+        Route::post('/orders/{order}/pickup', [App\Http\Controllers\TenantVerticalController::class, 'laundryPickupStore'])->whereNumber('order')->name('order.pickup');
+    });
+    Route::prefix('pos-apotek')->name('apotek.')->group(function () {
+        Route::post('/medicines', [App\Http\Controllers\TenantVerticalController::class, 'apotekMedicineStore'])->name('medicine.store');
+        Route::post('/batches', [App\Http\Controllers\TenantVerticalController::class, 'apotekBatchStore'])->name('batch.store');
+        Route::post('/prescriptions', [App\Http\Controllers\TenantVerticalController::class, 'apotekPrescriptionStore'])->name('prescription.store');
+        Route::post('/prescriptions/{prescription}/validate', [App\Http\Controllers\TenantVerticalController::class, 'apotekValidate'])->whereNumber('prescription')->name('prescription.validate');
+        Route::post('/prescriptions/{prescription}/dispense', [App\Http\Controllers\TenantVerticalController::class, 'apotekDispense'])->whereNumber('prescription')->name('prescription.dispense');
+    });
+});
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
 // CRUD Finance di UI Tillora (akun, jurnal, biaya, anggaran, aset, ...).

@@ -1,0 +1,243 @@
+<?php
+
+namespace Tests\Feature\Saas;
+
+use App\Models\Saas\GlobalUser;
+use App\Models\Saas\Product;
+use App\Models\Saas\ProductTenant;
+use App\Models\Saas\Tenant;
+use App\Services\Saas\ProductTenantDatabaseManager;
+use App\Services\Saas\TenantDatabaseManager;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * UI operasional vertikal di panel tenant (/app/workspace/vertical/{product}).
+ */
+class VerticalWorkspaceUiTest extends SaasTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\SaasSeeder', '--force' => true]);
+    }
+
+    private function provisionAndLogin(string $product, string $slug, string $email, string $role = 'owner'): Tenant
+    {
+        $this->post('/daftar', [
+            'company_name' => 'PT UI '.$product, 'slug' => $slug,
+            'owner_name' => 'Owner UI', 'owner_email' => $email,
+            'password' => 'rahasia12345', 'plan_slug' => 'starter',
+            'product_slug' => $product, 'billing_cycle' => 'monthly',
+        ])->assertOk();
+        GlobalUser::where('email', $email)->firstOrFail()->update([
+            'email_verified_at' => now(), 'password' => 'password', 'active' => true,
+        ]);
+        $tenant = Tenant::where('slug', $slug)->firstOrFail();
+
+        $db = app(TenantDatabaseManager::class);
+        $db->useTenant($tenant);
+        try {
+            DB::connection('tenant')->table('users')->where('email', $email)->update([
+                'password' => bcrypt('password'), 'role' => $role,
+            ]);
+        } finally {
+            $db->restoreCentral();
+        }
+        $this->post('/login', ['email' => $email, 'password' => 'password'])->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
+
+        return $tenant->fresh();
+    }
+
+    /** @param callable(\PDO):mixed $fn */
+    private function withProductPdo(Tenant $tenant, string $product, callable $fn): mixed
+    {
+        $model = Product::where('slug', $product)->firstOrFail();
+        $pt = ProductTenant::where('tenant_id', $tenant->getKey())->where('product_id', $model->getKey())->firstOrFail();
+        $manager = app(ProductTenantDatabaseManager::class);
+        $manager->use($pt);
+        try {
+            return $fn(DB::connection('product_tenant')->getPdo());
+        } finally {
+            $manager->restore();
+        }
+    }
+
+    public function test_workspace_vertical_resto_ui_order_kitchen_and_payment_flow(): void
+    {
+        $tenant = $this->provisionAndLogin('pos-resto', 'ui_resto', 'ui_resto@vertical.test');
+
+        $this->get('/app/workspace')->assertOk()
+            ->assertSee('Buka Operasional', false)
+            ->assertSee(route('workspace.vertical.show', 'pos-resto'), false);
+
+        $this->get('/app/workspace/vertical/pos-resto')->assertOk()
+            ->assertSee('POS RestO', false)
+            ->assertSee('Tambah Meja', false)
+            ->assertSee('Buat Order', false)
+            ->assertSee('Kitchen Display', false);
+
+        $this->post(route('workspace.vertical.resto.table.store'), ['code' => 'M01', 'name' => 'Meja 01', 'area' => 'Indoor', 'capacity' => 4])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+        $this->post(route('workspace.vertical.resto.menu.store'), ['name' => 'Nasi Goreng', 'price' => 25000, 'station' => 'grill', 'category_name' => 'Makanan'])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+
+        $ids = $this->withProductPdo($tenant, 'pos-resto', function (\PDO $pdo) {
+            return [
+                'table' => (int) $pdo->query('SELECT id FROM resto_tables LIMIT 1')->fetchColumn(),
+                'menu' => (int) $pdo->query('SELECT id FROM menu_items LIMIT 1')->fetchColumn(),
+            ];
+        });
+
+        $this->get('/app/workspace/vertical/pos-resto')->assertOk()
+            ->assertSee('M01', false)->assertSee('Nasi Goreng', false);
+
+        $this->post(route('workspace.vertical.resto.order.store'), [
+            'table_id' => $ids['table'], 'menu_item_id' => $ids['menu'], 'quantity' => 2, 'guests' => 2,
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+
+        $order = $this->withProductPdo($tenant, 'pos-resto', function (\PDO $pdo) {
+            $order = $pdo->query('SELECT * FROM resto_orders ORDER BY id DESC LIMIT 1')->fetch(\PDO::FETCH_ASSOC);
+            $ticket = (int) $pdo->query('SELECT id FROM kitchen_tickets ORDER BY id DESC LIMIT 1')->fetchColumn();
+            $table = (string) $pdo->query('SELECT status FROM resto_tables LIMIT 1')->fetchColumn();
+
+            return compact('order', 'ticket', 'table');
+        });
+        $this->assertSame('open', $order['order']['status']);
+        $this->assertSame(57750, (int) $order['order']['total']); // 50.000 + service 2.500 + tax 5.250
+        $this->assertSame('occupied', $order['table']);
+
+        $this->post(route('workspace.vertical.resto.kitchen.transition', $order['ticket']), ['status' => 'firing'])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+        foreach (['confirmed', 'preparing', 'ready', 'served'] as $status) {
+            $this->post(route('workspace.vertical.resto.order.transition', $order['order']['id']), ['status' => $status])
+                ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+        }
+        // Pembayaran kurang ditolak, pembayaran cukup melunasi + meja kembali available.
+        $this->post(route('workspace.vertical.resto.order.pay', $order['order']['id']), ['paid_amount' => 50000])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHasErrors('vertical');
+        $this->post(route('workspace.vertical.resto.order.pay', $order['order']['id']), ['paid_amount' => 60000])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+
+        $final = $this->withProductPdo($tenant, 'pos-resto', function (\PDO $pdo) {
+            return [
+                'order' => $pdo->query('SELECT * FROM resto_orders ORDER BY id DESC LIMIT 1')->fetch(\PDO::FETCH_ASSOC),
+                'table' => (string) $pdo->query('SELECT status FROM resto_tables LIMIT 1')->fetchColumn(),
+            ];
+        });
+        $this->assertSame('paid', $final['order']['status']);
+        $this->assertSame(60000, (int) $final['order']['paid_total']);
+        $this->assertSame('available', $final['table']);
+        $this->get('/app/workspace/vertical/pos-resto')->assertOk()->assertSee('paid', false);
+    }
+
+    public function test_workspace_vertical_bengkel_ui_work_order_add_item_and_transition(): void
+    {
+        $tenant = $this->provisionAndLogin('pos-bengkel', 'ui_bengkel', 'ui_bengkel@vertical.test');
+        $this->get('/app/workspace/vertical/pos-bengkel')->assertOk()
+            ->assertSee('POS Bengkel', false)->assertSee('Work Order Baru', false);
+
+        $this->post(route('workspace.vertical.bengkel.work-order.store'), [
+            'customer_name' => 'Budi', 'phone' => '08123456789', 'plate_number' => 'B 1234 XYZ', 'brand' => 'Toyota',
+            'labor_name' => 'Jasa servis', 'labor_price' => 150000,
+            'part_name' => 'Oli', 'part_price' => 75000, 'part_qty' => 2,
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-bengkel'))->assertSessionHas('success');
+
+        $woId = $this->withProductPdo($tenant, 'pos-bengkel', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM work_orders LIMIT 1')->fetchColumn());
+        $this->get('/app/workspace/vertical/pos-bengkel')->assertOk()->assertSee('Budi', false)->assertSee('B 1234 XYZ', false);
+
+        $this->post(route('workspace.vertical.bengkel.work-order.item', $woId), [
+            'type' => 'labor', 'name' => 'Servis AC', 'qty' => 1, 'unit_price' => 50000,
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-bengkel'))->assertSessionHas('success');
+        $total = $this->withProductPdo($tenant, 'pos-bengkel', function (\PDO $pdo) {
+            return [
+                'total' => (int) $pdo->query('SELECT estimated_total FROM work_orders LIMIT 1')->fetchColumn(),
+                'items' => (int) $pdo->query('SELECT COUNT(*) FROM work_order_items')->fetchColumn(),
+            ];
+        });
+        $this->assertSame(388500, $total['total']);
+        $this->assertSame(3, $total['items']);
+
+        foreach (['estimated', 'approved', 'in_progress', 'qc', 'completed'] as $status) {
+            $this->post(route('workspace.vertical.bengkel.work-order.transition', $woId), ['status' => $status])
+                ->assertRedirect(route('workspace.vertical.show', 'pos-bengkel'))->assertSessionHas('success');
+        }
+        $this->post(route('workspace.vertical.bengkel.work-order.transition', $woId), ['status' => 'paid'])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-bengkel'))->assertSessionHasErrors('vertical');
+        $this->assertSame('completed', $this->withProductPdo($tenant, 'pos-bengkel', fn (\PDO $pdo) => (string) $pdo->query('SELECT status FROM work_orders LIMIT 1')->fetchColumn()));
+    }
+
+    public function test_workspace_vertical_laundry_ui_service_order_and_pickup(): void
+    {
+        $tenant = $this->provisionAndLogin('pos-laundry', 'ui_laundry', 'ui_laundry@vertical.test');
+        $this->get('/app/workspace/vertical/pos-laundry')->assertOk()
+            ->assertSee('POS Laundry', false)->assertSee('Order Laundry Baru', false);
+
+        $this->post(route('workspace.vertical.laundry.service.store'), [
+            'code' => 'CK', 'name' => 'Cuci Kering', 'type' => 'weight', 'price' => 7000, 'estimated_hours' => 24,
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-laundry'))->assertSessionHas('success');
+        $serviceId = $this->withProductPdo($tenant, 'pos-laundry', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM laundry_services LIMIT 1')->fetchColumn());
+
+        $this->post(route('workspace.vertical.laundry.order.store'), [
+            'laundry_service_id' => $serviceId, 'qty' => 3.5, 'deposit' => 20000,
+            'express' => 1, 'pickup_delivery' => 1, 'address' => 'Jl. Merdeka 1',
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-laundry'))->assertSessionHas('success');
+        $order = $this->withProductPdo($tenant, 'pos-laundry', fn (\PDO $pdo) => $pdo->query('SELECT * FROM laundry_orders LIMIT 1')->fetch(\PDO::FETCH_ASSOC));
+        $this->assertSame(36750, (int) $order['total']); // 24.500 + express 50% 12.250
+        $this->assertSame(16750, (int) $order['remaining']);
+
+        $this->post(route('workspace.vertical.laundry.order.pickup', $order['id']), [
+            'type' => 'delivery', 'courier_name' => 'Kurir Andi', 'scheduled_at' => '2026-12-20 10:00:00', 'address' => 'Jl. Merdeka 1',
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-laundry'))->assertSessionHas('success');
+        foreach (['washing', 'drying', 'ironing', 'packing', 'qc', 'ready', 'delivered', 'paid'] as $status) {
+            $this->post(route('workspace.vertical.laundry.order.transition', $order['id']), ['status' => $status])
+                ->assertRedirect(route('workspace.vertical.show', 'pos-laundry'))->assertSessionHas('success');
+        }
+        $this->assertSame(0, (int) $this->withProductPdo($tenant, 'pos-laundry', fn (\PDO $pdo) => (int) $pdo->query('SELECT remaining FROM laundry_orders LIMIT 1')->fetchColumn()));
+        $this->get('/app/workspace/vertical/pos-laundry')->assertOk()->assertSee('Kurir Andi', false);
+    }
+
+    public function test_workspace_vertical_apotek_ui_prescription_validation_and_fefo(): void
+    {
+        $tenant = $this->provisionAndLogin('pos-apotek', 'ui_apotek', 'ui_apotek@vertical.test', 'apoteker');
+        $this->get('/app/workspace/vertical/pos-apotek')->assertOk()
+            ->assertSee('POS Apotek', false)->assertSee('Resep Baru', false);
+
+        $this->post(route('workspace.vertical.apotek.medicine.store'), [
+            'sku' => 'PARA-500', 'name' => 'Paracetamol 500mg', 'unit' => 'tablet', 'price' => 1500,
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-apotek'))->assertSessionHas('success');
+        $medId = $this->withProductPdo($tenant, 'pos-apotek', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM medicines LIMIT 1')->fetchColumn());
+
+        foreach ([['B-LATE', '2027-12-31', 5], ['B-EARLY', '2027-01-01', 3], ['B-EXP', '2020-01-01', 10]] as [$batch, $exp, $qty]) {
+            $this->post(route('workspace.vertical.apotek.batch.store'), [
+                'medicine_id' => $medId, 'batch_number' => $batch, 'expired_date' => $exp, 'quantity' => $qty, 'cost_price' => 600,
+            ])->assertRedirect(route('workspace.vertical.show', 'pos-apotek'))->assertSessionHas('success');
+        }
+        $this->get('/app/workspace/vertical/pos-apotek')->assertOk()->assertSee('B-EARLY', false)->assertSee('B-EXP', false);
+
+        $this->post(route('workspace.vertical.apotek.prescription.store'), [
+            'patient_name' => 'Siti', 'doctor_name' => 'dr. Ahmad', 'medicine_id' => $medId,
+            'quantity' => 7, 'dosage' => '3x1',
+        ])->assertRedirect(route('workspace.vertical.show', 'pos-apotek'))->assertSessionHas('success');
+        $rxId = $this->withProductPdo($tenant, 'pos-apotek', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM prescriptions LIMIT 1')->fetchColumn());
+
+        $this->post(route('workspace.vertical.apotek.prescription.validate', $rxId))
+            ->assertRedirect(route('workspace.vertical.show', 'pos-apotek'))->assertSessionHas('success');
+        $this->post(route('workspace.vertical.apotek.prescription.dispense', $rxId))
+            ->assertRedirect(route('workspace.vertical.show', 'pos-apotek'))->assertSessionHas('success');
+
+        $result = $this->withProductPdo($tenant, 'pos-apotek', function (\PDO $pdo) {
+            return [
+                'status' => (string) $pdo->query('SELECT status FROM prescriptions LIMIT 1')->fetchColumn(),
+                'logs' => (int) $pdo->query('SELECT COUNT(*) FROM dispensing_logs')->fetchColumn(),
+                'late' => (float) $pdo->query("SELECT quantity FROM medicine_batches WHERE batch_number = 'B-LATE'")->fetchColumn(),
+                'expired' => (float) $pdo->query("SELECT quantity FROM medicine_batches WHERE batch_number = 'B-EXP'")->fetchColumn(),
+            ];
+        });
+        $this->assertSame('dispensed', $result['status']);
+        $this->assertSame(2, $result['logs']);
+        $this->assertSame(1.0, $result['late']); // 3 B-EARLY + 4 dari B-LATE (7) -> sisa 1
+        $this->assertSame(10.0, $result['expired']);
+        $this->get('/app/workspace/vertical/pos-apotek')->assertOk()->assertSee('dispensed', false);
+    }
+}

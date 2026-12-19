@@ -23,8 +23,8 @@
 | Website analytics/conversion tracking | VERIFIED (v2.41.0) | `saas_landing_events`, atribusi UTM/lead, admin `/saas/cms/landing/analytics`, export CSV; `LandingAnalyticsWhiteLabelTest` |
 | Sitemap untuk route baru | VERIFIED (v2.40.0) | `/sitemap-static.xml` memuat route SaaS baru, `/sitemap-cms.xml` artikel published; `PwaAndSitemapTest` |
 | Theme/branding runtime publik | VERIFIED (v2.41.0) | custom domain reseller/tenant terverifikasi menimpa brand + manifest PWA; `LandingAnalyticsWhiteLabelTest` |
-| Form builder landing/kontak | MISSING | field form kustom dinamis belum ada |
-| Drag-drop visual builder section bawaan | MISSING | urutan section bawaan template belum dapat diubah dari CMS |
+| Form builder landing/kontak | VERIFIED (v2.46.0) | `landing_contact_fields`: field kustom teks/email/telp/textarea/select, key snake_case unik non-reserved, validasi + jawaban masuk lead `Data form`, render semua template, reset; `LandingFormBuilderTest` (2 test) |
+| Drag-drop visual builder section bawaan | MISSING | urutan/visibilitas section bawaan template belum dapat diubah dari CMS; section kustom sudah bisa tambah/duplikat/urut/hapus |
 
 ## Permission
 - Area admin CMS dilindungi `saas.can:cms.manage`; modul paket/add-on dilindungi `saas.can:plans.manage`.

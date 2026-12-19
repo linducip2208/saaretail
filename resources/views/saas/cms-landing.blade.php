@@ -145,6 +145,103 @@
 </div>
 @endif
 
+<form method="POST" action="{{ route('saas.cms.landing.contact-form.update') }}" id="contactFormBuilder">@csrf
+<div class="card">
+    <h2 style="margin-top:0">Form Builder Kontak</h2>
+    <p class="mut" style="margin-top:0">Tambah field kustom pada form kontak publik di samping field dasar (Nama, Email, Telepon, Perusahaan, Pesan). Key otomatis snake_case/unik dan tidak dapat menimpa field inti/atribusi.</p>
+    <div id="contactFieldRows">
+        @foreach($contactFields as $i => $cf)
+        <div class="field-row-builder" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdff">
+            <input type="hidden" name="fields[{{ $i }}][id]" value="{{ $cf['id'] }}">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+                <strong style="margin-right:auto">Field <span class="cf-num">{{ $i + 1 }}</span></strong>
+                <button type="button" class="btn sec sm cf-up">&uarr;</button>
+                <button type="button" class="btn sec sm cf-down">&darr;</button>
+                <button type="button" class="btn sec sm cf-dup">Duplikat</button>
+                <button type="button" class="btn danger sm cf-del">Hapus</button>
+            </div>
+            <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+                <div><label>Label</label><input name="fields[{{ $i }}][label]" value="{{ $cf['label'] }}" maxlength="120" required></div>
+                <div><label>Key (opsional)</label><input name="fields[{{ $i }}][key]" value="{{ $cf['key'] }}" maxlength="60"></div>
+                <div><label>Tipe</label><select name="fields[{{ $i }}][type]">@foreach($formTypes as $val => $label)<option value="{{ $val }}" @selected($cf['type'] === $val)>{{ $label }}</option>@endforeach</select></div>
+                <div><label>Placeholder</label><input name="fields[{{ $i }}][placeholder]" value="{{ $cf['placeholder'] }}" maxlength="190"></div>
+                <div><label>Opsi (untuk Pilihan)</label><input name="fields[{{ $i }}][options]" value="{{ implode(', ', $cf['options']) }}" maxlength="1000" placeholder="retail, resto, laundry"></div>
+                <div><label>Wajib</label><input type="hidden" name="fields[{{ $i }}][required]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[{{ $i }}][required]" value="1" style="width:auto" @checked($cf['required'])> wajib</label></div>
+                <div><label>Status</label><input type="hidden" name="fields[{{ $i }}][active]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[{{ $i }}][active]" value="1" style="width:auto" @checked($cf['active'])> tampil</label></div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+    <div id="contactFieldEmpty" class="mut" style="padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px;font-size:12px;@if($contactFields !== []) display:none;@endif">Belum ada field kustom. Form kontak memakai field dasar.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn sec" id="addContactFieldBtn"><i class="bi bi-plus-lg"></i> Tambah Field</button>
+        <button type="submit" class="btn"><i class="bi bi-save"></i> Simpan Form Builder</button>
+    </div>
+</div>
+</form>
+
+<template id="contactFieldRowTpl">
+    <div class="field-row-builder" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdff">
+        <input type="hidden" name="fields[__i__][id]" value="">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+            <strong style="margin-right:auto">Field <span class="cf-num">1</span></strong>
+            <button type="button" class="btn sec sm cf-up">&uarr;</button>
+            <button type="button" class="btn sec sm cf-down">&darr;</button>
+            <button type="button" class="btn sec sm cf-dup">Duplikat</button>
+            <button type="button" class="btn danger sm cf-del">Hapus</button>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+            <div><label>Label</label><input name="fields[__i__][label]" maxlength="120" required></div>
+            <div><label>Key (opsional)</label><input name="fields[__i__][key]" maxlength="60"></div>
+            <div><label>Tipe</label><select name="fields[__i__][type]">@foreach($formTypes as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></div>
+            <div><label>Placeholder</label><input name="fields[__i__][placeholder]" maxlength="190"></div>
+            <div><label>Opsi (untuk Pilihan)</label><input name="fields[__i__][options]" maxlength="1000" placeholder="retail, resto, laundry"></div>
+            <div><label>Wajib</label><input type="hidden" name="fields[__i__][required]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[__i__][required]" value="1" style="width:auto"> wajib</label></div>
+            <div><label>Status</label><input type="hidden" name="fields[__i__][active]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[__i__][active]" value="1" style="width:auto" checked> tampil</label></div>
+        </div>
+    </div>
+</template>
+
+<script>
+(function () {
+  var wrap = document.getElementById('contactFieldRows');
+  var tpl = document.getElementById('contactFieldRowTpl');
+  var empty = document.getElementById('contactFieldEmpty');
+  if (!wrap || !tpl) return;
+  function reindex() {
+    var rows = wrap.querySelectorAll('.field-row-builder');
+    rows.forEach(function (row, i) {
+      row.querySelectorAll('[name]').forEach(function (el) {
+        el.name = el.name.replace(/^fields\[(?:\d+|__i__)\]/, 'fields[' + i + ']');
+      });
+      var n = row.querySelector('.cf-num'); if (n) n.textContent = i + 1;
+    });
+    if (empty) empty.style.display = rows.length ? 'none' : '';
+  }
+  document.getElementById('addContactFieldBtn').addEventListener('click', function () {
+    wrap.insertAdjacentHTML('beforeend', tpl.innerHTML.replace(/__i__/g, '0'));
+    reindex();
+    var rows = wrap.querySelectorAll('.field-row-builder');
+    var inp = rows.length ? rows[rows.length - 1].querySelector('input[name$="[label]"]') : null;
+    if (inp) inp.focus();
+  });
+  wrap.addEventListener('click', function (e) {
+    var row = e.target.closest('.field-row-builder');
+    if (!row) return;
+    if (e.target.closest('.cf-del')) { row.remove(); reindex(); }
+    else if (e.target.closest('.cf-up')) { var p = row.previousElementSibling; if (p) wrap.insertBefore(row, p); reindex(); }
+    else if (e.target.closest('.cf-down')) { var n = row.nextElementSibling; if (n) wrap.insertBefore(n, row); reindex(); }
+    else if (e.target.closest('.cf-dup')) {
+      var clone = row.cloneNode(true);
+      var idIn = clone.querySelector('input[name$="[id]"]'); if (idIn) idIn.value = '';
+      var keyIn = clone.querySelector('input[name$="[key]"]'); if (keyIn) keyIn.value = '';
+      var lbl = clone.querySelector('input[name$="[label]"]'); if (lbl && lbl.value) lbl.value += ' (Salinan)';
+      row.after(clone); reindex();
+    }
+  });
+})();
+</script>
+
 <form method="POST" action="{{ route('saas.cms.landing.update') }}" id="landingForm">@csrf
 <div class="card">
     <h2 style="margin-top:0">Pilih Template Landing</h2>

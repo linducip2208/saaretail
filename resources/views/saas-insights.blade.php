@@ -1,4 +1,9 @@
-@php $siteName = $settings['site_name'] ?? 'SAAS CORE'; @endphp
+@php
+    $siteName = $settings['site_name'] ?? 'SAAS CORE';
+    $brand = $landingBrand ?? [];
+    $brandPrimary = $brand['primary_color'] ?? '#1668e8';
+    $brandFavicon = $brand['favicon_url'] ?? null;
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,7 +12,11 @@
 <title>Wawasan — {{ $siteName }}</title>
 <meta name="description" content="Artikel, panduan, dan update produk {{ $siteName }}.">
 <link rel="canonical" href="{{ route('saas.insights') }}">
-<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+@if($brandFavicon)<link rel="icon" href="{{ $brandFavicon }}">@else<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">@endif
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<meta name="theme-color" content="{{ $brandPrimary }}">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
 <style>
 :root{--navy:#0b1f4b;--blue:#1d4ed8;--sky:#eaf2ff;--mut:#5b6b82;--line:#e4ebf5}

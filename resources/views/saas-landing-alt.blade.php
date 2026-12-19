@@ -1,4 +1,4 @@
-@php
+﻿@php
     $siteName = $settings['site_name'] ?? 'SAAS CORE';
     $contactEmail = $settings['contact_email'] ?? null;
     $selectedName = $selectedProduct?->name ?? $siteName;
@@ -64,7 +64,7 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);bac
 .faq-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.faq strong{display:block;font-size:13.5px;margin-bottom:4px}.faq p{margin:0;font-size:12px;color:var(--mut)}
 .contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:16px}.contact-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.contact-card label{display:block;font-size:11.5px;font-weight:700;margin:9px 0 4px}.contact-card input,.contact-card textarea{width:100%;border:1px solid #cfdbea;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px}.contact-card textarea{min-height:105px}.alert{border-radius:11px;padding:10px 12px;font-size:12px;margin-bottom:10px}.alert.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}.alert.bad{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
 .cta-band{border-radius:22px;padding:36px 26px;text-align:center;color:#fff;background:radial-gradient(circle at 80% 20%,rgba(70,151,255,.35),transparent 36%),linear-gradient(135deg,#0d3277,#082252)}.cta-band h2{font-size:27px;margin:0 0 8px;letter-spacing:-.5px}.cta-band p{color:#c7ddff;font-size:13px;margin:0 0 17px}.cta-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.cta-band .btn.ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35)}
-footer.site{background:#061a42;color:#c8d8ee;padding:36px 0 16px;margin-top:40px}footer .cols{display:grid;grid-template-columns:1.3fr 1fr .8fr .8fr 1fr;gap:20px}footer h4{color:#fff;font-size:11.5px;margin:0 0 10px}footer a,footer p{display:block;color:#a9bfdc;font-size:11.5px;margin:5px 0}footer a:hover{color:#fff}footer .brand{color:#fff}footer .brand small{color:#a9c3e6}.fprod{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.newsletter form{display:flex;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:3px;margin-top:8px}.newsletter input{flex:1;min-width:0;background:transparent;border:0;color:#fff;padding:8px 11px;font:inherit;font-size:11px;outline:0}.newsletter input::placeholder{color:#93aacb}.newsletter button{width:31px;height:31px;border-radius:50%;border:0;background:var(--blue);color:#fff}.copy{border-top:1px solid rgba(255,255,255,.11);margin-top:24px;padding-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:10.5px;color:#8ea7c8}.legal{display:flex;gap:14px;flex-wrap:wrap}
+footer.site{background:#061a42;color:#c8d8ee;padding:36px 0 16px;margin-top:40px}footer .cols{display:grid;grid-template-columns:1.3fr 1fr .8fr .8fr 1fr;gap:20px}footer h3{color:#fff;font-size:11.5px;margin:0 0 10px}footer a,footer p{display:block;color:#a9bfdc;font-size:11.5px;margin:5px 0}footer a:hover{color:#fff}footer .brand{color:#fff}footer .brand small{color:#a9c3e6}.fprod{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.newsletter form{display:flex;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:3px;margin-top:8px}.newsletter input{flex:1;min-width:0;background:transparent;border:0;color:#fff;padding:8px 11px;font:inherit;font-size:11px;outline:0}.newsletter input::placeholder{color:#93aacb}.newsletter button{width:31px;height:31px;border-radius:50%;border:0;background:var(--blue);color:#fff}.copy{border-top:1px solid rgba(255,255,255,.11);margin-top:24px;padding-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:10.5px;color:#8ea7c8}.legal{display:flex;gap:14px;flex-wrap:wrap}
 .wa{position:fixed;right:18px;bottom:18px;z-index:60;width:50px;height:50px;border-radius:50%;background:linear-gradient(180deg,#2c84ff,#1263e3);color:#fff;display:grid;place-items:center;font-size:21px;border:3px solid #fff;box-shadow:0 12px 24px rgba(18,91,220,.35)}
 /* Bold variant */
 html[data-template="bold"] body{background:#f8fbff}html[data-template="bold"] .hero{background:radial-gradient(circle at 82% 25%,rgba(55,132,255,.35),transparent 38%),linear-gradient(135deg,#061b45,#0c3276 58%,#071d4d);color:#fff}html[data-template="bold"] .hero h1{color:#fff}html[data-template="bold"] .hero h1 .accent{color:#69b4ff}html[data-template="bold"] .hero .lead{color:#c5dcfb}html[data-template="bold"] .checks{color:#dcebff}html[data-template="bold"] .checks i{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#5ee0ae}html[data-template="bold"] .kicker{background:rgba(255,255,255,.11);color:#9dcbff}html[data-template="bold"] .hero .btn.ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35)}html[data-template="bold"] .hero-card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:0 24px 50px rgba(0,0,0,.25)}html[data-template="bold"] .hc-top,html[data-template="bold"] .hero-note{color:#b6d0f2}html[data-template="bold"] .hc-kpi,html[data-template="bold"] .hc-bars{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}html[data-template="bold"] .hc-kpi small{color:#a9c5e9}html[data-template="bold"] .hc-kpi strong{color:#fff}html[data-template="bold"] .eco-item{background:#fff}html[data-template="bold"] .info-card.arch{background:linear-gradient(140deg,#0b2c6b,#061a44)}
@@ -396,6 +396,21 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
             <div><label for="alt-phone">Telepon / WhatsApp</label><input id="alt-phone" name="phone" maxlength="40" value="{{ old('phone') }}"></div>
             <div><label for="alt-company">Perusahaan</label><input id="alt-company" name="company" maxlength="190" value="{{ old('company') }}"></div>
           </div>
+          @foreach($contactFields ?? [] as $cf)
+          <div style="margin-bottom:9px">
+            <label for="alt-cf-{{ $cf['key'] }}">{{ $cf['label'] }}@if($cf['required']) <span style="color:#dc2626">*</span>@endif</label>
+            @if($cf['type'] === 'textarea')
+              <textarea id="alt-cf-{{ $cf['key'] }}" name="{{ $cf['key'] }}" maxlength="2000" placeholder="{{ $cf['placeholder'] }}" @if($cf['required']) required @endif>{{ old($cf['key']) }}</textarea>
+            @elseif($cf['type'] === 'select')
+              <select id="alt-cf-{{ $cf['key'] }}" name="{{ $cf['key'] }}" @if($cf['required']) required @endif>
+                <option value="">— Pilih —</option>
+                @foreach($cf['options'] as $opt)<option value="{{ $opt }}" @selected(old($cf['key']) === $opt)>{{ $opt }}</option>@endforeach
+              </select>
+            @else
+              <input id="alt-cf-{{ $cf['key'] }}" type="{{ $cf['type'] }}" name="{{ $cf['key'] }}" maxlength="{{ $cf['type'] === 'tel' ? 40 : 190 }}" placeholder="{{ $cf['placeholder'] }}" value="{{ old($cf['key']) }}" @if($cf['required']) required @endif>
+            @endif
+          </div>
+          @endforeach
           <label for="alt-message">Pesan</label><textarea id="alt-message" name="message" maxlength="2000">{{ old('message') }}</textarea>
           <div style="margin-top:12px"><button class="btn primary" type="submit"><i class="bi bi-send"></i> Kirim Pesan</button></div>
         </form>
@@ -438,20 +453,20 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
         <p style="margin-top:10px">{{ $cmsVals['landing_footer_description'] }}</p>
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_footer_products_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_footer_products_title'] }}</h3>
         <div class="fprod">@foreach($ecoProducts as $p)<a href="{{ route('saas.product', ['slug' => $p->slug]) }}">{{ $p->name }}</a>@endforeach<a href="{{ route('saas.products') }}">{{ $cmsVals['landing_more_title'] }}</a></div>
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_footer_company_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_footer_company_title'] }}</h3>
         @if($footerMenuItems->isNotEmpty())@foreach($footerMenuItems as $item)<a href="{{ $item->url }}" @if($item->target === '_blank') target="_blank" rel="noopener" @endif>{{ $item->label }}</a>@endforeach
         @else<a href="{{ route('saas.page', ['slug' => 'tentang']) }}">Tentang Kami</a><a href="{{ route('saas.page', ['slug' => 'kontak']) }}">Kontak</a>@endif
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_footer_support_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_footer_support_title'] }}</h3>
         <a href="{{ route('saas.page', ['slug' => 'kontak']) }}">Pusat Bantuan</a><a href="/docs">Dokumentasi</a><a href="#faq">FAQ</a>
       </div>
       <div class="newsletter">
-        <h4>{{ $cmsVals['landing_newsletter_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_newsletter_title'] }}</h3>
         <p>{{ $cmsVals['landing_newsletter_text'] }}</p>
         @if(session('newsletter_success'))<div class="alert ok" style="font-size:10.5px;padding:7px 9px">{{ session('newsletter_success') }}</div>@endif
         <form method="POST" action="{{ route('saas.newsletter.subscribe') }}" data-track="newsletter">@csrf<input type="email" name="email" placeholder="Email Anda" aria-label="Email newsletter" required value="{{ old('email') }}"><button type="submit" aria-label="Berlangganan newsletter"><i class="bi bi-arrow-right"></i></button></form>

@@ -88,6 +88,23 @@
   CSS/scripts governance, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, pentest/load.
 - Full suite v2.43.0: **661 passed / 0 failed / 4689 assertions** (689.973 ms).
 
+- **v2.46.0:** UI operasional 4 produk vertikal di `/app/workspace/vertical/{product}`, form builder kontak landing, dan QA aksesibilitas/CWV proxy (63 halaman × template) sudah terverifikasi; drag-drop section bawaan, Lighthouse/axe penuh, isolasi MySQL fisik/async worker, live Tripay/SMTP/restore, pentest/load/CSP nonce tetap TODO/BLOCKED.
+
+## Tambahan v2.46.0 - UI vertikal, form builder & QA aksesibilitas
+- `VerticalWorkspaceUiTest` (4 test / 178 assertions): UI web tenant untuk RestO/Bengkel/Laundry/Apotek di atas DB
+  Product Tenant terisolasi (order/kitchen/pay, work order/item/transisi, layanan/order/pickup/tahap, obat/batch/
+  resep/validasi farmasis/FEFO/expiring), link Buka Operasional di Workspace, error validasi flash.
+- `LandingFormBuilderTest` (2 test): admin tambah field kustom (select/text/email + reserved key dinormalisasi +
+  nonaktif), render `/kontak` di template mockup/bold, validasi required/opsi, jawaban tersimpan ke lead
+  `Data form`, reset menghapus field, RBAC viewer 403.
+- Browser QA `npm run qa:landing` (`tests/Browser/landing-qa.mjs`): 7 path × 3 viewport (desktop/tablet/mobile) ×
+  3 template (`mockup`/`minimal`/`bold`) = **63 halaman lulus** — HTTP 200, tanpa overflow, 0 console error,
+  kontrol berlabel, alt gambar, nama button/link, hierarki heading, manifest/theme-color, LCP/CLS proxy
+  (LCP ~200-580ms, CLS <=0.0014 di lokal). Perbaikan dari audit: `eco-head` jadi h2, heading footer h3,
+  manifest/theme-color/favicon di `/wawasan` & detail artikel.
+- Targeted suite v2.46.0: `LandingFormBuilderTest`, `VerticalWorkspaceUiTest`, `LandingCmsTemplateTest`,
+  `SaasLandingPricingTest` -> **16 passed / 416 assertions**.
+- Full suite v2.46.0: **680 passed / 0 failed / 5307 assertions** (793.921 ms).
 ## Tambahan v2.45.0 - API Vertikal, Governansi Aset, Revisi Artikel, Redirect & Security Headers
 - `VerticalApiTest` (3 test / 134 assertion): API operasional 4 vertikal dengan token tenant + `X-Tenant-Slug`:
   RestO order/kitchen/pay, Bengkel work order/item/transisi, Laundry service/order/pickup/transisi, Apotek

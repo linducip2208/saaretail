@@ -1,6 +1,24 @@
 ﻿- [x] **Repository resmi tunggal: `origin` `https://github.com/linducip2208/saaretail.git` (`main`)** —
       tidak ada remote terpisah; catatan produk SAAS CORE di registry menunjuk repo resmi `saaretail`.
 
+## 2026-12-19 - UI Operasional 4 Vertikal, Form Builder Kontak & QA Aksesibilitas (v2.46.0)
+
+- [x] **UI operasional 4 produk vertikal** `/app/workspace/vertical/{product}` + link "Buka Operasional" di
+      Workspace: RestO (meja/menu/order/kitchen/pay), Bengkel (work order/item/transisi), Laundry
+      (layanan/order/pickup/tahap), Apotek (obat/batch/resep/validasi farmasis/FEFO/expiring); DB Product
+      Tenant terisolasi; test `VerticalWorkspaceUiTest` (4 test / 178 assertion).
+- [x] **Form builder kontak landing** (field kustom teks/email/telp/textarea/select, key aman/unik, validasi
+      server, jawaban masuk lead `Data form`, render semua template, reset menghapus); test
+      `LandingFormBuilderTest` (2 test).
+- [x] **QA aksesibilitas & CWV proxy otomatis** `tests/Browser/landing-qa.mjs` (`npm run qa:landing`):
+      7 halaman x 3 viewport x 3 template = 63 halaman lulus (200, no overflow, 0 console error, label/alt/
+      heading/manifest/theme-color, LCP/CLS proxy); perbaiki heading hierarchy & manifest halaman wawasan.
+- [ ] Drag-and-drop urutan/visibilitas section bawaan landing (section kustom sudah bisa kelola/urut).
+- [ ] Uji isolasi MySQL fisik + provisioning async queue worker produksi untuk produk vertikal.
+- [ ] Lighthouse penuh/audit aksesibilitas mendalam (axe manual) + Core Web Vitals lapangan.
+- [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
+- [ ] Pentest/load test, CSP strict berbasis nonce, verifikasi migrasi MySQL fresh + rollback.
+
 ## 2026-12-19 - API Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect & Security Headers (v2.45.0)
 
 - [x] **API operasional 4 produk vertikal** `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...`:

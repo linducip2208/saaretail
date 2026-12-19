@@ -54,6 +54,13 @@ Tanggal: 2026-12-19 — Mode: continuous execution — Repository resmi: `origin
 - Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
 - Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.
 
+## 2026-12-19 — v2.46.0: UI Operasional 4 Vertikal, Form Builder Kontak & QA Aksesibilitas
+- UI operasional 4 produk vertikal `/app/workspace/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}` (`TenantVerticalController`, `workspace-vertical.blade.php`) + link "Buka Operasional" di Workspace; DB Product Tenant terisolasi; test `VerticalWorkspaceUiTest` 4 test / 178 assertions.
+- Form builder kontak landing (`LandingFormService`, route `POST /saas/cms/landing/contact-form`, UI di Landing Builder): field kustom teks/email/telp/textarea/select, validasi, jawaban masuk lead `Data form`, render 3 template; test `LandingFormBuilderTest` 2 test.
+- QA aksesibilitas/CWV proxy `tests/Browser/landing-qa.mjs` (`npm run qa:landing`): 7 halaman × 3 viewport × 3 template = 63 halaman lulus; perbaikan heading hierarchy landing/footer + manifest/theme-color halaman wawasan/artikel.
+- Full suite v2.46.0: **680 passed / 0 failed / 5307 assertions** (793.921 ms).
+- Sisa TODO: drag-drop section bawaan, Lighthouse/axe penuh, isolasi MySQL fisik + async queue worker, live Tripay/SMTP/restore drill, pentest/load/CSP nonce/fresh migration rollback.
+
 ## 2026-12-19 — v2.45.0: API Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect & Security Headers
 - API operasional 4 vertikal `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...` di atas `ProductTenant` DB terisolasi (token tenant + `X-Tenant-Slug` + `EnsureCoreTenant`); test `VerticalApiTest` 3 test/134 assertion.
 - Custom CSS/scripts landing dengan permission `cms.assets` terpisah (role `webmaster`), sanitasi CSS/JS, toggle render JS, reset menghapus aset; test `LandingAssetsGovernanceTest` 2 test (termasuk security headers global).

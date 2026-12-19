@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.46.0] - 2026-12-19
+
+### UI Operasional 4 Produk Vertikal, Form Builder Kontak & QA Aksesibilitas Landing
+
+- **UI operasional 4 produk vertikal** di panel tenant `/app/workspace/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}`
+  (`TenantVerticalController` + `workspace-vertical.blade.php`): RestO (meja, menu, order, kitchen display,
+  transisi, pembayaran), Bengkel (work order, item, estimasi, transisi), Laundry (layanan, order express/deposit,
+  transisi tahap, pickup/delivery), Apotek (obat, batch/expiry, resep, validasi farmasis, dispensing FEFO,
+  daftar kedaluwarsa). Memakai sesi tenant existing dan DB Product Tenant terisolasi; link "Buka Operasional"
+  di Workspace untuk Product Tenant aktif. Test `VerticalWorkspaceUiTest` (4 test / 178 assertion).
+- **Form builder kontak landing**: field kustom (teks/email/telepon/textarea/select) via
+  `POST /saas/cms/landing/contact-form` (`cms.manage`), key dinormalisasi snake_case/unik dan tidak menimpa
+  field inti/atribusi, field aktif dirender di form kontak semua template, validasi server-side, jawaban
+  tersimpan ke lead sebagai ringkasan `Data form`, reset landing menghapus field; test `LandingFormBuilderTest`
+  (2 test).
+- **QA aksesibilitas & Core Web Vitals proxy**: `tests/Browser/landing-qa.mjs` (`npm run qa:landing`)
+  memeriksa 7 halaman × 3 viewport × 3 template (63 halaman): status 200, tanpa overflow, 0 console error,
+  label kontrol, alt gambar, nama button/link, hierarki heading, lang/title/viewport, manifest/theme-color,
+  LCP/CLS proxy. Perbaikan hasil audit: heading hierarki landing/footer, manifest + theme-color di
+  `/wawasan` dan detail artikel, favicon brand di halaman artikel.
+
 ## [2.45.1] - 2026-12-19
 
 ### Repository Resmi Tunggal: `saaretail`

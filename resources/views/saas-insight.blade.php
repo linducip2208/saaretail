@@ -2,6 +2,9 @@
   $siteName = $settings['site_name'] ?? 'SAAS CORE';
   $metaTitle = $post->meta_title ?: $post->title.' — '.$siteName;
   $metaDescription = $post->meta_description ?: ($post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags((string) $post->content), 150));
+  $brand = $landingBrand ?? [];
+  $brandPrimary = $brand['primary_color'] ?? '#1668e8';
+  $brandFavicon = $brand['favicon_url'] ?? null;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -14,7 +17,11 @@
 <meta property="og:title" content="{{ $metaTitle }}">
 <meta property="og:description" content="{{ $metaDescription }}">
 <meta property="og:type" content="article">
-<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+@if($brandFavicon)<link rel="icon" href="{{ $brandFavicon }}">@else<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">@endif
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<meta name="theme-color" content="{{ $brandPrimary }}">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
 <script type="application/ld+json">{!! $articleSchema !!}</script>
 <style>

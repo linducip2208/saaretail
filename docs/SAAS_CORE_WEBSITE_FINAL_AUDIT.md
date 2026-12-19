@@ -32,17 +32,18 @@ aplikasi non-retail end-to-end belum).
 
 ## 4. Batasan yang tersisa (jujur)
 - **v2.43.0:** editor section kustom landing (tambah/duplikat/urut/hapus, gaya latar, HTML tersanitasi) sudah ada
-  dan dirender di 3 template; visual builder drag-and-drop section bawaan belum.
-- **v2.43.0:** custom CSS/scripts governance + permission terpisah belum ada.
-- Custom CSS/scripts governance, redirect manager, form builder belum ada.
+  dan dirender di 3 template; drag-and-drop section bawaan belum.
+- **v2.45.0:** custom CSS/scripts governance (`cms.assets`), redirect manager, revisi artikel, dan security headers
+  sudah terverifikasi; **v2.46.0:** form builder kontak landing + UI operasional 4 vertikal + QA aksesibilitas/CWV
+  proxy 63 halaman sudah terverifikasi.
 - **v2.41.0:** analytics/UTM/conversion tracking + lead attribution dan white-label runtime landing publik
   (custom domain reseller/tenant terverifikasi, semua template + manifest PWA) sudah terintegrasi dan diuji.
 - Checkout/payment live, webhook provider nyata, SMTP nyata tidak dapat diuji tanpa kredensial.
-- **v2.42.0:** migrasi domain + provisioning DB terisolasi + `ProductSubscription` trial untuk 4 produk vertikal (`pos-resto`, `pos-bengkel`, `pos-laundry`, `pos-apotek`) dari `/daftar` sudah terverifikasi otomatis; endpoint HTTP/API + UI operasional vertikal belum ada.
-- **v2.44.0:** layanan domain backend PDO `RestoService`/`BengkelService`/`LaundryService`/`ApotekService` sudah diuji di atas DB Product Tenant hasil migrasi; route HTTP + UI operasional 4 vertikal tetap belum ada.
-- **v2.45.0:** API operasional 4 vertikal (`/api/v1/vertical/*`), custom CSS/scripts governance (`cms.assets`), revisi artikel, redirect manager, dan security headers global sudah diuji (full suite **674 passed / 5078 assertions**); UI operasional khusus 4 vertikal, form builder, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, MySQL isolation/restore tetap TODO/BLOCKED.
-- Browser QA (desktop/tablet/mobile), screenshot, Lighthouse, load test, pentest, CI MySQL fresh install/rollback untuk migrasi baru belum dijalankan.
-- Sitemap route publik baru belum diverifikasi/diperbarui.
+- **v2.42.0:** migrasi domain + provisioning DB terisolasi + `ProductSubscription` trial untuk 4 produk vertikal (`pos-resto`, `pos-bengkel`, `pos-laundry`, `pos-apotek`) dari `/daftar` sudah terverifikasi otomatis; API `/api/v1/vertical/*` + UI `/app/workspace/vertical/*` sudah tersedia (v2.45/v2.46).
+- **v2.44.0:** layanan domain backend PDO `RestoService`/`BengkelService`/`LaundryService`/`ApotekService` sudah diuji di atas DB Product Tenant hasil migrasi; UI operasional tersedia di v2.46.0.
+- **v2.45.0:** API operasional 4 vertikal (`/api/v1/vertical/*`), custom CSS/scripts governance (`cms.assets`), revisi artikel, redirect manager, dan security headers global sudah diuji; **v2.46.0:** UI operasional 4 vertikal, form builder kontak, dan QA aksesibilitas/CWV proxy 63 halaman lulus. Drag-drop section bawaan, Lighthouse/axe penuh, live Tripay/SMTP, MySQL isolation/restore, pentest/load tetap TODO/BLOCKED.
+- Browser QA landing (desktop/tablet/mobile, 3 template) sudah otomatis via `landing-qa.mjs`; Lighthouse penuh, load test, pentest, CI MySQL fresh install/rollback belum dijalankan.
+- Sitemap route publik sudah diperbarui dan diuji (`PwaAndSitemapTest`, v2.40.0).
 - Repository resmi tunggal: `origin` (`https://github.com/linducip2208/saaretail.git`), branch `main` yang sudah tersinkron; tidak ada remote terpisah.
 
 ## 5. Bukti pengujian

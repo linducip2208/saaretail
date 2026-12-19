@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "qa:browser": "node tests/Browser/tillora-qa.js"
+        "qa:browser": "node tests/Browser/tillora-qa.js",
+        "qa:landing": "node tests/Browser/landing-qa.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

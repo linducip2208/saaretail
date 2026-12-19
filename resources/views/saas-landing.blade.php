@@ -1,4 +1,4 @@
-@php
+﻿@php
     $metaTitle = $cmsPage?->meta_title ?: ($cmsVals['landing_meta_title'] ?? ($settings['site_name'] ?? 'SAAS CORE'));
     $metaDescription = $cmsPage?->meta_description ?: ($cmsVals['landing_meta_description'] ?? $landing['subtitle']);
     $siteName = $settings['site_name'] ?? 'SAAS CORE';
@@ -172,7 +172,7 @@ section.block{padding:48px 0}.section-head{text-align:center;max-width:760px;mar
 .cta-band{position:relative;overflow:hidden;background:radial-gradient(circle at 80% 20%,rgba(70,151,255,.35),transparent 36%),linear-gradient(135deg,#0d3277,#082252);color:#fff;border-radius:22px;padding:36px 30px;text-align:center;box-shadow:0 22px 46px rgba(10,42,104,.22)}.cta-band h2{font-size:28px;margin:0 0 8px;letter-spacing:-.5px;color:#fff}.cta-band p{color:#c7ddff;margin:0 0 18px;font-size:13px}.cta-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.cta-band .btn.ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35)}
 
 /* Footer */
-footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;padding:38px 0 16px;margin-top:44px}footer.site .cols{display:grid;grid-template-columns:1.25fr 1.05fr .72fr .72fr .72fr 1.15fr;gap:20px}footer.site h4{color:#fff;font-size:11.5px;font-weight:800;margin:0 0 11px;letter-spacing:.03em}footer.site a,footer.site p{display:block;color:#a9bfdc;font-size:11.5px;margin:5px 0;line-height:1.35}footer.site a:hover{color:#fff}footer.site .brand{color:#fff;font-size:20px}footer.site .brand small{color:#a9c3e6}footer.site .brand svg{width:40px;height:40px}footer.site .f-desc{max-width:210px;margin-top:10px;font-size:10.5px;color:#9db5d6}
+footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;padding:38px 0 16px;margin-top:44px}footer.site .cols{display:grid;grid-template-columns:1.25fr 1.05fr .72fr .72fr .72fr 1.15fr;gap:20px}footer.site h3{color:#fff;font-size:11.5px;font-weight:800;margin:0 0 11px;letter-spacing:.03em}footer.site a,footer.site p{display:block;color:#a9bfdc;font-size:11.5px;margin:5px 0;line-height:1.35}footer.site a:hover{color:#fff}footer.site .brand{color:#fff;font-size:20px}footer.site .brand small{color:#a9c3e6}footer.site .brand svg{width:40px;height:40px}footer.site .f-desc{max-width:210px;margin-top:10px;font-size:10.5px;color:#9db5d6}
 .f-products{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.social-row{display:flex;gap:7px;margin-top:10px}.social-row a{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;margin:0;color:#d8e7ff;font-size:12px}.social-row a:hover{background:var(--blue)}
 .newsletter{margin-top:9px}.newsletter form{display:flex;align-items:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:3px;max-width:260px}.newsletter input{flex:1;min-width:0;background:transparent;border:0;color:#fff;padding:8px 12px;font:inherit;font-size:11px;outline:0}.newsletter input::placeholder{color:#93aacb}.newsletter button{width:32px;height:32px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0}.newsletter .alert{font-size:10.5px;padding:7px 9px;margin:8px 0 0;max-width:260px}.footer-bottom{border-top:1px solid rgba(255,255,255,.11);margin-top:26px;padding-top:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#8ea7c8;font-size:10.5px}.footer-bottom .legal{display:flex;gap:16px;flex-wrap:wrap}.footer-bottom a:hover{color:#fff}
 .wa-float{position:fixed;right:20px;bottom:20px;z-index:70;width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#2c84ff,#1263e3);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 12px 26px rgba(18,91,220,.38);border:3px solid #fff}.wa-float:hover{transform:translateY(-2px)}
@@ -393,7 +393,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 <section class="ecosystem" id="produk">
   <div class="wrap">
     <div class="eco-card-wrap">
-      <div class="eco-head">{{ $cmsVals['landing_products_title'] }}</div>
+      <h2 class="eco-head">{{ $cmsVals['landing_products_title'] }}</h2>
       <div class="eco-sub">{{ $cmsVals['landing_products_subtitle'] }}</div>
       <div class="eco-grid">
         @foreach($ecoProducts as $product)
@@ -823,6 +823,21 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
             <div><label for="contact-phone">Telepon / WhatsApp</label><input id="contact-phone" name="phone" maxlength="40" value="{{ old('phone') }}"></div>
             <div><label for="contact-company">Perusahaan</label><input id="contact-company" name="company" maxlength="190" value="{{ old('company') }}"></div>
           </div>
+          @foreach($contactFields ?? [] as $cf)
+          <div style="margin-bottom:9px">
+            <label for="contact-cf-{{ $cf['key'] }}">{{ $cf['label'] }}@if($cf['required']) <span style="color:#dc2626">*</span>@endif</label>
+            @if($cf['type'] === 'textarea')
+              <textarea id="contact-cf-{{ $cf['key'] }}" name="{{ $cf['key'] }}" maxlength="2000" placeholder="{{ $cf['placeholder'] }}" @if($cf['required']) required @endif>{{ old($cf['key']) }}</textarea>
+            @elseif($cf['type'] === 'select')
+              <select id="contact-cf-{{ $cf['key'] }}" name="{{ $cf['key'] }}" @if($cf['required']) required @endif>
+                <option value="">— Pilih —</option>
+                @foreach($cf['options'] as $opt)<option value="{{ $opt }}" @selected(old($cf['key']) === $opt)>{{ $opt }}</option>@endforeach
+              </select>
+            @else
+              <input id="contact-cf-{{ $cf['key'] }}" type="{{ $cf['type'] }}" name="{{ $cf['key'] }}" maxlength="{{ $cf['type'] === 'tel' ? 40 : 190 }}" placeholder="{{ $cf['placeholder'] }}" value="{{ old($cf['key']) }}" @if($cf['required']) required @endif>
+            @endif
+          </div>
+          @endforeach
           <label for="contact-message">Pesan</label>
           <textarea id="contact-message" name="message" maxlength="2000" placeholder="Kebutuhan bisnis Anda">{{ old('message') }}</textarea>
           <div class="contact-actions"><button class="btn primary" type="submit"><i class="bi bi-send"></i> Kirim Pesan</button></div>
@@ -871,7 +886,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         <p class="f-desc">{{ $cmsVals['landing_footer_description'] }}</p>
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_footer_products_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_footer_products_title'] }}</h3>
         <div class="f-products">
           @foreach($ecoProducts as $p)
             <a href="{{ route('saas.product', ['slug' => $p->slug]) }}">{{ $p->name }}</a>
@@ -880,7 +895,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         </div>
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_footer_company_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_footer_company_title'] }}</h3>
         @if($footerMenuItems->isNotEmpty())
           @foreach($footerMenuItems as $item)<a href="{{ $item->url }}" @if($item->target === '_blank') target="_blank" rel="noopener" @endif>{{ $item->label }}</a>@endforeach
         @else
@@ -890,13 +905,13 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         @endif
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_footer_support_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_footer_support_title'] }}</h3>
         <a href="{{ route('saas.page', ['slug' => 'kontak']) }}">Pusat Bantuan</a>
         <a href="/docs">Dokumentasi</a>
         <a href="#faq">FAQ</a>
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_footer_social_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_footer_social_title'] }}</h3>
         <div class="social-row">
           @if(isset($socialLinks['instagram']))<a href="{{ $socialLinks['instagram'] }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>@endif
           @if(isset($socialLinks['facebook']))<a href="{{ $socialLinks['facebook'] }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>@endif
@@ -912,7 +927,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         </div>
       </div>
       <div>
-        <h4>{{ $cmsVals['landing_newsletter_title'] }}</h4>
+        <h3>{{ $cmsVals['landing_newsletter_title'] }}</h3>
         <p style="margin-top:-3px">{{ $cmsVals['landing_newsletter_text'] }}</p>
         <div class="newsletter">
           @if(session('newsletter_success'))<div class="alert ok">{{ session('newsletter_success') }}</div>@endif

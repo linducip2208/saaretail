@@ -209,6 +209,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/cms/landing/sections', [CmsController::class, 'landingSectionsUpdate'])->name('cms.landing.sections.update');
         Route::post('/cms/landing/assets', [CmsController::class, 'landingAssetsUpdate'])
             ->middleware('saas.can:cms.assets')->name('cms.landing.assets.update');
+        Route::post('/cms/landing/contact-form', [CmsController::class, 'landingContactFormUpdate'])->name('cms.landing.contact-form.update');
         Route::post('/cms/landing/reset', [CmsController::class, 'landingReset'])->name('cms.landing.reset');
         Route::get('/cms/leads/export', [CmsController::class, 'leadExport'])->name('cms.leads.export');
         Route::post('/cms/pages', [CmsController::class, 'pageStore'])->name('cms.pages.store');

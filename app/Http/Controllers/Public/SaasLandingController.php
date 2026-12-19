@@ -18,6 +18,7 @@ use App\Models\Saas\SaasLead;
 use App\Services\Saas\LandingAnalyticsService;
 use App\Services\Saas\LandingAssetService;
 use App\Services\Saas\LandingContentService;
+use App\Services\Saas\LandingFormService;
 use App\Services\Saas\ProductBlueprintService;
 use App\Services\Saas\ProductRegistryService;
 use App\Services\Saas\TenantPlanService;
@@ -42,6 +43,7 @@ class SaasLandingController extends Controller
         private LandingAnalyticsService $analytics,
         private WhiteLabelService $whiteLabel,
         private LandingAssetService $landingAssets,
+        private LandingFormService $landingForm,
     ) {}
 
     private function landingEnabled(): bool
@@ -131,19 +133,50 @@ class SaasLandingController extends Controller
                 ->with('success', 'Pesan Anda sudah kami terima. Tim kami akan menghubungi Anda.');
         }
 
-        $data = $request->validate([
+        $contactFields = $this->landingForm->activeFields();
+        $rules = [
             'name' => 'required|string|max:150',
             'email' => 'required|email|max:190',
             'phone' => 'nullable|string|max:40',
             'company' => 'nullable|string|max:190',
             'message' => 'nullable|string|max:2000',
             'product_slug' => 'nullable|string|max:60',
-        ]);
+        ];
+        foreach ($contactFields as $field) {
+            $fieldRules = [$field['required'] ? 'required' : 'nullable'];
+            if ($field['type'] === 'email') {
+                $fieldRules[] = 'email';
+                $fieldRules[] = 'max:190';
+            } elseif ($field['type'] === 'tel') {
+                $fieldRules[] = 'string';
+                $fieldRules[] = 'max:40';
+            } elseif ($field['type'] === 'textarea') {
+                $fieldRules[] = 'string';
+                $fieldRules[] = 'max:2000';
+            } elseif ($field['type'] === 'select') {
+                $fieldRules[] = \Illuminate\Validation\Rule::in($field['options']);
+            } else {
+                $fieldRules[] = 'string';
+                $fieldRules[] = 'max:190';
+            }
+            $rules[$field['key']] = $fieldRules;
+        }
+        $data = $request->validate($rules);
 
         $data['product_slug'] = ! empty($data['product_slug'])
             ? (string) $data['product_slug']
             : null;
         $message = trim((string) ($data['message'] ?? ''));
+        $customLines = [];
+        foreach ($contactFields as $field) {
+            $value = $data[$field['key']] ?? null;
+            if ($value !== null && trim((string) $value) !== '') {
+                $customLines[] = $field['label'].': '.trim((string) $value);
+            }
+        }
+        if ($customLines !== []) {
+            $message = trim($message."\n\nData form:\n".implode("\n", $customLines));
+        }
         if (! empty($data['product_slug'])) {
             $message = trim($message."\n\nProduk diminati: ".$data['product_slug']);
         }
@@ -333,6 +366,7 @@ class SaasLandingController extends Controller
         $landingCss = $assets['css'];
         $landingJs = $assets['js'];
         $landingJsEnabled = $assets['js_enabled'];
+        $contactFields = $this->landingForm->activeFields($settings);
         $this->analytics->recordPageView($request, $request->path());
 
         $products = $this->tenantProducts();
@@ -481,7 +515,7 @@ class SaasLandingController extends Controller
             'productSlug', 'productNames', 'blueprint', 'featureGroups', 'mainMenuItems',
             'footerMenuItems', 'mode', 'cmsPage', 'pageSlug', 'organizationSchema',
             'socialLinks', 'whatsappRaw', 'whatsappDigits', 'cmsContent', 'cmsVals', 'landingTemplate', 'landingBrand',
-            'landingCss', 'landingJs', 'landingJsEnabled'
+            'landingCss', 'landingJs', 'landingJsEnabled', 'contactFields'
         ));
     }
 

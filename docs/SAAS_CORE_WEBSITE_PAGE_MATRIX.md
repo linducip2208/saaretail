@@ -19,7 +19,8 @@
 | White-label landing/domain kustom | VERIFIED (v2.41.0) | Custom domain reseller/tenant terverifikasi menimpa brand, logo, warna, favicon, theme-color, manifest PWA | `LandingAnalyticsWhiteLabelTest` |
 | API operasional 4 produk vertikal | VERIFIED (v2.45.0) | `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...` di atas DB Product Tenant | `VerticalApiTest` (3 test / 134 assertion) |
 | Redirect manager publik | VERIFIED (v2.45.0) | CRUD `/saas/cms` + middleware global 301/302/307/308 + hit | `CmsRedirectManagerTest` |
-| UI operasional 4 produk vertikal | MISSING | backend/API tersedia; tampilan aplikasi khusus belum dibangun | belum ada test browser |
+| UI operasional 4 produk vertikal | VERIFIED (v2.46.0) | `/app/workspace/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}` + link Buka Operasional; formulir/daftar/transisi/bayar/kitchen/work order/laundry/obat-batch-resep-FEFO; `VerticalWorkspaceUiTest` (4 test / 178 assertion) |
+| QA aksesibilitas & CWV landing | VERIFIED (v2.46.0, proxy) | `tests/Browser/landing-qa.mjs` (`npm run qa:landing`) 7 halaman × 3 viewport × 3 template = 63 halaman lulus label/alt/heading/manifest/theme-color/overflow/console/LCP proxy; Lighthouse/axe penuh belum |
 
 ## Navigasi & konten
 - Menu utama/footer CMS (`key=main`/`footer`) menggantikan link bawaan; item nonaktif tidak dirender.

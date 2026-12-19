@@ -17,6 +17,7 @@
 | Custom script/CSS | VERIFIED (v2.45.0) | permission terpisah `cms.assets`; sanitasi CSS (`@import`, `expression`, behavior, URL skema bahaya, tag style/script); JS tag script dinetralkan + harus diaktifkan eksplisit; `LandingAssetsGovernanceTest` |
 | CSP/header keamanan | PARTIAL/VERIFIED (v2.45.0) | header global `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`; CSP strict nonce belum; `LandingAssetsGovernanceTest::test_security_headers...` |
 | Redirect manager | VERIFIED (v2.45.0) | path sistem dilarang, target relatif/http(s) tervalidasi, query dipertahankan, hit counter; `CmsRedirectManagerTest` |
+| QA aksesibilitas/Core Web Vitals | PARTIAL/VERIFIED (v2.46.0) | Playwright `landing-qa.mjs`: 63 halaman (7 path × 3 viewport × 3 template) status 200, label kontrol, alt gambar, nama button/link, hierarki heading, lang/viewport/manifest/theme-color, tanpa overflow/console error; LCP/CLS proxy; Lighthouse/axe penuh belum |
 | Dependency/pentest | NOT VERIFIED | belum dijalankan pada sesi ini |
 | Payment webhook live | BLOCKED | engine HMAC/idempotency existing teruji; kredensial provider belum ada |
 
