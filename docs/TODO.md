@@ -12,19 +12,26 @@
       (throttle 5/menit, tanpa duplikat email, validasi email).
 - [x] Browser QA lokal (Playwright headless): 1536×1024 dan 390×844 — HTTP 200, tanpa overflow
       horizontal, tanpa console error; screenshot di `%TEMP%/opencode/landing-*.png`.
-- [ ] Visual section builder CMS (tambah/edit/duplikat/reorder/enable section) — belum ada tabel/blok.
+- [x] **Landing page masuk CMS penuh**: menu `Landing Page Builder` di `/saas/cms/landing` — semua teks
+      hero, checklist, produk, arsitektur, fitur, trust strip, pricing, plan level, add-on, artikel,
+      testimonial, FAQ, kontak, CTA, footer, newsletter dapat diubah dari CMS; `POST /saas/cms/landing`,
+      reset default via `POST /saas/cms/landing/reset` (audit `cms.landing_updated` / `cms.landing_reset`).
+- [x] **Pilihan template landing**: `mockup` (default, sesuai mockup SAAS CORE), `minimal` (Minimal Clean),
+      `bold` (Bold Enterprise) — dipilih dari CMS, dirender lewat view berbeda + atribut `data-template`.
+- [ ] Visual section builder lanjutan (blok section tersimpan dengan tambah/hapus/duplikat/reorder bebas);
+      saat ini urutan section mengikuti template, seluruh teks & data sudah CMS-driven.
 - [ ] Custom CSS/scripts governance + permission terpisah.
 - [ ] Integrasi white-label/domain kustom ke landing publik (brand SAAS CORE masih statis).
-- [ ] Integrasi **Tripay** (provider yang dipilih): konfigurasi `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`,
-      `TRIPAY_MERCHANT_CODE`, mode sandbox/production; adapter billing SaaS (create closed payment +
-      callback HMAC `X-Callback-Signature` + idempotensi + rekonsiliasi nominal/status); adapter POS
-      `PaymentGatewayService` format `tripay` (endpoint `/transaction/create`, cek status, callback);
-      test Http::fake + sandbox/live; saat ini baru ada Midtrans adapter & generic HMAC + preset
-      `storage/app/payment-presets/tripay.json` yang belum menjalankan alur Tripay sebenarnya.
-- [ ] Checkout/payment gateway live + webhook provider nyata (butuh kredensial sandbox/live).
-- [ ] CMS: pilih tampilan/landing template dari admin (mis. layout default/alternatif) + visual
-      section builder (tambah/edit/duplikat/reorder/enable section); saat ini layout landing
-      masih satu view (`saas-landing.blade.php`) dan field `template` halaman belum mengganti layout.
+- [x] **Integrasi Tripay (kode & test lokal)**: `TripayClient` (create closed payment, cek status,
+      payment channels, signature HMAC), `TripayPaymentAdapter` (callback `X-Callback-Signature`),
+      checkout invoice SaaS dari `/saas/billing` (`POST /saas/billing/invoices/{invoice}/tripay`,
+      idempotent reuse link), adapter POS `api_format=tripay` (`/api/v1/payment/create`,
+      webhook `/api/v1/webhooks/{paymentMethodCode}`, check status), preset
+      `storage/app/payment-presets/tripay.json`, ENV `TRIPAY_API_KEY/PRIVATE_KEY/MERCHANT_CODE/MODE`.
+      Test: `TripayBillingTest` + `TripayPosTest` (Http::fake, signature valid/invalid, idempotensi,
+      replay anti-downgrade, amount mismatch, missing config).
+- [ ] **Uji live Tripay sandbox/production** dengan kredensial asli + URL callback HTTPS publik +
+      rekonsiliasi transaksi nyata (BLOCKED: kredensial belum tersedia di environment).
 - [ ] CMS pricing UI: form edit lengkap `product_plans` (harga bulanan/3bln/tahunan, kuota, outlet,
       fitur, deskripsi, urutan) dan edit add-on (harga, scope produk) di `/saas/product-plans` &
       `/saas/plans`; saat ini UI baru tambah plan + toggle aktif, update penuh masih via controller/DB.

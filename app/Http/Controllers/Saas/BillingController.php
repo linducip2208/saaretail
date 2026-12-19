@@ -14,6 +14,7 @@ use App\Models\Saas\SubscriptionRequest;
 use App\Models\Saas\Tenant;
 use App\Services\Saas\BillingService;
 use App\Services\Saas\NotificationService;
+use App\Services\Saas\Payment\TripayClient;
 use App\Services\Saas\ResellerService;
 use App\Services\Saas\SubscriptionService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -89,6 +90,106 @@ class BillingController extends Controller
         );
 
         return back()->with('success', 'Invoice '.$invoice->number.' dibuat (total Rp'.number_format($invoice->amount).').');
+    }
+
+    /**
+     * Buat transaksi Tripay (closed payment) untuk invoice SaaS yang belum lunas.
+     * Idempoten: bila link pending Tripay sudah ada, link dipakai ulang.
+     */
+    public function tripayCheckout(Request $request, SubscriptionInvoice $invoice, TripayClient $tripay)
+    {
+        if ($invoice->status === 'paid') {
+            return back()->withErrors(['tripay' => 'Invoice '.$invoice->number.' sudah lunas.']);
+        }
+        $data = $request->validate(['method' => 'nullable|string|max:30']);
+        $method = strtoupper(trim((string) ($data['method'] ?? 'QRIS')));
+        if (! preg_match('/^[A-Z0-9_\-]{2,30}$/', $method)) {
+            return back()->withErrors(['tripay' => 'Kode channel Tripay tidak valid (contoh: QRIS, BRIVA, OVO).']);
+        }
+        if (! $tripay->isConfigured()) {
+            return back()->withErrors(['tripay' => 'Tripay belum dikonfigurasi: isi TRIPAY_API_KEY, TRIPAY_PRIVATE_KEY, dan TRIPAY_MERCHANT_CODE.']);
+        }
+
+        $existing = $invoice->payments()->where('status', 'pending')->where('provider_code', 'tripay')->latest('id')->first();
+        $existingPayload = $existing ? json_decode((string) $existing->payload, true) : null;
+        if ($existing && is_array($existingPayload) && ! empty($existingPayload['pay_url']) && ! empty($existing->reference)) {
+            return back()->with('success', 'Link pembayaran Tripay untuk invoice '.$invoice->number.' sudah tersedia.')
+                ->with('tripay_pay_url', $existingPayload['pay_url']);
+        }
+
+        $invoice->loadMissing('subscription.tenant', 'productItems');
+        $tenant = $invoice->subscription?->tenant;
+        $items = $invoice->productItems->map(fn ($item) => [
+            'name' => (string) $item->description,
+            'price' => (int) $item->amount,
+            'quantity' => 1,
+        ])->values()->all();
+        if ($items === []) {
+            $items = [[
+                'name' => 'Langganan SAAS CORE '.$invoice->number,
+                'price' => (int) $invoice->amount,
+                'quantity' => 1,
+            ]];
+        }
+
+        $result = $tripay->createClosedPayment([
+            'method' => $method,
+            'merchant_ref' => $invoice->number,
+            'amount' => (int) $invoice->amount,
+            'customer_name' => $invoice->company_name_snapshot ?: ($tenant?->company_name ?: 'Pelanggan'),
+            'customer_email' => (string) ($tenant?->owner_email ?? ''),
+            'customer_phone' => '',
+            'order_items' => $items,
+            'callback_url' => url('/api/v1/webhooks/saas/tripay'),
+            'return_url' => route('saas.billing'),
+            'expired_time' => ($invoice->due_at && $invoice->due_at->isFuture()) ? $invoice->due_at->timestamp : now()->addDay()->timestamp,
+        ]);
+
+        if (empty($result['success'])) {
+            return back()->withErrors(['tripay' => 'Gagal membuat transaksi Tripay: '.($result['message'] ?? 'unknown error')]);
+        }
+
+        $payUrl = $result['pay_url'] ?? $result['checkout_url'] ?? null;
+        $payload = [
+            'reference' => $result['reference'] ?? null,
+            'pay_url' => $result['pay_url'] ?? null,
+            'checkout_url' => $result['checkout_url'] ?? null,
+            'method' => $method,
+            'tripay_status' => $result['data']['status'] ?? null,
+            'expires_at' => $result['data']['expired_at'] ?? null,
+        ];
+
+        DB::connection('central')->transaction(function () use ($invoice, $payload, $result, $method, $tenant) {
+            $payment = SubscriptionPayment::where('subscription_invoice_id', $invoice->getKey())
+                ->where('status', 'pending')->latest('id')->first();
+            if ($payment) {
+                $payment->update([
+                    'provider_code' => 'tripay',
+                    'reference' => $result['reference'] ?? null,
+                    'payload' => json_encode($payload),
+                ]);
+            } else {
+                SubscriptionPayment::create([
+                    'subscription_invoice_id' => $invoice->getKey(),
+                    'provider_code' => 'tripay',
+                    'reference' => $result['reference'] ?? null,
+                    'amount' => (int) $invoice->amount,
+                    'currency' => $invoice->currency ?: 'IDR',
+                    'status' => 'pending',
+                    'payload' => json_encode($payload),
+                ]);
+            }
+            SaasAuditLog::create([
+                'tenant_id' => $tenant?->getKey(),
+                'saas_user_id' => Auth::guard('saas')->id(),
+                'action' => 'billing.tripay_checkout',
+                'detail' => 'Transaksi Tripay dibuat untuk invoice '.$invoice->number.' via '.$method.'.',
+                'ip' => request()->ip(),
+            ]);
+        });
+
+        return back()->with('success', 'Transaksi Tripay berhasil dibuat'.(! empty($result['reference']) ? ' (ref '.$result['reference'].')' : '').'.')
+            ->with('tripay_pay_url', $payUrl);
     }
 
     public function verifyPayment(SubscriptionPayment $payment)
@@ -269,8 +370,15 @@ class BillingController extends Controller
                 'subscription_invoice_id' => $invoice->getKey(),
                 'status' => 'processed', 'payload' => $request->except(['signature', 'signature_key']),
             ]);
-            SubscriptionPayment::create([
-                'subscription_invoice_id' => $invoice->getKey(),
+            $payment = SubscriptionPayment::where('subscription_invoice_id', $invoice->getKey())
+                ->where('status', 'pending')
+                ->where(function ($query) use ($provider, $data) {
+                    $query->where('provider_code', $provider)
+                        ->orWhereNull('reference')
+                        ->orWhere('reference', $data['reference'] ?? '');
+                })
+                ->latest('id')->first();
+            $fields = [
                 'provider_code' => substr($provider, 0, 40),
                 'reference' => $data['reference'],
                 'amount' => $data['amount'],
@@ -278,7 +386,12 @@ class BillingController extends Controller
                 'status' => $data['status'] === 'paid' ? 'verified' : 'failed',
                 'payload' => json_encode($request->except(['signature', 'signature_key'])),
                 'verified_at' => $data['status'] === 'paid' ? now() : null,
-            ]);
+            ];
+            if ($payment) {
+                $payment->update($fields);
+            } else {
+                SubscriptionPayment::create($fields + ['subscription_invoice_id' => $invoice->getKey()]);
+            }
             if ($data['status'] === 'paid') {
                 $invoice->update(['status' => 'paid', 'paid_at' => now()]);
                 $sub = Subscription::find($invoice->subscription_id);

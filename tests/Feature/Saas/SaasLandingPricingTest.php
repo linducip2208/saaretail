@@ -83,7 +83,8 @@ class SaasLandingPricingTest extends SaasTestCase
             ->assertSee('SAAS CORE', false)->assertSee('POS Retail', false)
             ->assertSee('POS RestO', false)->assertSee('POS Apotek', false)
             ->assertSee('Platform', false);
-        $this->get('/produk')->assertOk()->assertSee('Katalog Produk', false)
+        $this->get('/produk')->assertOk()->assertSee('Ekosistem Produk', false)
+            ->assertSee('6 Aplikasi Bisnis dalam Satu Ekosistem', false)
             ->assertSee(route('saas.product', ['slug' => 'pos-laundry']), false);
         $this->get('/produk/pos-resto')->assertOk()
             ->assertSee('POS RestO', false)

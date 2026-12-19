@@ -17,6 +17,7 @@ use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\SaasCmsTestimonial;
 use App\Models\Saas\SaasLead;
 use App\Services\Saas\CmsService;
+use App\Services\Saas\LandingContentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -27,7 +28,62 @@ use Illuminate\Support\Str;
  */
 class CmsController extends Controller
 {
-    public function __construct(private CmsService $cms) {}
+    public function __construct(
+        private CmsService $cms,
+        private LandingContentService $landingContent,
+    ) {}
+
+    public function landingEditor()
+    {
+        $resolved = $this->landingContent->resolve();
+
+        return view('saas.cms-landing', [
+            'resolved' => $resolved,
+            'values' => $resolved['values'],
+            'template' => $resolved['template'],
+            'templates' => $this->landingContent->templates(),
+            'groups' => $this->landingContent->groupedFields(),
+        ]);
+    }
+
+    public function landingUpdate(Request $request)
+    {
+        $fields = $this->landingContent->fields();
+        $rules = [
+            'landing_template' => 'required|in:'.implode(',', array_keys($this->landingContent->templates())),
+        ];
+        foreach ($fields as $key => $def) {
+            $keyRules = ['nullable', 'string', 'max:'.((int) ($def['max'] ?? 5000))];
+            if ($key === 'landing_features_cta_url') {
+                $keyRules[] = function ($attribute, $value, $fail) {
+                    if ($value !== null && $value !== '' && ! str_starts_with((string) $value, '/') && ! preg_match('#^https?://#i', (string) $value)) {
+                        $fail('URL tombol fitur harus relatif (/...) atau http(s)://.');
+                    }
+                };
+            }
+            $rules[$key] = $keyRules;
+        }
+        $data = $request->validate($rules);
+
+        $payload = ['landing_template' => $data['landing_template']];
+        foreach (array_keys($fields) as $key) {
+            if ($request->exists($key)) {
+                $payload[$key] = $data[$key] ?? '';
+            }
+        }
+        $this->landingContent->save($payload);
+        $this->audit('cms.landing_updated', 'Konten & template landing SAAS CORE diperbarui (template: '.$payload['landing_template'].').');
+
+        return redirect()->route('saas.cms.landing')->with('success', 'Landing page CMS disimpan. Template aktif: '.$payload['landing_template'].'.');
+    }
+
+    public function landingReset()
+    {
+        $this->landingContent->reset();
+        $this->audit('cms.landing_reset', 'Konten & template landing SAAS CORE dikembalikan ke default.');
+
+        return redirect()->route('saas.cms.landing')->with('success', 'Konten & template landing dikembalikan ke default (mockup SAAS CORE).');
+    }
 
     public function index(Request $request)
     {

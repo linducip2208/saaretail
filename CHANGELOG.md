@@ -3,6 +3,25 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.39.0] - 2026-12-19
+
+### Landing Page Builder CMS + Template Pilihan + Integrasi Tripay
+
+- Landing page masuk CMS sepenuhnya lewat `/saas/cms/landing` (Landing Page Builder) dan
+  `LandingContentService`: seluruh teks hero/checklist/produk/arsitektur/fitur/trust/pricing/
+  plan level/add-on/artikel/testimoni/FAQ/kontak/CTA/footer/newsletter dapat diubah dari CMS.
+- Tiga pilihan template landing dari CMS: `mockup` (default, sesuai mockup SAAS CORE),
+  `minimal` (Minimal Clean), `bold` (Bold Enterprise); tiap template view nyata dengan
+  atribut `data-template`; reset default dan audit log tersedia.
+- Integrasi Tripay: `TripayClient` + `TripayPaymentAdapter`; checkout invoice SaaS dari
+  `/saas/billing` (`POST /saas/billing/invoices/{invoice}/tripay`, idempoten, link pembayaran),
+  webhook `/api/v1/webhooks/saas/tripay` (HMAC `X-Callback-Signature`); POS `api_format=tripay`
+  (`/transaction/create`, cek status, callback, anti-replay, preset `tripay.json`); ENV
+  `TRIPAY_MODE/API_KEY/PRIVATE_KEY/MERCHANT_CODE/BASE_URL`.
+- Test: `LandingCmsTemplateTest`, `TripayBillingTest`, `TripayPosTest`; seluruh test terkait lulus.
+- Belum: visual section builder bebas (reorder blok tersimpan), uji live sandbox/production Tripay
+  (butuh kredensial nyata + callback HTTPS publik), browser QA untuk tiap template baru.
+
 ## [2.38.0] - 2026-12-19
 
 ### SAAS CORE — CMS-driven Public Website, Product Pages, Pricing & Page Revisions
@@ -31,7 +50,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 - **Admin plan/add-on**: pilihan produk pada form add-on dengan validasi
   `exists:central.saas_products,slug`; landing/pricing/enterprise copy dapat diatur
   melalui pengaturan CMS (`saas.cms.settings.update`).
-- **Test baru**: `SaasLandingPricingTest` (8 test), `CmsPageRevisionTest` (3 test); targeted regresi 41 test / 369 assertions lulus. Browser QA Playwright headless desktop 1536×1024 + mobile 390×844: HTTP 200, tanpa overflow horizontal, 0 console error.
+- **Landing Page Builder CMS + pilihan template** (`/saas/cms/landing`): seluruh teks landing
+  (hero, checklist, produk, arsitektur, fitur, trust, pricing, level paket, add-on, artikel,
+  testimoni, FAQ, kontak, CTA, footer, newsletter) dapat diedit dari CMS; tiga template:
+  `mockup` (default sesuai mockup SAAS CORE), `minimal`, `bold`; reset default + audit.
+- **Tripay**: klien `TripayClient`, adapter `TripayPaymentAdapter`, checkout invoice SaaS dari
+  `/saas/billing` (idempoten), webhook `/api/v1/webhooks/saas/tripay` (HMAC `X-Callback-Signature`),
+  POS `api_format=tripay` (`/transaction/create`, status, callback, anti-replay), preset & ENV.
+  Test `TripayBillingTest` + `TripayPosTest` (Http::fake); uji live sandbox BLOCKED kredensial.
+- **Test baru**: `SaasLandingPricingTest` (8 test), `CmsPageRevisionTest` (3 test), `LandingCmsTemplateTest` (2 test), `TripayBillingTest` (2 test), `TripayPosTest` (2 test); targeted regresi lulus. Browser QA Playwright headless desktop 1536×1024 + mobile 390×844: HTTP 200, tanpa overflow horizontal, 0 console error.
 - **Redesign mockup**: landing disesuaikan dengan mockup SAAS CORE (hero laptop/hp/scribble, headline dua baris, CTA Lihat Demo, strip 6 aplikasi, kartu arsitektur & fitur, trust strip, footer navy + newsletter); `POST /newsletter` menambah lead `website-newsletter` (dedup, throttle, validasi).
 - **Dokumen**: `docs/SAAS_CORE_CMS_WEBSITE_BLUEPRINT.md`, page/module matrix,
   pricing architecture, billing integration, design system, security, test plan,

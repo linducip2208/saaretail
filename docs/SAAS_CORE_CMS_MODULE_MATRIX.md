@@ -2,6 +2,7 @@
 
 | Modul CMS | Status | Bukti / catatan |
 |---|---|---|
+| Landing Page Builder CMS (`/saas/cms/landing`) | VERIFIED | Edit seluruh teks landing + pilih template `mockup`/`minimal`/`bold`, validasi URL, reset default, audit; `LandingCmsTemplateTest` |
 | Halaman (`saas_cms_pages`) CRUD | VERIFIED | `CmsPlatformTest`; sanitasi HTML; publish/scheduled/draft |
 | Revisi halaman + restore | VERIFIED | `saas_cms_page_revisions`, `CmsPageRevisionTest`: snapshot create/update/restore, restore tidak menghapus riwayat, restore lintas halaman 404, hapus halaman membersihkan revisi |
 | Pratinjau draft halaman admin | VERIFIED | `GET /saas/cms/pages/{page}/preview`, auth `saas` + `cms.manage`, `X-Robots-Tag: noindex, nofollow`; guest diarahkan ke `/saas/masuk` |

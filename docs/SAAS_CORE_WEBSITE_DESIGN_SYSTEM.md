@@ -16,9 +16,15 @@
 - Pricing cards + toggle bulanan/tahunan, tabel perbandingan, add-on, artikel CMS, testimonial, FAQ, form kontak, CTA akhir.
 - Footer navy mengikuti mockup: brand, Produk Kami, Perusahaan, Dukungan, Ikuti Kami, form newsletter fungsional, legal links; tombol chat mengambang.
 
+## Template landing (dipilih dari CMS)
+- `mockup` — default sesuai mockup SAAS CORE (hero laptop + ponsel, strip 6 aplikasi, kartu arsitektur & fitur, trust strip, footer navy).
+- `minimal` — Minimal Clean (hero terang ringan, kartu produk putih, fitur grid).
+- `bold` — Bold Enterprise (hero biru gelap kontras tinggi, aksen cyan, penekanan enterprise).
+- Semua teks konten berasal dari `/saas/cms/landing` (`LandingContentService`), dipakai bersama semua template; view: `saas-landing.blade.php` (mockup) dan `saas-landing-alt.blade.php` (minimal/bold) dengan atribut `<html data-template="...">`.
+
 ## Bukti browser QA (2026-12-19)
-- Playwright headless (Chromium) terhadap `/` live lokal: 1536×1024 (desktop) dan 390×844 (mobile) → HTTP 200, tidak ada overflow horizontal (`scrollWidth == clientWidth` 1536/390), 0 console error / page error.
-- Screenshot hasil: `%TEMP%/opencode/landing-desktop.png`, `landing-desktop-full.png`, `landing-mobile.png`.
+- Playwright headless (Chromium) terhadap `/` live lokal: `mockup`, `minimal`, dan `bold` pada 1536×1024 (desktop) dan 390×844 (mobile) → HTTP 200, tidak ada overflow horizontal (`scrollWidth == clientWidth` 1536/390), 0 console error / page error.
+- Screenshot hasil: `%TEMP%/opencode/landing-desktop.png`, `landing-mobile.png`, `landing-minimal-desktop.png`, `landing-minimal-mobile.png`, `landing-bold-desktop.png`, `landing-bold-mobile.png`.
 
 ## Aksesibilitas & keamanan tampilan
 - Label form eksplisit, teks tombol deskriptif, `aria-label` pada navigasi/toggle/ilustrasi.

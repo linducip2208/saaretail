@@ -63,11 +63,89 @@ class PaymentGatewayService
     public function createTransaction(array $orderData): array
     {
         return match ($this->provider->api_format) {
+            'tripay' => $this->createTripay($orderData),
             'rest-redirect' => $this->createRestRedirect($orderData),
             'rest-api' => $this->createRestApi($orderData),
             'qr-static' => $this->createQrStatic($orderData),
             default => throw new \Exception("Unsupported API format: {$this->provider->api_format}"),
         };
+    }
+
+    /** Tripay closed payment: POST /transaction/create + signature HMAC-SHA256. */
+    protected function createTripay(array $orderData): array
+    {
+        $apiKey = (string) ($this->config['api_key'] ?? '');
+        $privateKey = (string) ($this->config['api_secret'] ?? '');
+        $merchantCode = (string) ($this->config['merchant_id'] ?? '');
+        if ($apiKey === '' || $privateKey === '' || $merchantCode === '') {
+            return ['success' => false, 'message' => 'Kredensial Tripay belum lengkap (API Key, Private Key, Merchant Code).'];
+        }
+
+        $orderRef = trim((string) ($orderData['order_number'] ?? ''));
+        $amount = (int) ($orderData['amount'] ?? 0);
+        if ($orderRef === '' || $amount < 1) {
+            return ['success' => false, 'message' => 'Order atau nominal Tripay tidak valid.'];
+        }
+        $method = strtoupper(trim((string) ($orderData['method'] ?? $orderData['payment_method_code'] ?? $this->config['tripay_method'] ?? 'QRIS')));
+        $items = [];
+        foreach ((array) ($orderData['items'] ?? []) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $price = (int) ($item['price'] ?? $item['amount'] ?? 0);
+            $qty = max(1, (int) ($item['quantity'] ?? 1));
+            if ($price > 0) {
+                $items[] = [
+                    'name' => (string) ($item['name'] ?? $item['product_name'] ?? 'Item'),
+                    'price' => $price,
+                    'quantity' => $qty,
+                ];
+            }
+        }
+        if ($items === []) {
+            $items = [[
+                'name' => (string) ($orderData['description'] ?? ('Pembayaran #'.$orderRef)),
+                'price' => $amount,
+                'quantity' => 1,
+            ]];
+        }
+        $customer = (array) ($orderData['customer'] ?? []);
+        $methodCode = (string) ($orderData['payment_method_code'] ?? $method);
+        $callbackUrl = (string) ($orderData['callback_url'] ?? rtrim((string) config('app.url'), '/').'/api/v1/webhooks/'.rawurlencode($methodCode));
+
+        $client = new \App\Services\Saas\Payment\TripayClient(
+            $apiKey,
+            $privateKey,
+            $merchantCode,
+            'sandbox',
+            (string) ($this->config['base_url'] ?? '')
+        );
+        $result = $client->createClosedPayment([
+            'method' => $method,
+            'merchant_ref' => $orderRef,
+            'amount' => $amount,
+            'customer_name' => trim((string) (($customer['first_name'] ?? '').' '.($customer['last_name'] ?? ''))) ?: (string) ($customer['name'] ?? 'Pelanggan'),
+            'customer_email' => (string) ($customer['email'] ?? ''),
+            'customer_phone' => (string) ($customer['phone'] ?? ''),
+            'order_items' => $items,
+            'callback_url' => $callbackUrl,
+            'return_url' => (string) ($orderData['finish_url'] ?? rtrim((string) config('app.url'), '/').'/payment/finish'),
+            'expired_time' => (int) ($orderData['expired_time'] ?? now()->addDay()->timestamp),
+        ]);
+
+        if (empty($result['success'])) {
+            return ['success' => false, 'message' => (string) ($result['message'] ?? 'Tripay error')];
+        }
+        $payUrl = $result['pay_url'] ?? $result['checkout_url'] ?? null;
+
+        return [
+            'success' => true,
+            'redirect_url' => $payUrl,
+            'pay_url' => $payUrl,
+            'checkout_url' => $result['checkout_url'] ?? null,
+            'reference' => $result['reference'] ?? null,
+            'token' => $result['reference'] ?? null,
+        ];
     }
 
     protected function createRestRedirect(array $orderData): array
@@ -165,6 +243,23 @@ class PaymentGatewayService
 
     public function checkTransactionStatus(string $transactionId): array
     {
+        if ($this->provider->api_format === 'tripay') {
+            $client = new \App\Services\Saas\Payment\TripayClient(
+                (string) ($this->config['api_key'] ?? ''),
+                (string) ($this->config['api_secret'] ?? ''),
+                (string) ($this->config['merchant_id'] ?? ''),
+                'sandbox',
+                (string) ($this->config['base_url'] ?? '')
+            );
+            $detail = $client->transactionDetail($transactionId);
+
+            return [
+                'success' => (bool) ($detail['success'] ?? false),
+                'status' => $detail['status'] ?? null,
+                'message' => $detail['message'] ?? null,
+            ];
+        }
+
         $response = Http::withHeaders($this->config['headers'])
             ->get($this->config['base_url'] . '/transactions/' . $transactionId . '/status');
 
@@ -200,10 +295,10 @@ class PaymentGatewayService
         }
 
         $newStatus = match ($status) {
-            'settlement', 'success', 'SUCCESS', 'paid' => 'success',
-            'pending', 'PENDING' => 'pending',
-            'expire', 'failure', 'deny', 'cancel' => 'failed',
-            'refund', 'chargeback' => 'refunded',
+            'settlement', 'success', 'SUCCESS', 'paid', 'PAID' => 'success',
+            'pending', 'PENDING', 'UNPAID' => 'pending',
+            'expire', 'EXPIRED', 'failure', 'FAILED', 'deny', 'cancel' => 'failed',
+            'refund', 'REFUND', 'chargeback' => 'refunded',
             default => null,
         };
 
@@ -240,7 +335,8 @@ class PaymentGatewayService
 
     protected function extractOrderNumber(array $payload): ?string
     {
-        return $payload['order_id']
+        return $payload['merchant_ref']
+            ?? $payload['order_id']
             ?? $payload['external_id']
             ?? $payload['transaction_details']['order_id']
             ?? $payload['order']['order_number']
@@ -268,6 +364,16 @@ class PaymentGatewayService
 
     public function verifyWebhookSignature(Request $request): bool
     {
+        if ($this->provider->api_format === 'tripay') {
+            $privateKey = (string) $this->provider->decryptApiSecret();
+            $signature = (string) $request->header('X-Callback-Signature', '');
+            if ($privateKey === '' || $signature === '') {
+                return false;
+            }
+
+            return hash_equals(hash_hmac('sha256', $request->getContent(), $privateKey), strtolower(trim($signature)));
+        }
+
         $secret = $this->provider->decryptWebhookSecret();
         if (! $secret) {
             return app()->environment('local', 'testing') && (bool) config('license.dev_bypass');

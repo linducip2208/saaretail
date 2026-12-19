@@ -26,6 +26,15 @@
 - Sebelum redesign mockup, full suite terakhir: **641 passed / 0 failed / 4145 assertions** (553 s). Setelah perubahan view/CSS/route newsletter, targeted suite di atas lulus; full suite dijadwalkan ulang di CI/next run.
 - Unit monorepo existing: **56 passed / 280 assertions** (tidak diubah sesi ini).
 
+## Tambahan v2.39.0 — Landing CMS penuh, 3 template & Tripay
+- `LandingCmsTemplateTest` (2 test / 72 assertions): editor `/saas/cms/landing`, simpan seluruh teks + template minimal/bold/mockup, URL berbahaya ditolak, reset default, audit log, RBAC `cms.manage`.
+- `TripayBillingTest` (2 test): buat transaksi Tripay invoice SaaS via `Http::fake` (signature, Authorization, callback/return URL), reuse link idempoten, webhook `X-Callback-Signature` valid/invalid, PAID melunasi invoice + aktifkan subscription, duplikat idempoten, FAILED tidak melunasi, nominal mismatch 422, konfigurasi kosong aman.
+- `TripayPosTest` (2 test): create transaksi POS `api_format=tripay` (payload + signature + callback URL), webhook QRIS valid/invalid, anti-replay tidak men-downgrade status success, replay FAILED diabaikan, kredensial kurang gagal aman tanpa HTTP.
+- Targeted suite v2.39.0: `LandingCmsTemplateTest`, `SaasLandingPricingTest`, `CmsPageRevisionTest`, `CmsPlatformTest`, `TripayBillingTest`, `TripayPosTest`, `SubscriptionBillingTest`, `PaymentSecurityTest` → **30 passed / 0 failed / 418 assertions**.
+- Regresi tambahan v2.39.0 (`+ LandingCmsTest`, `WebRoutesTest`, `OpsCrudTest`) → **43 passed / 0 failed / 475 assertions**.
+- Browser QA template: `mockup` (1536×1024 & 390×844), `minimal` (desktop/mobile), `bold` (desktop/mobile) → HTTP 200, `scrollWidth == clientWidth` (1536/390), 0 console error/page error; screenshot `%TEMP%/opencode/landing-*-desktop.png` & `-mobile.png`.
+- **Belum diuji live:** Tripay sandbox/production dengan kredensial asli + callback HTTPS publik; full suite regresi belum dijalankan ulang setelah v2.39.0.
+
 ## Belum diuji / tidak tersedia
 - Browser QA 3 viewport (desktop/tablet/mobile), screenshot, Lighthouse, console error, broken-link crawler.
 - Pengujian password/upload file nyata untuk revisi, load test, pentest, MySQL fresh migration + rollback drill untuk dua migrasi baru.

@@ -8,6 +8,7 @@
 | `/produk/{slug}` | VERIFIED | Product + Product Domain Blueprint + feature blueprint | `SaasLandingPricingTest`; invalid slug 404 |
 | `/harga` & `/harga/{product}` | VERIFIED | `product_plans`, `plan_addons` per produk; toggle bulanan/tahunan via JS data attributes | `SaasLandingPricingTest`; perubahan harga DB langsung tercermin |
 | `/bandingkan-paket` | VERIFIED (runtime) | Tabel perbandingan dari kartu paket DB | route -> pricing; belum browser QA visual |
+| Template landing (`mockup` / `minimal` / `bold`) | VERIFIED (runtime + test) | Dipilih dari `/saas/cms/landing`; tiap template punya view sendiri dan `data-template`; konten CMS sama | `LandingCmsTemplateTest`; screenshot browser QA belum untuk tiap template |
 | `/fitur`, `/solusi` | PARTIAL | Section landing dinamis (blueprint); halaman CMS published bila ada | `SaasLandingPricingTest` |
 | `/tentang` | VERIFIED | `saas_cms_pages` published; draft/future tidak tampil | `SaasLandingPricingTest` |
 | `/kontak` | VERIFIED | CMS page opsional + form lead + info kontak setting | `SaasLandingPricingTest`; honeypot + validasi |

@@ -1,20 +1,14 @@
 @php
-    $metaTitle = $settings['landing_meta_title'] ?? ($cmsPage?->meta_title ?: ($settings['site_name'] ?? 'SAAS CORE').' — '.($settings['tagline'] ?? 'Satu Platform. Enam Solusi. Bisnis Tanpa Batas.'));
-    $metaDescription = $settings['landing_meta_description'] ?? $cmsPage?->meta_description ?? $landing['subtitle'];
+    $metaTitle = $cmsPage?->meta_title ?: ($cmsVals['landing_meta_title'] ?? ($settings['site_name'] ?? 'SAAS CORE'));
+    $metaDescription = $cmsPage?->meta_description ?: ($cmsVals['landing_meta_description'] ?? $landing['subtitle']);
     $siteName = $settings['site_name'] ?? 'SAAS CORE';
     $contactEmail = $settings['contact_email'] ?? null;
     $whatsappDigits = preg_replace('/\D+/', '', $whatsappRaw) ?? '';
-        $heroTitleParts = preg_split('/\s+(?=Bisnis Tanpa Batas\.?$)/u', trim((string) $landing['title']), 2) ?: [$landing['title']];
-        $titlePart1 = $heroTitleParts[0] ?? $landing['title'];
-        $titlePart2 = $heroTitleParts[1] ?? null;
-        $selectedName = $selectedProduct?->name ?? 'SAAS CORE';
-    $productSubtitles = [
-        'pos-retail' => 'Toko & Minimarket',
-        'pos-resto' => 'Cafe & Restoran',
-        'pos-bengkel' => 'Service & Sparepart',
-        'pos-laundry' => 'Laundry & Dry Clean',
-        'pos-apotek' => 'Apotek & Kesehatan',
-    ];
+    $heroTitleParts = preg_split('/\s+(?=Bisnis Tanpa Batas\.?$)/u', trim((string) $landing['title']), 2) ?: [$landing['title']];
+    $titlePart1 = $heroTitleParts[0] ?? $landing['title'];
+    $titlePart2 = $heroTitleParts[1] ?? null;
+    $selectedName = $selectedProduct?->name ?? 'SAAS CORE';
+    $productSubtitles = $cmsContent['product_subtitles'];
     $productTints = ['tint-blue', 'tint-orange', 'tint-green', 'tint-purple', 'tint-pink', 'tint-teal'];
     $productIcons = [
         'pos-retail' => 'bi-cart3',
@@ -26,19 +20,10 @@
     $ecoProducts = $products->take(5)->values();
     $trustTestimonial = $testimonials->first();
     $whatsappHref = $whatsappDigits !== '' ? 'https://wa.me/'.$whatsappDigits : route('saas.page', ['slug' => 'kontak']);
-    $landingFeatures = [
-        ['bi-lightning-charge-fill', 'Transaksi Cepat & Aman'],
-        ['bi-box-seam', 'Manajemen Inventori'],
-        ['bi-people-fill', 'CRM & Loyalitas'],
-        ['bi-bar-chart-fill', 'Laporan Real-Time'],
-        ['bi-buildings', 'Multi-Cabang'],
-        ['bi-window-stack', 'CMS & White-Label'],
-        ['bi-calculator', 'Akuntansi Terintegrasi'],
-        ['bi-plug', 'Integrasi API & Flutter'],
-    ];
+    $landingFeatures = $cmsContent['features'];
 @endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-template="{{ $landingTemplate }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -112,7 +97,8 @@ header.site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.92);ba
 /* Ecosystem strip */
 .ecosystem{padding:8px 0 24px;position:relative;z-index:4;margin-top:-12px}
 .eco-card-wrap{background:#fff;border:1px solid #e2ecf9;border-radius:20px;box-shadow:0 18px 48px rgba(22,70,145,.1);padding:12px 18px 14px}
-.eco-head{display:flex;align-items:center;gap:14px;margin:0 0 10px;color:var(--navy);font-weight:800;font-size:15px;justify-content:center;white-space:nowrap}.eco-head:before,.eco-head:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#bcd4f6)}.eco-head:after{background:linear-gradient(90deg,#bcd4f6,transparent)}
+.eco-head{display:flex;align-items:center;gap:14px;margin:0 0 5px;color:var(--navy);font-weight:800;font-size:15px;justify-content:center;white-space:nowrap}
+.eco-sub{text-align:center;color:#64748b;font-size:10.5px;margin:0 0 10px;line-height:1.4}.eco-head:before,.eco-head:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#bcd4f6)}.eco-head:after{background:linear-gradient(90deg,#bcd4f6,transparent)}
 .eco-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .eco-item{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:13px;padding:9px 8px 9px;border:1px solid rgba(255,255,255,.9);min-height:98px;transition:.18s}.eco-item:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(22,70,145,.12)}
 .eco-item .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;margin-bottom:5px;background:rgba(255,255,255,.72);box-shadow:0 6px 14px rgba(25,70,140,.1)}
@@ -287,12 +273,9 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         </h1>
         <p class="lead">{{ $landing['subtitle'] }}</p>
         <div class="hero-checks">
-          <span><i class="bi bi-check-lg"></i> Multi-Tenant &amp; Multi-Cabang</span>
-          <span><i class="bi bi-check-lg"></i> Database Terpisah per Tenant</span>
-          <span><i class="bi bi-check-lg"></i> Keamanan Enterprise</span>
-          <span><i class="bi bi-check-lg"></i> Laporan Real-Time</span>
-          <span><i class="bi bi-check-lg"></i> CMS &amp; White-Label</span>
-          <span><i class="bi bi-check-lg"></i> Dukungan Profesional</span>
+          @foreach($cmsContent['checks'] as $check)
+          <span><i class="bi {{ $check['icon'] }}"></i> {{ $check['text'] }}</span>
+          @endforeach
         </div>
         <div class="hero-actions">
           <a class="btn primary lg" href="/daftar"><i class="bi bi-rocket-takeoff"></i> {{ $landing['cta_primary'] }} <i class="bi bi-arrow-right"></i></a>
@@ -372,7 +355,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
           Grow Your<br>Business<br><span style="white-space:nowrap">With SAAS CORE</span>
           <svg viewBox="0 0 180 16" fill="none"><path d="M4 11 C40 2, 96 2, 176 8 M122 4 C140 4, 160 6, 174 9" stroke="#246fe0" stroke-width="2.6" stroke-linecap="round"/></svg>
         </div>
-        <div class="illus-note">Ilustrasi dashboard · data contoh</div>
+        <div class="illus-note">{{ $cmsVals['landing_hero_note'] }}</div>
       </div>
     </div>
   </div>
@@ -388,7 +371,8 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 <section class="ecosystem" id="produk">
   <div class="wrap">
     <div class="eco-card-wrap">
-      <div class="eco-head">6 Aplikasi Bisnis dalam Satu Ekosistem</div>
+      <div class="eco-head">{{ $cmsVals['landing_products_title'] }}</div>
+      <div class="eco-sub">{{ $cmsVals['landing_products_subtitle'] }}</div>
       <div class="eco-grid">
         @foreach($ecoProducts as $product)
         <a class="eco-item {{ $productTints[$loop->index] ?? 'tint-blue' }}" href="{{ route('saas.product', ['slug' => $product->slug]) }}">
@@ -400,8 +384,8 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         @endforeach
         <a class="eco-item tint-teal" href="{{ route('saas.products') }}">
           <span class="ico"><i class="bi bi-grid-3x3-gap-fill"></i></span>
-          <h3>Aplikasi Lainnya</h3>
-          <p>Sesuai Kebutuhan</p>
+          <h3>{{ $cmsVals['landing_more_title'] }}</h3>
+          <p>{{ $cmsVals['landing_more_subtitle'] }}</p>
           <span class="eco-arrow"><i class="bi bi-arrow-up-right"></i></span>
         </a>
       </div>
@@ -415,17 +399,17 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
     <div class="showcase-grid">
       <div class="arch-card">
         <div class="arch-copy">
-          <span class="badge dark"><i class="bi bi-shield-check"></i> Arsitektur SaaS Modern</span>
-          <h2>Isolasi Penuh untuk Keamanan &amp; Privasi Data</h2>
-          <p>Setiap aplikasi dan setiap tenant memiliki database terpisah, sehingga data bisnis Anda selalu aman dan tidak tercampur dengan pelanggan lain.</p>
+          <span class="badge dark"><i class="bi bi-shield-check"></i> {{ $cmsVals['landing_arch_badge'] }}</span>
+          <h2>{{ $cmsVals['landing_arch_title'] }}</h2>
+          <p>{{ $cmsVals['landing_arch_desc'] }}</p>
           <ul class="arch-list">
-            <li><i class="bi bi-check-lg"></i> Database per Tenant</li>
-            <li><i class="bi bi-check-lg"></i> Isolasi Antar Aplikasi</li>
-            <li><i class="bi bi-check-lg"></i> Keamanan Enterprise</li>
+            @foreach($cmsContent['arch_points'] as $point)
+            <li><i class="bi {{ $point['icon'] }}"></i> {{ $point['text'] }}</li>
+            @endforeach
           </ul>
         </div>
         <div class="arch-diagram-v2" aria-label="Diagram isolasi database SAAS CORE">
-          <div class="arch-platform"><i class="bi bi-clouds-fill"></i> SAAS CORE Platform Induk</div>
+          <div class="arch-platform"><i class="bi bi-clouds-fill"></i> {{ $cmsVals['landing_arch_platform'] }}</div>
           <div class="arch-connector"></div>
           <div class="arch-nodes">
             @foreach($ecoProducts as $product)
@@ -435,7 +419,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
             </div>
             @endforeach
             <div class="arch-node">
-              <div class="box c5"><i class="bi bi-grid-3x3-gap"></i>Aplikasi Lainnya</div>
+              <div class="box c5"><i class="bi bi-grid-3x3-gap"></i>{{ $cmsVals['landing_more_title'] }}</div>
               <div class="db"><div class="disc"></div><div class="stack"></div></div>
             </div>
           </div>
@@ -445,14 +429,14 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 
       <div class="feat-card">
         <div class="feat-copy">
-          <span class="badge blue"><i class="bi bi-patch-check-fill"></i> Fitur Unggulan</span>
-          <h2>Solusi Lengkap untuk Pertumbuhan Bisnis Anda</h2>
+          <span class="badge blue"><i class="bi bi-patch-check-fill"></i> {{ $cmsVals['landing_features_badge'] }}</span>
+          <h2>{{ $cmsVals['landing_features_title'] }}</h2>
           <div class="feat-grid">
-            @foreach($landingFeatures as [$icon, $label])
-              <span><i class="bi {{ $icon }}"></i>{{ $label }}</span>
+            @foreach($landingFeatures as $feat)
+              <span><i class="bi {{ $feat['icon'] }}"></i>{{ $feat['text'] }}</span>
             @endforeach
           </div>
-          <a class="btn primary sm" href="{{ route('saas.page', ['slug' => 'fitur']) }}">Jelajahi Semua Fitur <i class="bi bi-arrow-right"></i></a>
+          <a class="btn primary sm" href="{{ $cmsVals['landing_features_cta_url'] }}">{{ $cmsVals['landing_features_cta_label'] }} <i class="bi bi-arrow-right"></i></a>
         </div>
         <div class="feat-illus" aria-hidden="true">
           <div class="illus-panel">
@@ -469,28 +453,26 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
     <div class="trust-strip">
       <div class="trust-copy">
         <div>
-          <h2>Dipercaya untuk Berbagai Industri</h2>
-          <p>Dibangun untuk retail, F&amp;B, otomotif, laundry, dan apotek dengan alur kerja nyata.</p>
+          <h2>{{ $cmsVals['landing_trust_title'] }}</h2>
+          <p>{{ $cmsVals['landing_trust_desc'] }}</p>
         </div>
         <div class="industry-chips">
-          <span><i class="bi bi-shop"></i> Retail</span>
-          <span><i class="bi bi-cup-hot"></i> F&amp;B</span>
-          <span><i class="bi bi-car-front"></i> Otomotif</span>
-          <span><i class="bi bi-basket2"></i> Laundry</span>
-          <span><i class="bi bi-capsule"></i> Apotek</span>
+          @foreach($cmsContent['industries'] as $industry)
+          <span><i class="bi {{ $industry['icon'] }}"></i> {{ $industry['text'] }}</span>
+          @endforeach
         </div>
       </div>
 
       <div class="price-teaser">
         <div class="pt-copy">
-          <h3>Paket Berlangganan Fleksibel</h3>
-          <p>Pilih paket sesuai kebutuhan bisnis Anda.</p>
-          <a class="btn" href="{{ route('saas.pricing') }}">Lihat Harga <i class="bi bi-arrow-right"></i></a>
+          <h3>{{ $cmsVals['landing_price_teaser_title'] }}</h3>
+          <p>{{ $cmsVals['landing_price_teaser_desc'] }}</p>
+          <a class="btn" href="{{ route('saas.pricing') }}">{{ $cmsVals['landing_price_teaser_cta'] }} <i class="bi bi-arrow-right"></i></a>
         </div>
         <div class="pt-stats">
-          <div><i class="bi bi-buildings"></i><strong>{{ $products->count() }}</strong><span>Aplikasi Tenant</span></div>
-          <div><i class="bi bi-box"></i><strong>{{ count($cards) }}</strong><span>Paket Layanan</span></div>
-          <div><i class="bi bi-shield-lock"></i><strong>1:1</strong><span>DB per Tenant</span></div>
+          <div><i class="bi bi-buildings"></i><strong>{{ $products->count() }}</strong><span>{{ $cmsVals['landing_price_stat_1_label'] }}</span></div>
+          <div><i class="bi bi-box"></i><strong>{{ count($cards) }}</strong><span>{{ $cmsVals['landing_price_stat_2_label'] }}</span></div>
+          <div><i class="bi bi-shield-lock"></i><strong>{{ $cmsVals['landing_price_stat_3_value'] }}</strong><span>{{ $cmsVals['landing_price_stat_3_label'] }}</span></div>
         </div>
       </div>
 
@@ -507,9 +489,9 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
           <div class="quote-avatar"><i class="bi bi-shield-check"></i></div>
           <div class="quote-body">
             <span class="qi"><i class="bi bi-quote"></i></span>
-            <p>Database terisolasi untuk setiap tenant dan aplikasi membantu bisnis tumbuh dengan aman dan terkontrol.</p>
-            <strong>Komitmen Keamanan SAAS CORE</strong>
-            <span>Keamanan enterprise · isolasi penuh</span>
+            <p>{{ $cmsVals['landing_quote_fallback'] }}</p>
+            <strong>{{ $cmsVals['landing_quote_fallback_author'] }}</strong>
+            <span>{{ $cmsVals['landing_quote_fallback_role'] }}</span>
           </div>
         @endif
         <div class="quote-dots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -550,9 +532,9 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
       </div>
     @elseif($mode === 'products')
       <div class="section-head" style="margin-bottom:18px">
-        <span class="eyebrow">Katalog Produk</span>
-        <h2>Ekosistem Produk SAAS CORE</h2>
-        <p>Daftar produk berasal dari Product Registry. Setiap produk tenant memiliki database terisolasi sendiri.</p>
+        <span class="eyebrow">{{ $cmsVals['landing_products_eyebrow'] }}</span>
+        <h2>{{ $cmsVals['landing_products_title'] }}</h2>
+        <p>{{ $cmsVals['landing_products_subtitle'] }}</p>
       </div>
       <div class="products-grid">
         @forelse($showcaseProducts as $product)
@@ -702,9 +684,9 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 <section class="block" id="addons">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Add-on Berbayar</span>
-      <h2>Tambah Kapasitas Tanpa Upgrade Seluruh Paket</h2>
-      <p>Add-on dikelola dari katalog billing dan dapat dibeli terpisah sesuai kebutuhan.</p>
+      <span class="eyebrow">{{ $cmsVals['landing_addons_eyebrow'] }}</span>
+      <h2>{{ $cmsVals['landing_addons_title'] }}</h2>
+      <p>{{ $cmsVals['landing_addons_subtitle'] }}</p>
     </div>
     @if($addons->isNotEmpty())
     <div class="addons-grid">
@@ -727,9 +709,9 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 <section class="block" id="wawasan" style="padding-top:8px">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Wawasan</span>
-      <h2>Artikel &amp; Update SAAS CORE</h2>
-      <p>Konten yang dipublikasikan melalui CMS.</p>
+      <span class="eyebrow">{{ $cmsVals['landing_insights_eyebrow'] }}</span>
+      <h2>{{ $cmsVals['landing_insights_title'] }}</h2>
+      <p>{{ $cmsVals['landing_insights_subtitle'] }}</p>
     </div>
     <div class="insights-grid">
       @foreach($posts as $post)
@@ -750,7 +732,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @if($testimonials->count() > 1)
 <section class="block" style="padding-top:8px">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">Testimoni</span><h2>Dipercaya oleh Bisnis</h2></div>
+    <div class="section-head"><span class="eyebrow">{{ $cmsVals['landing_testimonials_eyebrow'] }}</span><h2>{{ $cmsVals['landing_testimonials_title'] }}</h2></div>
     <div class="features-grid">
       @foreach($testimonials as $t)
       <div class="feature">
@@ -769,8 +751,8 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 <section class="block" id="faq" style="padding-top:8px">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">FAQ</span>
-      <h2>Pertanyaan yang Sering Diajukan</h2>
+      <span class="eyebrow">{{ $cmsVals['landing_faq_eyebrow'] }}</span>
+      <h2>{{ $cmsVals['landing_faq_title'] }}</h2>
     </div>
     <div class="faq-grid">
       @foreach($faqs as $faq)
@@ -786,13 +768,13 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">Kontak</span>
-      <h2>Hubungi Tim SAAS CORE</h2>
-      <p>Pesan Anda tercatat di pipeline leads CMS dan ditindaklanjuti oleh tim kami.</p>
+      <h2>{{ $cmsVals['landing_contact_title'] }}</h2>
+      <p>{{ $cmsVals['landing_contact_subtitle'] }}</p>
     </div>
     <div class="contact-grid">
       <div class="contact-card">
-        <h3>Konsultasi &amp; Demo</h3>
-        <p>Ceritakan kebutuhan bisnis, jumlah cabang, atau aplikasi yang ingin Anda gunakan.</p>
+        <h3>{{ $cmsVals['landing_contact_info_title'] }}</h3>
+        <p>{{ $cmsVals['landing_contact_info_desc'] }}</p>
         @if($contactEmail)<p><i class="bi bi-envelope"></i> <a href="mailto:{{ $contactEmail }}" style="color:var(--blue)">{{ $contactEmail }}</a></p>@endif
         @if($whatsappDigits !== '')<p><i class="bi bi-whatsapp"></i> <a href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener" style="color:var(--blue)">WhatsApp {{ $whatsappRaw }}</a></p>@endif
         <div class="contact-actions">
@@ -832,12 +814,12 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 <section class="block" style="padding-top:18px;padding-bottom:10px">
   <div class="wrap">
     <div class="cta-band">
-      <h2>Mulai Kelola Bisnis Anda dengan {{ $siteName }}</h2>
-      <p>Satu platform untuk seluruh operasional bisnis Anda.</p>
+      <h2>{{ $cmsVals['landing_cta_title'] }}</h2>
+      <p>{{ $cmsVals['landing_cta_subtitle'] }}</p>
       <div class="cta-actions">
-        <a class="btn primary" href="/daftar"><i class="bi bi-rocket-takeoff"></i> Mulai Gratis</a>
-        <a class="btn ghost" href="{{ route('saas.pricing') }}">Lihat Harga</a>
-        <a class="btn ghost" href="{{ route('saas.page', ['slug' => 'kontak']) }}">Konsultasi</a>
+        <a class="btn primary" href="/daftar"><i class="bi bi-rocket-takeoff"></i> {{ $cmsVals['landing_cta_primary'] }}</a>
+        <a class="btn ghost" href="{{ route('saas.pricing') }}">{{ $cmsVals['landing_cta_secondary'] }}</a>
+        <a class="btn ghost" href="{{ route('saas.page', ['slug' => 'kontak']) }}">{{ $cmsVals['landing_cta_contact'] }}</a>
       </div>
     </div>
   </div>
@@ -851,19 +833,19 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#2b86ff" d="M14.5 39.5h22a8 8 0 0 0 1.8-15.8A12.8 12.8 0 0 0 13.6 20 9.8 9.8 0 0 0 14.5 39.5Z"/><path fill="#fff" d="M17 30.6 20.4 21h3l1.7 4.7 1.7-4.7h3.1l3.4 9.6h-3l-1.8-5.4-1.9 5.4h-2.5l-1.9-5.4-1.7 5.4Z"/><circle cx="24" cy="17" r="2.4" fill="#fff" opacity=".9"/></svg>
           <span>{{ $siteName }}<small>One Platform. Six Solutions.</small></span>
         </a>
-        <p class="f-desc">Platform SaaS terdepan untuk ekosistem bisnis dengan database terisolasi per tenant.</p>
+        <p class="f-desc">{{ $cmsVals['landing_footer_description'] }}</p>
       </div>
       <div>
-        <h4>Produk Kami</h4>
+        <h4>{{ $cmsVals['landing_footer_products_title'] }}</h4>
         <div class="f-products">
           @foreach($ecoProducts as $p)
             <a href="{{ route('saas.product', ['slug' => $p->slug]) }}">{{ $p->name }}</a>
           @endforeach
-          <a href="{{ route('saas.products') }}">Aplikasi Lainnya</a>
+          <a href="{{ route('saas.products') }}">{{ $cmsVals['landing_more_title'] }}</a>
         </div>
       </div>
       <div>
-        <h4>Perusahaan</h4>
+        <h4>{{ $cmsVals['landing_footer_company_title'] }}</h4>
         @if($footerMenuItems->isNotEmpty())
           @foreach($footerMenuItems as $item)<a href="{{ $item->url }}" @if($item->target === '_blank') target="_blank" rel="noopener" @endif>{{ $item->label }}</a>@endforeach
         @else
@@ -873,13 +855,13 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         @endif
       </div>
       <div>
-        <h4>Dukungan</h4>
+        <h4>{{ $cmsVals['landing_footer_support_title'] }}</h4>
         <a href="{{ route('saas.page', ['slug' => 'kontak']) }}">Pusat Bantuan</a>
         <a href="/docs">Dokumentasi</a>
         <a href="#faq">FAQ</a>
       </div>
       <div>
-        <h4>Ikuti Kami</h4>
+        <h4>{{ $cmsVals['landing_footer_social_title'] }}</h4>
         <div class="social-row">
           @if(isset($socialLinks['instagram']))<a href="{{ $socialLinks['instagram'] }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>@endif
           @if(isset($socialLinks['facebook']))<a href="{{ $socialLinks['facebook'] }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>@endif
@@ -895,8 +877,8 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         </div>
       </div>
       <div>
-        <h4>Berlangganan Newsletter</h4>
-        <p style="margin-top:-3px">Dapatkan info produk, fitur, dan tips bisnis terbaru.</p>
+        <h4>{{ $cmsVals['landing_newsletter_title'] }}</h4>
+        <p style="margin-top:-3px">{{ $cmsVals['landing_newsletter_text'] }}</p>
         <div class="newsletter">
           @if(session('newsletter_success'))<div class="alert ok">{{ session('newsletter_success') }}</div>@endif
           <form method="POST" action="{{ route('saas.newsletter.subscribe') }}">

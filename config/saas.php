@@ -27,6 +27,14 @@ return [
     // Kunci verifikasi notifikasi Midtrans (kosong = provider midtrans nonaktif).
     'midtrans_server_key' => env('MIDTRANS_SERVER_KEY', ''),
 
+    // Tripay (payment gateway utama SAAS CORE & POS).
+    // Mode sandbox memakai https://tripay.co.id/api-sandbox; production https://tripay.co.id/api.
+    'tripay_api_key' => env('TRIPAY_API_KEY', ''),
+    'tripay_private_key' => env('TRIPAY_PRIVATE_KEY', ''),
+    'tripay_merchant_code' => env('TRIPAY_MERCHANT_CODE', ''),
+    'tripay_mode' => env('TRIPAY_MODE', 'sandbox'),
+    'tripay_base_url' => env('TRIPAY_BASE_URL', ''),
+
     // Direktori file sqlite tenant (mode sqlite saja). Kosong = database/tenants.
     // Suite pengujian mengisi ini dengan direktori per-proses agar run paralel
     // tidak saling menghapus file tenant (lihat SaasTestCase).

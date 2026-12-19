@@ -59,6 +59,7 @@ class SaasSeeder extends Seeder
             'saas_landing_enabled' => '1',
             'site_name' => 'SAAS CORE',
             'tagline' => 'Satu Platform. Enam Solusi. Bisnis Tanpa Batas.',
+            'landing_template' => 'mockup',
             'landing_badge' => 'SAAS CORE — One Platform. Six Solutions.',
             'landing_title' => 'Satu Platform. Enam Solusi. Bisnis Tanpa Batas.',
             'landing_subtitle' => 'SAAS CORE menghadirkan ekosistem aplikasi bisnis dalam satu platform, dengan database terisolasi per tenant, keamanan enterprise, multi-cabang, dan laporan bisnis terintegrasi.',

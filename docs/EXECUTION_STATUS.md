@@ -42,3 +42,8 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Test baru: `SaasLandingPricingTest` 7 test/98 assertions; `CmsPageRevisionTest` 3 test/34 assertions. Regresi CMS/landing/route 40 test/218 assertions lulus. Full suite & hasil final lihat `docs/SAAS_CORE_WEBSITE_FINAL_AUDIT.md`.
 - Belum (jujur): visual section builder, custom CSS/scripts governance, white-label landing runtime, checkout/payment live, SMTP live, provisioning DB produk otomatis dari form publik, browser QA 3 viewport, sitemap route baru, pentest/load, remote `saas-core` 404.
 - Remote push tetap ke `origin` (`saaretail.git`) `main`.
+
+## 2026-12-19 — v2.39.0: Landing Page Builder CMS + 3 Template + Integrasi Tripay
+- `/saas/cms/landing`: edit seluruh teks landing + pilih template `mockup`/`minimal`/`bold` + reset default + audit; service `LandingContentService`.
+- Tripay: `TripayClient`, `TripayPaymentAdapter`, checkout invoice SaaS `/saas/billing` (idempoten), webhook `/api/v1/webhooks/saas/tripay` (X-Callback-Signature), POS `api_format=tripay` + preset + ENV.
+- Test baru: `LandingCmsTemplateTest`, `TripayBillingTest`, `TripayPosTest`; belum uji live sandbox (kredensial belum ada) dan visual section builder bebas belum.

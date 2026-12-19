@@ -17,8 +17,30 @@
 - `SaasLandingPricingTest::test_admin_can_assign_addon_to_product_and_invalid_product_rejected`: add-on produk via admin, produk invalid ditolak.
 - `SaasLandingPricingTest::test_contact_form_saves_cms_lead_and_honeypot_blocks_spam`.
 
+- **Integrasi Tripay (v2.39.0)**:
+  - **SaaS billing**: tombol/aksi `POST /saas/billing/invoices/{invoice}/tripay` di `/saas/billing`
+    membuat transaksi Tripay closed payment (default channel `QRIS`, bisa diisi `BRIVA`/`OVO`/channel lain),
+    menyimpan `reference` + `pay_url` di `subscription_payments.payload` (idempoten: link pending dipakai ulang),
+    menampilkan tombol "Buka Link Pembayaran Tripay" & "Link Tripay" di halaman billing.
+    Callback `POST /api/v1/webhooks/saas/tripay` diverifikasi HMAC-SHA256 raw body dengan
+    `X-Callback-Signature` + `TRIPAY_PRIVATE_KEY`; status `PAID` => invoice paid, subscription active;
+    `FAILED`/`EXPIRED` => payment failed, invoice tetap pending; nominal/currency dicek; replay/duplikat aman.
+    Pembayaran pending existing di-update (tidak membuat baris ganda).
+  - **POS**: provider dengan `api_format=tripay` (preset `storage/app/payment-presets/tripay.json`) memakai
+    `POST /api/v1/payment/create` → Tripay `/transaction/create` (signature `HMAC-SHA256(merchant_code+merchant_ref+amount, private_key)`),
+    callback `/api/v1/webhooks/{paymentMethodCode}` dengan verifikasi `X-Callback-Signature`, status `PAID` → payment success,
+    anti-replay tidak menurunkan status terminal, cek status via `/transaction/detail`.
+  - **ENV**: `TRIPAY_MODE` (`sandbox|production`), `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`,
+    `TRIPAY_MERCHANT_CODE`, opsional `TRIPAY_BASE_URL`. Sandbox default `https://tripay.co.id/api-sandbox`,
+    production `https://tripay.co.id/api`.
+  - **Test**: `tests/Feature/Saas/TripayBillingTest.php` + `tests/Feature/TripayPosTest.php`
+    (Http::fake; signature valid/invalid, idempotensi, replay, mismatch nominal, missing config).
+  - **Belum**: uji live sandbox/production dengan kredensial asli + callback HTTPS publik + rekonsiliasi transaksi nyata.
+
 ## Belum / blocker
-- Checkout dan pembayaran live belum dijalankan: butuh kredensial payment gateway (sandbox/production), konfigurasi callback URL, dan pengujian rekonsiliasi nyata.
+- Uji live Tripay sandbox/production belum bisa dijalankan tanpa `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`,
+  `TRIPAY_MERCHANT_CODE`, dan URL callback HTTPS publik yang dapat diakses Tripay. Kode & test lokal sudah siap.
+- Checkout dan pembayaran live provider Midtrans/Tripay belum dijalankan.
 - Pendaftaran baru membuat `Subscription` pusat sesuai plan pusat; langganan produk (`product_subscriptions`) tetap diaktifkan/diubah melalui workspace tenant (`TenantPlanController`) setelah tenant siap. Belum ada otomatisasi pembuatan `ProductSubscription` + provisioning DB produk non-retail langsung dari form publik.
 - Email verifikasi/welcome email hanya diuji secara lokal dengan mailer test/fake; pengiriman SMTP nyata belum diverifikasi.
 - Webhook gateway belum diuji dengan payload provider nyata.

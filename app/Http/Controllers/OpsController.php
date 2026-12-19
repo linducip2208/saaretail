@@ -84,7 +84,7 @@ class OpsController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|in:payment,sms,email,storage',
-            'api_format' => 'required|in:rest-redirect,rest-api,qr-static',
+            'api_format' => 'required|in:rest-redirect,rest-api,qr-static,tripay',
             'base_url' => 'required|url|max:500',
             'api_key' => 'nullable|string|max:1000',
             'api_secret' => 'nullable|string|max:1000',

@@ -152,6 +152,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::get('/billing/export', [BillingController::class, 'exportInvoices'])->name('billing.export');
     });
     Route::middleware('saas.can:billing.manage')->group(function () {
+        Route::post('/billing/invoices/{invoice}/tripay', [BillingController::class, 'tripayCheckout'])->name('billing.tripay');
         Route::post('/billing/invoices', [BillingController::class, 'storeInvoice'])->name('billing.invoice');
         Route::post('/billing/payments/{payment}/verify', [BillingController::class, 'verifyPayment'])->name('billing.verify');
         Route::post('/billing/payments/{payment}/refund', [BillingController::class, 'refundPayment'])->name('billing.refund');
@@ -198,6 +199,9 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     // CMS & leads marketing.
     Route::middleware('saas.can:cms.manage')->group(function () {
         Route::get('/cms', [CmsController::class, 'index'])->name('cms');
+        Route::get('/cms/landing', [CmsController::class, 'landingEditor'])->name('cms.landing');
+        Route::post('/cms/landing', [CmsController::class, 'landingUpdate'])->name('cms.landing.update');
+        Route::post('/cms/landing/reset', [CmsController::class, 'landingReset'])->name('cms.landing.reset');
         Route::get('/cms/leads/export', [CmsController::class, 'leadExport'])->name('cms.leads.export');
         Route::post('/cms/pages', [CmsController::class, 'pageStore'])->name('cms.pages.store');
         Route::patch('/cms/pages/{page}', [CmsController::class, 'pageUpdate'])->name('cms.pages.update');

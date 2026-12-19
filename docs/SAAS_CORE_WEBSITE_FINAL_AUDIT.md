@@ -45,6 +45,13 @@ browser QA, checkout/payment live, dan white-label publik belum).
 - Targeted regresi CMS/landing/route (`CmsPlatformTest`, `LandingCmsTest`, `WebRoutesTest`, `CmsFinalizeTest`, `SaasLandingPricingTest`, `CmsPageRevisionTest`): **41 passed / 0 failed / 369 assertions**.
 - Full suite sebelum redesign mockup: **641 passed / 0 failed / 4145 assertions** (553.306 ms). Setelah redesign view/CSS + route newsletter, 41 test terkait lulus; full suite dijadwalkan ulang di CI/run berikutnya.
 - Browser QA Playwright (Chromium headless) terhadap live lokal `/` (MySQL + `php artisan serve`): desktop 1536×1024 dan mobile 390×844 → HTTP 200, tidak ada overflow horizontal, 0 console error; screenshot `%TEMP%/opencode/landing-*.png`.
+- **v2.39.0:**
+  - `LandingCmsTemplateTest`: 2 passed / 72 assertions — edit semua konten landing via `/saas/cms/landing`, pilih template `mockup`/`minimal`/`bold`, validasi template/URL, reset default, audit, RBAC.
+  - `TripayBillingTest`: 2 passed — checkout Tripay invoice SaaS (Http::fake, signature HMAC, callback/return URL), reuse link idempoten, webhook `X-Callback-Signature` valid/invalid/duplikat/mismatch/FAILED, konfigurasi kosong aman.
+  - `TripayPosTest`: 2 passed — create transaksi POS `api_format=tripay`, webhook QRIS HMAC valid/invalid, anti-replay, kredensial kurang gagal aman.
+  - Targeted suite: `LandingCmsTemplateTest`, `SaasLandingPricingTest`, `CmsPageRevisionTest`, `CmsPlatformTest`, `TripayBillingTest`, `TripayPosTest`, `SubscriptionBillingTest`, `PaymentSecurityTest` → **30 passed / 0 failed / 418 assertions**; ditambah `LandingCmsTest`, `WebRoutesTest`, `OpsCrudTest` → **43 passed / 0 failed / 475 assertions**.
+  - Browser QA template `minimal` + `bold` (desktop 1536×1024 & mobile 390×844): HTTP 200, scrollWidth == clientWidth (1536/390), 0 console error/page error; screenshot `%TEMP%/opencode/landing-minimal-*.png`, `landing-bold-*.png`.
+  - Belum: full suite regresi setelah v2.39.0, uji live Tripay sandbox/production (butuh kredensial + callback HTTPS publik).
 - `php artisan view:cache` sukses; `php -l` seluruh file PHP berubah bersih.
 
 ### Mockup fidelity (v2.38.0)
@@ -54,7 +61,8 @@ browser QA, checkout/payment live, dan white-label publik belum).
 ## 6. Skor fitur (berbasis bukti)
 | Area | Skor | Alasan singkat |
 |---|---:|---|
-| Landing publik CMS-driven | 86 | Runtime + test lulus + browser QA desktop/mobile; belum white-label/section builder |
+| CMS penuh landing (konten + template) | 90 | Semua teks landing dapat diedit di `/saas/cms/landing`, 3 template nyata, reset/audit/RBAC; belum visual section builder bebas |
+| Landing publik CMS-driven | 88 | Runtime + test + browser QA 3 template desktop/mobile; belum white-label runtime & tablet QA |
 | Halaman produk & blueprint | 82 | Registry + blueprint dinamis; belum screenshot/galeri/CMS metadata kaya |
 | Pricing plan & toggle | 86 | Harga DB, add-on scoped, admin validasi; belum QA browser/checkout live |
 | Add-on | 80 | DB scoped + tampil + admin; belum pembelian langsung dari publik |
@@ -65,6 +73,11 @@ browser QA, checkout/payment live, dan white-label publik belum).
 | Keamanan | 78 | RBAC, CSRF, XSS/sanitasi, IDOR, rate limit, noindex; pentest/CSP/audit header belum |
 | Testing | 82 | Feature tests baru + regresi; browser/E2E/MySQL fresh/load belum |
 | **Keseluruhan scope** | **79** | Fitur inti publik berjalan, sesuai mockup, dan teruji; belum 100/100 |
+
+## 8. Tambahan v2.39.0 — CMS Landing Penuh, Template & Tripay
+- Landing CMS penuh: `/saas/cms/landing` mengedit seluruh teks landing (hero, checklist, produk, arsitektur, fitur, trust strip, pricing, plan level, add-on, artikel, testimoni, FAQ, kontak, CTA, footer, newsletter); pilihan template `mockup` (default), `minimal`, `bold`; reset default + audit log. Test `LandingCmsTemplateTest` 2 passed.
+- Tripay: adapter billing SaaS (checkout invoice + webhook HMAC) dan POS (`api_format=tripay`, callback, anti-replay). Test `TripayBillingTest` + `TripayPosTest` 4 passed; targeted suite 30 passed / 418 assertions.
+- Belum: uji live Tripay sandbox/production (butuh `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`, `TRIPAY_MERCHANT_CODE`, callback HTTPS publik), full suite regresi setelah v2.39.0, visual section builder bebas, PWA landing, responsive tablet.
 
 ## 7. Status final
 **NOT PRODUCTION READY** — untuk menjadi production ready penuh masih diperlukan: visual section builder + observability/analytics, browser QA 3 viewport, sitemap/SEO refresh, white-label runtime, checkout/payment & SMTP live dengan kredensial, provisioning produk penuh, load/pentest, serta verifikasi migrasi MySQL fresh + rollback.

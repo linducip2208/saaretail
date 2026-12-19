@@ -15,6 +15,7 @@ use App\Models\Saas\SaasCmsPost;
 use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\SaasCmsTestimonial;
 use App\Models\Saas\SaasLead;
+use App\Services\Saas\LandingContentService;
 use App\Services\Saas\ProductBlueprintService;
 use App\Services\Saas\ProductRegistryService;
 use App\Services\Saas\TenantPlanService;
@@ -34,6 +35,7 @@ class SaasLandingController extends Controller
     public function __construct(
         private ProductRegistryService $registry,
         private ProductBlueprintService $blueprints,
+        private LandingContentService $landingContent,
     ) {}
 
     private function landingEnabled(): bool
@@ -253,14 +255,25 @@ class SaasLandingController extends Controller
     /** @return array<string,string> */
     private function landingCopy(array $settings): array
     {
+        return $this->copyFromContent($this->landingContent->resolve($settings));
+    }
+
+    /**
+     * @param  array<string,mixed>  $cmsContent
+     * @return array<string,string>
+     */
+    private function copyFromContent(array $cmsContent): array
+    {
+        $v = $cmsContent['values'];
+
         return [
-            'badge' => $settings['landing_badge'] ?? 'SAAS CORE — One Platform. Six Solutions.',
-            'title' => $settings['landing_title'] ?? 'Satu Platform. Enam Solusi. Bisnis Tanpa Batas.',
-            'subtitle' => $settings['landing_subtitle'] ?? 'SAAS CORE menghadirkan ekosistem aplikasi bisnis dalam satu platform, dengan database terisolasi per tenant, keamanan enterprise, multi-cabang, dan laporan bisnis terintegrasi.',
-            'cta_primary' => $settings['landing_cta_primary'] ?? 'Mulai Uji Coba Gratis 14 Hari',
-            'cta_secondary' => $settings['landing_cta_secondary'] ?? 'Lihat Demo',
-            'pricing_title' => $settings['pricing_title'] ?? 'Paket Berlangganan Fleksibel',
-            'pricing_subtitle' => $settings['pricing_subtitle'] ?? 'Pilih paket sesuai kebutuhan. Harga diambil langsung dari katalog billing SAAS CORE.',
+            'badge' => $v['landing_badge'],
+            'title' => $v['landing_title'],
+            'subtitle' => $v['landing_subtitle'],
+            'cta_primary' => $v['landing_cta_primary'],
+            'cta_secondary' => $v['landing_cta_secondary'],
+            'pricing_title' => $v['pricing_title'],
+            'pricing_subtitle' => $v['pricing_subtitle'],
         ];
     }
 
@@ -297,6 +310,12 @@ class SaasLandingController extends Controller
         $this->registry->ensureDefaults();
         $plans->ensureDefaults();
 
+        $settings = $this->settings();
+        $cmsContent = $this->landingContent->resolve($settings);
+        $landing = $this->copyFromContent($cmsContent);
+        $landingTemplate = $cmsContent['template'];
+        $cmsVals = $cmsContent['values'];
+
         $products = $this->tenantProducts();
         $showcaseProducts = $this->showcaseProducts();
 
@@ -311,12 +330,7 @@ class SaasLandingController extends Controller
             ->where('active', true)
             ->orderBy('sort_order')->orderBy('price_monthly')->get();
 
-        $levelMap = [
-            'starter' => ['level' => 'Starter', 'tag' => 'Bisnis baru'],
-            'pro' => ['level' => 'Growth', 'tag' => 'Paling Direkomendasikan'],
-            'business' => ['level' => 'Business', 'tag' => 'Operasional kompleks'],
-            'enterprise' => ['level' => 'Enterprise', 'tag' => 'Perusahaan & jaringan'],
-        ];
+        $levelMap = $cmsContent['plan_levels'];
         $featureLabels = [
             'laporan-dasar' => 'Laporan penjualan dasar',
             'kasir' => 'Transaksi kasir & multi-payment',
@@ -361,10 +375,7 @@ class SaasLandingController extends Controller
         })->values()->all();
 
         if (! collect($cards)->contains('slug', 'enterprise')) {
-            $enterpriseFeatures = array_values(array_filter(array_map(
-                'trim',
-                preg_split('/\r\n|\r|\n|\|/', (string) ($this->settings()['enterprise_features'] ?? '')) ?: []
-            )));
+            $enterpriseFeatures = $cmsContent['enterprise_features'];
             if ($enterpriseFeatures === []) {
                 $enterpriseFeatures = [
                     'Seluruh aplikasi yang tersedia di SAAS CORE',
@@ -374,13 +385,12 @@ class SaasLandingController extends Controller
                     'Dukungan implementasi serta backup terkelola',
                 ];
             }
-            $settings = $this->settings();
             $cards[] = [
                 'slug' => 'enterprise',
-                'name' => $settings['enterprise_title'] ?? 'Enterprise',
-                'level' => $settings['enterprise_title'] ?? 'Enterprise',
-                'tag' => $settings['enterprise_tag'] ?? 'Perusahaan & jaringan',
-                'desc' => $settings['enterprise_description'] ?? 'Untuk perusahaan dan jaringan bisnis besar dengan kebutuhan khusus.',
+                'name' => $cmsVals['enterprise_title'],
+                'level' => $cmsVals['enterprise_title'],
+                'tag' => $cmsVals['enterprise_tag'],
+                'desc' => $cmsVals['enterprise_description'],
                 'features' => $enterpriseFeatures,
                 'monthly' => null, 'quarterly' => null, 'yearly' => null,
                 'extra_outlet_price_monthly' => null, 'included_outlets' => null,
@@ -400,9 +410,6 @@ class SaasLandingController extends Controller
         $testimonials = SaasCmsTestimonial::where('active', true)->orderBy('sort_order')->orderBy('id')->limit(6)->get();
         $banners = SaasCmsBanner::where('active', true)->orderBy('position')->orderBy('id')->limit(3)->get();
         $posts = SaasCmsPost::published()->with('category')->latest('published_at')->limit(3)->get();
-
-        $settings = $this->settings();
-        $landing = $this->landingCopy($settings);
 
         $blueprint = $selectedProduct ? $this->blueprints->blueprintFor($selectedProduct) : null;
         $featureGroups = collect();
@@ -447,12 +454,14 @@ class SaasLandingController extends Controller
         $whatsappRaw = trim((string) ($settings['whatsapp'] ?? ''));
         $whatsappDigits = preg_replace('/\D+/', '', $whatsappRaw) ?? '';
 
-        return view('saas-landing', compact(
+        $view = in_array($landingTemplate, ['minimal', 'bold'], true) ? 'saas-landing-alt' : 'saas-landing';
+
+        return view($view, compact(
             'products', 'showcaseProducts', 'productPlans', 'cards', 'addons', 'faqs',
             'testimonials', 'banners', 'posts', 'settings', 'landing', 'selectedProduct',
             'productSlug', 'productNames', 'blueprint', 'featureGroups', 'mainMenuItems',
             'footerMenuItems', 'mode', 'cmsPage', 'pageSlug', 'organizationSchema',
-            'socialLinks', 'whatsappRaw', 'whatsappDigits'
+            'socialLinks', 'whatsappRaw', 'whatsappDigits', 'cmsContent', 'cmsVals', 'landingTemplate'
         ));
     }
 }

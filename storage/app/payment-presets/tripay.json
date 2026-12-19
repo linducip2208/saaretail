@@ -1,0 +1,13 @@
+{
+    "name": "Tripay",
+    "type": "payment",
+    "api_format": "tripay",
+    "base_url": "https://tripay.co.id/api",
+    "sandbox_base_url": "https://tripay.co.id/api-sandbox",
+    "field_labels": {
+        "api_key": "API Key",
+        "api_secret": "Private Key",
+        "merchant_id": "Merchant Code"
+    },
+    "notes": "Gunakan Base URL https://tripay.co.id/api-sandbox untuk sandbox atau https://tripay.co.id/api untuk produksi. Callback diverifikasi via header X-Callback-Signature (HMAC SHA256 raw body dengan Private Key)."
+}

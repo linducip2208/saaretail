@@ -2,6 +2,10 @@
 @section('title', 'Billing')
 @section('content')
 <h1>Billing &amp; Finance</h1>
+@if(session('success'))<div class="alert ok">{{ session('success') }}
+    @if(session('tripay_pay_url'))<a class="btn sec sm" style="margin-left:8px" href="{{ session('tripay_pay_url') }}" target="_blank" rel="noopener">Buka Link Pembayaran Tripay</a>@endif
+</div>@endif
+@if($errors->any())<div class="alert err">{{ $errors->first() }}</div>@endif
 <div class="grid">
 <div class="card stat"><div class="n">Rp{{ number_format($summary['paid']) }}</div><div class="l">Total pendapatan lunas</div></div>
 <div class="card stat"><div class="n">Rp{{ number_format($summary['mrr']) }}</div><div class="l">MRR (aktif)</div></div>
@@ -38,14 +42,21 @@
 <button class="btn" type="submit">Buat invoice</button></form></div>
 
 <div class="card"><h2>Invoice <a class="btn sec" href="{{ route('saas.billing.export') }}">Export CSV</a></h2>
-<table><tr><th>Nomor</th><th>Tenant</th><th>Subtotal</th><th>Diskon</th><th>Pajak</th><th>Total</th><th>Status</th><th>Jatuh tempo</th><th></th></tr>
+<table><tr><th>Nomor</th><th>Tenant</th><th>Subtotal</th><th>Diskon</th><th>Pajak</th><th>Total</th><th>Status</th><th>Jatuh tempo</th><th></th><th>Tripay</th></tr>
 @foreach($invoices as $i)
 <tr><td><code>{{ $i->number }}</code></td><td>{{ $i->subscription?->tenant?->slug ?? '-' }}</td>
 <td>Rp{{ number_format($i->subtotal ?? $i->amount) }}</td><td>Rp{{ number_format($i->discount_amount) }} {{ $i->coupon_code }}</td><td>Rp{{ number_format($i->tax_amount) }}</td>
 <td><strong>Rp{{ number_format($i->amount) }}</strong></td>
 <td><span class="badge {{ $i->status === 'paid' ? 'ok' : ($i->status === 'refunded' ? 'bad' : 'warn') }}">{{ $i->status }}</span></td>
 <td class="mut">{{ $i->due_at?->toDateString() }}</td>
-<td><a href="{{ route('saas.billing.invoice.pdf', $i->getKey()) }}">PDF</a></td></tr>
+<td><a href="{{ route('saas.billing.invoice.pdf', $i->getKey()) }}">PDF</a></td>
+<td>
+@if($i->status === 'pending')
+<form class="inline" method="POST" action="{{ route('saas.billing.tripay', $i->getKey()) }}">@csrf
+<input name="method" value="QRIS" style="width:78px;display:inline-block;margin:0" title="Kode channel Tripay (QRIS/BRIVA/OVO)">
+<button class="btn sec sm" type="submit">Tripay</button></form>
+@endif
+</td></tr>
 @endforeach</table>
 {{ $invoices->links() }}</div>
 
@@ -56,6 +67,10 @@
 <td class="mut">{{ $p->refunded_amount ? 'Rp'.number_format($p->refunded_amount) : '-' }}</td>
 <td><span class="badge {{ in_array($p->status, ['verified','refunded']) ? 'ok' : ($p->status === 'failed' ? 'bad' : 'warn') }}">{{ $p->status }}</span></td>
 <td>
+@php $providerPayload = is_string($p->payload) ? json_decode($p->payload, true) : (is_array($p->payload) ? $p->payload : []); @endphp
+@if(! empty($providerPayload['pay_url']))
+<a class="btn sec sm" href="{{ $providerPayload['pay_url'] }}" target="_blank" rel="noopener">Link Tripay</a>
+@endif
 @if($p->status === 'pending')
 <form class="inline" method="POST" action="{{ route('saas.billing.verify', $p->getKey()) }}">@csrf<button class="btn" type="submit">Verifikasi lunas</button></form>
 @endif

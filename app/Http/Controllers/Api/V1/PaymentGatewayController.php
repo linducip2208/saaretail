@@ -39,6 +39,7 @@ class PaymentGatewayController extends Controller
             'payment_method_id' => 'required|exists:payment_methods,id',
             'order_number' => 'required|string',
             'amount' => 'required|numeric|min:1',
+            'method' => 'nullable|string|max:30',
             'items' => 'nullable|array',
             'customer' => 'nullable|array',
         ]);
@@ -79,9 +80,12 @@ class PaymentGatewayController extends Controller
             ], 422);
         }
 
+        $method = \App\Models\PaymentMethod::find($request->payment_method_id);
         $result = $service->createTransaction([
             'order_number' => $request->order_number,
             'amount' => $remaining,
+            'method' => $request->input('method') ?: ($method?->code ?? 'QRIS'),
+            'payment_method_code' => $method?->code ?? 'QRIS',
             'items' => $request->items ?? [],
             'customer' => $request->customer ?? [
                 'first_name' => $request->user()->name,
