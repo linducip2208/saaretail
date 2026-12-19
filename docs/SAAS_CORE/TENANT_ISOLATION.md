@@ -42,3 +42,10 @@
 - Isolasi tingkat file untuk upload web lama mengandalkan `TenantFiles` prefix; akses langsung
   URL `/storage/...` diatur web server (dokumentasi deploy Nginx).
 - Uji beban konkuren multi-tenant (connection leak under load) belum dijalankan (butuh harness).
+
+## 5. Two-Level Isolation Requirement (2026-12-19)
+
+- LEVEL 1 (aplikasi): identitas/modul/skema/namespace API/storage/cache/queue/backup terpisah per produk.
+- LEVEL 2 (tenant): 1 database per company x product, kredensial & file/backup sendiri; 1 tenant 2 produk = 2 DB (`retail_tenant_A` + `resto_tenant_A`).
+- Host unit/feature evidence: `TwoLevelIsolationTest` (namespace DB/cache/storage per company+product, branch guard, signed scoped claims), `TenantIsolationTest`, `ProductTenantTest` (DB company vs DB product tenant terpisah), `ProductMediaIsolationTest`, `CentralApiAuthTest`, `TenantFileIsolationTest`.
+- BELUM / tidak boleh 100/100: pengujian 10 skenario wajib terhadap **database MySQL terpisah nyata** (provisioning 2 produk untuk 1 tenant + cross-tenant/cross-product/cache/queue/export/backup restore) belum dijalankan; baru diverifikasi di SQLite test harness + MySQL migration/backup check. Butuh worker/provisioning MySQL & restore drill root.

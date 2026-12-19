@@ -8,3 +8,4 @@
 | Webhook signature/idempotency/currency | VERIFIED logic; live sandbox BLOCKED | EventReportingTest, BillingEngineTest |
 | Secret/credential handling | PARTIAL: grant provisioner hardening butuh root | TODO.md MYSQL |
 | Pentest/dependency scan | BELUM | TODO |
+- Two-level isolation (app + tenant): unit/feature tests lulus; uji MySQL nyata 10 skenario BELUM -> status PARTIAL (tidak 100/100).
