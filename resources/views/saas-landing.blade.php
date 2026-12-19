@@ -26,7 +26,7 @@
 <html lang="id" data-template="{{ $landingTemplate }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ $metaTitle }}</title>
 <meta name="description" content="{{ $metaDescription }}">
 <link rel="canonical" href="{{ $cmsPage ? route('saas.page', ['slug' => $cmsPage->slug]) : url()->current() }}">
@@ -36,6 +36,12 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<meta name="theme-color" content="#1668e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
 <script type="application/ld+json">{!! $organizationSchema !!}</script>
 <style>
@@ -941,6 +947,11 @@ function setCycle(mode) {
     });
   }
 })();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

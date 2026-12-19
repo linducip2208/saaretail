@@ -88,3 +88,10 @@ Checklist aktivasi eksternal:
 3. Browser runner (Playwright/Chromium) untuk QA responsif & console.
 4. Akses/hak root MySQL untuk restore/provisioning hardening.
 5. Repository target `saas-core` tersedia; atau gunakan `origin` `main` yang sudah tersinkron.
+
+## Tambahan v2.40.0 — Pricing Edit UI, PWA Dinamis, Sitemap & Responsive Tablet
+- `PricingAdminUiTest` (3 test): form edit lengkap product plan & add-on; landing langsung mencerminkan harga/nama baru; RBAC `plans.manage`.
+- `PwaAndSitemapTest` (2 test): manifest dinamis dari CMS (`site_name`, meta description), ikon/shortcuts, link manifest + apple icon + theme-color + registrasi SW di template mockup/bold, `sw.js` v8; sitemap static memuat route SaaS baru, sitemap CMS hanya artikel `/wawasan/{slug}` published.
+- Browser QA responsif: Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 pada tiga template → HTTP 200, scrollWidth == clientWidth, 0 console error; service worker terdaftar dan manifest termuat.
+- Belum: Lighthouse/aksesibilitas otomatis, white-label landing runtime, visual section builder bebas, analytics/UTM, uji live Tripay/SMTP, provisioning produk non-retail.
+- Full suite v2.40.0: **654 passed / 0 failed / 4406 assertions** (575.038 ms).

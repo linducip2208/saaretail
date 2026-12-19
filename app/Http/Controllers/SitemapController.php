@@ -42,6 +42,12 @@ class SitemapController extends Controller
             } catch (\Throwable $e) {
                 $cmsCount = 0;
             }
+            try {
+                $cmsCount += \App\Models\Saas\SaasCmsPost::published()->count() + \App\Models\Saas\SaasCmsPage::whereIn('status', ['published', 'scheduled'])
+                    ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()))->count();
+            } catch (\Throwable $e) {
+                // Tabel CMS SaaS belum ada.
+            }
             if ($cmsCount > 0) {
                 $xml .= "  <sitemap>\n    <loc>{$baseUrl}/sitemap-cms.xml</loc>\n    <lastmod>{$today}</lastmod>\n  </sitemap>\n";
             }
@@ -73,6 +79,14 @@ class SitemapController extends Controller
                 ['url' => '/contact', 'priority' => '0.6', 'freq' => 'monthly'],
                 ['url' => '/privacy', 'priority' => '0.3', 'freq' => 'yearly'],
                 ['url' => '/terms', 'priority' => '0.3', 'freq' => 'yearly'],
+                ['url' => '/produk', 'priority' => '0.9', 'freq' => 'weekly'],
+                ['url' => '/harga', 'priority' => '0.9', 'freq' => 'weekly'],
+                ['url' => '/bandingkan-paket', 'priority' => '0.8', 'freq' => 'weekly'],
+                ['url' => '/fitur', 'priority' => '0.7', 'freq' => 'weekly'],
+                ['url' => '/solusi', 'priority' => '0.7', 'freq' => 'weekly'],
+                ['url' => '/tentang', 'priority' => '0.5', 'freq' => 'monthly'],
+                ['url' => '/wawasan', 'priority' => '0.8', 'freq' => 'daily'],
+                ['url' => '/kontak', 'priority' => '0.6', 'freq' => 'monthly'],
                 ['url' => '/beli-aplikasi-pos', 'priority' => '1.0', 'freq' => 'daily'],
                 ['url' => '/beli-source-code-pos', 'priority' => '1.0', 'freq' => 'daily'],
                 ['url' => '/jual-source-code-pos', 'priority' => '1.0', 'freq' => 'daily'],
@@ -204,7 +218,22 @@ class SitemapController extends Controller
                     }
                 });
             } catch (\Throwable $e) {
-                // Tabel CMS belum ada (instalasi lama sebelum migrate).
+                // Tabel CMS lama belum ada (instalasi baru).
+            }
+
+            try {
+                \App\Models\Saas\SaasCmsPost::published()->orderBy('id')->chunk(500, function ($rows) use (&$pages) {
+                    foreach ($rows as $row) {
+                        $pages[] = [
+                            'url' => '/wawasan/' . $row->slug,
+                            'priority' => '0.7',
+                            'freq' => 'weekly',
+                            'lastmod' => $row->updated_at->format('Y-m-d'),
+                        ];
+                    }
+                });
+            } catch (\Throwable $e) {
+                // Tabel CMS SaaS belum ada (instalasi lama).
             }
 
             return $this->buildUrlset($pages, $baseUrl);

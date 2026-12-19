@@ -30,17 +30,20 @@
       Test: `TripayBillingTest` (3 test) + `TripayPosTest` (2 test).
 - [ ] **Uji live Tripay sandbox/production** dengan kredensial asli + URL callback HTTPS publik +
       rekonsiliasi transaksi nyata (BLOCKED: kredensial belum tersedia di environment).
-- [ ] CMS pricing UI: form edit lengkap `product_plans` (harga bulanan/3bln/tahunan, kuota, outlet,
-      fitur, deskripsi, urutan) dan edit add-on (harga, scope produk) di `/saas/product-plans` &
-      `/saas/plans`; saat ini UI baru tambah plan + toggle aktif, update penuh masih via controller/DB.
-- [ ] Responsive lanjutan: QA tablet 768/1024, landscape mobile, touch target, dropdown/menu mobile,
-      tabel perbandingan pricing, serta screenshot lintas viewport.
-- [ ] PWA landing publik: link `manifest.json`, meta `theme-color`/apple-touch-icon, registrasi
-      `/sw.js`, manifest/start_url & branding SAAS CORE (saat ini manifest masih brand Toko Uji/app),
-      offline fallback landing, naikkan `CACHE_NAME` bila `sw.js` berubah, audit Lighthouse PWA.
-- [ ] SMTP live untuk verifikasi email, notifikasi lead, dan welcome email.
-- [ ] Provisioning DB produk non-retail otomatis + `ProductSubscription` dari form `/daftar`.
-- [ ] Sitemap memuat `/produk`, `/harga`, `/wawasan`; analytics/UTM/conversion tracking.
+- [x] **CMS pricing UI lengkap (v2.40.0)**: form edit penuh `product_plans` (harga bulanan/3bln/tahunan,
+      outlet tambahan, outlet termasuk, kuota user/device/transaksi/storage/API, trial, grace, urutan,
+      deskripsi, fitur, aktif) dan edit penuh add-on (nama, plan, produk, feature, limit, harga
+      bulanan/3bln/tahunan, deskripsi, aktif); landing publik langsung memakai perubahan; test `PricingAdminUiTest`.
+- [x] **Responsive lanjutan (v2.40.0)**: Playwright tablet 768×1024, tablet landscape 1024×768, mobile
+      landscape 844×390 untuk template `mockup`/`minimal`/`bold` — HTTP 200, tanpa overflow horizontal,
+      0 console error; screenshot `responsive-*`. Audit touch target/kontras otomatis tetap di bawah.
+- [x] **PWA landing publik (v2.40.0)**: manifest dinamis `/manifest.webmanifest` mengikuti branding CMS
+      (site_name, meta description, ikon `/pwa/*`, shortcuts), link manifest/apple-touch-icon/theme-color
+      di semua template, registrasi `/sw.js`, `CACHE_NAME=pos-retail-v8` + precache manifest baru;
+      test `PwaAndSitemapTest`. Lighthouse PWA audit tetap TODO.
+- [x] **Sitemap (v2.40.0)**: `/sitemap-static.xml` memuat `/produk`, `/harga`, `/bandingkan-paket`,
+      `/fitur`, `/solusi`, `/tentang`, `/kontak`, `/wawasan`; `/sitemap-cms.xml` memuat artikel SaaS CMS
+      published (`/wawasan/{slug}`) dan bukan draft; test `PwaAndSitemapTest`.
 - [ ] Audit aksesibilitas otomatis (kontras/axe) + Lighthouse/Core Web Vitals + uji browser lintas perangkat.
 - [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
 - [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.

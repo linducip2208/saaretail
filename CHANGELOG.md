@@ -3,6 +3,25 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.40.0] - 2026-12-19
+
+### CMS Pricing Edit Penuh, PWA Landing Dinamis, Sitemap & Responsive QA
+
+- **Admin pricing lengkap**: `/saas/product-plans` punya form edit penuh per plan (nama, harga
+  bulanan/3bln/tahunan, outlet tambahan, outlet termasuk, kuota user/device/transaksi/storage/API,
+  trial, grace, urutan, deskripsi, fitur, aktif) dan `/saas/plans` punya form edit penuh add-on
+  (nama, plan, produk, feature key, limit, harga bulanan/3bln/tahunan, deskripsi, aktif). Landing
+  publik langsung membaca perubahan; test `PricingAdminUiTest`.
+- **PWA landing dinamis**: route `/manifest.webmanifest` (`PwaController`) mengikuti branding CMS
+  (site_name, description, ikon PWA, shortcuts `/produk`, `/harga`, `/wawasan`, `/kontak`);
+  seluruh template landing memuat manifest, theme-color, apple-touch-icon, dan registrasi `/sw.js`;
+  service worker `CACHE_NAME=pos-retail-v8` + precache `/manifest.webmanifest`.
+- **Sitemap**: static sitemap memuat route SaaS baru; cms sitemap memuat artikel SaaS CMS published
+  (`/wawasan/{slug}`), draft tidak masuk.
+- **Responsive QA**: Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk
+  `mockup`, `minimal`, `bold` — HTTP 200, tanpa overflow horizontal, 0 console error.
+- Test baru: `PricingAdminUiTest` (3), `PwaAndSitemapTest` (2).
+
 ## [2.39.1] - 2026-12-19
 
 ### Payment Gateway Tidak Hardcode — Admin Configurable

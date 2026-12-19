@@ -21,7 +21,7 @@
 <html lang="id" data-template="{{ $landingTemplate }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ $metaTitle }}</title>
 <meta name="description" content="{{ $metaDescription }}">
 <link rel="canonical" href="{{ $cmsPage ? route('saas.page', ['slug' => $cmsPage->slug]) : url()->current() }}">
@@ -30,6 +30,11 @@
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<meta name="theme-color" content="#1668e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
 <script type="application/ld+json">{!! $organizationSchema !!}</script>
 <style>
@@ -430,6 +435,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 <script>
 function setCycle(mode){var monthly=mode==='monthly';var bm=document.getElementById('btnMonthly');var by=document.getElementById('btnYearly');if(bm)bm.classList.toggle('active',monthly);if(by)by.classList.toggle('active',!monthly);document.querySelectorAll('.price-value').forEach(function(el){el.textContent=el.getAttribute(monthly?'data-monthly':'data-yearly');});document.querySelectorAll('.cycle-label').forEach(function(el){el.textContent=monthly?'bulan':'tahun';});document.querySelectorAll('.plan-cta').forEach(function(el){el.setAttribute('href',el.getAttribute(monthly?'data-monthly-href':'data-yearly-href'));});}
 (function(){var t=document.getElementById('navToggle'),l=document.getElementById('navLinks');if(t&&l){t.addEventListener('click',function(){var o=l.classList.toggle('open');t.setAttribute('aria-expanded',o?'true':'false');});}})();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 </script>
 </body>
 </html>

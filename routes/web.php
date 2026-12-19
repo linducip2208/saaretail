@@ -29,6 +29,7 @@ Route::post('/newsletter', [App\Http\Controllers\Public\SaasLandingController::c
     ->middleware('throttle:5,1')->name('saas.newsletter.subscribe');
 Route::get('/wawasan', [App\Http\Controllers\Public\SaasLandingController::class, 'insightIndex'])->name('saas.insights');
 Route::get('/wawasan/{slug}', [App\Http\Controllers\Public\SaasLandingController::class, 'insightShow'])->name('saas.insight');
+Route::get('/manifest.webmanifest', [App\Http\Controllers\Public\PwaController::class, 'manifest'])->name('pwa.manifest');
 
 Route::get('/docs', [DocsController::class, 'index'])->name('docs');
 Route::get('/docs/api', [ApiDocsController::class, 'index'])->name('docs.api');

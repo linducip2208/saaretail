@@ -47,3 +47,10 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - `/saas/cms/landing`: edit seluruh teks landing + pilih template `mockup`/`minimal`/`bold` + reset default + audit; service `LandingContentService`.
 - Tripay: `TripayClient`, `TripayPaymentAdapter`, checkout invoice SaaS `/saas/billing` (idempoten), webhook `/api/v1/webhooks/saas/tripay` (X-Callback-Signature), POS `api_format=tripay` + preset + ENV.
 - Test baru: `LandingCmsTemplateTest`, `TripayBillingTest`, `TripayPosTest`; belum uji live sandbox (kredensial belum ada) dan visual section builder bebas belum.
+
+## 2026-12-19 — v2.40.0: Pricing Edit UI, PWA Landing Dinamis, Sitemap & Responsive Tablet
+- CMS pricing UI lengkap: edit penuh product_plans & add-ons (harga/kuota/fitur/scope/plan/aktif), landing langsung mengikuti; test `PricingAdminUiTest`.
+- PWA landing: `/manifest.webmanifest` dinamis dari branding CMS, link manifest/apple icon/theme-color + registrasi `sw.js` di semua template, `sw.js` cache v8 (+ `/manifest.webmanifest`); test `PwaAndSitemapTest`.
+- Sitemap: static memuat route SaaS baru (`/produk`, `/harga`, `/bandingkan-paket`, `/fitur`, `/solusi`, `/tentang`, `/kontak`, `/wawasan`); CMS sitemap memuat artikel `/wawasan/{slug}` published saja.
+- Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
+- Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.

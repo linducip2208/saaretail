@@ -35,6 +35,19 @@
 - Browser QA template: `mockup` (1536×1024 & 390×844), `minimal` (desktop/mobile), `bold` (desktop/mobile) → HTTP 200, `scrollWidth == clientWidth` (1536/390), 0 console error/page error; screenshot `%TEMP%/opencode/landing-*-desktop.png` & `-mobile.png`.
 - **Belum diuji live:** Tripay sandbox/production dengan kredensial asli + callback HTTPS publik; full suite regresi belum dijalankan ulang setelah v2.39.0.
 
+## Tambahan v2.40.0 — Pricing UI penuh, PWA dinamis, sitemap & responsive
+- `PricingAdminUiTest` (3 test): edit penuh `product_plans` (semua harga/kuota/fitur/urutan/deskripsi/aktif) dan
+  add-on (harga/plan/produk/limit/aktif), landing publik langsung berubah, RBAC `plans.manage`.
+- `PwaAndSitemapTest` (2 test): manifest `/manifest.webmanifest` mengikuti branding CMS + ikon/shortcuts, landing
+  semua template memuat manifest/apple icon/theme-color/registrasi SW, `sw.js` v8 + precache manifest; sitemap
+  static memuat route SaaS baru dan sitemap CMS hanya artikel `/wawasan/{slug}` published.
+- Browser QA responsive: Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 pada template
+  `mockup`, `minimal`, `bold` → HTTP 200, scrollWidth == clientWidth (768/1024/844), 0 console error; manifest
+  terpasang dan script service worker terdeteksi di semua halaman.
+- Full suite v2.40.0: **654 passed / 0 failed / 4406 assertions** (575.038 ms), termasuk seluruh test legacy + SaaS + Tripay + test baru v2.40.0.
+- TODO tersisa: Lighthouse/aksesibilitas otomatis, white-label landing runtime, visual section builder bebas,
+  analytics/UTM, uji live Tripay/SMTP, provisioning produk non-retail.
+
 ## Belum diuji / tidak tersedia
 - Browser QA 3 viewport (desktop/tablet/mobile), screenshot, Lighthouse, console error, broken-link crawler.
 - Pengujian password/upload file nyata untuk revisi, load test, pentest, MySQL fresh migration + rollback drill untuk dua migrasi baru.

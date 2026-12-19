@@ -45,6 +45,7 @@ class PlanController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:150',
+            'plan_id' => 'nullable|exists:central.plans,id',
             'product_slug' => 'nullable|string|max:60|exists:central.saas_products,slug',
             'description' => 'nullable|string|max:1000',
             'feature_key' => 'required|string|max:60',
@@ -56,6 +57,7 @@ class PlanController extends Controller
         ]);
         $addon->update([
             'name' => $data['name'],
+            'plan_id' => $data['plan_id'] ?? null,
             'product_slug' => ! empty($data['product_slug']) ? strtolower(trim($data['product_slug'])) : null,
             'description' => $data['description'] ?? null,
             'feature_key' => $data['feature_key'],

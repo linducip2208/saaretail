@@ -83,8 +83,9 @@ class ProductPlanController extends Controller
             'api_quota_monthly' => 'nullable|integer|min:1',
             'trial_days' => 'nullable|integer|min:0|max:90',
             'grace_days' => 'nullable|integer|min:0|max:90',
-            'features' => 'nullable|string|max:2000',
+            'features' => 'nullable|string|max:4000',
             'sort_order' => 'nullable|integer|min:0|max:1000',
+            'active' => 'nullable|boolean',
         ]);
         $data['product_slug'] = strtolower(trim($data['product_slug']));
         $data['slug'] = strtolower(trim($data['slug']));
