@@ -206,6 +206,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::get('/cms/landing', [CmsController::class, 'landingEditor'])->name('cms.landing');
         Route::get('/cms/landing/analytics', [CmsController::class, 'landingAnalytics'])->name('cms.landing.analytics');
         Route::post('/cms/landing', [CmsController::class, 'landingUpdate'])->name('cms.landing.update');
+        Route::post('/cms/landing/sections', [CmsController::class, 'landingSectionsUpdate'])->name('cms.landing.sections.update');
         Route::post('/cms/landing/reset', [CmsController::class, 'landingReset'])->name('cms.landing.reset');
         Route::get('/cms/leads/export', [CmsController::class, 'leadExport'])->name('cms.leads.export');
         Route::post('/cms/pages', [CmsController::class, 'pageStore'])->name('cms.pages.store');

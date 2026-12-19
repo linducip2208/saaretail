@@ -76,6 +76,17 @@
   analytics/UTM (selesai v2.41.0), white-label landing (selesai v2.41.0), uji live Tripay/SMTP, provisioning
   produk non-retail.
 
+## Tambahan v2.43.0 - Custom section blocks builder landing
+- `LandingCustomSectionsTest` (2 test): editor `/saas/cms/landing` tambah/duplikat/urut/hapus section kustom,
+  sanitasi HTML (`script`, `onclick`, `javascript:`), render hanya blok aktif sesuai urutan sebelum CTA di
+  template `mockup`/`bold`/`minimal`, setting kosong dihapus, reset menghapus section, validasi style/limit
+  30, RBAC `cms.manage`.
+- Targeted suite v2.43.0: `LandingCustomSectionsTest`, `LandingCmsTemplateTest`, `SaasLandingPricingTest`,
+  `PwaAndSitemapTest`, `LandingAnalyticsWhiteLabelTest`, `CmsPageRevisionTest`, `CmsPlatformTest`
+  -> **23 passed / 0 failed / 524 assertions**.
+- TODO aktif: backend HTTP/API + UI 4 produk vertikal, isolasi MySQL nyata + async queue worker, custom
+  CSS/scripts governance, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, pentest/load.
+
 ## Belum diuji / tidak tersedia
 - Browser QA 3 viewport (desktop/tablet/mobile), screenshot, Lighthouse, console error, broken-link crawler.
 - Pengujian password/upload file nyata untuk revisi, load test, pentest, MySQL fresh migration + rollback drill untuk dua migrasi baru.

@@ -14,6 +14,114 @@
 @if(session('success'))<div class="alert ok">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert err"><strong>Periksa isian:</strong><ul style="margin:4px 0 0;padding-left:18px">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 
+@php $sectionIndex = 0; @endphp
+<form method="POST" action="{{ route('saas.cms.landing.sections.update') }}" id="sectionsForm">@csrf
+<div class="card">
+    <h2 style="margin-top:0">Section Kustom Bebas</h2>
+    <p class="mut" style="margin-top:0">Tambah, duplikat, urutkan (naik/turun), sembunyikan, atau hapus blok section kustom. Blok aktif tampil sebelum CTA akhir di semua template landing. HTML disanitasi otomatis (script/event handler dibuang).</p>
+    <div id="sectionRows">
+        @foreach($sections as $i => $sec)
+        <div class="section-row" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdff">
+            <input type="hidden" name="sections[{{ $i }}][id]" value="{{ $sec['id'] }}">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                <strong style="margin-right:auto">Blok <span class="sec-num">{{ $i + 1 }}</span></strong>
+                <button type="button" class="btn sec sm sec-up" title="Naikkan urutan">&uarr; Naik</button>
+                <button type="button" class="btn sec sm sec-down" title="Turunkan urutan">&darr; Turun</button>
+                <button type="button" class="btn sec sm sec-dup" title="Duplikat blok">Duplikat</button>
+                <button type="button" class="btn danger sm sec-del" title="Hapus blok">Hapus</button>
+            </div>
+            <div class="grid">
+                <div><label>Judul section</label><input name="sections[{{ $i }}][title]" value="{{ $sec['title'] }}" maxlength="190" placeholder="Contoh: Siap Membantu Implementasi"></div>
+                <div><label>Gaya latar</label><select name="sections[{{ $i }}][style]">@foreach($sectionStyles as $val => $label)<option value="{{ $val }}" @selected($sec['style'] === $val)>{{ $label }}</option>@endforeach</select></div>
+                <div><label>Perataan</label><select name="sections[{{ $i }}][align]">@foreach($sectionAligns as $val => $label)<option value="{{ $val }}" @selected($sec['align'] === $val)>{{ $label }}</option>@endforeach</select></div>
+                <div><label>Status</label><input type="hidden" name="sections[{{ $i }}][active]" value="0"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="sections[{{ $i }}][active]" value="1" style="width:auto" @checked($sec['active'])> Tampilkan di landing</label></div>
+            </div>
+            <label>Isi section (HTML aman: p, strong, em, h2-h4, ul, ol, li, a, img, table, blockquote)</label>
+            <textarea name="sections[{{ $i }}][body]" rows="4" maxlength="20000" style="min-height:84px">{{ $sec['body'] }}</textarea>
+        </div>
+        @endforeach
+    </div>
+    <div id="sectionEmpty" class="mut" style="padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px;font-size:12px;@if($sections !== []) display:none;@endif">Belum ada section kustom. Klik <strong>Tambah Section</strong> untuk membuat blok baru.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn sec" id="addSectionBtn"><i class="bi bi-plus-lg"></i> Tambah Section</button>
+        <button type="submit" class="btn"><i class="bi bi-save"></i> Simpan Section Kustom</button>
+    </div>
+</div>
+</form>
+
+<template id="sectionRowTpl">
+    <div class="section-row" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdff">
+        <input type="hidden" name="sections[__i__][id]" value="">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <strong style="margin-right:auto">Blok <span class="sec-num">1</span></strong>
+            <button type="button" class="btn sec sm sec-up" title="Naikkan urutan">&uarr; Naik</button>
+            <button type="button" class="btn sec sm sec-down" title="Turunkan urutan">&darr; Turun</button>
+            <button type="button" class="btn sec sm sec-dup" title="Duplikat blok">Duplikat</button>
+            <button type="button" class="btn danger sm sec-del" title="Hapus blok">Hapus</button>
+        </div>
+        <div class="grid">
+            <div><label>Judul section</label><input name="sections[__i__][title]" value="" maxlength="190" placeholder="Contoh: Siap Membantu Implementasi"></div>
+            <div><label>Gaya latar</label><select name="sections[__i__][style]">@foreach($sectionStyles as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></div>
+            <div><label>Perataan</label><select name="sections[__i__][align]">@foreach($sectionAligns as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></div>
+            <div><label>Status</label><input type="hidden" name="sections[__i__][active]" value="0"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="sections[__i__][active]" value="1" style="width:auto" checked> Tampilkan di landing</label></div>
+        </div>
+        <label>Isi section (HTML aman: p, strong, em, h2-h4, ul, ol, li, a, img, table, blockquote)</label>
+        <textarea name="sections[__i__][body]" rows="4" maxlength="20000" style="min-height:84px"></textarea>
+    </div>
+</template>
+
+<script>
+(function () {
+  var wrap = document.getElementById('sectionRows');
+  var tpl = document.getElementById('sectionRowTpl');
+  var empty = document.getElementById('sectionEmpty');
+  if (!wrap || !tpl) return;
+  function reindex() {
+    var rows = wrap.querySelectorAll('.section-row');
+    rows.forEach(function (row, i) {
+      row.querySelectorAll('[name]').forEach(function (el) {
+        el.name = el.name.replace(/^sections\[(?:\d+|__i__)\]/, 'sections[' + i + ']');
+      });
+      var num = row.querySelector('.sec-num');
+      if (num) num.textContent = i + 1;
+    });
+    if (empty) empty.style.display = rows.length ? 'none' : '';
+  }
+  function addRow() {
+    wrap.insertAdjacentHTML('beforeend', tpl.innerHTML.replace(/__i__/g, '0'));
+    reindex();
+    var rows = wrap.querySelectorAll('.section-row');
+    var input = rows[rows.length - 1] ? rows[rows.length - 1].querySelector('input[name$="[title]"]') : null;
+    if (input) input.focus();
+  }
+  document.getElementById('addSectionBtn').addEventListener('click', addRow);
+  wrap.addEventListener('click', function (e) {
+    var row = e.target.closest('.section-row');
+    if (!row) return;
+    if (e.target.closest('.sec-del')) {
+      row.remove();
+      reindex();
+    } else if (e.target.closest('.sec-up')) {
+      var prev = row.previousElementSibling;
+      if (prev) wrap.insertBefore(row, prev);
+      reindex();
+    } else if (e.target.closest('.sec-down')) {
+      var next = row.nextElementSibling;
+      if (next) wrap.insertBefore(next, row);
+      reindex();
+    } else if (e.target.closest('.sec-dup')) {
+      var clone = row.cloneNode(true);
+      var idInput = clone.querySelector('input[name$="[id]"]');
+      if (idInput) idInput.value = '';
+      var titleInput = clone.querySelector('input[name$="[title]"]');
+      if (titleInput && titleInput.value) titleInput.value = titleInput.value + ' (Salinan)';
+      row.after(clone);
+      reindex();
+    }
+  });
+})();
+</script>
+
 <form method="POST" action="{{ route('saas.cms.landing.update') }}" id="landingForm">@csrf
 <div class="card">
     <h2 style="margin-top:0">Pilih Template Landing</h2>
@@ -59,10 +167,10 @@
 </div>
 </form>
 
-<form method="POST" action="{{ route('saas.cms.landing.reset') }}" onsubmit="return confirm('Kembalikan seluruh teks & template landing ke default?')">@csrf
+<form method="POST" action="{{ route('saas.cms.landing.reset') }}" onsubmit="return confirm('Kembalikan seluruh teks, template & section kustom landing ke default?')">@csrf
     <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button class="btn danger" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Reset ke Default (Mockup SAAS CORE)</button>
-        <span class="mut" style="font-size:11.5px">Menghapus override teks landing dan mengembalikan template aktif ke <code>mockup</code>.</span>
+        <span class="mut" style="font-size:11.5px">Menghapus override teks landing, section kustom, dan mengembalikan template aktif ke <code>mockup</code>.</span>
     </div>
 </form>
 @endsection

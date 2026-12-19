@@ -31,7 +31,9 @@ aplikasi non-retail end-to-end belum).
 - View baru: `saas-landing.blade.php`, `saas-insights.blade.php`, `saas-insight.blade.php`, `saas/cms-preview.blade.php`; perubahan `saas/cms.blade.php`, `saas/plans.blade.php`, `saas/register.blade.php`.
 
 ## 4. Batasan yang tersisa (jujur)
-- **Visual CMS section builder** (tambah/edit/hapus/duplikat/reorder/enable section berbasis blok) belum ada; halaman masih HTML tersanitasi + section landing dinamis.
+- **v2.43.0:** editor section kustom landing (tambah/duplikat/urut/hapus, gaya latar, HTML tersanitasi) sudah ada
+  dan dirender di 3 template; visual builder drag-and-drop section bawaan belum.
+- **v2.43.0:** custom CSS/scripts governance + permission terpisah belum ada.
 - Custom CSS/scripts governance, redirect manager, form builder belum ada.
 - **v2.41.0:** analytics/UTM/conversion tracking + lead attribution dan white-label runtime landing publik
   (custom domain reseller/tenant terverifikasi, semua template + manifest PWA) sudah terintegrasi dan diuji.

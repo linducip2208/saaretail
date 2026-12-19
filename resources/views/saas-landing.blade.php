@@ -183,6 +183,13 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @media(max-width:1120px){.trust-strip{grid-template-columns:1fr 1fr}.trust-copy{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.trust-copy p{margin:0}.nav-links{gap:0}.nav-links>a,.nav-item>a{padding:8px 9px;font-size:12px}.eco-head{font-size:14px}}
 @media(max-width:980px){.nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 46px rgba(12,38,90,.16);padding:12px;flex-direction:column;align-items:stretch;gap:2px;margin:0;z-index:90}.nav-links.open{display:flex}.nav-links>a,.nav-item>a{justify-content:space-between;padding:10px 12px}.dropdown{display:none!important}.mobile-toggle{display:grid;place-items:center;margin-left:auto}.nav-actions{margin-left:0}.nav-actions .icon-btn{display:none}.hero-grid{grid-template-columns:1fr;gap:10px}.hero-copy{text-align:left}.hero-copy p.lead{max-width:680px}.hero-visual{min-height:380px;max-width:620px;margin:4px auto 0;width:100%}.scribble{display:none}.laptop{width:80%}.phone{width:23%;max-width:145px}.eco-grid{grid-template-columns:repeat(3,1fr)}.showcase-grid{grid-template-columns:1fr}.arch-card{grid-template-columns:1fr}.arch-copy p{max-width:100%}.feat-copy{max-width:70%}.trust-strip{grid-template-columns:1fr}.trust-copy{grid-column:auto}.plans-grid{grid-template-columns:repeat(2,1fr)}.plan-card.recommended{transform:none}.products-grid,.features-grid,.insights-grid{grid-template-columns:repeat(2,1fr)}.addons-grid{grid-template-columns:repeat(2,1fr)}.detail-grid,.contact-grid{grid-template-columns:1fr}footer.site .cols{grid-template-columns:1.2fr 1fr 1fr}.newsletter{grid-column:1/-1}}
 @media(max-width:640px){.wrap{padding:0 15px}.brand{font-size:18px}.brand svg{width:36px;height:36px}.brand small{font-size:8px}.nav{min-height:64px}.nav-actions .btn.ghost{display:none}.nav-actions .btn{padding:9px 13px;font-size:12px}.hero{padding:26px 0 20px}.hero-copy h1{font-size:36px;letter-spacing:-1.3px;margin-bottom:12px}.hero-copy p.lead{font-size:13.5px;line-height:1.65}.hero-checks{grid-template-columns:1fr;font-size:11.5px;gap:6px;margin-bottom:16px}.hero-actions .btn{padding:11px 15px;font-size:12.5px}.hero-visual{min-height:300px}.laptop{top:18px;width:86%}.phone{width:27%;max-width:118px;left:2%;bottom:2px}.illus-note{font-size:8px;right:4%}.eco-card-wrap{padding:14px 12px}.eco-head{font-size:12px;white-space:normal;text-align:center}.eco-grid{grid-template-columns:repeat(2,1fr)}.showcase-grid{margin-bottom:8px}.arch-card,.feat-card{padding:19px 16px;border-radius:18px}.arch-copy h2{font-size:22px}.arch-nodes{grid-template-columns:repeat(3,1fr);gap:8px}.arch-connector{display:none}.feat-copy{max-width:100%}.feat-illus{display:none}.feat-grid{grid-template-columns:1fr 1fr}.price-teaser{flex-direction:column;align-items:flex-start}.pt-stats{padding-top:8px}.trust-copy{display:block}.quote-teaser{align-items:flex-start}.section-head h2{font-size:24px}section.block{padding:34px 0}.plans-grid,.products-grid,.features-grid,.addons-grid,.faq-grid,.insights-grid,.promo-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.cta-band{padding:28px 18px}.cta-band h2{font-size:23px}footer.site .cols{grid-template-columns:1fr 1fr;gap:18px}.footer-bottom{flex-direction:column}.wa-float{width:46px;height:46px;font-size:19px;right:14px;bottom:14px}}
+.custom-block{border-radius:22px;padding:28px 30px;margin-bottom:16px;border:1px solid var(--line);background:#fff;box-shadow:0 14px 32px rgba(22,70,145,.06)}
+.custom-block h2{font-size:25px;line-height:1.2;margin:0 0 10px;font-weight:800;color:inherit}
+.custom-block .custom-body{font-size:13px;line-height:1.7;color:inherit}.custom-block .custom-body p{margin:0 0 10px}.custom-block .custom-body img{max-width:100%;height:auto;border-radius:12px}
+.custom-block.style-tint{background:linear-gradient(135deg,#eef6ff,#dcecff);border-color:#cfe2fb}
+.custom-block.style-dark{background:radial-gradient(circle at 85% 20%,rgba(60,142,255,.32),transparent 35%),linear-gradient(140deg,#0f347c,#071d4a);color:#fff;border-color:transparent}
+.custom-block.style-dark h2{color:#fff}.custom-block.style-dark .custom-body{color:#dbeafe}
+.custom-block.align-center{text-align:center}.custom-block.align-center .custom-body{margin-left:auto;margin-right:auto;max-width:820px}
 @if($brandCustom):root{--blue:{{ $brandPrimary }};--blue2:{{ $brandAccent }};--navy:{{ $brandSecondary }};--navy2:{{ $brandPrimary }}} .btn.primary{background:linear-gradient(180deg,{{ $brandAccent }},{{ $brandPrimary }})} .brand img{height:42px;width:auto;object-fit:contain;border-radius:8px}@endif
 </style>
 </head>
@@ -821,6 +828,19 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         </form>
       </div>
     </div>
+  </div>
+</section>
+@endif
+
+@if(!empty($cmsContent['custom_sections']))
+<section class="block custom-sections" id="section-kustom">
+  <div class="wrap">
+    @foreach($cmsContent['custom_sections'] as $customSection)
+    <div class="custom-block style-{{ $customSection['style'] }} align-{{ $customSection['align'] }}">
+      @if($customSection['title'] !== '')<h2>{{ $customSection['title'] }}</h2>@endif
+      @if($customSection['body'] !== '')<div class="custom-body">{!! $customSection['body'] !!}</div>@endif
+    </div>
+    @endforeach
   </div>
 </section>
 @endif

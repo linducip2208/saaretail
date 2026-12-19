@@ -71,6 +71,13 @@ html[data-template="bold"] body{background:#f8fbff}html[data-template="bold"] .h
 html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#fff)}html[data-template="minimal"] .hero-card{background:#fff}html[data-template="minimal"] .info-card{border-radius:14px}html[data-template="minimal"] .plan{border-radius:14px}html[data-template="minimal"] .btn.primary{box-shadow:0 8px 18px rgba(22,104,232,.18)}
 @media(max-width:1020px){.hero-grid,.info-grid,.contact-grid{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}.trust-card:first-child{grid-column:1/-1}.plans{grid-template-columns:repeat(2,1fr)}footer .cols{grid-template-columns:1.2fr 1fr 1fr}.top-nav{display:none;position:absolute;top:66px;left:16px;right:16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px rgba(12,38,90,.14);padding:10px;flex-direction:column;align-items:stretch}.top-nav.open{display:flex}.mob{display:grid;place-items:center;margin-left:auto}.top-actions{margin-left:0}.top-actions .ghost{display:none}}
 @media(max-width:680px){.wrap{padding:0 15px}.hero{padding:30px 0 28px}.hero h1{font-size:33px}.hero .lead{font-size:13.5px}.checks{grid-template-columns:1fr}.eco-grid,.addons,.posts,.faq-list,.plans,.trust{grid-template-columns:1fr}.trust-card:first-child{grid-column:auto}.contact-grid,.field-row{grid-template-columns:1fr}.feature-grid,.feat-grid{grid-template-columns:1fr 1fr}.head h2{font-size:24px}section.block{padding:34px 0}.info-card{padding:20px}.cta-band{padding:28px 18px}.cta-band h2{font-size:22px}footer .cols{grid-template-columns:1fr 1fr}.hero-card{padding:16px}.hc-kpis{grid-template-columns:1fr 1fr}}
+.custom-block{border-radius:22px;padding:28px 30px;margin-bottom:16px;border:1px solid var(--line);background:#fff;box-shadow:0 14px 32px rgba(22,70,145,.06)}
+.custom-block h2{font-size:25px;line-height:1.2;margin:0 0 10px;font-weight:800;color:inherit}
+.custom-block .custom-body{font-size:13px;line-height:1.7;color:inherit}.custom-block .custom-body p{margin:0 0 10px}.custom-block .custom-body img{max-width:100%;height:auto;border-radius:12px}
+.custom-block.style-tint{background:linear-gradient(135deg,#eef6ff,#dcecff);border-color:#cfe2fb}
+.custom-block.style-dark{background:radial-gradient(circle at 85% 20%,rgba(60,142,255,.32),transparent 35%),linear-gradient(140deg,#0f347c,#071d4a);color:#fff;border-color:transparent}
+.custom-block.style-dark h2{color:#fff}.custom-block.style-dark .custom-body{color:#dbeafe}
+.custom-block.align-center{text-align:center}.custom-block.align-center .custom-body{margin-left:auto;margin-right:auto;max-width:820px}
 @if($brandCustom):root{--blue:{{ $brandPrimary }};--blue2:{{ $brandAccent }};--ink:{{ $brandSecondary }};--dark:{{ $brandSecondary }}} .btn.primary{background:linear-gradient(180deg,{{ $brandAccent }},{{ $brandPrimary }})} .brand img{height:38px;width:auto;object-fit:contain;border-radius:8px}@endif
 </style>
 </head>
@@ -393,6 +400,19 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
         </form>
       </div>
     </div>
+  </div>
+</section>
+@endif
+
+@if(!empty($cmsContent['custom_sections']))
+<section class="block custom-sections" id="section-kustom">
+  <div class="wrap">
+    @foreach($cmsContent['custom_sections'] as $customSection)
+    <div class="custom-block style-{{ $customSection['style'] }} align-{{ $customSection['align'] }}">
+      @if($customSection['title'] !== '')<h2>{{ $customSection['title'] }}</h2>@endif
+      @if($customSection['body'] !== '')<div class="custom-body">{!! $customSection['body'] !!}</div>@endif
+    </div>
+    @endforeach
   </div>
 </section>
 @endif

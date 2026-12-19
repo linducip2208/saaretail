@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.43.0] - 2026-12-19
+
+### Custom Section Blocks Builder Landing (Tambah/Duplikat/Urut/Hapus)
+
+- **Editor section kustom** di `/saas/cms/landing`: blok section bebas dengan judul, isi HTML tersanitasi,
+  gaya latar (`light`/`tint`/`dark`), perataan (`left`/`center`), status aktif; tombol tambah, duplikat,
+  naik/turun urutan, dan hapus; disimpan ke `saas_cms_settings.landing_custom_sections` (JSON) via
+  `POST /saas/cms/landing/sections` (permission `cms.manage`, audit `cms.landing_sections_updated`).
+- **Render publik**: section kustom aktif tampil sebelum CTA akhir di semua template (`mockup`, `minimal`,
+  `bold`); HTML disanitasi `CmsService` (script/event handler/javascript URL dibuang). Reset landing
+  menghapus section kustom sekaligus.
+- Test baru `LandingCustomSectionsTest` (2 test): CRUD, duplikat, reorder, aktivasi, sanitasi, render lintas
+  template, hapus kosong, reset, validasi style/limit 30, RBAC `cms.manage`.
+- Targeted suite 23 passed / 524 assertions.
+
 ## [2.42.0] - 2026-12-19
 
 ### Provisioning Produk Vertikal & ProductSubscription dari /daftar

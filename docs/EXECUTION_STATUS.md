@@ -55,6 +55,13 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
 - Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.
 
+## 2026-12-19 — v2.43.0: Custom Section Blocks Builder Landing
+- `/saas/cms/landing`: editor section kustom (judul, HTML tersanitasi, style light/tint/dark, align, aktif) dengan tombol tambah/duplikat/naik-turun/hapus; route `POST /saas/cms/landing/sections`; setting `landing_custom_sections`; audit `cms.landing_sections_updated`; reset menghapus section kustom.
+- Render section kustom aktif sebelum CTA di template `mockup`, `bold`, `minimal`; CSS `.custom-block` style/align.
+- Test `LandingCustomSectionsTest` (2 test); targeted suite 23 passed / 524 assertions; full suite v2.43.0 **661 passed / 0 failed / 4689 assertions** (689.973 ms).
+- TODO berikutnya: backend HTTP/API + UI operasional 4 vertikal, isolasi MySQL nyata + async queue worker, custom CSS/scripts governance, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, pentest/load, backup-restore drill.
+- Remote push tetap ke `origin` (`saaretail.git`) `main`.
+
 ## 2026-12-19 — v2.42.0: Provisioning Produk Vertikal & ProductSubscription dari /daftar
 - Migrasi domain nyata untuk 4 produk: `database/product-migrations/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}`; default path di `config('saas.product_adapters')` + `domain_tables`; env override tetap ada.
 - `/daftar` kini membuat `ProductSubscription` trial (plan & siklus billing dari form) + entitlement + `ProductTenant` DB terisolasi + bootstrap owner/outlet PUSAT + health check; audit `tenant.product_provisioned` / `tenant.product_provisioning_failed`; kegagalan adapter tidak membatalkan registrasi dan bisa di-retry dari panel.

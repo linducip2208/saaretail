@@ -1,4 +1,22 @@
-﻿## 2026-12-19 - Provisioning Produk Vertikal + ProductSubscription dari /daftar (v2.42.0)
+﻿## 2026-12-19 - Custom Section Blocks Builder Landing (v2.43.0)
+
+- [x] **Editor section kustom landing**: `/saas/cms/landing` dapat tambah/duplikat/naik-turun/hapus blok
+      section bebas (judul, HTML tersanitasi, gaya `light/tint/dark`, align kiri/tengah, aktif/nonaktif),
+      disimpan ke setting `landing_custom_sections` lewat `POST /saas/cms/landing/sections`; audit
+      `cms.landing_sections_updated`; reset landing menghapus section kustom.
+- [x] **Render section kustom di 3 template** (`mockup`, `minimal`, `bold`) sebelum CTA akhir; HTML
+      tersanitasi (script/onclick/javascript URL dibuang); test `LandingCustomSectionsTest` (2 test).
+- [ ] **Backend HTTP/API + UI operasional 4 produk vertikal** (RestO: floor/KDS/order; Bengkel: work order;
+      Laundry: tahap proses; Apotek: resep/FEFO) - skema DB + provisioning sudah siap, endpoint/app belum.
+- [ ] Uji isolasi MySQL nyata + provisioning async queue worker produksi untuk produk vertikal.
+- [ ] Custom CSS/scripts governance + permission terpisah, redirect manager, form builder.
+- [ ] Drag-and-drop visual builder untuk section bawaan (section kustom sudah bebas tambah/duplikat/urut).
+- [ ] Lighthouse/Core Web Vitals + audit aksesibilitas otomatis (axe/kontras/touch target).
+- [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
+- [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
+- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
+
+## 2026-12-19 - Provisioning Produk Vertikal + ProductSubscription dari /daftar (v2.42.0)
 
 - [x] **Migrasi domain 4 produk vertikal**: `database/product-migrations/pos-resto`, `pos-bengkel`,
       `pos-laundry`, `pos-apotek`; `config('saas.product_adapters')` default path + `domain_tables`.

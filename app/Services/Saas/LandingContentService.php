@@ -3,6 +3,7 @@
 namespace App\Services\Saas;
 
 use App\Models\Saas\SaasCmsSetting;
+use Illuminate\Support\Str;
 
 /**
  * Konten & template landing page SAAS CORE yang dikelola penuh dari CMS.
@@ -40,6 +41,19 @@ class LandingContentService
         'faq' => 'FAQ & Kontak',
         'cta' => 'CTA Akhir & Footer',
     ];
+
+    public const SECTION_STYLES = [
+        'light' => 'Putih bersih',
+        'tint' => 'Biru lembut',
+        'dark' => 'Navy gelap',
+    ];
+
+    public const SECTION_ALIGNS = [
+        'left' => 'Kiri',
+        'center' => 'Tengah',
+    ];
+
+    public function __construct(private CmsService $cms) {}
 
     /** @return array<string,array<string,mixed>> */
     public function templates(): array
@@ -238,7 +252,85 @@ class LandingContentService
             'industries' => $this->parseIconLines($values['landing_industries'], 'bi-grid'),
             'plan_levels' => $planLevels,
             'enterprise_features' => $this->parseTextLines($values['enterprise_features']),
+            'custom_sections' => array_values(array_filter(
+                $this->normalizeSections($this->decodeSections($stored['landing_custom_sections'] ?? null)),
+                fn (array $section) => $section['active']
+            )),
         ];
+    }
+
+    /**
+     * Daftar section kustom tersimpan (semua status, untuk editor CMS).
+     *
+     * @param  array<string,string>|null  $stored
+     * @return list<array{id:string,title:string,body:string,style:string,align:string,active:bool}>
+     */
+    public function sections(?array $stored = null): array
+    {
+        $stored ??= SaasCmsSetting::pluck('value', 'key')->all();
+
+        return $this->normalizeSections($this->decodeSections($stored['landing_custom_sections'] ?? null));
+    }
+
+    /** @param array<int,array<string,mixed>> $rows */
+    public function saveSections(array $rows): void
+    {
+        $sections = array_values(array_filter(
+            $this->normalizeSections($rows),
+            fn (array $section) => $section['title'] !== '' || trim(strip_tags($section['body'])) !== '' || trim($section['body']) !== ''
+        ));
+        if ($sections === []) {
+            SaasCmsSetting::where('key', 'landing_custom_sections')->delete();
+
+            return;
+        }
+        SaasCmsSetting::updateOrCreate(
+            ['key' => 'landing_custom_sections'],
+            ['value' => json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]
+        );
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function decodeSections(mixed $raw): array
+    {
+        if (is_array($raw)) {
+            return $raw;
+        }
+        $decoded = json_decode((string) $raw, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * @param  array<int,mixed>  $rows
+     * @return list<array{id:string,title:string,body:string,style:string,align:string,active:bool}>
+     */
+    private function normalizeSections(array $rows): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $title = Str::limit(trim(strip_tags((string) ($row['title'] ?? ''))), 190, '');
+            $body = (string) ($this->cms->sanitize(trim((string) ($row['body'] ?? ''))) ?? '');
+            if ($title === '' && trim($body) === '') {
+                continue;
+            }
+            $rawId = (string) ($row['id'] ?? '');
+            $style = (string) ($row['style'] ?? 'light');
+            $align = (string) ($row['align'] ?? 'left');
+            $out[] = [
+                'id' => preg_match('/^[A-Za-z0-9_-]{6,64}$/', $rawId) ? $rawId : (string) Str::uuid(),
+                'title' => $title,
+                'body' => $body,
+                'style' => array_key_exists($style, self::SECTION_STYLES) ? $style : 'light',
+                'align' => array_key_exists($align, self::SECTION_ALIGNS) ? $align : 'left',
+                'active' => array_key_exists('active', $row) ? (bool) $row['active'] : true,
+            ];
+        }
+
+        return $out;
     }
 
     /**
@@ -266,7 +358,7 @@ class LandingContentService
 
     public function reset(): void
     {
-        SaasCmsSetting::whereIn('key', array_merge(['landing_template'], array_keys($this->fields())))->delete();
+        SaasCmsSetting::whereIn('key', array_merge(['landing_template', 'landing_custom_sections'], array_keys($this->fields())))->delete();
     }
 
     /** @return list<list<string>> */

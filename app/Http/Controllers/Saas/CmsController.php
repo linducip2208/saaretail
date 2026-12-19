@@ -44,7 +44,45 @@ class CmsController extends Controller
             'template' => $resolved['template'],
             'templates' => $this->landingContent->templates(),
             'groups' => $this->landingContent->groupedFields(),
+            'sections' => $this->landingContent->sections(),
+            'sectionStyles' => \App\Services\Saas\LandingContentService::SECTION_STYLES,
+            'sectionAligns' => \App\Services\Saas\LandingContentService::SECTION_ALIGNS,
         ]);
+    }
+
+    /** Simpan blok section kustom landing (tambah/duplikat/urut/hapus dari editor). */
+    public function landingSectionsUpdate(Request $request)
+    {
+        $data = $request->validate([
+            'sections' => 'nullable|array|max:30',
+            'sections.*.id' => 'nullable|string|max:64',
+            'sections.*.title' => 'nullable|string|max:190',
+            'sections.*.body' => 'nullable|string|max:20000',
+            'sections.*.style' => 'nullable|in:light,tint,dark',
+            'sections.*.align' => 'nullable|in:left,center',
+            'sections.*.active' => 'nullable|boolean',
+        ]);
+        $rows = [];
+        foreach ($data['sections'] ?? [] as $row) {
+            $title = trim((string) ($row['title'] ?? ''));
+            $body = trim((string) ($row['body'] ?? ''));
+            if ($title === '' && $body === '') {
+                continue;
+            }
+            $rows[] = [
+                'id' => $row['id'] ?? null,
+                'title' => $title,
+                'body' => $body,
+                'style' => $row['style'] ?? 'light',
+                'align' => $row['align'] ?? 'left',
+                'active' => (bool) ($row['active'] ?? false),
+            ];
+        }
+        $this->landingContent->saveSections($rows);
+        $saved = $this->landingContent->sections();
+        $this->audit('cms.landing_sections_updated', 'Section kustom landing diperbarui ('.count($saved).' blok).');
+
+        return redirect()->route('saas.cms.landing')->with('success', 'Section kustom landing disimpan ('.count($saved).' blok).');
     }
 
     public function landingUpdate(Request $request)
