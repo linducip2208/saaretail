@@ -1,4 +1,4 @@
-# MASTER SAARETAIL ENTERPRISE BLUEPRINT
+﻿# MASTER SAARETAIL ENTERPRISE BLUEPRINT
 
 SAARetail = POS Retail multi-tenant enterprise di atas SAAS CORE (repo host `saaretail`).
 Arsitektur: central metadata (`saas_central`) + DB operasional tenant (`retail_tenant_*`),
@@ -13,4 +13,4 @@ AuditTrail, DocumentSequence, NotificationDispatcher, EntitlementResolver, Metri
 CmsWorkflow, WorkflowEngine).
 Belum/sisa: aplikasi HTTP Laravel 6 apps/* lengkap + UI, CMS visual builder/white-label runtime,
 bank reconciliation/COA UI, E2E/browser QA/load test MySQL, restore drill import nyata,
-queue worker/scheduler service, remote `saas-core` 404; detail `docs/SAAS_CORE/FINAL_IMPLEMENTATION_REPORT.md`.
+queue worker/scheduler service; repository resmi `saaretail`; detail `docs/SAAS_CORE/FINAL_IMPLEMENTATION_REPORT.md`.

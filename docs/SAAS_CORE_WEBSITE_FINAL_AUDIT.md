@@ -1,4 +1,4 @@
-# SAAS CORE WEBSITE & PRICING FINAL AUDIT
+﻿# SAAS CORE WEBSITE & PRICING FINAL AUDIT
 
 Tanggal: 2026-12-19
 Status keseluruhan: **NOT PRODUCTION READY** untuk seluruh scope yang diminta
@@ -43,7 +43,7 @@ aplikasi non-retail end-to-end belum).
 - **v2.45.0:** API operasional 4 vertikal (`/api/v1/vertical/*`), custom CSS/scripts governance (`cms.assets`), revisi artikel, redirect manager, dan security headers global sudah diuji (full suite **674 passed / 5078 assertions**); UI operasional khusus 4 vertikal, form builder, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, MySQL isolation/restore tetap TODO/BLOCKED.
 - Browser QA (desktop/tablet/mobile), screenshot, Lighthouse, load test, pentest, CI MySQL fresh install/rollback untuk migrasi baru belum dijalankan.
 - Sitemap route publik baru belum diverifikasi/diperbarui.
-- Remote target `github.com/linducip2208/saas-core` masih 404; push ke `origin` (`saaretail.git`) `main`.
+- Repository resmi tunggal: `origin` (`https://github.com/linducip2208/saaretail.git`), branch `main` yang sudah tersinkron; tidak ada remote terpisah.
 
 ## 5. Bukti pengujian
 - `SaasLandingPricingTest`: 8 passed / 114 assertions.
@@ -93,7 +93,7 @@ Checklist aktivasi eksternal:
 2. SMTP/domain/TLS untuk verifikasi email dan notifikasi.
 3. Browser runner (Playwright/Chromium) untuk QA responsif & console.
 4. Akses/hak root MySQL untuk restore/provisioning hardening.
-5. Repository target `saas-core` tersedia; atau gunakan `origin` `main` yang sudah tersinkron.
+5. Repository resmi `origin` (`https://github.com/linducip2208/saaretail.git`) `main` sudah tersinkron; tidak ada repository terpisah.
 
 ## Tambahan v2.40.0 — Pricing Edit UI, PWA Dinamis, Sitemap & Responsive Tablet
 - `PricingAdminUiTest` (3 test): form edit lengkap product plan & add-on; landing langsung mencerminkan harga/nama baru; RBAC `plans.manage`.

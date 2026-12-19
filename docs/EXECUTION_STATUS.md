@@ -1,7 +1,6 @@
-# EXECUTION STATUS — SAAS CORE MONOREPO
+﻿# EXECUTION STATUS — SAAS CORE MONOREPO
 
-Tanggal: 2026-12-19 · Mode: continuous execution · Remote target `saas-core` masih 404;
-push sementara ke `origin` (`saaretail.git`) `main`.
+Tanggal: 2026-12-19 — Mode: continuous execution — Repository resmi: `origin` (`https://github.com/linducip2208/saaretail.git`), branch `main` (tanpa remote terpisah).
 
 ## Phase status
 | Phase | Status | Bukti / catatan |
@@ -21,7 +20,7 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 | 12 Enterprise features | NOT STARTED | blueprint saja |
 | 13 Integration testing | NOT STARTED | belum ada app runtime |
 | 14 Performance/security | PARTIAL | unit tests; load/pentest/backup drill belum |
-| 15 Production readiness | NOT STARTED | remote saas-core 404, belum deploy |
+| 15 Production readiness | IN PROGRESS | repository resmi `saaretail` (`main`), belum deploy produksi |
 
 ## Test evidence terkini
 - `php artisan test --compact tests/Unit` → **52 passed / 0 failed / 238 assertions**.
@@ -32,7 +31,7 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 1. Buat skeleton Laravel 13 per `apps/*` + composer path repositories; jalankan app health/route test.
 2. Pindahkan/bungkus `BillingEngine`, `TenantProvisioner`, `InventoryLedger`, `SalesEngine`, workflow & accounting ke HTTP/API/UI `apps/saas-core` + POS apps.
 3. Implementasi migration per app, isolation/E2E/security tests, CMS/white-label runtime, reporting/print.
-4. Sediakan remote `github.com/linducip2208/saas-core` (404) untuk push target.
+4. Repository resmi tunggal: `origin` `https://github.com/linducip2208/saaretail.git` (`main`); tidak ada remote terpisah.
 - Update terbaru: Analytics & CMS workflow engines ditambahkan; unit suite 56 passed / 280 assertions.
 
 ## 2026-12-19 — SAAS CORE Public Website, Pricing & CMS Revisions (v2.38.0)
@@ -40,7 +39,7 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - CMS reusable: settings, menu, banner, FAQ, testimonial, artikel, halaman published, leads; revisi halaman (`saas_cms_page_revisions`) + preview admin + restore; add-on scope produk (`plan_addons.product_slug`).
 - Pricing dari `product_plans`, toggle bulanan/tahunan, perbandingan, CTA `/daftar?product=&plan=&cycle=`; `TenantProvisioner` menyimpan billing cycle; add-on difilter per produk.
 - Test baru: `SaasLandingPricingTest` 7 test/98 assertions; `CmsPageRevisionTest` 3 test/34 assertions. Regresi CMS/landing/route 40 test/218 assertions lulus. Full suite & hasil final lihat `docs/SAAS_CORE_WEBSITE_FINAL_AUDIT.md`.
-- Belum (jujur): visual section builder, custom CSS/scripts governance, white-label landing runtime, checkout/payment live, SMTP live, provisioning DB produk otomatis dari form publik, browser QA 3 viewport, sitemap route baru, pentest/load, remote `saas-core` 404.
+- Belum (jujur): visual section builder, custom CSS/scripts governance, white-label landing runtime, checkout/payment live, SMTP live, provisioning DB produk otomatis dari form publik, browser QA 3 viewport, sitemap route baru, pentest/load (repository resmi: `saaretail`).
 - Remote push tetap ke `origin` (`saaretail.git`) `main`.
 
 ## 2026-12-19 — v2.39.0: Landing Page Builder CMS + 3 Template + Integrasi Tripay
@@ -62,7 +61,7 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Redirect manager `saas_redirects` + middleware global + UI CMS; test `CmsRedirectManagerTest` 2 test.
 - Security headers global web/admin/API.
 - Targeted suite v2.45.0: 38 passed / 1037 assertions; full suite v2.45.0 **674 passed / 0 failed / 5078 assertions** (726.740 ms).
-- Sisa TODO: UI operasional 4 vertikal, form builder + drag-drop section bawaan, isolasi MySQL nyata + async queue worker, Lighthouse/aksesibilitas, live Tripay/SMTP, backup-restore drill, pentest/load/CSP nonce, remote `saas-core` 404.
+- Sisa TODO: UI operasional 4 vertikal, form builder + drag-drop section bawaan, isolasi MySQL nyata + async queue worker, Lighthouse/aksesibilitas, live Tripay/SMTP, backup-restore drill, pentest/load/CSP nonce. Repository resmi: `origin` `saaretail.git` (`main`).
 
 ## 2026-12-19 — v2.44.0: Layanan Domain Backend 4 Produk Vertikal (PosCore)
 - `packages/pos-core/src/Vertical/{RestoService,BengkelService,LaundryService,ApotekService}.php`: layanan PDO transaksional untuk order meja + kitchen ticket + bayar, work order + estimasi + histori, order laundry + express/deposit + tahap + pickup, batch/FEFO + resep + guard farmasis + dispensing rollback + expiry alert.
@@ -93,3 +92,4 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Test `LandingAnalyticsWhiteLabelTest` (3 test), targeted suite 66 passed / 652 assertions; full suite v2.41.0 **657 passed / 0 failed / 4496 assertions** (561.346 ms); browser QA Playwright UTM + submit form + lead DB + mobile 390 + 0 console error.
 - Belum: visual section builder, custom CSS/scripts governance, Lighthouse/aksesibilitas, pentest/load, live Tripay/SMTP, provisioning produk non-retail (batch berikut).
 - Remote push tetap ke `origin` (`saaretail.git`) `main`.
+

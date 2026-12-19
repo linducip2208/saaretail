@@ -1,4 +1,4 @@
-# SAAS CORE WEBSITE TEST PLAN & EVIDENCE
+﻿# SAAS CORE WEBSITE TEST PLAN & EVIDENCE
 
 ## Cakupan otomatis baru
 | File test | Test | Assertions | Fokus |
@@ -101,8 +101,7 @@
 - Targeted suite v2.45.0: 38 passed / 1037 assertions.
 - Full suite v2.45.0: **674 passed / 0 failed / 5078 assertions** (726.740 ms).
 - TODO tersisa: UI operasional 4 vertikal, form builder + drag-drop section bawaan, isolasi MySQL nyata + async
-  queue worker, Lighthouse/aksesibilitas, live Tripay/SMTP, backup-restore drill, pentest/load/CSP nonce,
-  remote `saas-core` 404.
+  queue worker, Lighthouse/aksesibilitas, live Tripay/SMTP, backup-restore drill, pentest/load/CSP nonce. Repository resmi: `origin` `https://github.com/linducip2208/saaretail.git` (`main`).
 
 ## Tambahan v2.44.0 - Layanan domain backend 4 produk vertikal
 - `VerticalDomainRuntimeTest` (4 test / 88 assertions): `RestoService`, `BengkelService`, `LaundryService`,
@@ -120,3 +119,4 @@
 - Pengujian password/upload file nyata untuk revisi, load test, pentest, MySQL fresh migration + rollback drill untuk dua migrasi baru.
 - Pembayaran live & email nyata (butuh kredensial).
 - Sitemap coverage route baru dan UTM/conversion tracking (fitur belum ada).
+

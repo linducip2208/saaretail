@@ -1,4 +1,7 @@
-﻿## 2026-12-19 - API Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect & Security Headers (v2.45.0)
+﻿- [x] **Repository resmi tunggal: `origin` `https://github.com/linducip2208/saaretail.git` (`main`)** —
+      tidak ada remote terpisah; catatan produk SAAS CORE di registry menunjuk repo resmi `saaretail`.
+
+## 2026-12-19 - API Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect & Security Headers (v2.45.0)
 
 - [x] **API operasional 4 produk vertikal** `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...`:
       token tenant + `X-Tenant-Slug` + `EnsureCoreTenant`, cek entitlement + `ProductTenant`, switch DB
@@ -20,7 +23,6 @@
 - [ ] Lighthouse/Core Web Vitals + audit aksesibilitas otomatis (axe/kontras/touch target).
 - [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
 - [ ] Pentest/load test, CSP strict berbasis nonce, verifikasi migrasi MySQL fresh + rollback.
-- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
 
 ## 2026-12-19 - Layanan Domain Backend 4 Produk Vertikal (v2.44.0)
 
@@ -37,7 +39,6 @@
 - [ ] Lighthouse/Core Web Vitals + audit aksesibilitas otomatis (axe/kontras/touch target).
 - [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
 - [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
-- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
 
 ## 2026-12-19 - Custom Section Blocks Builder Landing (v2.43.0)
 
@@ -55,7 +56,6 @@
 - [ ] Lighthouse/Core Web Vitals + audit aksesibilitas otomatis (axe/kontras/touch target).
 - [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
 - [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
-- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
 
 ## 2026-12-19 - Provisioning Produk Vertikal + ProductSubscription dari /daftar (v2.42.0)
 

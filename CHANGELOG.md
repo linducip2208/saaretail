@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.45.1] - 2026-12-19
+
+### Repository Resmi Tunggal: `saaretail`
+
+- `origin` resmi tunggal: `https://github.com/linducip2208/saaretail.git` (`main`); tidak ada remote
+  terpisah `saas-core`. Catatan relasi produk SAAS CORE di `ProductRegistryService` menjelaskan kode
+  platform berjalan di repository resmi `saaretail`; produk existing di-backfill saat `ensureDefaults()`.
+- Dokumen status/TODO/audit dibersihkan dari target remote lama dan menegaskan repository resmi
+  `origin` `saaretail`; test regresi `ProductManagementAuditTest` 11 passed / 226 assertions.
+
 ## [2.45.0] - 2026-12-19
 
 ### API Operasional 4 Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect Manager & Security Headers

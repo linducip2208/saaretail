@@ -32,7 +32,7 @@ class ProductRegistryService
                 'development_status' => 'stable', 'production_status' => 'ready', 'integration_status' => 'integrated',
                 'is_platform' => true, 'is_tenant_product' => false, 'is_related_repository' => false, 'sort_order' => 0,
                 'relation_type' => 'platform_repository',
-                'relation_notes' => 'Kode SAAS CORE saat ini berada di repository saaretail bersama SAARetail; pemisahan repository menunggu keputusan final.',
+                'relation_notes' => 'Kode SAAS CORE berjalan di repository resmi https://github.com/linducip2208/saaretail bersama SAARetail; tidak ada repository terpisah.',
                 'description' => 'Platform induk SAAS CORE: identitas pusat, tenant, produk, langganan, lisensi, billing, audit, integrasi.',
                 'icon' => 'bi-diagram-3', 'docs_url' => '/docs/SAAS_CORE/MASTER_ARCHITECTURE.md',
             ],
@@ -196,7 +196,7 @@ class ProductRegistryService
             $oldPosRetail = $row['slug'] === 'pos-retail'
                 && (str_contains((string) $product->repository_url, 'saaretail') || $product->product_code === 'SAARETAIL');
             $needsBackfill = ! $product->product_code || $oldPosRetail
-                || ($row['slug'] === 'saas-core' && ! $product->relation_notes);
+                || ($row['slug'] === 'saas-core' && (! $product->relation_notes || str_contains((string) $product->relation_notes, 'pemisahan repository')));
             if ($needsBackfill) {
                 $product->fill($defaults)->save();
             }
