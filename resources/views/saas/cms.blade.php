@@ -132,7 +132,17 @@
 <label style="display:inline"><input type="checkbox" name="featured" value="1" @checked($post->featured)> featured</label>
 <button class="btn sec" type="submit">Simpan</button></form>
 <form class="inline" method="POST" action="{{ route('saas.cms.posts.destroy', $post->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" onclick="return confirm('Hapus artikel?')">Hapus {{ $post->slug }}</button></form>
-<span class="mut">{{ $post->views }} views</span>
+<span class="mut">{{ $post->views }} views &middot; {{ $post->revisions_count }} revisi</span>
+@if($post->revisions->isNotEmpty())
+<div style="margin-top:6px;font-size:11px">
+@foreach($post->revisions as $rev)
+<div style="display:flex;gap:6px;align-items:center;margin:3px 0">
+    <span class="mut">#{{ $rev->getKey() }} &middot; {{ $rev->created_at?->format('d/m H:i') }} &middot; {{ $rev->status }}</span>
+    <form class="inline" method="POST" action="{{ route('saas.cms.posts.revisions.restore', [$post->getKey(), $rev->getKey()]) }}">@csrf<button class="btn sec sm" type="submit">Pulihkan</button></form>
+</div>
+@endforeach
+</div>
+@endif
 </td></tr>
 @empty<tr><td colspan="5" class="mut">Belum ada artikel.</td></tr>@endforelse</table></div>
 
@@ -272,6 +282,43 @@
 <div><label>{{ $label }}</label><input name="settings[{{ $key }}]" value="{{ $settings[$key] ?? '' }}"></div>
 @endforeach
 <button class="btn sec" type="submit">Simpan pengaturan</button></form></div>
+</div>
+
+{{-- REDIRECT MANAGER --}}
+<div class="card"><h2>Redirect Manager</h2>
+<p class="mut" style="margin-top:0;font-size:12px">Atur redirect URL lama/ kampanye ke halaman tujuan (301 permanen / 302 sementara / 307 / 308). Query string asli dipertahankan; area admin, auth, API, dan aset sistem tidak dapat di-redirect. Hitung hit tercatat.</p>
+<form method="POST" action="{{ route('saas.cms.redirects.store') }}">@csrf
+<div class="grid">
+    <div><label>Path sumber</label><input name="source_path" placeholder="/promo-lama" required maxlength="255"></div>
+    <div><label>Target URL</label><input name="target_url" placeholder="/harga/pos-retail atau https://..." required maxlength="500"></div>
+    <div><label>Status code</label><select name="status_code"><option value="301">301 Permanen</option><option value="302">302 Sementara</option><option value="307">307 Temporary</option><option value="308">308 Permanent</option></select></div>
+    <div><label>Status</label><input type="hidden" name="active" value="0"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="active" value="1" style="width:auto" checked> Aktif</label></div>
+</div>
+<button class="btn" type="submit">Tambah Redirect</button></form>
+@if($redirects->isNotEmpty())
+<div class="table-responsive">
+<table style="margin-top:12px"><tr><th>Path</th><th>Target</th><th>Edit</th><th>Hits</th><th></th></tr>
+@foreach($redirects as $r)
+<tr>
+    <td><code>{{ $r->source_path }}</code></td>
+    <td colspan="4">
+        <form method="POST" action="{{ route('saas.cms.redirects.update', $r->getKey()) }}">@csrf @method('PATCH')
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+            <input name="source_path" value="{{ $r->source_path }}" required maxlength="255">
+            <input name="target_url" value="{{ $r->target_url }}" required maxlength="500">
+            <select name="status_code">@foreach([301,302,307,308] as $code)<option value="{{ $code }}" @selected($r->status_code === $code)>{{ $code }}</option>@endforeach</select>
+            <span><input type="hidden" name="active" value="0"><label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" name="active" value="1" style="width:auto" @checked($r->active)> aktif</label></span>
+            <button class="btn sec sm" type="submit">Simpan</button>
+        </div>
+        </form>
+        <form class="inline" method="POST" action="{{ route('saas.cms.redirects.destroy', $r->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit" onclick="return confirm('Hapus redirect {{ $r->source_path }}?')">Hapus</button></form>
+        <span class="mut" style="font-size:11px">{{ number_format((int) $r->hits) }} hits</span>
+    </td>
+</tr>
+@endforeach
+</table>
+</div>
+@endif
 </div>
 
 {{-- LEADS --}}

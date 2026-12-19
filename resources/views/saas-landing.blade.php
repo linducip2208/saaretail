@@ -192,6 +192,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 .custom-block.align-center{text-align:center}.custom-block.align-center .custom-body{margin-left:auto;margin-right:auto;max-width:820px}
 @if($brandCustom):root{--blue:{{ $brandPrimary }};--blue2:{{ $brandAccent }};--navy:{{ $brandSecondary }};--navy2:{{ $brandPrimary }}} .btn.primary{background:linear-gradient(180deg,{{ $brandAccent }},{{ $brandPrimary }})} .brand img{height:42px;width:auto;object-fit:contain;border-radius:8px}@endif
 </style>
+@if(!empty($landingCss))<style id="landing-custom-css">{!! $landingCss !!}</style>@endif
 </head>
 <body>
 
@@ -1027,5 +1028,6 @@ if ('serviceWorker' in navigator) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();
 </script>
+@if(!empty($landingJsEnabled) && !empty($landingJs))<script id="landing-custom-js">{!! $landingJs !!}</script>@endif
 </body>
 </html>

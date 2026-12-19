@@ -1,4 +1,28 @@
-﻿## 2026-12-19 - Layanan Domain Backend 4 Produk Vertikal (v2.44.0)
+﻿## 2026-12-19 - API Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect & Security Headers (v2.45.0)
+
+- [x] **API operasional 4 produk vertikal** `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...`:
+      token tenant + `X-Tenant-Slug` + `EnsureCoreTenant`, cek entitlement + `ProductTenant`, switch DB
+      terisolasi, endpoint master/order/transisi/pembayaran/kitchen/work order/laundry/pickup/obat/batch/
+      resep/validasi farmasis/dispensing FEFO/expiring; test `VerticalApiTest` (3 test / 134 assertion).
+- [x] **Custom CSS/scripts governance + permission terpisah** `cms.assets`: sanitasi CSS/JS, toggle render
+      JS, reset menghapus aset, role `webmaster`; administrator tanpa `cms.assets` ditolak 403; test
+      `LandingAssetsGovernanceTest` (2 test).
+- [x] **Security headers** global (nosniff, SAMEORIGIN, strict-origin-when-cross-origin, Permissions-Policy,
+      COOP) untuk web/admin/API.
+- [x] **Revisi artikel CMS** (`saas_cms_post_revisions`): snapshot create/update/restore + sanitasi +
+      riwayat utuh + hapus cascade; UI CMS; test `CmsPostRevisionTest` (2 test).
+- [x] **Redirect manager** (`saas_redirects`): CRUD 301/302/307/308, validasi path sistem/target, query
+      string dipertahankan, hit counter, middleware global, UI CMS; test `CmsRedirectManagerTest` (2 test).
+- [ ] **UI operasional 4 produk vertikal** (layar floor/KDS/order RestO, work order Bengkel, tahap Laundry,
+      resep/FEFO Apotek): API backend sudah ada, tampilan aplikasi khusus belum dibangun.
+- [ ] **Form builder landing/kontak** (field kustom dinamis) dan drag-and-drop section bawaan.
+- [ ] Uji isolasi MySQL nyata + provisioning async queue worker produksi untuk produk vertikal.
+- [ ] Lighthouse/Core Web Vitals + audit aksesibilitas otomatis (axe/kontras/touch target).
+- [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
+- [ ] Pentest/load test, CSP strict berbasis nonce, verifikasi migrasi MySQL fresh + rollback.
+- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
+
+## 2026-12-19 - Layanan Domain Backend 4 Produk Vertikal (v2.44.0)
 
 - [x] **RestoService / BengkelService / LaundryService / ApotekService** di `packages/pos-core/src/Vertical`:
       order + kitchen ticket, work order + estimasi + histori, order laundry + tahap + pickup, batch/FEFO +

@@ -23,6 +23,7 @@ class SaasSeeder extends Seeder
             'finance' => ['Finance', ['billing.view', 'billing.manage', 'plans.view', 'audit.view', 'tenants.view', 'reports.view']],
             'support' => ['Support', ['support.manage', 'tenants.view', 'audit.view']],
             'sales' => ['Sales', ['resellers.manage', 'plans.view', 'tenants.view', 'billing.view', 'cms.manage', 'reports.view']],
+            'webmaster' => ['Webmaster', ['cms.manage', 'cms.assets']],
             'technical_ops' => ['Technical Operations', ['products.view', 'products.manage', 'products.audit', 'servers.manage', 'plans.manage', 'tenants.manage', 'monitoring.view', 'reports.view']],
             'reseller' => ['Reseller', ['reseller.view']],
             'billing' => ['Billing SaaS', ['billing.view', 'billing.manage']],

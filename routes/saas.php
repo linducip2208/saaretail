@@ -207,6 +207,8 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::get('/cms/landing/analytics', [CmsController::class, 'landingAnalytics'])->name('cms.landing.analytics');
         Route::post('/cms/landing', [CmsController::class, 'landingUpdate'])->name('cms.landing.update');
         Route::post('/cms/landing/sections', [CmsController::class, 'landingSectionsUpdate'])->name('cms.landing.sections.update');
+        Route::post('/cms/landing/assets', [CmsController::class, 'landingAssetsUpdate'])
+            ->middleware('saas.can:cms.assets')->name('cms.landing.assets.update');
         Route::post('/cms/landing/reset', [CmsController::class, 'landingReset'])->name('cms.landing.reset');
         Route::get('/cms/leads/export', [CmsController::class, 'leadExport'])->name('cms.leads.export');
         Route::post('/cms/pages', [CmsController::class, 'pageStore'])->name('cms.pages.store');
@@ -220,6 +222,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/cms/posts', [CmsController::class, 'postStore'])->name('cms.posts.store');
         Route::patch('/cms/posts/{post}', [CmsController::class, 'postUpdate'])->name('cms.posts.update');
         Route::delete('/cms/posts/{post}', [CmsController::class, 'postDestroy'])->name('cms.posts.destroy');
+        Route::post('/cms/posts/{post}/revisions/{revision}/restore', [CmsController::class, 'postRevisionRestore'])->name('cms.posts.revisions.restore');
         Route::post('/cms/faqs', [CmsController::class, 'faqStore'])->name('cms.faqs.store');
         Route::patch('/cms/faqs/{faq}', [CmsController::class, 'faqUpdate'])->name('cms.faqs.update');
         Route::delete('/cms/faqs/{faq}', [CmsController::class, 'faqDestroy'])->name('cms.faqs.destroy');
@@ -237,6 +240,9 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/cms/banners', [CmsController::class, 'bannerStore'])->name('cms.banners.store');
         Route::patch('/cms/banners/{banner}', [CmsController::class, 'bannerUpdate'])->name('cms.banners.update');
         Route::delete('/cms/banners/{banner}', [CmsController::class, 'bannerDestroy'])->name('cms.banners.destroy');
+        Route::post('/cms/redirects', [CmsController::class, 'redirectStore'])->name('cms.redirects.store');
+        Route::patch('/cms/redirects/{redirect}', [CmsController::class, 'redirectUpdate'])->name('cms.redirects.update');
+        Route::delete('/cms/redirects/{redirect}', [CmsController::class, 'redirectDestroy'])->name('cms.redirects.destroy');
         Route::patch('/cms/leads/{lead}', [CmsController::class, 'leadUpdate'])->name('cms.leads.update');
     });
 

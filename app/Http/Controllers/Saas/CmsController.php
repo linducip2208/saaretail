@@ -13,10 +13,12 @@ use App\Models\Saas\SaasCmsMenuItem;
 use App\Models\Saas\SaasCmsPage;
 use App\Models\Saas\SaasCmsPageRevision;
 use App\Models\Saas\SaasCmsPost;
+use App\Models\Saas\SaasCmsPostRevision;
 use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\SaasCmsTestimonial;
 use App\Models\Saas\SaasLandingEvent;
 use App\Models\Saas\SaasLead;
+use App\Models\Saas\SaasRedirect;
 use App\Services\Saas\CmsService;
 use App\Services\Saas\LandingContentService;
 use Illuminate\Http\Request;
@@ -32,6 +34,7 @@ class CmsController extends Controller
     public function __construct(
         private CmsService $cms,
         private LandingContentService $landingContent,
+        private \App\Services\Saas\LandingAssetService $landingAssets,
     ) {}
 
     public function landingEditor()
@@ -47,7 +50,27 @@ class CmsController extends Controller
             'sections' => $this->landingContent->sections(),
             'sectionStyles' => \App\Services\Saas\LandingContentService::SECTION_STYLES,
             'sectionAligns' => \App\Services\Saas\LandingContentService::SECTION_ALIGNS,
+            'assets' => $this->landingAssets->resolve(),
+            'canManageAssets' => (bool) auth('saas')->user()?->hasPermission('cms.assets'),
         ]);
+    }
+
+    /** Simpan custom CSS/JS landing (permission terpisah cms.assets). */
+    public function landingAssetsUpdate(Request $request)
+    {
+        $data = $request->validate([
+            'landing_custom_css' => 'nullable|string|max:50000',
+            'landing_custom_js' => 'nullable|string|max:50000',
+            'landing_custom_js_enabled' => 'nullable|boolean',
+        ]);
+        $this->landingAssets->save([
+            'landing_custom_css' => $data['landing_custom_css'] ?? '',
+            'landing_custom_js' => $data['landing_custom_js'] ?? '',
+            'landing_custom_js_enabled' => (bool) ($data['landing_custom_js_enabled'] ?? false),
+        ]);
+        $this->audit('cms.landing_assets_updated', 'Custom CSS/scripts landing diperbarui.');
+
+        return redirect()->route('saas.cms.landing')->with('success', 'Custom CSS & scripts landing disimpan.');
     }
 
     /** Simpan blok section kustom landing (tambah/duplikat/urut/hapus dari editor). */
@@ -119,7 +142,8 @@ class CmsController extends Controller
     public function landingReset()
     {
         $this->landingContent->reset();
-        $this->audit('cms.landing_reset', 'Konten & template landing SAAS CORE dikembalikan ke default.');
+        $this->landingAssets->reset();
+        $this->audit('cms.landing_reset', 'Konten, template, section & aset landing SAAS CORE dikembalikan ke default.');
 
         return redirect()->route('saas.cms.landing')->with('success', 'Konten & template landing dikembalikan ke default (mockup SAAS CORE).');
     }
@@ -190,14 +214,95 @@ class CmsController extends Controller
             'banners' => SaasCmsBanner::orderBy('position')->orderBy('id')->get(),
             'leads' => $leadQuery->paginate(30)->withQueryString(),
             'categories' => SaasCmsCategory::orderBy('sort_order')->orderBy('name')->get(),
-            'posts' => SaasCmsPost::with('category')->latest('id')->limit(100)->get(),
+            'posts' => SaasCmsPost::with(['category', 'revisions' => fn ($q) => $q->latest('id')->limit(5)])
+                ->withCount('revisions')->latest('id')->limit(100)->get(),
             'faqs' => SaasCmsFaq::orderBy('sort_order')->orderBy('id')->get(),
             'testimonials' => SaasCmsTestimonial::orderBy('sort_order')->orderBy('id')->get(),
             'menus' => SaasCmsMenu::with('items')->orderBy('name')->get(),
             'media' => SaasCmsMedia::latest('id')->limit(100)->get(),
             'settings' => SaasCmsSetting::pluck('value', 'key')->all(),
             'leadFilters' => $request->only(['lead_status', 'lead_q']),
+            'redirects' => SaasRedirect::orderBy('source_path')->get(),
         ]);
+    }
+
+    public function redirectStore(Request $request)
+    {
+        $data = $this->validateRedirect($request);
+        SaasRedirect::create($data + ['hits' => 0]);
+        $this->audit('cms.redirect_created', 'Redirect '.$data['source_path'].' -> '.$data['target_url'].' ('.$data['status_code'].').');
+
+        return back()->with('success', 'Redirect '.$data['source_path'].' dibuat.');
+    }
+
+    public function redirectUpdate(Request $request, SaasRedirect $redirect)
+    {
+        $data = $this->validateRedirect($request, $redirect);
+        $redirect->update($data);
+        $this->audit('cms.redirect_updated', 'Redirect '.$data['source_path'].' -> '.$data['target_url'].' ('.$data['status_code'].').');
+
+        return back()->with('success', 'Redirect diperbarui.');
+    }
+
+    public function redirectDestroy(SaasRedirect $redirect)
+    {
+        $path = $redirect->source_path;
+        $redirect->delete();
+        $this->audit('cms.redirect_deleted', 'Redirect '.$path.' dihapus.');
+
+        return back()->with('success', 'Redirect dihapus.');
+    }
+
+    /** @return array{source_path:string,target_url:string,status_code:int,active:bool} */
+    private function validateRedirect(Request $request, ?SaasRedirect $redirect = null): array
+    {
+        if ($request->filled('source_path')) {
+            $path = '/'.trim((string) $request->input('source_path'), '/');
+            $request->merge(['source_path' => $path]);
+        }
+        $reserved = ['/saas', '/api', '/app', '/pos', '/__pair', '/.well-known', '/login', '/logout', '/daftar', '/register', '/lanjut', '/verifikasi', '/up', '/docs', '/manifest', '/sw.js', '/'];
+        $data = $request->validate([
+            'source_path' => [
+                'required', 'string', 'max:255', 'regex:@^/[A-Za-z0-9\-._~/]*$@',
+                \Illuminate\Validation\Rule::unique('central.saas_redirects', 'source_path')->ignore($redirect?->getKey()),
+                function ($attribute, $value, $fail) use ($reserved) {
+                    foreach ($reserved as $prefix) {
+                        if ($value === $prefix || ($prefix !== '/' && str_starts_with($value, $prefix.'/'))) {
+                            $fail('Path '.$value.' adalah area sistem dan tidak boleh di-redirect.');
+                            return;
+                        }
+                    }
+                },
+            ],
+            'target_url' => ['required', 'string', 'max:500', function ($attribute, $value, $fail) {
+                if (preg_match('/[\x00-\x1F\x7F\s]/', (string) $value)) {
+                    $fail('Target URL mengandung karakter tidak valid.');
+                    return;
+                }
+                if (str_starts_with((string) $value, '//')) {
+                    $fail('Target URL tidak boleh protocol-relative.');
+                    return;
+                }
+                $isLocal = (bool) preg_match('@^/[A-Za-z0-9\-._~/?=&%#]*$@', (string) $value);
+                $isHttp = (bool) preg_match('#^https?://[^\s]+$#i', (string) $value);
+                if (! $isLocal && ! $isHttp) {
+                    $fail('Target URL harus path relatif (/...) atau http(s)://.');
+                }
+            }],
+            'status_code' => 'required|integer|in:301,302,307,308',
+            'active' => 'nullable|boolean',
+        ], [], ['source_path' => 'path sumber', 'target_url' => 'target URL', 'status_code' => 'status code']);
+
+        if (rtrim($data['target_url'], '/') === rtrim($data['source_path'], '/')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['target_url' => 'Target URL tidak boleh sama dengan path sumber.']);
+        }
+
+        return [
+            'source_path' => $data['source_path'],
+            'target_url' => $data['target_url'],
+            'status_code' => (int) $data['status_code'],
+            'active' => array_key_exists('active', $data) ? (bool) $data['active'] : true,
+        ];
     }
 
     // ── Pages ────────────────────────────────────────────────────────────────
@@ -383,7 +488,7 @@ class CmsController extends Controller
             $slug = $this->cms->uniqueSlug($slug, SaasCmsPost::class);
         }
         $state = $this->cms->resolvePublishState($data['status'], $data['published_at'] ?? null);
-        SaasCmsPost::create([
+        $post = SaasCmsPost::create([
             'category_id' => $data['category_id'] ?? null,
             'slug' => $slug,
             'title' => $data['title'],
@@ -398,6 +503,7 @@ class CmsController extends Controller
             'published_at' => $state['published_at'],
             'featured' => $request->boolean('featured'),
         ]);
+        $this->snapshotPost($post->fresh());
         $this->audit('cms.post_created', 'Artikel '.$slug.' dibuat.');
 
         return back()->with('success', 'Artikel '.$slug.' dibuat.');
@@ -421,6 +527,7 @@ class CmsController extends Controller
             'published_at' => $state['published_at'],
             'featured' => $request->boolean('featured'),
         ]);
+        $this->snapshotPost($post->fresh());
         $this->audit('cms.post_updated', 'Artikel '.$post->slug.' diperbarui.');
 
         return back()->with('success', 'Artikel diperbarui.');
@@ -428,9 +535,53 @@ class CmsController extends Controller
 
     public function postDestroy(SaasCmsPost $post)
     {
+        $post->revisions()->delete();
         $post->delete();
 
         return back()->with('success', 'Artikel dihapus.');
+    }
+
+    public function postRevisionRestore(SaasCmsPost $post, SaasCmsPostRevision $revision)
+    {
+        abort_unless((int) $revision->post_id === (int) $post->getKey(), 404);
+        $post->update([
+            'category_id' => $revision->category_id,
+            'title' => $revision->title,
+            'excerpt' => $revision->excerpt,
+            'content' => $this->cms->sanitize($revision->content),
+            'cover_image_url' => $revision->cover_image_url,
+            'author_name' => $revision->author_name,
+            'tags' => $revision->tags,
+            'meta_title' => $revision->meta_title,
+            'meta_description' => $revision->meta_description,
+            'featured' => (bool) $revision->featured,
+        ]);
+        $this->snapshotPost($post->fresh());
+        $this->audit('cms.post_revision_restored', 'Revisi #'.$revision->getKey().' artikel '.$post->slug.' dipulihkan.');
+
+        return back()->with('success', 'Revisi #'.$revision->getKey().' dipulihkan ke artikel '.$post->slug.'.');
+    }
+
+    private function snapshotPost(SaasCmsPost $post): SaasCmsPostRevision
+    {
+        return SaasCmsPostRevision::create([
+            'post_id' => $post->getKey(),
+            'category_id' => $post->category_id,
+            'slug' => $post->slug,
+            'title' => $post->title,
+            'excerpt' => $post->excerpt,
+            'content' => $post->content,
+            'cover_image_url' => $post->cover_image_url,
+            'author_name' => $post->author_name,
+            'tags' => $post->tags,
+            'meta_title' => $post->meta_title,
+            'meta_description' => $post->meta_description,
+            'status' => $post->status,
+            'published_at' => $post->published_at,
+            'featured' => (bool) $post->featured,
+            'views' => (int) $post->views,
+            'changed_by_saas_user_id' => Auth::guard('saas')->id(),
+        ]);
     }
 
     private function validatePost(Request $request): array

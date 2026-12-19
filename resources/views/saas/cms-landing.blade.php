@@ -122,6 +122,29 @@
 })();
 </script>
 
+@if($canManageAssets ?? false)
+<form method="POST" action="{{ route('saas.cms.landing.assets.update') }}" id="landingAssetsForm">@csrf
+<div class="card">
+    <h2 style="margin-top:0">Custom CSS &amp; Scripts (Governance)</h2>
+    <p class="mut" style="margin-top:0">Permission terpisah <code>cms.assets</code>. CSS dibersihkan dari <code>@import</code>, <code>expression()</code>, behavior, URL skema berbahaya, dan tag penutup style. JavaScript hanya dirender di landing publik jika checkbox aktif dicentang; tag penutup <code>script</code> dinetralkan.</p>
+    <label for="landing_custom_css">Custom CSS</label>
+    <textarea id="landing_custom_css" name="landing_custom_css" rows="5" maxlength="50000" style="min-height:100px;font-family:ui-monospace,Consolas,monospace;font-size:12px">{{ old('landing_custom_css', $assets['css'] ?? '') }}</textarea>
+    <label for="landing_custom_js" style="margin-top:10px">Custom JavaScript</label>
+    <textarea id="landing_custom_js" name="landing_custom_js" rows="5" maxlength="50000" style="min-height:100px;font-family:ui-monospace,Consolas,monospace;font-size:12px">{{ old('landing_custom_js', $assets['js'] ?? '') }}</textarea>
+    <div style="margin:10px 0">
+        <input type="hidden" name="landing_custom_js_enabled" value="0">
+        <label style="display:inline-flex;align-items:center;gap:7px;font-weight:700"><input type="checkbox" name="landing_custom_js_enabled" value="1" style="width:auto" @checked($assets['js_enabled'] ?? false)> Aktifkan render custom JavaScript di landing publik</label>
+    </div>
+    <button class="btn" type="submit"><i class="bi bi-shield-check"></i> Simpan Custom CSS/Scripts</button>
+</div>
+</form>
+@else
+<div class="card">
+    <h2 style="margin-top:0">Custom CSS &amp; Scripts</h2>
+    <p class="mut" style="margin:0">Butuh izin terpisah <code>cms.assets</code> (role Webmaster/Superadmin) untuk mengubah custom CSS/scripts landing.</p>
+</div>
+@endif
+
 <form method="POST" action="{{ route('saas.cms.landing.update') }}" id="landingForm">@csrf
 <div class="card">
     <h2 style="margin-top:0">Pilih Template Landing</h2>

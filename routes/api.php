@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentGatewayController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\VerticalController;
+use App\Http\Middleware\Saas\EnsureCoreTenant;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -155,6 +157,45 @@ Route::prefix('v1')->group(function () {
         Route::post('/payment/create', [PaymentGatewayController::class, 'createTransaction']);
         Route::post('/payment/status', [PaymentGatewayController::class, 'checkStatus']);
         Route::get('/payment/presets', [PaymentGatewayController::class, 'presets']);
+
+        // API operasional 4 produk vertikal (database Product Tenant terisolasi).
+        Route::middleware(EnsureCoreTenant::class)->group(function () {
+            Route::get('/vertical/pos-resto/summary', [VerticalController::class, 'summary'])->defaults('product', 'pos-resto');
+            Route::get('/vertical/pos-resto/menu', [VerticalController::class, 'restoMenu']);
+            Route::post('/vertical/pos-resto/menu-items', [VerticalController::class, 'restoMenuStore']);
+            Route::get('/vertical/pos-resto/tables', [VerticalController::class, 'restoTables']);
+            Route::post('/vertical/pos-resto/tables', [VerticalController::class, 'restoTableStore']);
+            Route::get('/vertical/pos-resto/orders', [VerticalController::class, 'restoOrders']);
+            Route::post('/vertical/pos-resto/orders', [VerticalController::class, 'restoOrderStore']);
+            Route::post('/vertical/pos-resto/orders/{order}/transition', [VerticalController::class, 'restoOrderTransition'])->whereNumber('order');
+            Route::post('/vertical/pos-resto/orders/{order}/pay', [VerticalController::class, 'restoOrderPay'])->whereNumber('order');
+            Route::post('/vertical/pos-resto/kitchen/{ticket}/transition', [VerticalController::class, 'restoKitchenTransition'])->whereNumber('ticket');
+
+            Route::get('/vertical/pos-bengkel/summary', [VerticalController::class, 'summary'])->defaults('product', 'pos-bengkel');
+            Route::get('/vertical/pos-bengkel/work-orders', [VerticalController::class, 'bengkelWorkOrders']);
+            Route::post('/vertical/pos-bengkel/work-orders', [VerticalController::class, 'bengkelWorkOrderStore']);
+            Route::post('/vertical/pos-bengkel/work-orders/{workOrder}/items', [VerticalController::class, 'bengkelWorkOrderAddItem'])->whereNumber('workOrder');
+            Route::post('/vertical/pos-bengkel/work-orders/{workOrder}/transition', [VerticalController::class, 'bengkelWorkOrderTransition'])->whereNumber('workOrder');
+
+            Route::get('/vertical/pos-laundry/summary', [VerticalController::class, 'summary'])->defaults('product', 'pos-laundry');
+            Route::get('/vertical/pos-laundry/services', [VerticalController::class, 'laundryServices']);
+            Route::post('/vertical/pos-laundry/services', [VerticalController::class, 'laundryServiceStore']);
+            Route::get('/vertical/pos-laundry/orders', [VerticalController::class, 'laundryOrders']);
+            Route::post('/vertical/pos-laundry/orders', [VerticalController::class, 'laundryOrderStore']);
+            Route::post('/vertical/pos-laundry/orders/{order}/transition', [VerticalController::class, 'laundryOrderTransition'])->whereNumber('order');
+            Route::post('/vertical/pos-laundry/orders/{order}/pickup', [VerticalController::class, 'laundryPickupStore'])->whereNumber('order');
+
+            Route::get('/vertical/pos-apotek/summary', [VerticalController::class, 'summary'])->defaults('product', 'pos-apotek');
+            Route::get('/vertical/pos-apotek/medicines', [VerticalController::class, 'apotekMedicines']);
+            Route::post('/vertical/pos-apotek/medicines', [VerticalController::class, 'apotekMedicineStore']);
+            Route::get('/vertical/pos-apotek/batches', [VerticalController::class, 'apotekBatches']);
+            Route::post('/vertical/pos-apotek/batches', [VerticalController::class, 'apotekBatchStore']);
+            Route::get('/vertical/pos-apotek/prescriptions', [VerticalController::class, 'apotekPrescriptions']);
+            Route::post('/vertical/pos-apotek/prescriptions', [VerticalController::class, 'apotekPrescriptionStore']);
+            Route::post('/vertical/pos-apotek/prescriptions/{prescription}/validate', [VerticalController::class, 'apotekPrescriptionValidate'])->whereNumber('prescription');
+            Route::post('/vertical/pos-apotek/prescriptions/{prescription}/dispense', [VerticalController::class, 'apotekPrescriptionDispense'])->whereNumber('prescription');
+            Route::get('/vertical/pos-apotek/expiring', [VerticalController::class, 'apotekExpiring']);
+        });
     });
 });
 

@@ -88,6 +88,22 @@
   CSS/scripts governance, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, pentest/load.
 - Full suite v2.43.0: **661 passed / 0 failed / 4689 assertions** (689.973 ms).
 
+## Tambahan v2.45.0 - API Vertikal, Governansi Aset, Revisi Artikel, Redirect & Security Headers
+- `VerticalApiTest` (3 test / 134 assertion): API operasional 4 vertikal dengan token tenant + `X-Tenant-Slug`:
+  RestO order/kitchen/pay, Bengkel work order/item/transisi, Laundry service/order/pickup/transisi, Apotek
+  medicine/batch/resep/validasi farmasis/dispensing FEFO/expiring; validasi 422, entitlement 403, tanpa token 401.
+- `LandingAssetsGovernanceTest` (2 test): custom CSS/JS sanitasi + toggle render + reset, permission terpisah
+  `cms.assets` (administrator `cms.manage` 403, role `webmaster` boleh), security headers global pada web/admin/API.
+- `CmsPostRevisionTest` (2 test): snapshot create/update, restore sanitasi + riwayat utuh + status/views tetap,
+  restore lintas artikel 404, hapus cascade, UI CMS revisi.
+- `CmsRedirectManagerTest` (2 test): CRUD redirect 301/302, aktif/nonaktif, query string, hit counter, validasi
+  path sistem/target berbahaya/duplikat/status, RBAC viewer 403.
+- Targeted suite v2.45.0: 38 passed / 1037 assertions.
+- Full suite v2.45.0: **674 passed / 0 failed / 5078 assertions** (726.740 ms).
+- TODO tersisa: UI operasional 4 vertikal, form builder + drag-drop section bawaan, isolasi MySQL nyata + async
+  queue worker, Lighthouse/aksesibilitas, live Tripay/SMTP, backup-restore drill, pentest/load/CSP nonce,
+  remote `saas-core` 404.
+
 ## Tambahan v2.44.0 - Layanan domain backend 4 produk vertikal
 - `VerticalDomainRuntimeTest` (4 test / 88 assertions): `RestoService`, `BengkelService`, `LaundryService`,
   `ApotekService` dijalankan di atas Product Tenant DB terisolasi hasil migrasi nyata (provisi via

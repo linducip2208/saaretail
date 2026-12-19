@@ -25,6 +25,11 @@ class SaasCmsPost extends SaasModel
         return $this->belongsTo(SaasCmsCategory::class, 'category_id');
     }
 
+    public function revisions()
+    {
+        return $this->hasMany(SaasCmsPostRevision::class, 'post_id');
+    }
+
     public function isPublished(): bool
     {
         return in_array($this->status, ['published', 'scheduled'], true)

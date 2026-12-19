@@ -16,13 +16,15 @@
 | Settings CMS | VERIFIED | landing copy, meta SEO, pricing copy, enterprise copy, kontak; admin form diperluas |
 | Leads pipeline + export CSV | VERIFIED | existing `CmsPlatformTest`; form `/kontak` + honeypot + rate limit; API Core leads |
 | API Core CMS publik | VERIFIED (existing) | `/api/core/v1/cms/*` di `CmsPlatformTest` |
-| Revisi & versioning artikel | MISSING | artikel belum punya tabel revisi (hanya halaman) |
-| Visual section builder | MISSING | belum ada tabel section/blok, reorder, duplicate, enable/disable |
-| Custom CSS/scripts governance | MISSING | belum ada permission khusus/validasi script |
-| Redirect manager, newsletter, form builder | MISSING | belum diimplementasikan |
-| Website analytics/conversion tracking | MISSING | belum ada pelacakan UTM/CTA/event publik |
-| Sitemap untuk route baru | PARTIAL | route sitemap existing belum diverifikasi mencakup `/produk`, `/harga`, `/wawasan` |
-| Theme/branding runtime publik | PARTIAL | white-label reseller/tenant existing di API/panel; landing publik belum membaca brand reseller/domain kustom |
+| Revisi & versioning artikel | VERIFIED (v2.45.0) | `saas_cms_post_revisions`, snapshot create/update/restore + sanitasi, riwayat utuh, restore lintas artikel 404, hapus cascade; `CmsPostRevisionTest` (2 test) |
+| Visual section builder | PARTIAL/VERIFIED (v2.43.0) | section kustom `landing_custom_sections`: tambah/duplikat/naik-turun/hapus, judul/HTML tersanitasi/style/align/aktif, render 3 template sebelum CTA; `LandingCustomSectionsTest`. Drag-and-drop section bawaan tetap TODO |
+| Custom CSS/scripts governance | VERIFIED (v2.45.0) | permission terpisah `cms.assets` (role `webmaster`), sanitasi CSS/JS, JS hanya render jika diaktifkan, reset menghapus aset; `LandingAssetsGovernanceTest` |
+| Redirect manager, newsletter, form builder | PARTIAL (v2.45.0) | Redirect manager CRUD + middleware + hit counter (`CmsRedirectManagerTest`); newsletter footer sudah ada (`SaasLandingPricingTest`); form builder belum |
+| Website analytics/conversion tracking | VERIFIED (v2.41.0) | `saas_landing_events`, atribusi UTM/lead, admin `/saas/cms/landing/analytics`, export CSV; `LandingAnalyticsWhiteLabelTest` |
+| Sitemap untuk route baru | VERIFIED (v2.40.0) | `/sitemap-static.xml` memuat route SaaS baru, `/sitemap-cms.xml` artikel published; `PwaAndSitemapTest` |
+| Theme/branding runtime publik | VERIFIED (v2.41.0) | custom domain reseller/tenant terverifikasi menimpa brand + manifest PWA; `LandingAnalyticsWhiteLabelTest` |
+| Form builder landing/kontak | MISSING | field form kustom dinamis belum ada |
+| Drag-drop visual builder section bawaan | MISSING | urutan section bawaan template belum dapat diubah dari CMS |
 
 ## Permission
 - Area admin CMS dilindungi `saas.can:cms.manage`; modul paket/add-on dilindungi `saas.can:plans.manage`.

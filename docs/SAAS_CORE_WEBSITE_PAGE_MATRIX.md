@@ -7,16 +7,19 @@
 | `/produk` | VERIFIED | Product Registry published/active (tenant + platform) | `SaasLandingPricingTest` |
 | `/produk/{slug}` | VERIFIED | Product + Product Domain Blueprint + feature blueprint | `SaasLandingPricingTest`; invalid slug 404 |
 | `/harga` & `/harga/{product}` | VERIFIED | `product_plans`, `plan_addons` per produk; toggle bulanan/tahunan via JS data attributes | `SaasLandingPricingTest`; perubahan harga DB langsung tercermin |
-| `/bandingkan-paket` | VERIFIED (runtime) | Tabel perbandingan dari kartu paket DB | route -> pricing; belum browser QA visual |
-| Template landing (`mockup` / `minimal` / `bold`) | VERIFIED (runtime + test) | Dipilih dari `/saas/cms/landing`; tiap template punya view sendiri dan `data-template`; konten CMS sama | `LandingCmsTemplateTest`; screenshot browser QA belum untuk tiap template |
-| `/fitur`, `/solusi` | PARTIAL | Section landing dinamis (blueprint); halaman CMS published bila ada | `SaasLandingPricingTest` |
+| `/bandingkan-paket` | VERIFIED (runtime) | Tabel perbandingan dari kartu paket DB | route -> pricing; responsive QA Playwright tablet/mobile v2.40.0 |
+| Template landing (`mockup` / `minimal` / `bold`) | VERIFIED (runtime + test + browser QA) | Dipilih dari `/saas/cms/landing`; tiap template punya view sendiri dan `data-template`; konten CMS + section kustom + custom CSS/JS sama | `LandingCmsTemplateTest`, `LandingCustomSectionsTest`, `LandingAssetsGovernanceTest`; screenshot browser QA v2.38-v2.40 |
+| `/fitur`, `/solusi` | VERIFIED (runtime) | Section landing dinamis (blueprint); halaman CMS published bila ada | `SaasLandingPricingTest`; browser QA v2.38-v2.40 |
 | `/tentang` | VERIFIED | `saas_cms_pages` published; draft/future tidak tampil | `SaasLandingPricingTest` |
-| `/kontak` | VERIFIED | CMS page opsional + form lead + info kontak setting | `SaasLandingPricingTest`; honeypot + validasi |
-| `/wawasan` & `/wawasan/{slug}` | VERIFIED | `saas_cms_posts` published + kategori; views bertambah; draft/future 404 | `SaasLandingPricingTest` |
+| `/kontak` | VERIFIED | CMS page opsional + form lead + info kontak setting + atribusi UTM | `SaasLandingPricingTest`, `LandingAnalyticsWhiteLabelTest`; honeypot + validasi |
+| `/wawasan` & `/wawasan/{slug}` | VERIFIED | `saas_cms_posts` published + kategori + revisi/restore artikel; views bertambah; draft/future 404 | `SaasLandingPricingTest`, `CmsPostRevisionTest` |
 | Pratinjau draft CMS admin | VERIFIED | `SaasCmsPage`, auth `saas`, `cms.manage` | `CmsPageRevisionTest` |
-| `/daftar` dari CTA pricing | VERIFIED (preselect + cycle) | Query product/plan/cycle; `ProductPlan` default; `TenantProvisioner` menyimpan billing cycle | `SaasLandingPricingTest` |
-| Checkout/payment live | BLOCKED | Butuh kredensial payment gateway; alur aktivasi belum end-to-end dari web publik | belum ada test live |
-| White-label landing/domain kustom | MISSING/BLOCKED | Existing white-label reseller/tenant belum diintegrasikan ke landing publik | belum ada test |
+| `/daftar` dari CTA pricing | VERIFIED (preselect + cycle + provisioning) | Query product/plan/cycle; `ProductPlan` default; `TenantProvisioner` menyimpan billing cycle; produk vertikal membuat `ProductSubscription` + `ProductTenant` terisolasi | `SaasLandingPricingTest`, `VerticalProductProvisioningTest` |
+| Checkout/payment live | BLOCKED | Butuh kredensial payment gateway; Tripay adapter + webhook diuji `Http::fake`, live sandbox belum | belum ada test live |
+| White-label landing/domain kustom | VERIFIED (v2.41.0) | Custom domain reseller/tenant terverifikasi menimpa brand, logo, warna, favicon, theme-color, manifest PWA | `LandingAnalyticsWhiteLabelTest` |
+| API operasional 4 produk vertikal | VERIFIED (v2.45.0) | `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...` di atas DB Product Tenant | `VerticalApiTest` (3 test / 134 assertion) |
+| Redirect manager publik | VERIFIED (v2.45.0) | CRUD `/saas/cms` + middleware global 301/302/307/308 + hit | `CmsRedirectManagerTest` |
+| UI operasional 4 produk vertikal | MISSING | backend/API tersedia; tampilan aplikasi khusus belum dibangun | belum ada test browser |
 
 ## Navigasi & konten
 - Menu utama/footer CMS (`key=main`/`footer`) menggantikan link bawaan; item nonaktif tidak dirender.

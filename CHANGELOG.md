@@ -3,6 +3,33 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.45.0] - 2026-12-19
+
+### API Operasional 4 Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect Manager & Security Headers
+
+- **API operasional 4 produk vertikal** (`/api/v1/vertical/{product}/...`): RestO (tables, menu,
+  order + kitchen ticket + transisi + pembayaran), Bengkel (work order, item, estimasi, transisi),
+  Laundry (services, order + express/deposit, transisi tahap, pickup/delivery), Apotek (medicines,
+  batch/expiry, resep, validasi farmasis, dispensing FEFO, expiring). Memakai token tenant existing
+  (`auth:api` + `X-Tenant-Slug`) + `EnsureCoreTenant`, cek entitlement/langganan + `ProductTenant`
+  DB terisolasi; koneksi dikembalikan ke central di `finally`. Test `VerticalApiTest` (3 test / 134
+  assertion) mencakup alur penuh, validasi, RBAC farmasis, FEFO, 403 entitlement, 401 tanpa token.
+- **Governansi custom CSS/scripts landing**: permission terpisah `cms.assets` (role `webmaster`
+  `cms.manage+cms.assets`; administrator `cms.manage` saja ditolak 403), sanitasi CSS (`@import`,
+  `expression()`, behavior, URL skema berbahaya, tag style/script) dan JS (netralkan tag script),
+  JS hanya dirender jika `landing_custom_js_enabled=1`, reset landing menghapus aset; test
+  `LandingAssetsGovernanceTest` (2 test).
+- **Security headers global**: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, `Cross-Origin-Opener-Policy` untuk web/admin/API.
+- **Revisi artikel CMS** (`saas_cms_post_revisions`): snapshot create/update, restore dengan
+  sanitasi + snapshot baru (riwayat utuh, status publikasi/views tidak berubah diam-diam), restore
+  lintas artikel 404, hapus artikel membersihkan revisi; UI CMS menampilkan jumlah revisi + tombol
+  pulihkan; test `CmsPostRevisionTest` (2 test).
+- **Redirect manager** (`saas_redirects`): CRUD redirect 301/302/307/308, path sistem ditolak,
+  target relatif/http(s) tervalidasi (tanpa protocol-relative/skema skrip), query string asli
+  dipertahankan, hit counter, middleware global; UI CMS; test `CmsRedirectManagerTest` (2 test).
+- **Composer autoload** root memetakan `SaasCore\PosCore\` ke `packages/pos-core/src/`.
+
 ## [2.44.0] - 2026-12-19
 
 ### Layanan Domain Backend 4 Produk Vertikal (PosCore)

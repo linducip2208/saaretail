@@ -14,8 +14,9 @@
 | IDOR revisi halaman | VERIFIED | restore memeriksa `revision.page_id === page.id` → 404 (`CmsPageRevisionTest`) |
 | Tenant isolation | PARTIAL | landing publik hanya akses DB central; isolasi tenant MySQL nyata belum diuji ulang di sesi ini (unit/feature existing lulus) |
 | Rate limit | PARTIAL | throttle `/daftar` 10/menit (existing), `/kontak` 10/menit; belum load test |
-| Custom script/CSS | NOT IMPLEMENTED | belum ada fitur/policy, sehingga tidak ada risiko eksekusi script admin baru |
-| CSP/header keamanan | NOT VERIFIED | belum audit header produksi |
+| Custom script/CSS | VERIFIED (v2.45.0) | permission terpisah `cms.assets`; sanitasi CSS (`@import`, `expression`, behavior, URL skema bahaya, tag style/script); JS tag script dinetralkan + harus diaktifkan eksplisit; `LandingAssetsGovernanceTest` |
+| CSP/header keamanan | PARTIAL/VERIFIED (v2.45.0) | header global `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`; CSP strict nonce belum; `LandingAssetsGovernanceTest::test_security_headers...` |
+| Redirect manager | VERIFIED (v2.45.0) | path sistem dilarang, target relatif/http(s) tervalidasi, query dipertahankan, hit counter; `CmsRedirectManagerTest` |
 | Dependency/pentest | NOT VERIFIED | belum dijalankan pada sesi ini |
 | Payment webhook live | BLOCKED | engine HMAC/idempotency existing teruji; kredensial provider belum ada |
 

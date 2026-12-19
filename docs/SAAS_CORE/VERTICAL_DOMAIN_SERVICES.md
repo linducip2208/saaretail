@@ -22,6 +22,27 @@ Layanan berjalan di atas database Product Tenant terisolasi yang skemanya dibuat
 - `BengkelService::addItem` hanya boleh saat work order `draft`/`estimated`.
 - `LaundryService::transition('paid')` mengosongkan `remaining`; histori status tercatat.
 
+## 2026-12-19 - API operasional 4 produk vertikal (/api/v1/vertical/*)
+
+Prefix: `/api/v1/vertical/{product}` — auth `Authorization: Bearer <token tenant>` + header
+`X-Tenant-Slug` (`auth:api` + `EnsureCoreTenant`), respons sukses `{ "data": ... }`, error
+`{ "message": "...", "code": "..." }`.
+
+| Produk | Endpoint utama |
+|---|---|
+| `pos-resto` | `GET summary`, `GET/POST tables`, `GET/POST menu-items`, `GET/POST orders`, `POST orders/{id}/transition`, `POST orders/{id}/pay`, `POST kitchen/{ticket}/transition` |
+| `pos-bengkel` | `GET summary`, `GET/POST work-orders`, `POST work-orders/{id}/items`, `POST work-orders/{id}/transition` |
+| `pos-laundry` | `GET summary`, `GET/POST services`, `GET/POST orders`, `POST orders/{id}/transition`, `POST orders/{id}/pickup` |
+| `pos-apotek` | `GET summary`, `GET/POST medicines`, `GET/POST batches`, `GET/POST prescriptions`, `POST prescriptions/{id}/validate`, `POST prescriptions/{id}/dispense`, `GET expiring` |
+
+- Akses produk: entitlement/langganan aktif (`403 PRODUCT_NOT_ENTITLED`), `ProductTenant` aktif
+  (`409 PRODUCT_TENANT_NOT_PROVISIONED/NOT_ACTIVE`); koneksi `product_tenant` dikembalikan ke central.
+- `validate`/`dispense` memakai role user tenant (`apoteker`/`pharmacist`); role lain 422
+  `PHARMACIST_REQUIRED`. Dispensing FEFO mengabaikan batch expired dan rollback bila stok kurang.
+- Uji: `tests/Feature/Saas/VerticalApiTest.php` (3 test / 134 assertions) — alur penuh 4 produk,
+  validasi, state machine, FEFO, guard role, entitlement 403, tanpa token 401.
+- Belum: UI/tampilan operasional aplikasi vertikal dan uji MySQL fisik/queue worker.
+
 ## Bukti otomatis
 `tests/Feature/Saas/VerticalDomainRuntimeTest.php` (4 test / 88 assertions):
 - provisi nyata 4 Product Tenant lewat `ProductTenantProvisioner` (migrasi produk dijalankan),

@@ -47,6 +47,6 @@
 
 ## Belum / blocker
 - Uji live Tripay sandbox/production belum bisa dijalankan tanpa kredensial asli dan URL callback HTTPS publik yang dapat diakses Tripay. Kode & test lokal sudah siap; isi gateway lewat `/saas/payment-gateways` atau ENV `TRIPAY_*`.
-- Pendaftaran baru membuat `Subscription` pusat sesuai plan pusat; langganan produk (`product_subscriptions`) tetap diaktifkan/diubah melalui workspace tenant (`TenantPlanController`) setelah tenant siap. Belum ada otomatisasi pembuatan `ProductSubscription` + provisioning DB produk non-retail langsung dari form publik.
+- **v2.42.0/v2.45.0:** `/daftar` kini otomatis membuat `ProductSubscription` trial (plan & siklus billing dari form) + entitlement + `ProductTenant` DB terisolasi untuk produk vertikal, serta API operasional `/api/v1/vertical/{product}/...` tersedia; UI aplikasi vertikal tetap TODO.
 - Email verifikasi/welcome email hanya diuji secara lokal dengan mailer test/fake; pengiriman SMTP nyata belum diverifikasi.
 - Webhook gateway belum diuji dengan payload provider nyata.

@@ -16,6 +16,7 @@ use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\SaasCmsTestimonial;
 use App\Models\Saas\SaasLead;
 use App\Services\Saas\LandingAnalyticsService;
+use App\Services\Saas\LandingAssetService;
 use App\Services\Saas\LandingContentService;
 use App\Services\Saas\ProductBlueprintService;
 use App\Services\Saas\ProductRegistryService;
@@ -40,6 +41,7 @@ class SaasLandingController extends Controller
         private LandingContentService $landingContent,
         private LandingAnalyticsService $analytics,
         private WhiteLabelService $whiteLabel,
+        private LandingAssetService $landingAssets,
     ) {}
 
     private function landingEnabled(): bool
@@ -327,6 +329,10 @@ class SaasLandingController extends Controller
         $landing = $this->copyFromContent($cmsContent);
         $landingTemplate = $cmsContent['template'];
         $cmsVals = $cmsContent['values'];
+        $assets = $this->landingAssets->resolve($settings);
+        $landingCss = $assets['css'];
+        $landingJs = $assets['js'];
+        $landingJsEnabled = $assets['js_enabled'];
         $this->analytics->recordPageView($request, $request->path());
 
         $products = $this->tenantProducts();
@@ -474,7 +480,8 @@ class SaasLandingController extends Controller
             'testimonials', 'banners', 'posts', 'settings', 'landing', 'selectedProduct',
             'productSlug', 'productNames', 'blueprint', 'featureGroups', 'mainMenuItems',
             'footerMenuItems', 'mode', 'cmsPage', 'pageSlug', 'organizationSchema',
-            'socialLinks', 'whatsappRaw', 'whatsappDigits', 'cmsContent', 'cmsVals', 'landingTemplate', 'landingBrand'
+            'socialLinks', 'whatsappRaw', 'whatsappDigits', 'cmsContent', 'cmsVals', 'landingTemplate', 'landingBrand',
+            'landingCss', 'landingJs', 'landingJsEnabled'
         ));
     }
 

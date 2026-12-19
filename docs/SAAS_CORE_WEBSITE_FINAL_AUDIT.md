@@ -40,6 +40,7 @@ aplikasi non-retail end-to-end belum).
 - Checkout/payment live, webhook provider nyata, SMTP nyata tidak dapat diuji tanpa kredensial.
 - **v2.42.0:** migrasi domain + provisioning DB terisolasi + `ProductSubscription` trial untuk 4 produk vertikal (`pos-resto`, `pos-bengkel`, `pos-laundry`, `pos-apotek`) dari `/daftar` sudah terverifikasi otomatis; endpoint HTTP/API + UI operasional vertikal belum ada.
 - **v2.44.0:** layanan domain backend PDO `RestoService`/`BengkelService`/`LaundryService`/`ApotekService` sudah diuji di atas DB Product Tenant hasil migrasi; route HTTP + UI operasional 4 vertikal tetap belum ada.
+- **v2.45.0:** API operasional 4 vertikal (`/api/v1/vertical/*`), custom CSS/scripts governance (`cms.assets`), revisi artikel, redirect manager, dan security headers global sudah diuji (full suite **674 passed / 5078 assertions**); UI operasional khusus 4 vertikal, form builder, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, MySQL isolation/restore tetap TODO/BLOCKED.
 - Browser QA (desktop/tablet/mobile), screenshot, Lighthouse, load test, pentest, CI MySQL fresh install/rollback untuk migrasi baru belum dijalankan.
 - Sitemap route publik baru belum diverifikasi/diperbarui.
 - Remote target `github.com/linducip2208/saas-core` masih 404; push ke `origin` (`saaretail.git`) `main`.

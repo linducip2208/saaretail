@@ -55,6 +55,15 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
 - Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.
 
+## 2026-12-19 — v2.45.0: API Vertikal, Governansi Aset CMS, Revisi Artikel, Redirect & Security Headers
+- API operasional 4 vertikal `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...` di atas `ProductTenant` DB terisolasi (token tenant + `X-Tenant-Slug` + `EnsureCoreTenant`); test `VerticalApiTest` 3 test/134 assertion.
+- Custom CSS/scripts landing dengan permission `cms.assets` terpisah (role `webmaster`), sanitasi CSS/JS, toggle render JS, reset menghapus aset; test `LandingAssetsGovernanceTest` 2 test (termasuk security headers global).
+- Revisi artikel `saas_cms_post_revisions` + restore + UI CMS; test `CmsPostRevisionTest` 2 test.
+- Redirect manager `saas_redirects` + middleware global + UI CMS; test `CmsRedirectManagerTest` 2 test.
+- Security headers global web/admin/API.
+- Targeted suite v2.45.0: 38 passed / 1037 assertions; full suite v2.45.0 **674 passed / 0 failed / 5078 assertions** (726.740 ms).
+- Sisa TODO: UI operasional 4 vertikal, form builder + drag-drop section bawaan, isolasi MySQL nyata + async queue worker, Lighthouse/aksesibilitas, live Tripay/SMTP, backup-restore drill, pentest/load/CSP nonce, remote `saas-core` 404.
+
 ## 2026-12-19 — v2.44.0: Layanan Domain Backend 4 Produk Vertikal (PosCore)
 - `packages/pos-core/src/Vertical/{RestoService,BengkelService,LaundryService,ApotekService}.php`: layanan PDO transaksional untuk order meja + kitchen ticket + bayar, work order + estimasi + histori, order laundry + express/deposit + tahap + pickup, batch/FEFO + resep + guard farmasis + dispensing rollback + expiry alert.
 - Test `VerticalDomainRuntimeTest` (4 test / 88 assertions) memakai 4 Product Tenant hasil provisi + migrasi nyata; seluruh operasi lulus; full suite v2.44.0 **665 passed / 0 failed / 4777 assertions** (692.363 ms).

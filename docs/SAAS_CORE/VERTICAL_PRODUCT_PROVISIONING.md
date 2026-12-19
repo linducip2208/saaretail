@@ -39,6 +39,13 @@ Override path tetap didukung lewat env:
 - Targeted suite: `VerticalProductProvisioningTest`, `ProductTenantTest`, `SaasLandingPricingTest`,
   `TenantPlanBillingTest`, `SubscriptionBillingTest` — **29 passed / 493 assertions**.
 
+## Registrasi `/daftar` (v2.42.0) & API operasional (v2.45.0)
+- `/daftar` produk vertikal kini otomatis membuat `ProductSubscription` trial + `ProductTenant` DB terisolasi
+  (lihat `docs/SAAS_CORE/VERTICAL_PRODUCT_PROVISIONING.md`).
+- API operasional `/api/v1/vertical/{product}/...` telah tersedia untuk seluruh alur inti 4 produk
+  (lihat `docs/SAAS_CORE/VERTICAL_DOMAIN_SERVICES.md`); UI aplikasi khusus tetap TODO.
+- Test terkait: `VerticalProductProvisioningTest` (2 test / 155 assertion) dan `VerticalApiTest` (3 test / 134 assertion).
+
 ## Batas jujur (belum)
 - Endpoint HTTP/API runtime dan UI operasional untuk RestO/Bengkel/Laundry/Apotek (CRUD order,
   kitchen display, work order, tahap laundry, resep/FEFO) **belum** ada di host/repo aplikasi;

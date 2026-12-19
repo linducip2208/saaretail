@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(\App\Http\Middleware\RequestId::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(\App\Http\Middleware\RedirectManager::class);
 
         // Visitor id anonim landing (UUID acak, tanpa PII) dibaca JS untuk atribusi form.
         $middleware->encryptCookies(except: ['saas_vid']);
