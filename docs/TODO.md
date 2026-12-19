@@ -15,13 +15,30 @@
 - [ ] Visual section builder CMS (tambah/edit/duplikat/reorder/enable section) — belum ada tabel/blok.
 - [ ] Custom CSS/scripts governance + permission terpisah.
 - [ ] Integrasi white-label/domain kustom ke landing publik (brand SAAS CORE masih statis).
+- [ ] Integrasi **Tripay** (provider yang dipilih): konfigurasi `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`,
+      `TRIPAY_MERCHANT_CODE`, mode sandbox/production; adapter billing SaaS (create closed payment +
+      callback HMAC `X-Callback-Signature` + idempotensi + rekonsiliasi nominal/status); adapter POS
+      `PaymentGatewayService` format `tripay` (endpoint `/transaction/create`, cek status, callback);
+      test Http::fake + sandbox/live; saat ini baru ada Midtrans adapter & generic HMAC + preset
+      `storage/app/payment-presets/tripay.json` yang belum menjalankan alur Tripay sebenarnya.
 - [ ] Checkout/payment gateway live + webhook provider nyata (butuh kredensial sandbox/live).
+- [ ] CMS: pilih tampilan/landing template dari admin (mis. layout default/alternatif) + visual
+      section builder (tambah/edit/duplikat/reorder/enable section); saat ini layout landing
+      masih satu view (`saas-landing.blade.php`) dan field `template` halaman belum mengganti layout.
+- [ ] CMS pricing UI: form edit lengkap `product_plans` (harga bulanan/3bln/tahunan, kuota, outlet,
+      fitur, deskripsi, urutan) dan edit add-on (harga, scope produk) di `/saas/product-plans` &
+      `/saas/plans`; saat ini UI baru tambah plan + toggle aktif, update penuh masih via controller/DB.
+- [ ] Responsive lanjutan: QA tablet 768/1024, landscape mobile, touch target, dropdown/menu mobile,
+      tabel perbandingan pricing, serta screenshot lintas viewport.
+- [ ] PWA landing publik: link `manifest.json`, meta `theme-color`/apple-touch-icon, registrasi
+      `/sw.js`, manifest/start_url & branding SAAS CORE (saat ini manifest masih brand Toko Uji/app),
+      offline fallback landing, naikkan `CACHE_NAME` bila `sw.js` berubah, audit Lighthouse PWA.
 - [ ] SMTP live untuk verifikasi email, notifikasi lead, dan welcome email.
 - [ ] Provisioning DB produk non-retail otomatis + `ProductSubscription` dari form `/daftar`.
 - [ ] Sitemap memuat `/produk`, `/harga`, `/wawasan`; analytics/UTM/conversion tracking.
 - [ ] Audit aksesibilitas otomatis (kontras/axe) + Lighthouse/Core Web Vitals + uji browser lintas perangkat.
 - [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
-- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) — saat ini push ke `origin` (`saaretail.git`) `main`.
+- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
 ## MASTER EXECUTION — progres (2026-12-06, v2.22.3)
 
 - [x] Fase 1 Identitas pusat: `global_users` + `tenant_memberships` +
