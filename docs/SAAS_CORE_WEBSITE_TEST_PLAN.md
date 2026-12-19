@@ -35,6 +35,17 @@
 - Browser QA template: `mockup` (1536×1024 & 390×844), `minimal` (desktop/mobile), `bold` (desktop/mobile) → HTTP 200, `scrollWidth == clientWidth` (1536/390), 0 console error/page error; screenshot `%TEMP%/opencode/landing-*-desktop.png` & `-mobile.png`.
 - **Belum diuji live:** Tripay sandbox/production dengan kredensial asli + callback HTTPS publik; full suite regresi belum dijalankan ulang setelah v2.39.0.
 
+## Tambahan v2.42.0 - Provisioning produk vertikal + ProductSubscription dari /daftar
+- `VerticalProductProvisioningTest` (2 test): registrasi `/daftar` untuk `pos-resto`, `pos-bengkel`,
+  `pos-laundry`, `pos-apotek` membuat `ProductSubscription` trial sesuai siklus billing, entitlement aktif,
+  `ProductTenant` active/health ok dengan database unik terpisah dari DB company; seluruh tabel domain
+  ada; owner + outlet/cabang `PUSAT` ter-seed; data domain (order RestO, batch Apotek) tidak bocor ke DB
+  retail; health check ulang true; adapter null tidak membatalkan registrasi + audit gagal tercatat.
+- Targeted suite v2.42.0: `VerticalProductProvisioningTest`, `ProductTenantTest`, `SaasLandingPricingTest`,
+  `TenantPlanBillingTest`, `SubscriptionBillingTest` -> **29 passed / 493 assertions**.
+- Full suite v2.42.0: **659 passed / 0 failed / 4620 assertions** (371.885 ms).
+- Belum: endpoint HTTP/API + UI operasional vertikal; uji isolasi MySQL nyata + async queue worker.
+
 ## Tambahan v2.41.0 - White-label landing runtime, analitik UTM & lead attribution
 - `LandingAnalyticsWhiteLabelTest` (3 test): page_view + UTM query, atribusi lead kontak/newsletter,
   honeypot tidak tersimpan, event `lead_submit`, admin `/saas/cms/landing/analytics`, RBAC `cms.manage`,
@@ -59,6 +70,8 @@
   `mockup`, `minimal`, `bold` → HTTP 200, scrollWidth == clientWidth (768/1024/844), 0 console error; manifest
   terpasang dan script service worker terdeteksi di semua halaman.
 - Full suite v2.40.0: **654 passed / 0 failed / 4406 assertions** (575.038 ms), termasuk seluruh test legacy + SaaS + Tripay + test baru v2.40.0.
+- Full suite v2.41.0: **657 passed / 0 failed / 4496 assertions** (561.346 ms).
+- Full suite v2.42.0: **659 passed / 0 failed / 4620 assertions** (371.885 ms).
 - TODO tersisa: visual section builder bebas, custom CSS/scripts governance, Lighthouse/aksesibilitas otomatis,
   analytics/UTM (selesai v2.41.0), white-label landing (selesai v2.41.0), uji live Tripay/SMTP, provisioning
   produk non-retail.

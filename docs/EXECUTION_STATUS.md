@@ -55,6 +55,14 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
 - Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.
 
+## 2026-12-19 — v2.42.0: Provisioning Produk Vertikal & ProductSubscription dari /daftar
+- Migrasi domain nyata untuk 4 produk: `database/product-migrations/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}`; default path di `config('saas.product_adapters')` + `domain_tables`; env override tetap ada.
+- `/daftar` kini membuat `ProductSubscription` trial (plan & siklus billing dari form) + entitlement + `ProductTenant` DB terisolasi + bootstrap owner/outlet PUSAT + health check; audit `tenant.product_provisioned` / `tenant.product_provisioning_failed`; kegagalan adapter tidak membatalkan registrasi dan bisa di-retry dari panel.
+- Test `VerticalProductProvisioningTest` (2 test); targeted suite 29 passed / 493 assertions (`VerticalProductProvisioningTest`, `ProductTenantTest`, `SaasLandingPricingTest`, `TenantPlanBillingTest`, `SubscriptionBillingTest`); full suite v2.42.0 **659 passed / 0 failed / 4620 assertions** (371.885 ms).
+- Dokumentasi: `docs/SAAS_CORE/VERTICAL_PRODUCT_PROVISIONING.md`.
+- Belum: endpoint HTTP/API + UI operasional 4 vertikal, uji isolasi MySQL nyata, async queue worker.
+- Remote push tetap ke `origin` (`saaretail.git`) `main`.
+
 ## 2026-12-19 — v2.41.0: Analitik UTM, Lead Attribution & White-Label Landing Runtime
 - Landing analytics: `saas_landing_events`, kolom UTM/referrer/landing_page/visitor_id di `saas_leads`, service `LandingAnalyticsService`, cookie visitor anonim `saas_vid` (non-enkripsi), script localStorage/hidden input di 3 template, admin `/saas/cms/landing/analytics`, export CSV UTM, tabel leads CMS.
 - White-label landing runtime: custom domain terverifikasi reseller/tenant menimpa nama, logo, favicon, warna, theme-color, support email di landing & `/wawasan` & manifest PWA; domain belum verifikasi/domain pusat tetap default.

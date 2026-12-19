@@ -1,4 +1,17 @@
-﻿## 2026-12-19 - Analitik UTM, Lead Attribution & White-Label Landing Runtime (v2.41.0)
+﻿## 2026-12-19 - Provisioning Produk Vertikal + ProductSubscription dari /daftar (v2.42.0)
+
+- [x] **Migrasi domain 4 produk vertikal**: `database/product-migrations/pos-resto`, `pos-bengkel`,
+      `pos-laundry`, `pos-apotek`; `config('saas.product_adapters')` default path + `domain_tables`.
+      Test `VerticalProductProvisioningTest` memverifikasi semua tabel domain ada.
+- [x] **Registrasi `/daftar` end-to-end**: `ProductSubscription` trial (plan & siklus billing dari form),
+      entitlement aktif, `ProductTenant` DB terisolasi + health check + bootstrap owner/PUSAT,
+      audit `tenant.product_provisioned`; kegagalan adapter dicatat `tenant.product_provisioning_failed`
+      tanpa membatalkan registrasi (dapat di-retry dari `/saas/product-tenants`).
+- [ ] **Backend HTTP/API + UI vertikal** (RestO: floor/KDS/order; Bengkel: work order; Laundry: tahap
+      proses; Apotek: resep/FEFO) — skema DB siap, tetapi endpoint/app runtime belum dibangun.
+- [ ] Uji isolasi MySQL nyata + provisioning async queue worker produksi untuk produk vertikal.
+
+## 2026-12-19 - Analitik UTM, Lead Attribution & White-Label Landing Runtime (v2.41.0)
 
 - [x] **Analitik landing + UTM/conversion tracking**: `saas_landing_events` (`page_view`, `lead_submit`),
       kolom atribusi di `saas_leads` (`utm_*`, `referrer`, `landing_page`, `visitor_id`), cookie visitor

@@ -87,21 +87,25 @@ return [
             'required_tables' => ['users', 'outlets'],
         ],
         'pos-resto' => [
-            'migrations_path' => env('POS_RESTO_MIGRATIONS_PATH'),
+            'migrations_path' => env('POS_RESTO_MIGRATIONS_PATH', base_path('database/product-migrations/pos-resto')),
             'required_tables' => ['users', 'outlets'],
+            'domain_tables' => ['resto_tables', 'menu_categories', 'menu_items', 'reservations', 'resto_orders', 'resto_order_items', 'kitchen_tickets'],
         ],
         'pos-bengkel' => [
-            'migrations_path' => env('POS_BENGKEL_MIGRATIONS_PATH'),
+            'migrations_path' => env('POS_BENGKEL_MIGRATIONS_PATH', base_path('database/product-migrations/pos-bengkel')),
             'required_tables' => ['users', 'branches'],
             'outlet_table' => 'branches',
+            'domain_tables' => ['customers', 'vehicles', 'spare_parts', 'work_orders', 'work_order_items', 'work_order_status_histories'],
         ],
         'pos-laundry' => [
-            'migrations_path' => env('POS_LAUNDRY_MIGRATIONS_PATH'),
+            'migrations_path' => env('POS_LAUNDRY_MIGRATIONS_PATH', base_path('database/product-migrations/pos-laundry')),
             'required_tables' => ['users', 'outlets'],
+            'domain_tables' => ['customers', 'laundry_services', 'laundry_orders', 'laundry_order_items', 'laundry_status_histories', 'laundry_pickups'],
         ],
         'pos-apotek' => [
-            'migrations_path' => env('POS_APOTEK_MIGRATIONS_PATH'),
+            'migrations_path' => env('POS_APOTEK_MIGRATIONS_PATH', base_path('database/product-migrations/pos-apotek')),
             'required_tables' => ['users', 'outlets'],
+            'domain_tables' => ['medicines', 'medicine_batches', 'prescriptions', 'prescription_items', 'dispensing_logs'],
         ],
     ],
 

@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.42.0] - 2026-12-19
+
+### Provisioning Produk Vertikal & ProductSubscription dari /daftar
+
+- **Migrasi produk vertikal nyata** di `database/product-migrations/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}`:
+  RestO (meja, kategori/menu, reservasi, order, kitchen ticket), Bengkel (cabang, pelanggan, kendaraan,
+  spare part, work order + item + histori), Laundry (outlet, pelanggan, layanan, order + item + histori +
+  pickup/delivery), Apotek (obat, batch/expiry, resep + item, log dispensing). `config('saas.product_adapters')`
+  kini default ke path tersebut (env override tetap didukung).
+- **Registrasi `/daftar` end-to-end**: produk vertikal kini otomatis membuat `ProductSubscription` trial
+  (siklus billing sesuai form) via `TenantPlanService`, mempertahankan entitlement, memprovisioning
+  `ProductTenant` database terisolasi + bootstrap outlet/cabang `PUSAT` + owner + health check, serta
+  audit `tenant.product_provisioned`. Kegagalan adapter dicatat `tenant.product_provisioning_failed`
+  tanpa membatalkan registrasi; dapat di-retry dari panel Product Tenant.
+- **Test baru** `VerticalProductProvisioningTest` (2 test): keempat produk terprovisioning dengan DB unik,
+  tabel domain lengkap, data domain terisolasi dari DB company, subscription trial yearly, idempotent
+  health check, dan skenario gagal adapter tercatat.
+- Dokumentasi: `docs/SAAS_CORE/VERTICAL_PRODUCT_PROVISIONING.md`.
+- Targeted suite: `VerticalProductProvisioningTest`, `ProductTenantTest`, `SaasLandingPricingTest`,
+  `TenantPlanBillingTest`, `SubscriptionBillingTest` — **29 passed / 493 assertions**.
+
 ## [2.41.0] - 2026-12-19
 
 ### White-Label Landing Runtime, Analitik UTM & Lead Attribution

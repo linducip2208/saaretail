@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Saas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Saas\Plan;
+use App\Models\Saas\Product;
 use App\Models\Saas\SaasAuditLog;
 use App\Models\Saas\SaasRole;
 use App\Models\Saas\SaasUser;
 use App\Models\Saas\Tenant;
+use App\Services\Saas\ProductTenantProvisioner;
+use App\Services\Saas\TenantPlanService;
 use App\Services\Saas\TenantProvisioner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 
@@ -110,6 +114,13 @@ class PublicController extends Controller
             return $tenant;
         });
 
+        $this->provisionSelectedProduct(
+            $tenant,
+            (string) ($data['product_slug'] ?? '') ?: 'pos-retail',
+            (string) $data['plan_slug'],
+            (string) ($data['billing_cycle'] ?? 'monthly')
+        );
+
         $user = SaasUser::where('email', $data['owner_email'])->first();
         $url = URL::temporarySignedRoute('saas.verify', now()->addHours(24), ['id' => $user->getKey(), 'hash' => sha1($user->email)]);
         try {
@@ -132,6 +143,53 @@ class PublicController extends Controller
         }
 
         return view('saas.registered', ['tenant' => $tenant]);
+    }
+
+    /**
+     * Langganan produk (ProductSubscription) + provisioning ProductTenant terisolasi
+     * untuk produk yang dipilih saat registrasi publik.
+     *
+     * Kegagalan provisioning tidak membatalkan registrasi tenant; dicatat di audit log
+     * agar admin dapat retry dari panel Product Tenant.
+     */
+    private function provisionSelectedProduct(Tenant $tenant, string $productSlug, string $planSlug, string $cycle): void
+    {
+        $product = Product::where('slug', strtolower($productSlug))->where('is_tenant_product', true)->first();
+        if (! $product) {
+            return;
+        }
+
+        try {
+            $plans = app(TenantPlanService::class);
+            $plans->ensureDefaults();
+            $result = $plans->subscribe($tenant->fresh(), $product->slug, $planSlug, $cycle, null, null, true);
+            $subscription = $result['subscription'];
+
+            $productTenant = null;
+            if ($product->slug !== 'pos-retail') {
+                $productTenant = app(ProductTenantProvisioner::class)->create($tenant->fresh(), $product);
+                $productTenant->refresh();
+            }
+
+            SaasAuditLog::create([
+                'tenant_id' => $tenant->getKey(),
+                'action' => 'tenant.product_provisioned',
+                'detail' => 'Registrasi /daftar: langganan '.$product->slug.' plan '.$subscription->plan?->name
+                    .' ('.$subscription->status.'), product tenant '
+                    .($productTenant ? $productTenant->status.' / '.$productTenant->database_name : 'legacy retail'),
+            ]);
+        } catch (\Throwable $e) {
+            SaasAuditLog::create([
+                'tenant_id' => $tenant->getKey(),
+                'action' => 'tenant.product_provisioning_failed',
+                'detail' => 'Registrasi /daftar produk '.$product->slug.': '.substr($e->getMessage(), 0, 500),
+            ]);
+            Log::warning('Registrasi /daftar: provisioning produk gagal', [
+                'tenant_id' => $tenant->getKey(),
+                'product' => $product->slug,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     public function verify(Request $request, string $id)
