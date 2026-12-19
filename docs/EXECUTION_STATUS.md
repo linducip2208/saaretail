@@ -33,3 +33,4 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 2. Pindahkan/bungkus `BillingEngine`, `TenantProvisioner`, `InventoryLedger`, `SalesEngine`, workflow & accounting ke HTTP/API/UI `apps/saas-core` + POS apps.
 3. Implementasi migration per app, isolation/E2E/security tests, CMS/white-label runtime, reporting/print.
 4. Sediakan remote `github.com/linducip2208/saas-core` (404) untuk push target.
+- Update terbaru: Analytics & CMS workflow engines ditambahkan; unit suite 56 passed / 280 assertions.

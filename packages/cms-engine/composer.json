@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/cms-engine",
+    "description": "CMS workflow publish role-guard revisions rollback",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\CmsEngine\\": "src/"
+        }
+    }
+}

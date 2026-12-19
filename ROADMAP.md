@@ -31,3 +31,4 @@ deployment produksi, payment gateway sandbox/live, domain/TLS belum dikonfiguras
 - [~] Shared engines v2: `audit-engine` AuditTrail, `document-engine` DocumentSequence, `notification-engine` NotificationDispatcher + tests (total unit 51 passed / 233 assertions).
 - [~] Shared entitlement engine: `packages/entitlement-engine` EntitlementResolver (limits+addon+feature+lifecycle) + tests; unit suite 52 passed / 242 assertions.
 - [~] Shared workflow engine: `packages/workflow-engine` WorkflowEngine generic transitions + history; unit suite 52 passed / 238 assertions.
+- [~] Analytics & CMS engines awal: MetricsCalculator + CmsWorkflow + tests (unit 56 passed / 280 assertions).

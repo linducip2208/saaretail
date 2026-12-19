@@ -1,0 +1,14 @@
+{
+    "name": "saas-core/analytics-engine",
+    "description": "SaaS metrics MRR/ARR/churn/ARPA/LTV/retention",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "SaasCore\\AnalyticsEngine\\": "src/"
+        }
+    }
+}
