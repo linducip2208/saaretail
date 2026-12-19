@@ -86,6 +86,18 @@
   -> **23 passed / 0 failed / 524 assertions**.
 - TODO aktif: backend HTTP/API + UI 4 produk vertikal, isolasi MySQL nyata + async queue worker, custom
   CSS/scripts governance, drag-drop section bawaan, Lighthouse/aksesibilitas, live Tripay/SMTP, pentest/load.
+- Full suite v2.43.0: **661 passed / 0 failed / 4689 assertions** (689.973 ms).
+
+## Tambahan v2.44.0 - Layanan domain backend 4 produk vertikal
+- `VerticalDomainRuntimeTest` (4 test / 88 assertions): `RestoService`, `BengkelService`, `LaundryService`,
+  `ApotekService` dijalankan di atas Product Tenant DB terisolasi hasil migrasi nyata (provisi via
+  `ProductTenantProvisioner`): bill + kitchen flow + pembayaran rollback/validasi; reuse pelanggan/kendaraan +
+  estimasi + tambah item + alur status + histori; order laundry express/deposit + pickup + tahap s/d paid;
+  upsert batch + guard farmasis + FEFO + batch expired dilewati + stok kurang rollback + expiry alert.
+- Dokumen: `docs/SAAS_CORE/VERTICAL_DOMAIN_SERVICES.md`.
+- Targeted suite v2.44.0: `VerticalDomainRuntimeTest` **4 passed / 88 assertions**.
+- Full suite v2.44.0: **665 passed / 0 failed / 4777 assertions** (692.363 ms).
+- Belum: route/controller HTTP API + UI operasional 4 vertikal; uji MySQL fisik/queue worker produksi.
 
 ## Belum diuji / tidak tersedia
 - Browser QA 3 viewport (desktop/tablet/mobile), screenshot, Lighthouse, console error, broken-link crawler.

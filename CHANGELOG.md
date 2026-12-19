@@ -3,6 +3,23 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.44.0] - 2026-12-19
+
+### Layanan Domain Backend 4 Produk Vertikal (PosCore)
+
+- **RestoService** (`packages/pos-core/src/Vertical/RestoService.php`): buka order meja + item +
+  kitchen ticket + status meja occupied, transisi order/kitchen via `RestoWorkflow`, pembayaran dengan
+  validasi nominal + release meja.
+- **BengkelService**: work order + reuse pelanggan (phone) & kendaraan (plat), estimasi jasa/sparepart,
+  tambah item saat draft/estimated, transisi status + histori + approved_total.
+- **LaundryService**: order berat/satuan/paket dengan express/deposit, histori tahap proses,
+  jadwal pickup/delivery, pelunasan mengosongkan remaining.
+- **ApotekService**: upsert batch/expiry, resep + item, validasi farmasis, dispensing FEFO dengan
+  rollback penuh bila stok kurang, log dispensing, dan peringatan batch mendekati kedaluwarsa.
+- Semua layanan PDO framework-agnostic dan diuji terhadap skema Product Tenant hasil migrasi nyata
+  (`VerticalDomainRuntimeTest`, 4 test / 88 assertions).
+- Dokumentasi: `docs/SAAS_CORE/VERTICAL_DOMAIN_SERVICES.md`.
+
 ## [2.43.0] - 2026-12-19
 
 ### Custom Section Blocks Builder Landing (Tambah/Duplikat/Urut/Hapus)

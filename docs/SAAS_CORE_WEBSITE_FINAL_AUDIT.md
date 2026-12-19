@@ -39,6 +39,7 @@ aplikasi non-retail end-to-end belum).
   (custom domain reseller/tenant terverifikasi, semua template + manifest PWA) sudah terintegrasi dan diuji.
 - Checkout/payment live, webhook provider nyata, SMTP nyata tidak dapat diuji tanpa kredensial.
 - **v2.42.0:** migrasi domain + provisioning DB terisolasi + `ProductSubscription` trial untuk 4 produk vertikal (`pos-resto`, `pos-bengkel`, `pos-laundry`, `pos-apotek`) dari `/daftar` sudah terverifikasi otomatis; endpoint HTTP/API + UI operasional vertikal belum ada.
+- **v2.44.0:** layanan domain backend PDO `RestoService`/`BengkelService`/`LaundryService`/`ApotekService` sudah diuji di atas DB Product Tenant hasil migrasi; route HTTP + UI operasional 4 vertikal tetap belum ada.
 - Browser QA (desktop/tablet/mobile), screenshot, Lighthouse, load test, pentest, CI MySQL fresh install/rollback untuk migrasi baru belum dijalankan.
 - Sitemap route publik baru belum diverifikasi/diperbarui.
 - Remote target `github.com/linducip2208/saas-core` masih 404; push ke `origin` (`saaretail.git`) `main`.

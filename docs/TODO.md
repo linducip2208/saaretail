@@ -1,4 +1,21 @@
-﻿## 2026-12-19 - Custom Section Blocks Builder Landing (v2.43.0)
+﻿## 2026-12-19 - Layanan Domain Backend 4 Produk Vertikal (v2.44.0)
+
+- [x] **RestoService / BengkelService / LaundryService / ApotekService** di `packages/pos-core/src/Vertical`:
+      order + kitchen ticket, work order + estimasi + histori, order laundry + tahap + pickup, batch/FEFO +
+      resep + guard farmasis + dispensing rollback + expiry alert; seluruhnya PDO transaksional.
+- [x] Test `VerticalDomainRuntimeTest` (4 test / 88 assertions) menjalankan keempat service di atas database
+      Product Tenant terisolasi hasil migrasi nyata (`ProductTenantProvisioner`).
+- [ ] **HTTP/API + UI operasional 4 produk vertikal**: service domain siap, tetapi route/controller dan
+      tampilan aplikasi (floor/KDS/order, work order, tahap laundry, resep/FEFO) belum dibangun di host.
+- [ ] Uji isolasi MySQL nyata + provisioning async queue worker produksi untuk produk vertikal.
+- [ ] Custom CSS/scripts governance + permission terpisah, redirect manager, form builder.
+- [ ] Drag-and-drop visual builder untuk section bawaan (section kustom sudah bebas tambah/duplikat/urut).
+- [ ] Lighthouse/Core Web Vitals + audit aksesibilitas otomatis (axe/kontras/touch target).
+- [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
+- [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
+- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
+
+## 2026-12-19 - Custom Section Blocks Builder Landing (v2.43.0)
 
 - [x] **Editor section kustom landing**: `/saas/cms/landing` dapat tambah/duplikat/naik-turun/hapus blok
       section bebas (judul, HTML tersanitasi, gaya `light/tint/dark`, align kiri/tengah, aktif/nonaktif),

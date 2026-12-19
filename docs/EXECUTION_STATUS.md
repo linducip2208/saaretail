@@ -55,6 +55,13 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
 - Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.
 
+## 2026-12-19 — v2.44.0: Layanan Domain Backend 4 Produk Vertikal (PosCore)
+- `packages/pos-core/src/Vertical/{RestoService,BengkelService,LaundryService,ApotekService}.php`: layanan PDO transaksional untuk order meja + kitchen ticket + bayar, work order + estimasi + histori, order laundry + express/deposit + tahap + pickup, batch/FEFO + resep + guard farmasis + dispensing rollback + expiry alert.
+- Test `VerticalDomainRuntimeTest` (4 test / 88 assertions) memakai 4 Product Tenant hasil provisi + migrasi nyata; seluruh operasi lulus; full suite v2.44.0 **665 passed / 0 failed / 4777 assertions** (692.363 ms).
+- Dokumen: `docs/SAAS_CORE/VERTICAL_DOMAIN_SERVICES.md`.
+- Sisa TODO: route/controller HTTP API + UI 4 vertikal, custom CSS/scripts governance, drag-drop section bawaan, isolasi MySQL nyata + async queue worker, Lighthouse/aksesibilitas, live Tripay/SMTP, pentest/load, backup-restore drill.
+- Remote push tetap ke `origin` (`saaretail.git`) `main`.
+
 ## 2026-12-19 — v2.43.0: Custom Section Blocks Builder Landing
 - `/saas/cms/landing`: editor section kustom (judul, HTML tersanitasi, style light/tint/dark, align, aktif) dengan tombol tambah/duplikat/naik-turun/hapus; route `POST /saas/cms/landing/sections`; setting `landing_custom_sections`; audit `cms.landing_sections_updated`; reset menghapus section kustom.
 - Render section kustom aktif sebelum CTA di template `mockup`, `bold`, `minimal`; CSS `.custom-block` style/align.
