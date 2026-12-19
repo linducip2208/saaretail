@@ -17,9 +17,28 @@ use Illuminate\Validation\ValidationException;
 
 class PublicController extends Controller
 {
-    public function registerForm()
+    public function registerForm(Request $request, \App\Services\Saas\TenantPlanService $productPlans)
     {
-        return view('saas.register', ['plans' => Plan::where('active', true)->orderBy('price_monthly')->get()]);
+        $productPlans->ensureDefaults();
+        $products = \App\Models\Saas\Product::where('is_tenant_product', true)
+            ->whereIn('status', ['published', 'active'])->orderBy('sort_order')->get();
+        $selectedProduct = strtolower((string) $request->query('product', 'pos-retail'));
+        if (! $products->contains('slug', $selectedProduct)) {
+            $selectedProduct = $products->first()?->slug ?? '';
+        }
+        $selectedPlan = strtolower((string) $request->query('plan', 'starter'));
+        $selectedCycle = strtolower((string) $request->query('cycle', 'monthly'));
+        if (! in_array($selectedCycle, \App\Services\Saas\TenantPlanService::CYCLES, true)) {
+            $selectedCycle = 'monthly';
+        }
+
+        return view('saas.register', [
+            'plans' => Plan::where('active', true)->orderBy('price_monthly')->get(),
+            'products' => $products,
+            'selectedProduct' => $selectedProduct,
+            'selectedPlan' => $selectedPlan,
+            'selectedCycle' => $selectedCycle,
+        ]);
     }
 
     public function register(Request $request, TenantProvisioner $provisioner)
@@ -36,6 +55,7 @@ class PublicController extends Controller
             'password' => 'required|string|min:8|max:100',
             'plan_slug' => 'required|exists:central.plans,slug',
             'product_slug' => 'nullable|exists:central.saas_products,slug',
+            'billing_cycle' => 'nullable|in:monthly,quarterly,yearly',
             'ref' => 'nullable|string|max:40',
             'reseller_code' => 'nullable|string|max:40',
         ], [
@@ -53,7 +73,8 @@ class PublicController extends Controller
                 ]);
             }
             $tenant = $provisioner->createTenant(
-                $data['company_name'], $data['slug'], $data['owner_email'], $data['plan_slug']
+                $data['company_name'], $data['slug'], $data['owner_email'], $data['plan_slug'],
+                null, $data['billing_cycle'] ?? 'monthly'
             );
             if (! empty($data['product_slug']) && $data['product_slug'] !== 'pos-retail') {
                 $registry = app(\App\Services\Saas\ProductRegistryService::class);

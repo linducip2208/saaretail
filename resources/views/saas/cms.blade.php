@@ -47,6 +47,20 @@
 <textarea name="content" rows="2">{{ $p->content }}</textarea>
 <label style="display:inline"><input type="checkbox" name="show_in_menu" value="1" @checked($p->show_in_menu)> tampilkan di menu</label>
 <button class="btn sec" type="submit">Simpan</button></form>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">
+    <a class="btn sec sm" href="{{ route('saas.cms.pages.preview', $p->getKey()) }}" target="_blank" rel="noopener">Pratinjau</a>
+    <span class="mut">{{ $p->revisions_count }} revisi</span>
+    @if($p->revisions->isNotEmpty())
+    <details style="margin-left:4px"><summary class="mut" style="cursor:pointer">Riwayat revisi</summary>
+        @foreach($p->revisions as $rev)
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px">
+            <span class="mut">#{{ $rev->getKey() }} · {{ $rev->created_at?->format('d/m H:i') }} · {{ \Illuminate\Support\Str::limit($rev->title, 30) }}</span>
+            <form class="inline" method="POST" action="{{ route('saas.cms.pages.revisions.restore', [$p->getKey(), $rev->getKey()]) }}">@csrf<button class="btn sec sm" type="submit">Pulihkan</button></form>
+        </div>
+        @endforeach
+    </details>
+    @endif
+</div>
 <form class="inline" method="POST" action="{{ route('saas.cms.pages.destroy', $p->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" onclick="return confirm('Hapus halaman?')">Hapus {{ $p->slug }}</button></form>
 </td></tr>
 @empty<tr><td colspan="5" class="mut">Belum ada halaman.</td></tr>@endforelse</table></div>
@@ -252,7 +266,7 @@
 
 <div class="card"><h2>Pengaturan CMS</h2>
 <form method="POST" action="{{ route('saas.cms.settings.update') }}">@csrf
-@foreach(['site_name' => 'Nama situs', 'tagline' => 'Tagline', 'default_meta_title' => 'Default meta title', 'default_meta_description' => 'Default meta description', 'contact_email' => 'Email kontak', 'whatsapp' => 'WhatsApp', 'social_links' => 'Social links (JSON/teks)', 'maintenance_banner' => 'Banner maintenance'] as $key => $label)
+@foreach(['site_name' => 'Nama situs', 'tagline' => 'Tagline', 'default_meta_title' => 'Default meta title', 'default_meta_description' => 'Default meta description', 'contact_email' => 'Email kontak', 'whatsapp' => 'WhatsApp', 'social_links' => 'Social links (JSON/teks)', 'maintenance_banner' => 'Banner maintenance', 'saas_landing_enabled' => 'Aktifkan landing SAAS CORE (1/0)', 'landing_badge' => 'Landing badge', 'landing_title' => 'Landing headline', 'landing_subtitle' => 'Landing deskripsi', 'landing_cta_primary' => 'Landing CTA utama', 'landing_cta_secondary' => 'Landing CTA sekunder', 'landing_meta_title' => 'Landing meta title', 'landing_meta_description' => 'Landing meta description', 'pricing_title' => 'Judul bagian harga', 'pricing_subtitle' => 'Deskripsi bagian harga', 'enterprise_title' => 'Nama paket Enterprise', 'enterprise_tag' => 'Label paket Enterprise', 'enterprise_description' => 'Deskripsi paket Enterprise', 'enterprise_features' => 'Fitur Enterprise (pisahkan dengan |)'] as $key => $label)
 <div><label>{{ $label }}</label><input name="settings[{{ $key }}]" value="{{ $settings[$key] ?? '' }}"></div>
 @endforeach
 <button class="btn sec" type="submit">Simpan pengaturan</button></form></div>

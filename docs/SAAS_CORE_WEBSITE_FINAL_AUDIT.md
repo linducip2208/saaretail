@@ -1,0 +1,77 @@
+# SAAS CORE WEBSITE & PRICING FINAL AUDIT
+
+Tanggal: 2026-12-19
+Status keseluruhan: **NOT PRODUCTION READY** untuk seluruh scope yang diminta
+(runtime publik, CMS, pricing, dan pendaftaran sudah terverifikasi otomatis; visual builder,
+browser QA, checkout/payment live, dan white-label publik belum).
+
+## 1. Fitur yang sudah ada (existing, dipertahankan)
+- CMS pusat `saas_cms_*` + `CmsController`: halaman, artikel, kategori, FAQ, testimonial, banner, menu, media, setting, leads/export, sanitasi, audit.
+- API Core publik CMS + leads; landing lama (`marketing.blade.php`) dan test regresinya.
+- Billing/subscription/plan existing: `product_plans`, `plan_addons`, `TenantPlanService`, invoice/webhook/idempotency, entitlement, product tenant, white-label reseller/tenant di panel/API.
+- Test host existing 598+ passed; unit monorepo 56 passed / 280 assertions.
+
+## 2. Fitur yang diperbaiki di sesi ini
+- Error sintaks awal `SaasLandingController` (ternary tanpa else) — diperbaiki.
+- JSON-LD yang rusak karena `@context` terbaca Blade — dipindah ke controller dengan encoding aman.
+- Landing query gagal di test/instalasi tanpa migrasi SaaS — `landingEnabled()` fallback aman.
+- `CmsController` halaman kini menyimpan revisi + pratinjau + restore; menghapus halaman membersihkan revisi.
+- Seeder SaaS mengaktifkan landing SAAS CORE dan setting default (tidak lagi mati default saat seed).
+- Registrasi menerima pilihan produk, plan, siklus billing dari CTA dan menyimpan siklus ke subscription tenant.
+
+## 3. Fitur baru
+- Public website SAAS CORE: `/`, `/produk`, `/produk/{slug}`, `/harga/{product?}`, `/bandingkan-paket`, `/fitur`, `/solusi`, `/tentang`, `/kontak` (GET/POST), `/wawasan`, `/wawasan/{slug}`.
+- Landing dinamis: CMS settings/menu/banner/FAQ/testimonial/posts, Product Registry + blueprint fitur, pricing dari DB, add-on per produk, toggle bulanan/tahunan, tabel perbandingan, JSON-LD Organization, fallback landing lama.
+- Form kontak → `SaasLead` (source `website-kontak`) dengan validasi, throttle, honeypot.
+- Halaman artikel CMS publik `/wawasan` + detail, views, related, Article JSON-LD.
+- Revisi halaman CMS (`saas_cms_page_revisions`) + restore + preview admin noindex.
+- Scope produk untuk add-on (`plan_addons.product_slug`) + validasi admin.
+- Migrasi baru: `2026_12_19_000001_add_product_scope_to_plan_addons.php`, `2026_12_19_000002_create_saas_cms_page_revisions.php`.
+- View baru: `saas-landing.blade.php`, `saas-insights.blade.php`, `saas-insight.blade.php`, `saas/cms-preview.blade.php`; perubahan `saas/cms.blade.php`, `saas/plans.blade.php`, `saas/register.blade.php`.
+
+## 4. Batasan yang tersisa (jujur)
+- **Visual CMS section builder** (tambah/edit/hapus/duplikat/reorder/enable section berbasis blok) belum ada; halaman masih HTML tersanitasi + section landing dinamis.
+- Custom CSS/scripts governance, redirect manager, newsletter, form builder, analytics/UTM/conversion tracking belum ada.
+- White-label runtime pada landing publik belum terintegrasi (brand SAAS CORE tetap).
+- Checkout/payment live, webhook provider nyata, SMTP nyata tidak dapat diuji tanpa kredensial.
+- `ProductSubscription` per produk dari form `/daftar` belum otomatis dibuat; alur langganan produk tetap lewat workspace tenant existing. Untuk produk non-retail, entitlement trial dibuat, tetapi provisioning DB produk terpisah belum end-to-end dari form publik.
+- Browser QA (desktop/tablet/mobile), screenshot, Lighthouse, load test, pentest, CI MySQL fresh install/rollback untuk migrasi baru belum dijalankan.
+- Sitemap route publik baru belum diverifikasi/diperbarui.
+- Remote target `github.com/linducip2208/saas-core` masih 404; push ke `origin` (`saaretail.git`) `main`.
+
+## 5. Bukti pengujian
+- `SaasLandingPricingTest`: 8 passed / 114 assertions.
+- `CmsPageRevisionTest`: 3 passed / 34 assertions.
+- Targeted regresi CMS/landing/route (`CmsPlatformTest`, `LandingCmsTest`, `WebRoutesTest`, `CmsFinalizeTest`, `SaasLandingPricingTest`, `CmsPageRevisionTest`): **41 passed / 0 failed / 369 assertions**.
+- Full suite sebelum redesign mockup: **641 passed / 0 failed / 4145 assertions** (553.306 ms). Setelah redesign view/CSS + route newsletter, 41 test terkait lulus; full suite dijadwalkan ulang di CI/run berikutnya.
+- Browser QA Playwright (Chromium headless) terhadap live lokal `/` (MySQL + `php artisan serve`): desktop 1536×1024 dan mobile 390×844 → HTTP 200, tidak ada overflow horizontal, 0 console error; screenshot `%TEMP%/opencode/landing-*.png`.
+- `php artisan view:cache` sukses; `php -l` seluruh file PHP berubah bersih.
+
+### Mockup fidelity (v2.38.0)
+- Landing kini mengikuti mockup `SAAS CORE — Satu Platform. Enam Solusi.`: hero dua baris dengan aksen biru, visual laptop+hp+scribble, checklist 6 poin, CTA "Mulai Uji Coba Gratis 14 Hari"/"Lihat Demo", strip 6 aplikasi, kartu arsitektur + fitur, trust strip, pricing/add-on, footer navy + newsletter + floating chat.
+- Data tetap jujur: angka trust strip diambil dari DB (5 aplikasi tenant, 4 paket, 1:1 DB per tenant), bukan statistik karangan; social links/testimoni dari CMS.
+
+## 6. Skor fitur (berbasis bukti)
+| Area | Skor | Alasan singkat |
+|---|---:|---|
+| Landing publik CMS-driven | 86 | Runtime + test lulus + browser QA desktop/mobile; belum white-label/section builder |
+| Halaman produk & blueprint | 82 | Registry + blueprint dinamis; belum screenshot/galeri/CMS metadata kaya |
+| Pricing plan & toggle | 86 | Harga DB, add-on scoped, admin validasi; belum QA browser/checkout live |
+| Add-on | 80 | DB scoped + tampil + admin; belum pembelian langsung dari publik |
+| Subscription journey | 70 | CTA→daftar→tenant+cycle+entitlement teruji; ProductSubscription/checkout/payment/provisioning produk belum end-to-end |
+| CMS admin (halaman/revisi/preview) | 82 | CRUD, revisi, preview, restore, RBAC; visual builder & custom script belum |
+| Artikel publik | 78 | List/detail/SEO/views; sitemap/analytics belum |
+| Kontak/leads | 88 | Form, honeypot, throttle, pipeline, export; SMTP notifikasi belum live |
+| Keamanan | 78 | RBAC, CSRF, XSS/sanitasi, IDOR, rate limit, noindex; pentest/CSP/audit header belum |
+| Testing | 82 | Feature tests baru + regresi; browser/E2E/MySQL fresh/load belum |
+| **Keseluruhan scope** | **79** | Fitur inti publik berjalan, sesuai mockup, dan teruji; belum 100/100 |
+
+## 7. Status final
+**NOT PRODUCTION READY** — untuk menjadi production ready penuh masih diperlukan: visual section builder + observability/analytics, browser QA 3 viewport, sitemap/SEO refresh, white-label runtime, checkout/payment & SMTP live dengan kredensial, provisioning produk penuh, load/pentest, serta verifikasi migrasi MySQL fresh + rollback.
+
+Checklist aktivasi eksternal:
+1. Kredensial payment gateway sandbox/production + URL webhook + uji rekonsiliasi.
+2. SMTP/domain/TLS untuk verifikasi email dan notifikasi.
+3. Browser runner (Playwright/Chromium) untuk QA responsif & console.
+4. Akses/hak root MySQL untuk restore/provisioning hardening.
+5. Repository target `saas-core` tersedia; atau gunakan `origin` `main` yang sudah tersinkron.

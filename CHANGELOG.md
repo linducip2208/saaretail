@@ -3,6 +3,42 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.38.0] - 2026-12-19
+
+### SAAS CORE — CMS-driven Public Website, Product Pages, Pricing & Page Revisions
+
+- **Landing publik SAAS CORE** (`SaasLandingController`, `saas-landing.blade.php`):
+  `/`, `/produk`, `/produk/{slug}`, `/harga/{product?}`, `/bandingkan-paket`,
+  `/fitur`, `/solusi`, `/tentang`, `/kontak` (GET/POST), `/wawasan`, `/wawasan/{slug}`.
+  Konten dari CMS (settings, menu, banner, FAQ, testimonial, artikel, halaman) dan
+  Product Registry + Product Domain Blueprint; fallback landing lama jika flag nonaktif
+  atau tabel SaaS belum dimigrasi.
+- **Pricing nyata dari billing**: kartu paket dari `product_plans` (bulanan/tahunan via
+  toggle), tabel perbandingan berbasis field katalog, add-on dari `plan_addons` dengan
+  scope produk baru (`product_slug` nullable, migrasi
+  `2026_12_19_000001_add_product_scope_to_plan_addons.php`), CTA membawa
+  `product`/`plan`/`cycle` ke `/daftar` dan pilihan diteruskan ke provisioning
+  (`TenantProvisioner` menyimpan `billing_cycle`).
+- **Form kontak publik** → `SaasLead` (`source=website-kontak`) dengan validasi server,
+  throttle 10/menit, honeypot anti-spam, dan pipeline lead CMS existing.
+- **Artikel CMS publik** `/wawasan` + detail published-only, views, artikel terkait,
+  meta SEO + JSON-LD Article; JSON-LD Organization di landing di-encode aman.
+- **Revisi halaman CMS** (`saas_cms_page_revisions`, migrasi
+  `2026_12_19_000002_create_saas_cms_page_revisions.php`, model
+  `SaasCmsPageRevision`): snapshot saat create/update, restore sebagai revisi baru
+  (riwayat tidak dihapus), restore lintas halaman ditolak 404, pratinjau draft admin
+  `noindex, nofollow`, kontrol di `/saas/cms`.
+- **Admin plan/add-on**: pilihan produk pada form add-on dengan validasi
+  `exists:central.saas_products,slug`; landing/pricing/enterprise copy dapat diatur
+  melalui pengaturan CMS (`saas.cms.settings.update`).
+- **Test baru**: `SaasLandingPricingTest` (8 test), `CmsPageRevisionTest` (3 test); targeted regresi 41 test / 369 assertions lulus. Browser QA Playwright headless desktop 1536×1024 + mobile 390×844: HTTP 200, tanpa overflow horizontal, 0 console error.
+- **Redesign mockup**: landing disesuaikan dengan mockup SAAS CORE (hero laptop/hp/scribble, headline dua baris, CTA Lihat Demo, strip 6 aplikasi, kartu arsitektur & fitur, trust strip, footer navy + newsletter); `POST /newsletter` menambah lead `website-newsletter` (dedup, throttle, validasi).
+- **Dokumen**: `docs/SAAS_CORE_CMS_WEBSITE_BLUEPRINT.md`, page/module matrix,
+  pricing architecture, billing integration, design system, security, test plan,
+  dan final audit website. Status keseluruhan jujur: **NOT PRODUCTION READY** —
+  visual section builder, browser QA, white-label runtime landing, checkout/payment
+  live, SMTP live, dan provisioning produk end-to-end belum selesai.
+
 ## [2.37.0] - 2026-12-19
 
 ### Admin Finalization Readiness Dashboard (`/saas/readiness`)

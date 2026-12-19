@@ -1,3 +1,27 @@
+﻿## 2026-12-19 — Landing SAAS CORE sesuai mockup + tracking tindak lanjut (v2.38.0)
+
+- [x] Landing publik disesuaikan dengan mockup: header nav + dropdown + search, hero headline dua baris
+      (navy/biru), checklist 6 poin, CTA "Mulai Uji Coba Gratis 14 Hari" + "Lihat Demo", komposisi
+      laptop dashboard + phone POS + tulisan "Grow Your Business With SAAS CORE".
+- [x] Section "6 Aplikasi Bisnis dalam Satu Ekosistem" (5 produk tenant dari registry + Aplikasi Lainnya).
+- [x] Kartu Arsitektur SaaS Modern (diagram isolasi 6 node + database) dan kartu Fitur Unggulan
+      8 fitur + ilustrasi pertumbuhan + link "Jelajahi Semua Fitur".
+- [x] Trust strip (industri, teaser Paket Berlangganan Fleksibel, testimoni CMS / komitmen keamanan),
+      pricing 4 paket + comparison + add-on, CTA, footer navy + newsletter + tombol chat mengambang.
+- [x] Newsletter footer berfungsi: `POST /newsletter` → `SaasLead` source `website-newsletter`
+      (throttle 5/menit, tanpa duplikat email, validasi email).
+- [x] Browser QA lokal (Playwright headless): 1536×1024 dan 390×844 — HTTP 200, tanpa overflow
+      horizontal, tanpa console error; screenshot di `%TEMP%/opencode/landing-*.png`.
+- [ ] Visual section builder CMS (tambah/edit/duplikat/reorder/enable section) — belum ada tabel/blok.
+- [ ] Custom CSS/scripts governance + permission terpisah.
+- [ ] Integrasi white-label/domain kustom ke landing publik (brand SAAS CORE masih statis).
+- [ ] Checkout/payment gateway live + webhook provider nyata (butuh kredensial sandbox/live).
+- [ ] SMTP live untuk verifikasi email, notifikasi lead, dan welcome email.
+- [ ] Provisioning DB produk non-retail otomatis + `ProductSubscription` dari form `/daftar`.
+- [ ] Sitemap memuat `/produk`, `/harga`, `/wawasan`; analytics/UTM/conversion tracking.
+- [ ] Audit aksesibilitas otomatis (kontras/axe) + Lighthouse/Core Web Vitals + uji browser lintas perangkat.
+- [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
+- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) — saat ini push ke `origin` (`saaretail.git`) `main`.
 ## MASTER EXECUTION — progres (2026-12-06, v2.22.3)
 
 - [x] Fase 1 Identitas pusat: `global_users` + `tenant_memberships` +

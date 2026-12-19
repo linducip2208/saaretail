@@ -5,7 +5,7 @@ namespace App\Models\Saas;
 class PlanAddon extends SaasModel
 {
     protected $fillable = [
-        'plan_id', 'code', 'name', 'description', 'feature_key', 'limit_value',
+        'plan_id', 'code', 'product_slug', 'name', 'description', 'feature_key', 'limit_value',
         'price_monthly', 'price_quarterly', 'price_yearly', 'active',
     ];
 

@@ -6,6 +6,7 @@ use App\Models\Saas\FeatureEntitlement;
 use App\Models\Saas\Plan;
 use App\Models\Saas\SaasRole;
 use App\Models\Saas\SaasRolePermission;
+use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\TenantDatabaseServer;
 use Illuminate\Database\Seeder;
 
@@ -51,6 +52,43 @@ class SaasSeeder extends Seeder
             foreach (['pos', 'inventory', 'purchasing', 'crm', 'loyalty', 'reports', 'cms', 'flutter_api'] as $f) {
                 FeatureEntitlement::firstOrCreate(['plan_id' => $plan->getKey(), 'feature_key' => $f], ['enabled' => true]);
             }
+        }
+
+        // Landing SAAS CORE aktif secara default saat seed; dapat diubah admin CMS.
+        foreach ([
+            'saas_landing_enabled' => '1',
+            'site_name' => 'SAAS CORE',
+            'tagline' => 'Satu Platform. Enam Solusi. Bisnis Tanpa Batas.',
+            'landing_badge' => 'SAAS CORE — One Platform. Six Solutions.',
+            'landing_title' => 'Satu Platform. Enam Solusi. Bisnis Tanpa Batas.',
+            'landing_subtitle' => 'SAAS CORE menghadirkan ekosistem aplikasi bisnis dalam satu platform, dengan database terisolasi per tenant, keamanan enterprise, multi-cabang, dan laporan bisnis terintegrasi.',
+            'landing_cta_primary' => 'Mulai Uji Coba Gratis 14 Hari',
+            'landing_cta_secondary' => 'Lihat Demo',
+            'landing_meta_title' => 'SAAS CORE — Satu Platform. Enam Solusi. Bisnis Tanpa Batas.',
+            'landing_meta_description' => 'Ekosistem aplikasi bisnis dalam satu platform SaaS dengan database terisolasi per tenant, multi-cabang, laporan real-time, dan keamanan enterprise.',
+            'pricing_title' => 'Paket Berlangganan Fleksibel',
+            'pricing_subtitle' => 'Pilih paket sesuai kebutuhan. Harga diambil langsung dari katalog billing SAAS CORE.',
+        ] as $key => $value) {
+            SaasCmsSetting::firstOrCreate(['key' => $key], ['value' => $value]);
+        }
+
+        // Add-on berbayar (harga dikelola superadmin; default 0 = sesuai kontrak).
+        $addons = [
+            ['code' => 'additional_outlet', 'name' => 'Additional Outlet', 'feature_key' => 'max_outlets', 'limit_value' => '1', 'description' => 'Penambahan cabang'],
+            ['code' => 'additional_user', 'name' => 'Additional User', 'feature_key' => 'max_users', 'limit_value' => '1', 'description' => 'Penambahan pengguna'],
+            ['code' => 'additional_storage', 'name' => 'Additional Storage', 'feature_key' => 'max_storage_mb', 'limit_value' => '1024', 'description' => 'Kapasitas penyimpanan tambahan'],
+            ['code' => 'advanced_reports', 'name' => 'Advanced Reports', 'feature_key' => 'advanced_reports', 'limit_value' => null, 'description' => 'Analitik lanjutan'],
+            ['code' => 'custom_domain', 'name' => 'Custom Domain', 'feature_key' => 'custom_domain', 'limit_value' => null, 'description' => 'Domain perusahaan'],
+            ['code' => 'white_label', 'name' => 'White-Label', 'feature_key' => 'white_label', 'limit_value' => null, 'description' => 'Branding khusus'],
+            ['code' => 'api_integration', 'name' => 'API Integration', 'feature_key' => 'api_integration', 'limit_value' => null, 'description' => 'Integrasi sistem'],
+            ['code' => 'premium_support', 'name' => 'Premium Support', 'feature_key' => 'premium_support', 'limit_value' => null, 'description' => 'Dukungan prioritas'],
+            ['code' => 'ai_business_assistant', 'name' => 'AI Business Assistant', 'feature_key' => 'ai_assistant', 'limit_value' => null, 'description' => 'Analisis bisnis berbasis AI'],
+        ];
+        foreach ($addons as $a) {
+            \App\Models\Saas\PlanAddon::firstOrCreate(
+                ['code' => $a['code']],
+                $a + ['price_monthly' => 0, 'price_quarterly' => 0, 'price_yearly' => 0, 'active' => true]
+            );
         }
     }
 }

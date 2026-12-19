@@ -19,4 +19,9 @@ class SaasCmsPage extends SaasModel
         return in_array($this->status, ['published', 'scheduled'], true)
             && ($this->published_at === null || $this->published_at->isPast());
     }
+
+    public function revisions()
+    {
+        return $this->hasMany(SaasCmsPageRevision::class, 'page_id')->latest('id');
+    }
 }

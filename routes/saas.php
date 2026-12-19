@@ -202,6 +202,8 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/cms/pages', [CmsController::class, 'pageStore'])->name('cms.pages.store');
         Route::patch('/cms/pages/{page}', [CmsController::class, 'pageUpdate'])->name('cms.pages.update');
         Route::delete('/cms/pages/{page}', [CmsController::class, 'pageDestroy'])->name('cms.pages.destroy');
+        Route::get('/cms/pages/{page}/preview', [CmsController::class, 'pagePreview'])->name('cms.pages.preview');
+        Route::post('/cms/pages/{page}/revisions/{revision}/restore', [CmsController::class, 'pageRevisionRestore'])->name('cms.pages.revisions.restore');
         Route::post('/cms/categories', [CmsController::class, 'categoryStore'])->name('cms.categories.store');
         Route::patch('/cms/categories/{category}', [CmsController::class, 'categoryUpdate'])->name('cms.categories.update');
         Route::delete('/cms/categories/{category}', [CmsController::class, 'categoryDestroy'])->name('cms.categories.destroy');

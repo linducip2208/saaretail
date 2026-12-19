@@ -34,3 +34,11 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 3. Implementasi migration per app, isolation/E2E/security tests, CMS/white-label runtime, reporting/print.
 4. Sediakan remote `github.com/linducip2208/saas-core` (404) untuk push target.
 - Update terbaru: Analytics & CMS workflow engines ditambahkan; unit suite 56 passed / 280 assertions.
+
+## 2026-12-19 — SAAS CORE Public Website, Pricing & CMS Revisions (v2.38.0)
+- Implementasi runtime publik: `/`, `/produk`, `/produk/{slug}`, `/harga/{product?}`, `/bandingkan-paket`, `/fitur`, `/solusi`, `/tentang`, `/kontak` (GET/POST), `/wawasan`, `/wawasan/{slug}`.
+- CMS reusable: settings, menu, banner, FAQ, testimonial, artikel, halaman published, leads; revisi halaman (`saas_cms_page_revisions`) + preview admin + restore; add-on scope produk (`plan_addons.product_slug`).
+- Pricing dari `product_plans`, toggle bulanan/tahunan, perbandingan, CTA `/daftar?product=&plan=&cycle=`; `TenantProvisioner` menyimpan billing cycle; add-on difilter per produk.
+- Test baru: `SaasLandingPricingTest` 7 test/98 assertions; `CmsPageRevisionTest` 3 test/34 assertions. Regresi CMS/landing/route 40 test/218 assertions lulus. Full suite & hasil final lihat `docs/SAAS_CORE_WEBSITE_FINAL_AUDIT.md`.
+- Belum (jujur): visual section builder, custom CSS/scripts governance, white-label landing runtime, checkout/payment live, SMTP live, provisioning DB produk otomatis dari form publik, browser QA 3 viewport, sitemap route baru, pentest/load, remote `saas-core` 404.
+- Remote push tetap ke `origin` (`saaretail.git`) `main`.

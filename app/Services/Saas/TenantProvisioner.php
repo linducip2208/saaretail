@@ -31,14 +31,15 @@ class TenantProvisioner
      * Membuat record tenant + domain + langganan trial, lalu dispatch job.
      * Idempoten terhadap slug/database_name ganda (validasi unik).
      */
-    public function createTenant(string $companyName, string $slug, string $ownerEmail, ?string $planSlug = null, ?string $domain = null): Tenant
+    public function createTenant(string $companyName, string $slug, string $ownerEmail, ?string $planSlug = null, ?string $domain = null, string $billingCycle = 'monthly'): Tenant
     {
         $slug = strtolower(trim($slug));
+        $billingCycle = in_array($billingCycle, ['monthly', 'quarterly', 'yearly'], true) ? $billingCycle : 'monthly';
         if (! self::validSlug($slug)) {
             throw ValidationException::withMessages(['slug' => 'Slug tidak valid (huruf kecil/angka/underscore, 3-32 karakter).']);
         }
 
-        return DB::transaction(function () use ($companyName, $slug, $ownerEmail, $planSlug, $domain) {
+        return DB::transaction(function () use ($companyName, $slug, $ownerEmail, $planSlug, $domain, $billingCycle) {
             if (Tenant::where('slug', $slug)->exists()) {
                 throw ValidationException::withMessages(['slug' => 'Slug tenant sudah dipakai.']);
             }
@@ -83,7 +84,7 @@ class TenantProvisioner
                 Subscription::create([
                     'tenant_id' => $tenant->getKey(),
                     'plan_id' => $plan->getKey(),
-                    'billing_cycle' => 'monthly',
+                    'billing_cycle' => $billingCycle,
                     'status' => 'trial',
                     'trial_ends_at' => now()->addDays($plan->trial_days ?? config('saas.trial_days')),
                 ]);

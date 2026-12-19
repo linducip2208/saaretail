@@ -14,6 +14,7 @@ class PlanController extends Controller
         return view('saas.plans', [
             'plans' => Plan::with('entitlements')->orderBy('price_monthly')->get(),
             'addons' => \App\Models\Saas\PlanAddon::with('plan')->orderBy('name')->get(),
+            'products' => \App\Models\Saas\Product::orderBy('sort_order')->get(['slug', 'name']),
         ]);
     }
 
@@ -22,6 +23,7 @@ class PlanController extends Controller
         $data = $request->validate([
             'plan_id' => 'nullable|exists:central.plans,id',
             'code' => 'required|string|max:60|unique:central.plan_addons,code',
+            'product_slug' => 'nullable|string|max:60|exists:central.saas_products,slug',
             'name' => 'required|string|max:150',
             'description' => 'nullable|string|max:1000',
             'feature_key' => 'required|string|max:60',
@@ -31,6 +33,7 @@ class PlanController extends Controller
             'price_yearly' => 'nullable|integer|min:0',
         ]);
         $data['code'] = strtolower(trim($data['code']));
+        $data['product_slug'] = ! empty($data['product_slug']) ? strtolower(trim($data['product_slug'])) : null;
         $data['price_quarterly'] = $data['price_quarterly'] ?? $data['price_monthly'] * 3;
         $data['price_yearly'] = $data['price_yearly'] ?? $data['price_monthly'] * 12;
         \App\Models\Saas\PlanAddon::create($data + ['active' => true]);
@@ -42,6 +45,7 @@ class PlanController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:150',
+            'product_slug' => 'nullable|string|max:60|exists:central.saas_products,slug',
             'description' => 'nullable|string|max:1000',
             'feature_key' => 'required|string|max:60',
             'limit_value' => 'nullable|string|max:60',
@@ -52,6 +56,7 @@ class PlanController extends Controller
         ]);
         $addon->update([
             'name' => $data['name'],
+            'product_slug' => ! empty($data['product_slug']) ? strtolower(trim($data['product_slug'])) : null,
             'description' => $data['description'] ?? null,
             'feature_key' => $data['feature_key'],
             'limit_value' => $data['limit_value'] ?? null,

@@ -50,14 +50,16 @@
 <div><label>Nilai tambahan (kosong = aktifkan fitur)</label><input name="limit_value"></div>
 <div><label>Harga bulanan</label><input type="number" name="price_monthly" value="0" min="0" required></div>
 <div><label>Plan (opsional)</label><select name="plan_id"><option value="">semua</option>@foreach($plans as $p)<option value="{{ $p->getKey() }}">{{ $p->name }}</option>@endforeach</select></div>
+<div><label>Produk (opsional)</label><select name="product_slug"><option value="">Semua produk</option>@foreach($products ?? [] as $prod)<option value="{{ $prod->slug }}">{{ $prod->name }}</option>@endforeach</select></div>
 </div>
 <label>Deskripsi</label><input name="description">
 <button class="btn" type="submit">Tambah add-on</button></form>
-<table><tr><th>Kode</th><th>Nama</th><th>Feature</th><th>Nilai</th><th>Harga/bln</th><th>Status</th><th></th></tr>
+<table><tr><th>Kode</th><th>Nama</th><th>Feature</th><th>Nilai</th><th>Produk</th><th>Harga/bln</th><th>Status</th><th></th></tr>
 @forelse($addons as $a)
-<tr><td><code>{{ $a->code }}</code></td><td>{{ $a->name }}</td><td>{{ $a->feature_key }}</td><td>{{ $a->limit_value ?? 'aktifkan' }}</td><td>Rp{{ number_format($a->price_monthly) }}</td><td>{{ $a->active ? 'aktif' : 'nonaktif' }}</td>
+<tr><td><code>{{ $a->code }}</code></td><td>{{ $a->name }}</td><td>{{ $a->feature_key }}</td><td>{{ $a->limit_value ?? 'aktifkan' }}</td><td>{{ $a->product_slug ?: 'Semua produk' }}</td><td>Rp{{ number_format($a->price_monthly) }}</td><td>{{ $a->active ? 'aktif' : 'nonaktif' }}</td>
 <td><form class="inline" method="POST" action="{{ route('saas.plans.addons.update', $a->getKey()) }}">@csrf @method('PATCH')
 <input type="hidden" name="name" value="{{ $a->name }}">
+<input type="hidden" name="product_slug" value="{{ $a->product_slug }}">
 <input type="hidden" name="feature_key" value="{{ $a->feature_key }}">
 <input type="hidden" name="limit_value" value="{{ $a->limit_value }}">
 <input type="hidden" name="price_monthly" value="{{ $a->price_monthly }}">
@@ -66,5 +68,5 @@
 <button class="btn sec" type="submit">Toggle</button></form>
 <form class="inline" method="POST" action="{{ route('saas.plans.addons.destroy', $a->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit">Hapus</button></form>
 </td></tr>
-@empty<tr><td colspan="7" class="mut">Belum ada add-on.</td></tr>@endforelse</table></div>
+@empty<tr><td colspan="8" class="mut">Belum ada add-on.</td></tr>@endforelse</table></div>
 @endsection

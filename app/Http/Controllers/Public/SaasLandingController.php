@@ -1,0 +1,458 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Saas\PlanAddon;
+use App\Models\Saas\Product;
+use App\Models\Saas\ProductDomainBlueprint;
+use App\Models\Saas\ProductPlan;
+use App\Models\Saas\SaasCmsBanner;
+use App\Models\Saas\SaasCmsFaq;
+use App\Models\Saas\SaasCmsMenu;
+use App\Models\Saas\SaasCmsPage;
+use App\Models\Saas\SaasCmsPost;
+use App\Models\Saas\SaasCmsSetting;
+use App\Models\Saas\SaasCmsTestimonial;
+use App\Models\Saas\SaasLead;
+use App\Services\Saas\ProductBlueprintService;
+use App\Services\Saas\ProductRegistryService;
+use App\Services\Saas\TenantPlanService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+
+/**
+ * Public SAAS CORE website.
+ *
+ * Konten marketing berasal dari CMS (saas_cms_*) dan katalog produk; harga,
+ * kuota, siklus billing, dan add-on berasal dari katalog billing otoritatif
+ * (product_plans / plan_addons). View tidak pernah menentukan harga sendiri.
+ */
+class SaasLandingController extends Controller
+{
+    public function __construct(
+        private ProductRegistryService $registry,
+        private ProductBlueprintService $blueprints,
+    ) {}
+
+    private function landingEnabled(): bool
+    {
+        try {
+            return SaasCmsSetting::where('key', 'saas_landing_enabled')->value('value') === '1';
+        } catch (\Throwable) {
+            // Instalasi/test yang belum menjalankan migrasi SaaS Core tetap memakai landing lama.
+            return false;
+        }
+    }
+
+    public function home(Request $request, TenantPlanService $plans)
+    {
+        if (auth()->check()) {
+            return redirect('/app');
+        }
+
+        if (! $this->landingEnabled()) {
+            return view('marketing');
+        }
+
+        return $this->render($request, $plans, null, 'pos-retail', 'home');
+    }
+
+    public function products(Request $request, TenantPlanService $plans)
+    {
+        return $this->render($request, $plans, null, 'pos-retail', 'products');
+    }
+
+    public function product(Request $request, TenantPlanService $plans, string $slug)
+    {
+        $product = Product::where('slug', $slug)
+            ->whereIn('status', ['published', 'active'])
+            ->where(fn ($q) => $q->where('is_tenant_product', true)->orWhere('is_platform', true))
+            ->first();
+        abort_if(! $product, 404);
+
+        return $this->render($request, $plans, $product, $product->slug, 'product');
+    }
+
+    public function page(Request $request, TenantPlanService $plans, ?string $slug = null)
+    {
+        $slug = strtolower(trim((string) $slug));
+        abort_unless(in_array($slug, ['fitur', 'solusi', 'tentang', 'kontak'], true), 404);
+
+        $cmsPage = SaasCmsPage::where('slug', $slug)
+            ->whereIn('status', ['published', 'scheduled'])
+            ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()))
+            ->first();
+
+        return $this->render(
+            $request,
+            $plans,
+            null,
+            'pos-retail',
+            $slug === 'kontak' ? 'contact' : 'content',
+            $cmsPage,
+            ['page_slug' => $slug]
+        );
+    }
+
+    public function pricing(Request $request, TenantPlanService $plans, ?string $product = null)
+    {
+        $this->registry->ensureDefaults();
+
+        $products = $this->tenantProducts();
+        $requested = $product ? strtolower(trim($product)) : null;
+        if ($requested !== null) {
+            $selected = $products->firstWhere('slug', $requested);
+            abort_if(! $selected, 404);
+        } else {
+            $selected = $products->firstWhere('slug', 'pos-retail') ?? $products->first();
+        }
+
+        return $this->render($request, $plans, $selected, $selected?->slug ?? 'pos-retail', 'pricing');
+    }
+
+    /**
+     * Form kontak publik -> pipeline leads CMS (source website-kontak).
+     * Honeypot `website` diisi = sukses palsu tanpa menyimpan (anti-spam).
+     */
+    public function contactSubmit(Request $request): RedirectResponse
+    {
+        if ($request->filled('website')) {
+            return redirect()->route('saas.page', ['slug' => 'kontak'])
+                ->with('success', 'Pesan Anda sudah kami terima. Tim kami akan menghubungi Anda.');
+        }
+
+        $data = $request->validate([
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|max:190',
+            'phone' => 'nullable|string|max:40',
+            'company' => 'nullable|string|max:190',
+            'message' => 'nullable|string|max:2000',
+            'product_slug' => 'nullable|string|max:60',
+        ]);
+
+        $data['product_slug'] = ! empty($data['product_slug'])
+            ? (string) $data['product_slug']
+            : null;
+        $message = trim((string) ($data['message'] ?? ''));
+        if (! empty($data['product_slug'])) {
+            $message = trim($message."\n\nProduk diminati: ".$data['product_slug']);
+        }
+
+        SaasLead::create([
+            'name' => $data['name'],
+            'email' => strtolower(trim($data['email'])),
+            'phone' => $data['phone'] ?? null,
+            'company' => $data['company'] ?? null,
+            'message' => $message !== '' ? $message : null,
+            'source' => 'website-kontak',
+            'status' => 'new',
+        ]);
+
+        return redirect()->route('saas.page', ['slug' => 'kontak'])
+            ->with('success', 'Pesan Anda sudah kami terima. Tim kami akan menghubungi Anda.');
+    }
+
+    /** Form newsletter footer -> pipeline leads CMS (source website-newsletter). */
+    public function newsletterSubscribe(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => 'required|email|max:190',
+        ]);
+
+        $email = strtolower(trim($data['email']));
+        if (! SaasLead::where('email', $email)->where('source', 'website-newsletter')->exists()) {
+            SaasLead::create([
+                'name' => 'Subscriber Newsletter',
+                'email' => $email,
+                'message' => 'Berlangganan newsletter dari website SAAS CORE.',
+                'source' => 'website-newsletter',
+                'status' => 'new',
+            ]);
+        }
+
+        return redirect()->to(route('home').'#newsletter')
+            ->with('newsletter_success', 'Terima kasih, email Anda sudah terdaftar untuk info terbaru SAAS CORE.');
+    }
+
+    public function insightIndex(Request $request)
+    {
+        abort_unless($this->landingEnabled(), 404);
+        $this->registry->ensureDefaults();
+
+        $query = SaasCmsPost::published()->with('category')->latest('published_at')->latest('id');
+        if ($category = trim((string) $request->query('category', ''))) {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $category)->where('active', true));
+        }
+        if ($q = trim((string) $request->query('q', ''))) {
+            $query->where(fn ($w) => $w->where('title', 'like', '%'.$q.'%')
+                ->orWhere('excerpt', 'like', '%'.$q.'%'));
+        }
+        $posts = $query->paginate(9)->withQueryString();
+        $product = null;
+        $productSlug = 'pos-retail';
+        $settings = $this->settings();
+        $landing = $this->landingCopy($settings);
+        $mainMenuItems = $this->mainMenuItems();
+        $footerMenuItems = $this->footerMenuItems();
+
+        return view('saas-insights', compact('posts', 'settings', 'landing', 'mainMenuItems', 'footerMenuItems'));
+    }
+
+    public function insightShow(string $slug)
+    {
+        abort_unless($this->landingEnabled(), 404);
+        $this->registry->ensureDefaults();
+
+        $post = SaasCmsPost::published()->with('category')->where('slug', $slug)->firstOrFail();
+        $post->increment('views');
+        $related = SaasCmsPost::published()
+            ->where('id', '!=', $post->getKey())
+            ->when($post->category_id, fn ($q) => $q->where('category_id', $post->category_id))
+            ->latest('published_at')->limit(3)->get();
+        $settings = $this->settings();
+        $landing = $this->landingCopy($settings);
+        $mainMenuItems = $this->mainMenuItems();
+        $footerMenuItems = $this->footerMenuItems();
+        $articleSchema = json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $post->title,
+            'description' => $post->meta_description ?: ($post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags((string) $post->content), 150)),
+            'datePublished' => $post->published_at?->toIso8601String(),
+            'dateModified' => $post->updated_at?->toIso8601String(),
+            'author' => ['@type' => 'Organization', 'name' => $post->author_name ?: ($settings['site_name'] ?? 'SAAS CORE')],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+
+        return view('saas-insight', compact('post', 'related', 'settings', 'landing', 'mainMenuItems', 'footerMenuItems', 'articleSchema'));
+    }
+
+    /** @return Collection<int, Product> */
+    private function tenantProducts(): Collection
+    {
+        return Product::where('is_tenant_product', true)
+            ->whereIn('status', ['published', 'active'])
+            ->orderBy('sort_order')->orderBy('id')->get();
+    }
+
+    /** @return Collection<int, Product> */
+    private function showcaseProducts(): Collection
+    {
+        return Product::whereIn('status', ['published', 'active'])
+            ->where(fn ($q) => $q->where('is_tenant_product', true)->orWhere('is_platform', true))
+            ->orderBy('sort_order')->orderBy('id')->get();
+    }
+
+    /** @return array<string,string> */
+    private function settings(): array
+    {
+        return SaasCmsSetting::pluck('value', 'key')->all();
+    }
+
+    /** @return array<string,string> */
+    private function landingCopy(array $settings): array
+    {
+        return [
+            'badge' => $settings['landing_badge'] ?? 'SAAS CORE — One Platform. Six Solutions.',
+            'title' => $settings['landing_title'] ?? 'Satu Platform. Enam Solusi. Bisnis Tanpa Batas.',
+            'subtitle' => $settings['landing_subtitle'] ?? 'SAAS CORE menghadirkan ekosistem aplikasi bisnis dalam satu platform, dengan database terisolasi per tenant, keamanan enterprise, multi-cabang, dan laporan bisnis terintegrasi.',
+            'cta_primary' => $settings['landing_cta_primary'] ?? 'Mulai Uji Coba Gratis 14 Hari',
+            'cta_secondary' => $settings['landing_cta_secondary'] ?? 'Lihat Demo',
+            'pricing_title' => $settings['pricing_title'] ?? 'Paket Berlangganan Fleksibel',
+            'pricing_subtitle' => $settings['pricing_subtitle'] ?? 'Pilih paket sesuai kebutuhan. Harga diambil langsung dari katalog billing SAAS CORE.',
+        ];
+    }
+
+    private function mainMenuItems(): Collection
+    {
+        $menu = SaasCmsMenu::where('key', 'main')->where('active', true)->first();
+
+        return $menu
+            ? $menu->items()->where('active', true)->whereNull('parent_id')->orderBy('sort_order')->orderBy('id')->limit(12)->get()
+            : collect();
+    }
+
+    private function footerMenuItems(): Collection
+    {
+        $menu = SaasCmsMenu::where('key', 'footer')->where('active', true)->first();
+
+        return $menu
+            ? $menu->items()->where('active', true)->whereNull('parent_id')->orderBy('sort_order')->orderBy('id')->limit(12)->get()
+            : collect();
+    }
+
+    /**
+     * @param  array<string,mixed>  $context
+     */
+    private function render(
+        Request $request,
+        TenantPlanService $plans,
+        ?Product $selectedProduct,
+        string $productSlug,
+        string $mode = 'home',
+        ?SaasCmsPage $cmsPage = null,
+        array $context = []
+    ) {
+        $this->registry->ensureDefaults();
+        $plans->ensureDefaults();
+
+        $products = $this->tenantProducts();
+        $showcaseProducts = $this->showcaseProducts();
+
+        if (! $selectedProduct) {
+            $selectedProduct = $products->firstWhere('slug', $productSlug) ?? $products->first();
+        }
+        if ($selectedProduct) {
+            $productSlug = $selectedProduct->slug;
+        }
+
+        $productPlans = ProductPlan::where('product_slug', $productSlug)
+            ->where('active', true)
+            ->orderBy('sort_order')->orderBy('price_monthly')->get();
+
+        $levelMap = [
+            'starter' => ['level' => 'Starter', 'tag' => 'Bisnis baru'],
+            'pro' => ['level' => 'Growth', 'tag' => 'Paling Direkomendasikan'],
+            'business' => ['level' => 'Business', 'tag' => 'Operasional kompleks'],
+            'enterprise' => ['level' => 'Enterprise', 'tag' => 'Perusahaan & jaringan'],
+        ];
+        $featureLabels = [
+            'laporan-dasar' => 'Laporan penjualan dasar',
+            'kasir' => 'Transaksi kasir & multi-payment',
+            'inventory-dasar' => 'Manajemen produk & stok',
+            'inventory-lengkap' => 'Inventory & purchasing lengkap',
+            'multi-cabang' => 'Multi-cabang & hak akses',
+            'api' => 'Integrasi API',
+            'white-label' => 'CMS & white-label',
+            'priority-support' => 'Prioritas dukungan',
+        ];
+
+        $cards = $productPlans->map(function (ProductPlan $p) use ($levelMap, $featureLabels) {
+            $meta = $levelMap[$p->slug] ?? [
+                'level' => strtoupper(str_replace(['-', '_'], ' ', (string) $p->slug)),
+                'tag' => 'Paket aplikasi',
+            ];
+            $labels = collect($p->features ?? [])
+                ->filter(fn ($f) => is_string($f) && trim($f) !== '')
+                ->map(fn ($f) => $featureLabels[$f] ?? ucfirst(str_replace(['-', '_'], ' ', $f)))
+                ->values()->all();
+
+            return [
+                'slug' => $p->slug,
+                'name' => $p->name,
+                'level' => $meta['level'],
+                'tag' => $meta['tag'],
+                'desc' => $p->description ?: '',
+                'features' => $labels,
+                'monthly' => (int) $p->price_monthly,
+                'quarterly' => (int) $p->price_quarterly,
+                'yearly' => (int) $p->price_yearly,
+                'extra_outlet_price_monthly' => (int) $p->extra_outlet_price_monthly,
+                'included_outlets' => (int) $p->included_outlets,
+                'max_users_per_outlet' => $p->max_users_per_outlet,
+                'max_storage_mb' => $p->max_storage_mb,
+                'api_quota_monthly' => $p->api_quota_monthly,
+                'max_transactions_monthly' => $p->max_transactions_monthly,
+                'trial_days' => (int) $p->trial_days,
+                'grace_days' => (int) $p->grace_days,
+                'enterprise' => false,
+            ];
+        })->values()->all();
+
+        if (! collect($cards)->contains('slug', 'enterprise')) {
+            $enterpriseFeatures = array_values(array_filter(array_map(
+                'trim',
+                preg_split('/\r\n|\r|\n|\|/', (string) ($this->settings()['enterprise_features'] ?? '')) ?: []
+            )));
+            if ($enterpriseFeatures === []) {
+                $enterpriseFeatures = [
+                    'Seluruh aplikasi yang tersedia di SAAS CORE',
+                    'Database independen setiap aplikasi & tenant',
+                    'Konfigurasi dan branding khusus',
+                    'Integrasi khusus dan SLA sesuai kontrak',
+                    'Dukungan implementasi serta backup terkelola',
+                ];
+            }
+            $settings = $this->settings();
+            $cards[] = [
+                'slug' => 'enterprise',
+                'name' => $settings['enterprise_title'] ?? 'Enterprise',
+                'level' => $settings['enterprise_title'] ?? 'Enterprise',
+                'tag' => $settings['enterprise_tag'] ?? 'Perusahaan & jaringan',
+                'desc' => $settings['enterprise_description'] ?? 'Untuk perusahaan dan jaringan bisnis besar dengan kebutuhan khusus.',
+                'features' => $enterpriseFeatures,
+                'monthly' => null, 'quarterly' => null, 'yearly' => null,
+                'extra_outlet_price_monthly' => null, 'included_outlets' => null,
+                'max_users_per_outlet' => null, 'max_storage_mb' => null,
+                'api_quota_monthly' => null, 'max_transactions_monthly' => null,
+                'trial_days' => null, 'grace_days' => null, 'enterprise' => true,
+            ];
+        }
+
+        $addonQuery = PlanAddon::where('active', true);
+        if (collect((new PlanAddon)->getFillable())->contains('product_slug')) {
+            $addonQuery->where(fn ($q) => $q->whereNull('product_slug')->orWhere('product_slug', $productSlug));
+        }
+        $addons = $addonQuery->orderBy('name')->get();
+
+        $faqs = SaasCmsFaq::where('active', true)->orderBy('sort_order')->orderBy('id')->limit(20)->get();
+        $testimonials = SaasCmsTestimonial::where('active', true)->orderBy('sort_order')->orderBy('id')->limit(6)->get();
+        $banners = SaasCmsBanner::where('active', true)->orderBy('position')->orderBy('id')->limit(3)->get();
+        $posts = SaasCmsPost::published()->with('category')->latest('published_at')->limit(3)->get();
+
+        $settings = $this->settings();
+        $landing = $this->landingCopy($settings);
+
+        $blueprint = $selectedProduct ? $this->blueprints->blueprintFor($selectedProduct) : null;
+        $featureGroups = collect();
+        if ($blueprint && $blueprint->features->isNotEmpty()) {
+            $featureGroups = $blueprint->features
+                ->groupBy('module_key')
+                ->map(fn ($items, $key) => [
+                    'key' => (string) $key,
+                    'name' => (string) ($items->first()->module_name ?: ucfirst(str_replace('_', ' ', (string) $key))),
+                    'features' => $items->take(4)->pluck('feature_name')->values()->all(),
+                    'total' => $items->count(),
+                ])
+                ->values();
+        }
+
+        $mainMenuItems = $this->mainMenuItems();
+        $footerMenuItems = $this->footerMenuItems();
+        $productNames = $products->pluck('name', 'slug')->all();
+        $pageSlug = $context['page_slug'] ?? null;
+
+        $siteName = $settings['site_name'] ?? 'SAAS CORE';
+        $organizationSchema = json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => $siteName,
+            'url' => route('home'),
+            'description' => $landing['subtitle'],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+
+        $socialLinks = [];
+        $rawSocial = trim((string) ($settings['social_links'] ?? ''));
+        if ($rawSocial !== '') {
+            $decoded = json_decode($rawSocial, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $network => $url) {
+                    if (is_string($url) && (str_starts_with($url, 'http://') || str_starts_with($url, 'https://'))) {
+                        $socialLinks[strtolower((string) $network)] = $url;
+                    }
+                }
+            }
+        }
+        $whatsappRaw = trim((string) ($settings['whatsapp'] ?? ''));
+        $whatsappDigits = preg_replace('/\D+/', '', $whatsappRaw) ?? '';
+
+        return view('saas-landing', compact(
+            'products', 'showcaseProducts', 'productPlans', 'cards', 'addons', 'faqs',
+            'testimonials', 'banners', 'posts', 'settings', 'landing', 'selectedProduct',
+            'productSlug', 'productNames', 'blueprint', 'featureGroups', 'mainMenuItems',
+            'footerMenuItems', 'mode', 'cmsPage', 'pageSlug', 'organizationSchema',
+            'socialLinks', 'whatsappRaw', 'whatsappDigits'
+        ));
+    }
+}

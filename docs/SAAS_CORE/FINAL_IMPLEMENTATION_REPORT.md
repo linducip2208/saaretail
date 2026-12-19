@@ -86,3 +86,8 @@ Tanggal: 2026-12-19 · Status: **PHASE 0-1 SELESAI; PHASE 2 FONDASI AWAL; APLIKA
    performance, production readiness.
 - **Workflow engine**: `packages/workflow-engine` WorkflowEngine transisi tervalidasi + riwayat append-only; unit suite terbaru 52 passed / 238 assertions; ledger mesin `docs/EXECUTION_STATUS.md`.
 - **Analytics & CMS engines**: `MetricsCalculator` (MRR/ARR/churn/ARPA/LTV/retention), `CmsWorkflow` (draft→review→approved→scheduled→published→archived, role guard, revision append-only + rollback). Test 2 test; total unit 56 passed / 280 assertions.
+
+## 2026-12-19 — v2.38.0 Website & Pricing (update status jujur)
+- Runtime publik SAAS CORE + pricing DB + revisi halaman CMS + add-on per produk + form kontak/lead sudah diimplementasikan dan diuji (`SaasLandingPricingTest`, `CmsPageRevisionTest`).
+- Status keseluruhan tetap **NOT PRODUCTION READY** untuk scope penuh: visual section builder, browser QA, white-label landing, checkout/payment live, SMTP live, provisioning produk end-to-end, sitemap/analytics, pentest/load belum.
+- Detail: `docs/SAAS_CORE_WEBSITE_FINAL_AUDIT.md` dan dokumen blueprint/matrix pricing/CMS/security/test plan.

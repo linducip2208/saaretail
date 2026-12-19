@@ -16,13 +16,19 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect('/app');
-    }
-
-    return view('marketing');
-})->name('home');
+Route::get('/', [App\Http\Controllers\Public\SaasLandingController::class, 'home'])->name('home');
+Route::get('/produk', [App\Http\Controllers\Public\SaasLandingController::class, 'products'])->name('saas.products');
+Route::get('/produk/{slug}', [App\Http\Controllers\Public\SaasLandingController::class, 'product'])->name('saas.product');
+Route::get('/harga/{product?}', [App\Http\Controllers\Public\SaasLandingController::class, 'pricing'])->name('saas.pricing');
+Route::get('/bandingkan-paket', [App\Http\Controllers\Public\SaasLandingController::class, 'pricing'])->name('saas.compare');
+Route::get('/{slug}', [App\Http\Controllers\Public\SaasLandingController::class, 'page'])
+    ->whereIn('slug', ['fitur', 'solusi', 'tentang', 'kontak'])->name('saas.page');
+Route::post('/kontak', [App\Http\Controllers\Public\SaasLandingController::class, 'contactSubmit'])
+    ->middleware('throttle:10,1')->name('saas.contact.submit');
+Route::post('/newsletter', [App\Http\Controllers\Public\SaasLandingController::class, 'newsletterSubscribe'])
+    ->middleware('throttle:5,1')->name('saas.newsletter.subscribe');
+Route::get('/wawasan', [App\Http\Controllers\Public\SaasLandingController::class, 'insightIndex'])->name('saas.insights');
+Route::get('/wawasan/{slug}', [App\Http\Controllers\Public\SaasLandingController::class, 'insightShow'])->name('saas.insight');
 
 Route::get('/docs', [DocsController::class, 'index'])->name('docs');
 Route::get('/docs/api', [ApiDocsController::class, 'index'])->name('docs.api');

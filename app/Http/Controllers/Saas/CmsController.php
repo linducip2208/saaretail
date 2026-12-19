@@ -11,6 +11,7 @@ use App\Models\Saas\SaasCmsMedia;
 use App\Models\Saas\SaasCmsMenu;
 use App\Models\Saas\SaasCmsMenuItem;
 use App\Models\Saas\SaasCmsPage;
+use App\Models\Saas\SaasCmsPageRevision;
 use App\Models\Saas\SaasCmsPost;
 use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\SaasCmsTestimonial;
@@ -40,7 +41,8 @@ class CmsController extends Controller
         }
 
         return view('saas.cms', [
-            'pages' => SaasCmsPage::orderBy('sort_order')->orderBy('title')->get(),
+            'pages' => SaasCmsPage::with(['revisions' => fn ($q) => $q->limit(5)])->withCount('revisions')
+                ->orderBy('sort_order')->orderBy('title')->get(),
             'banners' => SaasCmsBanner::orderBy('position')->orderBy('id')->get(),
             'leads' => $leadQuery->paginate(30)->withQueryString(),
             'categories' => SaasCmsCategory::orderBy('sort_order')->orderBy('name')->get(),
@@ -64,7 +66,7 @@ class CmsController extends Controller
             $slug = $this->cms->uniqueSlug($slug, SaasCmsPage::class);
         }
         $state = $this->cms->resolvePublishState($data['status'], $data['published_at'] ?? null);
-        SaasCmsPage::create([
+        $page = SaasCmsPage::create([
             'slug' => $slug,
             'title' => $data['title'],
             'content' => $this->cms->sanitize($data['content'] ?? null),
@@ -79,6 +81,7 @@ class CmsController extends Controller
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'show_in_menu' => $request->boolean('show_in_menu'),
         ]);
+        $this->snapshotPage($page);
         $this->audit('cms.page_created', 'Halaman '.$slug.' dibuat.');
 
         return back()->with('success', 'Halaman '.$slug.' dibuat.');
@@ -102,16 +105,64 @@ class CmsController extends Controller
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'show_in_menu' => $request->boolean('show_in_menu'),
         ]);
+        $this->snapshotPage($page->fresh());
         $this->audit('cms.page_updated', 'Halaman '.$page->slug.' diperbarui.');
 
         return back()->with('success', 'Halaman diperbarui.');
     }
 
+    public function pagePreview(SaasCmsPage $page)
+    {
+        return response()
+            ->view('saas.cms-preview', ['page' => $page])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function pageRevisionRestore(SaasCmsPage $page, SaasCmsPageRevision $revision)
+    {
+        abort_unless((int) $revision->page_id === (int) $page->getKey(), 404);
+        $page->update([
+            'title' => $revision->title,
+            'content' => $revision->content,
+            'cover_image_url' => $revision->cover_image_url,
+            'template' => $revision->template ?: 'default',
+            'author_name' => $revision->author_name,
+            'tags' => $revision->tags,
+            'meta_title' => $revision->meta_title,
+            'meta_description' => $revision->meta_description,
+            'sort_order' => (int) $revision->sort_order,
+            'show_in_menu' => (bool) $revision->show_in_menu,
+        ]);
+        $this->snapshotPage($page->fresh());
+        $this->audit('cms.page_revision_restored', 'Revisi #'.$revision->getKey().' halaman '.$page->slug.' dipulihkan.');
+
+        return back()->with('success', 'Revisi #'.$revision->getKey().' dipulihkan ke halaman '.$page->slug.'.');
+    }
+
     public function pageDestroy(SaasCmsPage $page)
     {
+        $page->revisions()->delete();
         $page->delete();
 
         return back()->with('success', 'Halaman dihapus.');
+    }
+
+    private function snapshotPage(SaasCmsPage $page): SaasCmsPageRevision
+    {
+        return SaasCmsPageRevision::create([
+            'page_id' => $page->getKey(),
+            'title' => $page->title,
+            'content' => $page->content,
+            'cover_image_url' => $page->cover_image_url,
+            'template' => $page->template ?: 'default',
+            'author_name' => $page->author_name,
+            'tags' => $page->tags,
+            'meta_title' => $page->meta_title,
+            'meta_description' => $page->meta_description,
+            'sort_order' => (int) $page->sort_order,
+            'show_in_menu' => (bool) $page->show_in_menu,
+            'changed_by_saas_user_id' => Auth::guard('saas')->id(),
+        ]);
     }
 
     private function validatePage(Request $request, bool $updating = false): array
