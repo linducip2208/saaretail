@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.39.1] - 2026-12-19
+
+### Payment Gateway Tidak Hardcode — Admin Configurable
+
+- Tabel central `saas_payment_gateways` + model `SaasPaymentGateway` + admin `/saas/payment-gateways`
+  (`PaymentGatewayController`, link sidebar & billing): kelola kode gateway, driver (dari peta
+  `config('saas.payment_drivers')`), nama, mode, base URL, kredensial terenkripsi (API key/private key/
+  webhook secret), merchant code, default channel, aktif, gateway default; kredensial tidak pernah
+  ditampilkan ulang dan update kosong mempertahankan nilai lama.
+- Billing SaaS generik: `POST /saas/billing/invoices/{invoice}/pay` (gateway + channel opsional;
+  channel default dari gateway DB; error tanpa HTTP jika kosong), callback
+  `/api/v1/webhooks/saas/{gateway_code}`, link pembayaran generik (tanpa label/hardcode Tripay/QRIS).
+- `PaymentGatewayManager` resolve adapter dari DB + peta driver config (bukan switch provider);
+  adapter `TripayPaymentAdapter`, `MidtransPaymentAdapter`, `ManualPaymentAdapter` menerima config
+  kredensial per gateway; antarmuka `PaymentCheckoutDriver` untuk driver checkout.
+- POS: format provider dari `config('saas.pos_payment_formats')` (dipakai OpsController & form),
+  fallback channel `QRIS` dihapus (memakai request `method` atau kode payment method).
+- Test: `TripayBillingTest` diperluas menjadi 3 test (DB credentials tanpa ENV, CRUD admin/encryption,
+  channel DB, tanpa channel error, missing credentials) + `TripayPosTest` 2 test.
+- Belum: uji live sandbox/production Tripay dengan kredensial nyata + callback HTTPS publik.
+
 ## [2.39.0] - 2026-12-19
 
 ### Landing Page Builder CMS + Template Pilihan + Integrasi Tripay

@@ -7,16 +7,40 @@ use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * Adapter callback Tripay untuk billing langganan SAAS CORE.
- * Signature: HMAC-SHA256(raw body, TRIPAY_PRIVATE_KEY) di header X-Callback-Signature.
+ * Adapter callback & checkout Tripay untuk billing langganan SAAS CORE.
+ * Signature: HMAC-SHA256(raw body, private key) di header X-Callback-Signature.
+ * Kredensial berasal dari konfigurasi gateway (DB admin) atau env fallback.
  */
-class TripayPaymentAdapter implements PaymentProviderAdapter
+class TripayPaymentAdapter implements PaymentProviderAdapter, PaymentCheckoutDriver
 {
-    public function __construct(private TripayClient $client) {}
+    private TripayClient $client;
+
+    /** @param array<string,mixed> $config */
+    public function __construct(private string $provider = 'tripay', array $config = [])
+    {
+        $this->client = new TripayClient(
+            (string) ($config['api_key'] ?? config('saas.tripay_api_key', '')),
+            (string) ($config['private_key'] ?? config('saas.tripay_private_key', '')),
+            (string) ($config['merchant_code'] ?? config('saas.tripay_merchant_code', '')),
+            (string) ($config['mode'] ?? config('saas.tripay_mode', 'sandbox')),
+            (string) ($config['base_url'] ?? config('saas.tripay_base_url', ''))
+        );
+    }
 
     public function name(): string
     {
-        return 'tripay';
+        return $this->provider;
+    }
+
+    public function isConfigured(): bool
+    {
+        return $this->client->isConfigured();
+    }
+
+    /** @param array<string,mixed> $data */
+    public function createPayment(array $data): array
+    {
+        return $this->client->createClosedPayment($data);
     }
 
     public function verifyWebhook(Request $request): array
@@ -58,7 +82,7 @@ class TripayPaymentAdapter implements PaymentProviderAdapter
         $merchantRef = trim((string) $data['merchant_ref']);
 
         return [
-            'provider' => 'tripay',
+            'provider' => $this->provider,
             'invoice_number' => $merchantRef,
             'reference' => $reference,
             'amount' => (int) $data['amount'],

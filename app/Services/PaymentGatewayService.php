@@ -86,7 +86,11 @@ class PaymentGatewayService
         if ($orderRef === '' || $amount < 1) {
             return ['success' => false, 'message' => 'Order atau nominal Tripay tidak valid.'];
         }
-        $method = strtoupper(trim((string) ($orderData['method'] ?? $orderData['payment_method_code'] ?? $this->config['tripay_method'] ?? 'QRIS')));
+        $method = strtoupper(trim((string) ($orderData['method'] ?? $orderData['payment_method_code'] ?? $this->config['tripay_method'] ?? '')));
+        $methodCode = trim((string) ($orderData['payment_method_code'] ?? $method));
+        if ($method === '' || $methodCode === '') {
+            return ['success' => false, 'message' => 'Channel Tripay belum dipilih (method/payment method code).'];
+        }
         $items = [];
         foreach ((array) ($orderData['items'] ?? []) as $item) {
             if (! is_array($item)) {
@@ -110,7 +114,6 @@ class PaymentGatewayService
             ]];
         }
         $customer = (array) ($orderData['customer'] ?? []);
-        $methodCode = (string) ($orderData['payment_method_code'] ?? $method);
         $callbackUrl = (string) ($orderData['callback_url'] ?? rtrim((string) config('app.url'), '/').'/api/v1/webhooks/'.rawurlencode($methodCode));
 
         $client = new \App\Services\Saas\Payment\TripayClient(

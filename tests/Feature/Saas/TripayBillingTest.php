@@ -3,26 +3,39 @@
 namespace Tests\Feature\Saas;
 
 use App\Models\Saas\PaymentWebhookEvent;
+use App\Models\Saas\SaasAuditLog;
+use App\Models\Saas\SaasPaymentGateway;
 use App\Models\Saas\SubscriptionInvoice;
 use App\Models\Saas\SubscriptionPayment;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 
 class TripayBillingTest extends SaasTestCase
 {
-    private function configureTripay(): void
+    private function createTripayGateway(string $code = 'tripay-utama', bool $withCredentials = true): SaasPaymentGateway
     {
-        config([
-            'saas.tripay_mode' => 'sandbox',
-            'saas.tripay_api_key' => 'API-KEY-TRP',
-            'saas.tripay_private_key' => 'PRIVATE-KEY-TRP',
-            'saas.tripay_merchant_code' => 'T12345',
-            'saas.tripay_base_url' => '',
+        return SaasPaymentGateway::create([
+            'code' => $code,
+            'driver' => 'tripay',
+            'name' => 'Tripay Utama',
+            'mode' => 'sandbox',
+            'api_key_encrypted' => $withCredentials ? Crypt::encryptString('API-KEY-TRP') : null,
+            'private_key_encrypted' => $withCredentials ? Crypt::encryptString('PRIVATE-KEY-TRP') : null,
+            'merchant_code' => 'T12345',
+            'default_channel' => 'QRIS',
+            'active' => true,
+            'is_default' => true,
         ]);
     }
 
-    public function test_admin_creates_tripay_checkout_and_callback_activates_invoice_idempotently(): void
+    public function test_admin_creates_tripay_checkout_from_db_gateway_and_callback_activates_invoice_idempotently(): void
     {
-        $this->configureTripay();
+        // Kosongkan fallback ENV: kredensial harus berasal dari gateway di database.
+        config([
+            'saas.tripay_api_key' => '', 'saas.tripay_private_key' => '', 'saas.tripay_merchant_code' => '',
+            'saas.tripay_mode' => 'sandbox', 'saas.tripay_base_url' => '',
+        ]);
+        $gateway = $this->createTripayGateway();
         $super = $this->makeSuperadmin();
         $tenant = $this->makeTenant('toko_tripay');
         $sub = $tenant->activeSubscription;
@@ -47,18 +60,19 @@ class TripayBillingTest extends SaasTestCase
             'notes' => 'Langganan SAAS CORE',
         ]);
 
-        // Belum ada payment: method membuat SubscriptionPayment pending Tripay.
-        $this->actingAs($super, 'saas')->post(route('saas.billing.tripay', $invoice), ['method' => 'QRIS'])
-            ->assertRedirect()->assertSessionHas('success')->assertSessionHas('tripay_pay_url', 'https://tripay.co.id/checkout/T12345REF001');
+        // Channel kosong -> memakai default_channel dari gateway DB (QRIS).
+        $this->actingAs($super, 'saas')->post(route('saas.billing.pay', $invoice), ['gateway' => $gateway->code, 'channel' => ''])
+            ->assertRedirect()->assertSessionHas('success')->assertSessionHas('payment_url', 'https://tripay.co.id/checkout/T12345REF001');
 
         $payment = SubscriptionPayment::where('subscription_invoice_id', $invoice->getKey())->firstOrFail();
-        $this->assertSame('tripay', $payment->provider_code);
+        $this->assertSame($gateway->code, $payment->provider_code);
         $this->assertSame('T12345REF001', $payment->reference);
         $this->assertSame('pending', $payment->status);
         $payload = json_decode((string) $payment->payload, true);
         $this->assertSame('https://tripay.co.id/checkout/T12345REF001', $payload['pay_url']);
+        $this->assertSame($gateway->code, $payload['gateway_code']);
 
-        Http::assertSent(function ($request) use ($invoice) {
+        Http::assertSent(function ($request) use ($invoice, $gateway) {
             $expectedSig = hash_hmac('sha256', 'T12345'.$invoice->number.'99000', 'PRIVATE-KEY-TRP');
 
             return $request->url() === 'https://tripay.co.id/api-sandbox/transaction/create'
@@ -67,22 +81,22 @@ class TripayBillingTest extends SaasTestCase
                 && $request['merchant_ref'] === $invoice->number
                 && (int) $request['amount'] === 99000
                 && $request['signature'] === $expectedSig
-                && str_ends_with((string) $request['callback_url'], '/api/v1/webhooks/saas/tripay')
+                && str_ends_with((string) $request['callback_url'], '/api/v1/webhooks/saas/'.$gateway->code)
                 && str_ends_with((string) $request['return_url'], '/saas/billing');
         });
 
         // Minta ulang saat link masih ada: tidak membuat transaksi HTTP baru.
-        $this->actingAs($super, 'saas')->post(route('saas.billing.tripay', $invoice), ['method' => 'QRIS'])
-            ->assertRedirect()->assertSessionHas('tripay_pay_url');
+        $this->actingAs($super, 'saas')->post(route('saas.billing.pay', $invoice), ['gateway' => $gateway->code])
+            ->assertRedirect()->assertSessionHas('payment_url');
         Http::assertSentCount(1);
 
-        // UI billing menampilkan link bayar Tripay dari payload payment.
-        auth('saas')->logout();
-        $portal = $this->actingAs($super, 'saas')->get(route('saas.billing'))->assertOk()
-            ->assertSee('Link Tripay', false)
-            ->assertSee('https://tripay.co.id/checkout/T12345REF001', false);
+        // UI billing menampilkan link pembayaran dari payload (tanpa hardcode provider).
+        $this->actingAs($super, 'saas')->get(route('saas.billing'))->assertOk()
+            ->assertSee('Link Pembayaran', false)
+            ->assertSee('https://tripay.co.id/checkout/T12345REF001', false)
+            ->assertSee('Atur Payment Gateway', false);
 
-        // Callback valid -> invoice lunas, subscription aktif, event tersimpan.
+        // Callback valid ke URL gateway code -> invoice lunas, subscription aktif.
         $callback = [
             'reference' => 'T12345REF001', 'merchant_ref' => 'INV-TRP-001', 'amount' => 99000,
             'status' => 'PAID', 'payment_method' => 'QRIS', 'total_fee' => 0,
@@ -90,20 +104,21 @@ class TripayBillingTest extends SaasTestCase
         $body = json_encode($callback);
         $sig = hash_hmac('sha256', $body, 'PRIVATE-KEY-TRP');
         $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CALLBACK_SIGNATURE' => $sig];
+        $webhookUrl = '/api/v1/webhooks/saas/'.$gateway->code;
 
-        $this->call('POST', '/api/v1/webhooks/saas/tripay', [], [], [], $headers, $body)
+        $this->call('POST', $webhookUrl, [], [], [], $headers, $body)
             ->assertOk()->assertJsonPath('ok', true);
         $this->assertSame('paid', $invoice->fresh()->status);
         $this->assertSame('verified', $payment->fresh()->status);
         $this->assertNotNull($payment->fresh()->verified_at);
         $this->assertSame('active', $sub->fresh()->status);
-        $this->assertTrue(PaymentWebhookEvent::where('provider', 'tripay')->where('subscription_invoice_id', $invoice->getKey())->exists());
+        $this->assertTrue(PaymentWebhookEvent::where('provider', $gateway->code)->where('subscription_invoice_id', $invoice->getKey())->exists());
 
         // Duplicate callback -> idempoten.
-        $this->call('POST', '/api/v1/webhooks/saas/tripay', [], [], [], $headers, $body)
+        $this->call('POST', $webhookUrl, [], [], [], $headers, $body)
             ->assertOk()->assertJsonPath('duplicate', true);
         $this->assertSame(1, SubscriptionPayment::where('subscription_invoice_id', $invoice->getKey())->count());
-        $this->assertSame(1, PaymentWebhookEvent::where('provider', 'tripay')->count());
+        $this->assertSame(1, PaymentWebhookEvent::where('provider', $gateway->code)->count());
 
         // Signature salah -> 401; invoice tidak berubah.
         $invoice2 = SubscriptionInvoice::create([
@@ -111,36 +126,94 @@ class TripayBillingTest extends SaasTestCase
             'currency' => 'IDR', 'status' => 'pending', 'due_at' => now()->addDays(7),
         ]);
         SubscriptionPayment::create([
-            'subscription_invoice_id' => $invoice2->getKey(), 'provider_code' => 'tripay',
+            'subscription_invoice_id' => $invoice2->getKey(), 'provider_code' => $gateway->code,
             'reference' => 'T12345REF002', 'amount' => 99000, 'currency' => 'IDR', 'status' => 'pending',
         ]);
         $badBody = json_encode(['reference' => 'T12345REF002', 'merchant_ref' => 'INV-TRP-002', 'amount' => 99000, 'status' => 'PAID']);
-        $this->call('POST', '/api/v1/webhooks/saas/tripay', [], [], [], [
+        $this->call('POST', $webhookUrl, [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_CALLBACK_SIGNATURE' => hash_hmac('sha256', $badBody, 'SALAH'),
         ], $badBody)->assertStatus(401);
         $this->assertSame('pending', $invoice2->fresh()->status);
 
         // Status FAILED tercatat failed, invoice tetap pending.
-        $failed = ['reference' => 'T12345REF002', 'merchant_ref' => 'INV-TRP-002', 'amount' => 99000, 'status' => 'FAILED'];
-        $failedBody = json_encode($failed);
-        $this->call('POST', '/api/v1/webhooks/saas/tripay', [], [], [], [
+        $failed = json_encode(['reference' => 'T12345REF002', 'merchant_ref' => 'INV-TRP-002', 'amount' => 99000, 'status' => 'FAILED']);
+        $this->call('POST', $webhookUrl, [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
-            'HTTP_X_CALLBACK_SIGNATURE' => hash_hmac('sha256', $failedBody, 'PRIVATE-KEY-TRP'),
-        ], $failedBody)->assertOk();
+            'HTTP_X_CALLBACK_SIGNATURE' => hash_hmac('sha256', $failed, 'PRIVATE-KEY-TRP'),
+        ], $failed)->assertOk();
         $this->assertSame('pending', $invoice2->fresh()->status);
         $this->assertSame('failed', $invoice2->payments()->first()->status);
 
         // Nominal callback tidak sesuai invoice -> 422.
-        $mismatch = ['reference' => 'T12345REF002', 'merchant_ref' => 'INV-TRP-002', 'amount' => 1000, 'status' => 'PAID'];
-        $mismatchBody = json_encode($mismatch);
-        $this->call('POST', '/api/v1/webhooks/saas/tripay', [], [], [], [
+        $mismatch = json_encode(['reference' => 'T12345REF002', 'merchant_ref' => 'INV-TRP-002', 'amount' => 1000, 'status' => 'PAID']);
+        $this->call('POST', $webhookUrl, [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
-            'HTTP_X_CALLBACK_SIGNATURE' => hash_hmac('sha256', $mismatchBody, 'PRIVATE-KEY-TRP'),
-        ], $mismatchBody)->assertStatus(422);
+            'HTTP_X_CALLBACK_SIGNATURE' => hash_hmac('sha256', $mismatch, 'PRIVATE-KEY-TRP'),
+        ], $mismatch)->assertStatus(422);
     }
 
-    public function test_tripay_missing_configuration_and_unconfigured_webhook_are_safe(): void
+    public function test_admin_manages_gateways_with_encrypted_credentials_and_no_hardcoded_channel(): void
+    {
+        $super = $this->makeSuperadmin();
+        $this->actingAs($super, 'saas')->get(route('saas.gateways'))->assertOk()
+            ->assertSee('Payment Gateway', false)
+            ->assertSee('Tripay (closed payment)', false)
+            ->assertSee('Manual / HMAC generik', false);
+
+        $this->actingAs($super, 'saas')->post(route('saas.gateways.store'), [
+            'code' => 'tripay-produksi', 'driver' => 'tripay', 'name' => 'Tripay Produksi',
+            'mode' => 'production', 'base_url' => 'https://tripay.co.id/api',
+            'api_key' => 'SECRET-API-KEY', 'private_key' => 'SECRET-PRIVATE-KEY', 'webhook_secret' => '',
+            'merchant_code' => 'T777', 'default_channel' => 'qris', 'active' => 1, 'is_default' => 1,
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $gateway = SaasPaymentGateway::where('code', 'tripay-produksi')->firstOrFail();
+        $this->assertSame('tripay', $gateway->driver);
+        $this->assertSame('QRIS', $gateway->default_channel);
+        $this->assertNotSame('SECRET-API-KEY', $gateway->api_key_encrypted);
+        $this->assertSame('SECRET-API-KEY', Crypt::decryptString($gateway->api_key_encrypted));
+        $this->assertSame('SECRET-PRIVATE-KEY', Crypt::decryptString($gateway->private_key_encrypted));
+        $this->assertTrue(SaasAuditLog::where('action', 'payment_gateway.created')->exists());
+
+        // Secret tidak pernah ditampilkan di halaman admin.
+        $this->actingAs($super, 'saas')->get(route('saas.gateways'))->assertOk()
+            ->assertDontSee('SECRET-API-KEY', false)
+            ->assertDontSee('SECRET-PRIVATE-KEY', false)
+            ->assertSee('tripay-produksi', false);
+
+        // Update tanpa mengisi secret: kredensial lama dipertahankan.
+        $this->actingAs($super, 'saas')->patch(route('saas.gateways.update', $gateway), [
+            'code' => 'tripay-produksi', 'driver' => 'tripay', 'name' => 'Tripay Produksi Baru',
+            'mode' => 'production', 'base_url' => 'https://tripay.co.id/api',
+            'api_key' => '', 'private_key' => '', 'webhook_secret' => '',
+            'merchant_code' => 'T777', 'default_channel' => 'briva', 'active' => 1, 'is_default' => 1,
+        ])->assertRedirect()->assertSessionHas('success');
+        $gateway->refresh();
+        $this->assertSame('Tripay Produksi Baru', $gateway->name);
+        $this->assertSame('BRIVA', $gateway->default_channel);
+        $this->assertSame('SECRET-API-KEY', Crypt::decryptString($gateway->api_key_encrypted));
+        $this->assertTrue($gateway->is_default);
+
+        // Driver tidak terdaftar di config ditolak.
+        $this->actingAs($super, 'saas')->post(route('saas.gateways.store'), [
+            'code' => 'driver-asing', 'driver' => 'tidak-ada', 'name' => 'Asing', 'active' => 1,
+        ])->assertSessionHasErrors('driver');
+
+        // Channel default kosong + request tanpa channel -> error, tanpa HTTP ke provider.
+        $tenant = $this->makeTenant('toko_tripay_channel');
+        $invoice = SubscriptionInvoice::create([
+            'subscription_id' => $tenant->activeSubscription->getKey(), 'number' => 'INV-TRP-NOCHAN',
+            'amount' => 50000, 'currency' => 'IDR', 'status' => 'pending', 'due_at' => now()->addDay(),
+        ]);
+        $gateway->update(['default_channel' => null]);
+        Http::fake();
+        $this->actingAs($super, 'saas')->post(route('saas.billing.pay', $invoice), ['gateway' => $gateway->code])
+            ->assertSessionHasErrors('channel');
+        Http::assertNothingSent();
+    }
+
+    public function test_unconfigured_gateway_and_missing_credentials_are_safe(): void
     {
         config([
             'saas.tripay_api_key' => '', 'saas.tripay_private_key' => '', 'saas.tripay_merchant_code' => '',
@@ -154,14 +227,20 @@ class TripayBillingTest extends SaasTestCase
             'amount' => 50000, 'currency' => 'IDR', 'status' => 'pending', 'due_at' => now()->addDay(),
         ]);
 
-        $this->actingAs($super, 'saas')->post(route('saas.billing.tripay', $invoice))
-            ->assertSessionHasErrors('tripay');
+        // Tidak ada gateway aktif di DB.
+        $this->actingAs($super, 'saas')->post(route('saas.billing.pay', $invoice))
+            ->assertSessionHasErrors('payment');
         Http::assertNothingSent();
-        $this->assertSame(0, SubscriptionPayment::where('subscription_invoice_id', $invoice->getKey())->where('provider_code', 'tripay')->count());
 
-        auth('saas')->logout();
+        // Gateway ada tetapi kredensial kosong.
+        $gateway = $this->createTripayGateway('tripay-tanpa-kredensial', false);
+        $this->actingAs($super, 'saas')->post(route('saas.billing.pay', $invoice), ['gateway' => $gateway->code])
+            ->assertSessionHasErrors('payment');
+        Http::assertNothingSent();
+
+        // Webhook gateway tanpa private key -> 401.
         $body = json_encode(['reference' => 'X', 'merchant_ref' => 'INV-TRP-NOCFG', 'amount' => 50000, 'status' => 'PAID']);
-        $this->call('POST', '/api/v1/webhooks/saas/tripay', [], [], [], [
+        $this->call('POST', '/api/v1/webhooks/saas/'.$gateway->code, [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CALLBACK_SIGNATURE' => 'abc',
         ], $body)->assertStatus(401);
         $this->assertSame('pending', $invoice->fresh()->status);

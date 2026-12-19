@@ -5,10 +5,16 @@ namespace App\Services\Saas\Payment;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-/** Adapter webhook generik: HMAC-SHA256 raw body dengan SAAS_WEBHOOK_SECRET. */
+/** Adapter webhook generik: HMAC-SHA256 raw body dengan secret gateway/manual. */
 class ManualPaymentAdapter implements PaymentProviderAdapter
 {
-    public function __construct(private string $provider = 'manual') {}
+    private string $secret;
+
+    /** @param array<string,mixed> $config */
+    public function __construct(private string $provider = 'manual', array $config = [])
+    {
+        $this->secret = (string) ($config['webhook_secret'] ?? $config['private_key'] ?? config('saas.webhook_secret', ''));
+    }
 
     public function name(): string
     {
@@ -17,7 +23,7 @@ class ManualPaymentAdapter implements PaymentProviderAdapter
 
     public function verifyWebhook(Request $request): array
     {
-        $secret = (string) config('saas.webhook_secret', '');
+        $secret = $this->secret;
         $sig = (string) $request->header('X-Saas-Signature', '');
         if ($secret === '' || $sig === '') {
             throw new HttpException(401, 'Unauthorized.');

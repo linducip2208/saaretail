@@ -8,6 +8,7 @@ use App\Models\Outlet;
 use App\Models\Provider;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * CRUD Tillora untuk modul Operasional & Sistem: absensi (gate sistem),
@@ -84,7 +85,7 @@ class OpsController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|in:payment,sms,email,storage',
-            'api_format' => 'required|in:rest-redirect,rest-api,qr-static,tripay',
+            'api_format' => ['required', Rule::in(array_keys((array) config('saas.pos_payment_formats', [])))],
             'base_url' => 'required|url|max:500',
             'api_key' => 'nullable|string|max:1000',
             'api_secret' => 'nullable|string|max:1000',

@@ -22,14 +22,12 @@
       saat ini urutan section mengikuti template, seluruh teks & data sudah CMS-driven.
 - [ ] Custom CSS/scripts governance + permission terpisah.
 - [ ] Integrasi white-label/domain kustom ke landing publik (brand SAAS CORE masih statis).
-- [x] **Integrasi Tripay (kode & test lokal)**: `TripayClient` (create closed payment, cek status,
-      payment channels, signature HMAC), `TripayPaymentAdapter` (callback `X-Callback-Signature`),
-      checkout invoice SaaS dari `/saas/billing` (`POST /saas/billing/invoices/{invoice}/tripay`,
-      idempotent reuse link), adapter POS `api_format=tripay` (`/api/v1/payment/create`,
-      webhook `/api/v1/webhooks/{paymentMethodCode}`, check status), preset
-      `storage/app/payment-presets/tripay.json`, ENV `TRIPAY_API_KEY/PRIVATE_KEY/MERCHANT_CODE/MODE`.
-      Test: `TripayBillingTest` + `TripayPosTest` (Http::fake, signature valid/invalid, idempotensi,
-      replay anti-downgrade, amount mismatch, missing config).
+- [x] **Payment gateway tidak hardcode (v2.39.1)**: admin `/saas/payment-gateways` mengelola gateway
+      (kode, driver dari `config('saas.payment_drivers')`, kredensial terenkripsi, mode, base URL,
+      default channel, aktif/default); billing memakai `POST /saas/billing/invoices/{invoice}/pay`
+      generik + callback `/api/v1/webhooks/saas/{gateway_code}`; channel default dari DB/request
+      (tanpa fallback QRIS hardcode); format POS dari `config('saas.pos_payment_formats')`.
+      Test: `TripayBillingTest` (3 test) + `TripayPosTest` (2 test).
 - [ ] **Uji live Tripay sandbox/production** dengan kredensial asli + URL callback HTTPS publik +
       rekonsiliasi transaksi nyata (BLOCKED: kredensial belum tersedia di environment).
 - [ ] CMS pricing UI: form edit lengkap `product_plans` (harga bulanan/3bln/tahunan, kuota, outlet,

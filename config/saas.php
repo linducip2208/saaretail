@@ -27,13 +27,33 @@ return [
     // Kunci verifikasi notifikasi Midtrans (kosong = provider midtrans nonaktif).
     'midtrans_server_key' => env('MIDTRANS_SERVER_KEY', ''),
 
-    // Tripay (payment gateway utama SAAS CORE & POS).
-    // Mode sandbox memakai https://tripay.co.id/api-sandbox; production https://tripay.co.id/api.
+    // Tripay (payment gateway utama SAAS CORE & POS) - fallback env; kredensial
+    // produksi sebaiknya disimpan lewat admin /saas/payment-gateways (terenkripsi).
     'tripay_api_key' => env('TRIPAY_API_KEY', ''),
     'tripay_private_key' => env('TRIPAY_PRIVATE_KEY', ''),
     'tripay_merchant_code' => env('TRIPAY_MERCHANT_CODE', ''),
     'tripay_mode' => env('TRIPAY_MODE', 'sandbox'),
     'tripay_base_url' => env('TRIPAY_BASE_URL', ''),
+
+    // Registry driver payment gateway SaaS (tambah adapter baru di sini, bukan di controller).
+    'payment_drivers' => [
+        'tripay' => \App\Services\Saas\Payment\TripayPaymentAdapter::class,
+        'midtrans' => \App\Services\Saas\Payment\MidtransPaymentAdapter::class,
+        'manual' => \App\Services\Saas\Payment\ManualPaymentAdapter::class,
+    ],
+    'payment_driver_labels' => [
+        'tripay' => 'Tripay (closed payment)',
+        'midtrans' => 'Midtrans (webhook)',
+        'manual' => 'Manual / HMAC generik',
+    ],
+
+    // Format provider pembayaran POS yang didukung (dipakai validasi & form admin).
+    'pos_payment_formats' => [
+        'rest-redirect' => 'REST Redirect',
+        'rest-api' => 'REST API',
+        'qr-static' => 'QR Static',
+        'tripay' => 'Tripay (Closed Payment)',
+    ],
 
     // Direktori file sqlite tenant (mode sqlite saja). Kosong = database/tenants.
     // Suite pengujian mengisi ini dengan direktori per-proses agar run paralel

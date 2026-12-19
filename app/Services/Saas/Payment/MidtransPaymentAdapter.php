@@ -8,14 +8,22 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 /** Adapter Midtrans: signature SHA512(order_id+status_code+gross_amount+serverKey). */
 class MidtransPaymentAdapter implements PaymentProviderAdapter
 {
+    private string $serverKey;
+
+    /** @param array<string,mixed> $config */
+    public function __construct(private string $provider = 'midtrans', array $config = [])
+    {
+        $this->serverKey = (string) ($config['webhook_secret'] ?? $config['api_key'] ?? config('saas.midtrans_server_key', ''));
+    }
+
     public function name(): string
     {
-        return 'midtrans';
+        return $this->provider;
     }
 
     public function verifyWebhook(Request $request): array
     {
-        $serverKey = (string) config('saas.midtrans_server_key', '');
+        $serverKey = $this->serverKey;
         if ($serverKey === '') {
             throw new HttpException(401, 'Provider nonaktif.');
         }
@@ -33,7 +41,7 @@ class MidtransPaymentAdapter implements PaymentProviderAdapter
         $status = in_array($data['transaction_status'], ['capture', 'settlement'], true) ? 'paid' : 'failed';
 
         return [
-            'provider' => 'midtrans',
+            'provider' => $this->provider,
             'invoice_number' => $data['order_id'],
             'reference' => $data['order_id'].'/'.$data['status_code'],
             'amount' => (int) $data['gross_amount'],

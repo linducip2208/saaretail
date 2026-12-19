@@ -38,7 +38,7 @@
             <div class="col-md-3">
                 <label class="form-label">Format API *</label>
                 <select name="api_format" class="form-select" required>
-                    @foreach(['rest-redirect' => 'REST Redirect', 'rest-api' => 'REST API', 'qr-static' => 'QR Static', 'tripay' => 'Tripay (Closed Payment)'] as $v => $l)
+                    @foreach((array) config('saas.pos_payment_formats', []) as $v => $l)
                     <option value="{{ $v }}" {{ old('api_format', $provider->api_format ?? 'rest-redirect') === $v ? 'selected' : '' }}>{{ $l }}</option>
                     @endforeach
                 </select>

@@ -135,6 +135,9 @@ code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-
         @if($saasUser->hasPermission('billing.view'))
         <a class="side-link {{ request()->routeIs('saas.billing*') ? 'active' : '' }}" href="{{ route('saas.billing') }}"><i class="bi bi-receipt"></i><span>Billing</span></a>
         @endif
+        @if($saasUser->hasPermission('billing.manage'))
+        <a class="side-link {{ request()->routeIs('saas.gateways*') ? 'active' : '' }}" href="{{ route('saas.gateways') }}"><i class="bi bi-credit-card-2-front"></i><span>Payment Gateway</span></a>
+        @endif
         @if($saasUser->hasPermission('servers.manage'))
         <a class="side-link {{ request()->routeIs('saas.servers*') ? 'active' : '' }}" href="{{ route('saas.servers') }}"><i class="bi bi-hdd-network"></i><span>Server DB</span></a>
         <a class="side-link {{ request()->routeIs('saas.backups*') ? 'active' : '' }}" href="{{ route('saas.backups') }}"><i class="bi bi-cloud-arrow-down"></i><span>Backup &amp; Restore</span></a>

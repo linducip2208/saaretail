@@ -152,8 +152,12 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::get('/billing/export', [BillingController::class, 'exportInvoices'])->name('billing.export');
     });
     Route::middleware('saas.can:billing.manage')->group(function () {
-        Route::post('/billing/invoices/{invoice}/tripay', [BillingController::class, 'tripayCheckout'])->name('billing.tripay');
+        Route::post('/billing/invoices/{invoice}/pay', [BillingController::class, 'payInvoice'])->name('billing.pay');
         Route::post('/billing/invoices', [BillingController::class, 'storeInvoice'])->name('billing.invoice');
+        Route::get('/payment-gateways', [\App\Http\Controllers\Saas\PaymentGatewayController::class, 'index'])->name('gateways');
+        Route::post('/payment-gateways', [\App\Http\Controllers\Saas\PaymentGatewayController::class, 'store'])->name('gateways.store');
+        Route::patch('/payment-gateways/{gateway}', [\App\Http\Controllers\Saas\PaymentGatewayController::class, 'update'])->name('gateways.update');
+        Route::delete('/payment-gateways/{gateway}', [\App\Http\Controllers\Saas\PaymentGatewayController::class, 'destroy'])->name('gateways.destroy');
         Route::post('/billing/payments/{payment}/verify', [BillingController::class, 'verifyPayment'])->name('billing.verify');
         Route::post('/billing/payments/{payment}/refund', [BillingController::class, 'refundPayment'])->name('billing.refund');
         Route::post('/billing/coupons', [BillingController::class, 'storeCoupon'])->name('billing.coupons.store');

@@ -81,11 +81,12 @@ class PaymentGatewayController extends Controller
         }
 
         $method = \App\Models\PaymentMethod::find($request->payment_method_id);
+        $methodCode = trim((string) ($method?->code ?? ''));
         $result = $service->createTransaction([
             'order_number' => $request->order_number,
             'amount' => $remaining,
-            'method' => $request->input('method') ?: ($method?->code ?? 'QRIS'),
-            'payment_method_code' => $method?->code ?? 'QRIS',
+            'method' => $request->input('method') ?: $methodCode,
+            'payment_method_code' => $methodCode,
             'items' => $request->items ?? [],
             'customer' => $request->customer ?? [
                 'first_name' => $request->user()->name,
