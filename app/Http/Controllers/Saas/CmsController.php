@@ -36,6 +36,7 @@ class CmsController extends Controller
         private LandingContentService $landingContent,
         private \App\Services\Saas\LandingAssetService $landingAssets,
         private \App\Services\Saas\LandingFormService $landingForm,
+        private \App\Services\Saas\LandingSectionLayoutService $sectionLayout,
     ) {}
 
     public function landingEditor()
@@ -55,7 +56,28 @@ class CmsController extends Controller
             'canManageAssets' => (bool) auth('saas')->user()?->hasPermission('cms.assets'),
             'contactFields' => $this->landingForm->fields(),
             'formTypes' => \App\Services\Saas\LandingFormService::TYPES,
+            'sectionLayout' => $this->sectionLayout->layout(),
         ]);
+    }
+
+    /** Simpan urutan & visibilitas section bawaan landing (drag-drop/up-down). */
+    public function landingSectionLayoutUpdate(Request $request)
+    {
+        $keys = implode(',', array_keys(\App\Services\Saas\LandingSectionLayoutService::SECTIONS));
+        $data = $request->validate([
+            'layout' => 'required|array|min:1|max:20',
+            'layout.*.key' => 'required|string|in:'.$keys,
+            'layout.*.visible' => 'nullable|boolean',
+        ]);
+        $rows = [];
+        foreach ($data['layout'] as $row) {
+            $rows[] = ['key' => $row['key'], 'visible' => (bool) ($row['visible'] ?? false)];
+        }
+        $this->sectionLayout->save($rows);
+        $saved = $this->sectionLayout->layout();
+        $this->audit('cms.landing_section_layout_updated', 'Urutan/visibilitas section bawaan landing diperbarui ('.count($saved).' section).');
+
+        return redirect()->route('saas.cms.landing')->with('success', 'Urutan & visibilitas section landing disimpan.');
     }
 
     /** Simpan field kustom form kontak landing (form builder). */
@@ -186,6 +208,7 @@ class CmsController extends Controller
         $this->landingContent->reset();
         $this->landingAssets->reset();
         $this->landingForm->reset();
+        $this->sectionLayout->reset();
         $this->audit('cms.landing_reset', 'Konten, template, section & aset landing SAAS CORE dikembalikan ke default.');
 
         return redirect()->route('saas.cms.landing')->with('success', 'Konten & template landing dikembalikan ke default (mockup SAAS CORE).');

@@ -54,6 +54,13 @@ Tanggal: 2026-12-19 — Mode: continuous execution — Repository resmi: `origin
 - Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
 - Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.
 
+- **v2.47.0:** drag-drop urutan & visibilitas 13 section bawaan landing sudah terverifikasi via admin + Playwright; sisa TODO: MySQL fisik/async worker, Lighthouse/axe penuh, live Tripay/SMTP/restore, pentest/load/CSP strict nonce/fresh migration rollback.
+
+## 2026-12-19 — v2.47.0: Drag-Drop Urutan & Visibilitas Section Bawaan Landing
+- `LandingSectionLayoutService` (`landing_section_layout`) + `/saas/cms/landing` UI drag-drop/naik-turun/tampil-sembunyi untuk 13 section bawaan; render publik via `data-landing-section` + skrip layout di ketiga template; audit + reset.
+- Test `LandingSectionLayoutTest` (2 test / 39 assertions); verifikasi browser Playwright urutan kustom & section tersembunyi + overflow 0; full suite v2.47.0 **682 passed / 0 failed / 5346 assertions** (478.629 ms).
+- Sisa TODO: uji isolasi MySQL fisik + async queue worker produksi, Lighthouse/axe penuh + CWV lapangan, live Tripay/SMTP/restore drill, pentest/load/CSP strict nonce/fresh migration rollback.
+
 ## 2026-12-19 — v2.46.0: UI Operasional 4 Vertikal, Form Builder Kontak & QA Aksesibilitas
 - UI operasional 4 produk vertikal `/app/workspace/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}` (`TenantVerticalController`, `workspace-vertical.blade.php`) + link "Buka Operasional" di Workspace; DB Product Tenant terisolasi; test `VerticalWorkspaceUiTest` 4 test / 178 assertions.
 - Form builder kontak landing (`LandingFormService`, route `POST /saas/cms/landing/contact-form`, UI di Landing Builder): field kustom teks/email/telp/textarea/select, validasi, jawaban masuk lead `Data form`, render 3 template; test `LandingFormBuilderTest` 2 test.

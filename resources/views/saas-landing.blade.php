@@ -284,7 +284,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 </header>
 
 @if($mode === 'home')
-<section class="hero">
+<section class="hero" data-landing-section="hero">
   <div class="wrap">
     <div class="hero-grid">
       <div class="hero-copy">
@@ -390,7 +390,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 </section>
 
 {{-- 6 Aplikasi Bisnis dalam Satu Ekosistem --}}
-<section class="ecosystem" id="produk">
+<section class="ecosystem" id="produk" data-landing-section="products">
   <div class="wrap">
     <div class="eco-card-wrap">
       <h2 class="eco-head">{{ $cmsVals['landing_products_title'] }}</h2>
@@ -416,7 +416,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 </section>
 
 {{-- Architecture & Feature Showcase --}}
-<section class="block" style="padding-top:6px" id="solusi">
+<section class="block" style="padding-top:6px" id="solusi" data-landing-section="architecture">
   <div class="wrap">
     <div class="showcase-grid">
       <div class="arch-card">
@@ -522,7 +522,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
   </div>
 </section>
 @else
-<section class="hero" style="padding:34px 0 26px">
+<section class="hero" data-landing-section="hero" style="padding:34px 0 26px">
   <div class="wrap">
     @if($mode === 'product' && $selectedProduct)
       <div class="detail-grid">
@@ -605,7 +605,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @endif
 
 @if($mode === 'product' || $pageSlug === 'fitur' || ($mode === 'content' && ! $cmsPage))
-<section class="block blueprint-section" id="fitur">
+<section class="block blueprint-section" id="fitur" data-landing-section="blueprint">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">Blueprint Fitur</span>
@@ -637,7 +637,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @endif
 
 {{-- Pricing --}}
-<section class="block pricing" id="harga">
+<section class="block pricing" id="harga" data-landing-section="pricing">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">Harga &amp; Paket</span>
@@ -703,7 +703,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 </section>
 
 {{-- Add-ons --}}
-<section class="block" id="addons">
+<section class="block" id="addons" data-landing-section="addons">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{{ $cmsVals['landing_addons_eyebrow'] }}</span>
@@ -728,7 +728,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 </section>
 
 @if($posts->isNotEmpty())
-<section class="block" id="wawasan" style="padding-top:8px">
+<section class="block" id="wawasan" data-landing-section="insights" style="padding-top:8px">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{{ $cmsVals['landing_insights_eyebrow'] }}</span>
@@ -752,7 +752,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @endif
 
 @if($testimonials->count() > 1)
-<section class="block" style="padding-top:8px">
+<section class="block" style="padding-top:8px" data-landing-section="testimonials">
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">{{ $cmsVals['landing_testimonials_eyebrow'] }}</span><h2>{{ $cmsVals['landing_testimonials_title'] }}</h2></div>
     <div class="features-grid">
@@ -770,7 +770,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @endif
 
 @if($faqs->isNotEmpty())
-<section class="block" id="faq" style="padding-top:8px">
+<section class="block" id="faq" data-landing-section="faq" style="padding-top:8px">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{{ $cmsVals['landing_faq_eyebrow'] }}</span>
@@ -786,7 +786,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @endif
 
 @if($mode === 'contact')
-<section class="block" id="kontak" style="padding-top:10px">
+<section class="block" id="kontak" data-landing-section="contact" style="padding-top:10px">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">Kontak</span>
@@ -849,7 +849,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @endif
 
 @if(!empty($cmsContent['custom_sections']))
-<section class="block custom-sections" id="section-kustom">
+<section class="block custom-sections" id="section-kustom" data-landing-section="custom">
   <div class="wrap">
     @foreach($cmsContent['custom_sections'] as $customSection)
     <div class="custom-block style-{{ $customSection['style'] }} align-{{ $customSection['align'] }}">
@@ -861,7 +861,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 </section>
 @endif
 
-<section class="block" style="padding-top:18px;padding-bottom:10px">
+<section class="block" style="padding-top:18px;padding-bottom:10px" data-landing-section="cta">
   <div class="wrap">
     <div class="cta-band">
       <h2>{{ $cmsVals['landing_cta_title'] }}</h2>
@@ -1043,6 +1043,24 @@ if ('serviceWorker' in navigator) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();
 </script>
+@if(!empty($landingSectionLayout))
+<script id="landing-section-layout-script">
+(function () {
+  var layout = @json($landingSectionLayout);
+  if (!Array.isArray(layout) || !layout.length) return;
+  var footer = document.querySelector('footer.site');
+  function apply() {
+    layout.forEach(function (item) {
+      document.querySelectorAll('[data-landing-section="' + item.key + '"]').forEach(function (el) {
+        el.style.display = item.visible ? '' : 'none';
+        if (footer && el.parentNode === document.body) document.body.insertBefore(el, footer);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+})();
+</script>
+@endif
 @if(!empty($landingJsEnabled) && !empty($landingJs))<script id="landing-custom-js">{!! $landingJs !!}</script>@endif
 </body>
 </html>

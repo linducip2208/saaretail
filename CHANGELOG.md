@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.47.0] - 2026-12-19
+
+### Drag-Drop Urutan & Visibilitas Section Bawaan Landing
+
+- **Section layout builder**: setting `landing_section_layout` (`LandingSectionLayoutService`) untuk mengatur
+  urutan dan visibilitas 13 section bawaan (hero, produk, arsitektur, trust strip, blueprint, pricing, add-on,
+  insights, testimoni, FAQ, kontak, section kustom, CTA) lewat `/saas/cms/landing`.
+- **Admin UI**: daftar section dapat diseret (HTML5 drag-and-drop) atau dipindah dengan tombol naik/turun,
+  checkbox tampil/sembunyi; validasi key dikenal, audit `cms.landing_section_layout_updated`, reset landing
+  menghapus pengaturan.
+- **Render publik**: atribut `data-landing-section` + skrip ringan menerapkan urutan & visibilitas di semua
+  template (`mockup`, `minimal`, `bold`); section yang tidak ada di template diabaikan.
+- Test `LandingSectionLayoutTest` (2 test / 39 assertions); verifikasi browser Playwright: urutan kustom
+  `pricing → hero → cta → addons`, produk & arsitektur tersembunyi, tanpa overflow.
+
 ## [2.46.0] - 2026-12-19
 
 ### UI Operasional 4 Produk Vertikal, Form Builder Kontak & QA Aksesibilitas Landing

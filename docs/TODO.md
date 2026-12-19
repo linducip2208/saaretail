@@ -1,6 +1,18 @@
 ﻿- [x] **Repository resmi tunggal: `origin` `https://github.com/linducip2208/saaretail.git` (`main`)** —
       tidak ada remote terpisah; catatan produk SAAS CORE di registry menunjuk repo resmi `saaretail`.
 
+## 2026-12-19 - Drag-Drop Urutan & Visibilitas Section Bawaan Landing (v2.47.0)
+
+- [x] **Layout section bawaan landing**: `/saas/cms/landing` punya pengaturan urutan (drag-and-drop / tombol
+      naik-turun) & tampil/sembunyi untuk 13 section bawaan via `POST /saas/cms/landing/section-layout`
+      (`landing_section_layout`); validasi key, audit, reset menghapus setting.
+- [x] **Render publik**: atribut `data-landing-section` + skrip layout di semua template; verifikasi browser
+      Playwright urutan kustom & section tersembunyi; test `LandingSectionLayoutTest` (2 test).
+- [ ] Uji isolasi MySQL fisik + provisioning async queue worker produksi untuk produk vertikal.
+- [ ] Lighthouse/axe penuh + Core Web Vitals lapangan (QA proxy DOM/LCP/CLS sudah ada).
+- [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
+- [ ] Pentest/load test, CSP strict berbasis nonce, verifikasi migrasi MySQL fresh + rollback.
+
 ## 2026-12-19 - UI Operasional 4 Vertikal, Form Builder Kontak & QA Aksesibilitas (v2.46.0)
 
 - [x] **UI operasional 4 produk vertikal** `/app/workspace/vertical/{product}` + link "Buka Operasional" di

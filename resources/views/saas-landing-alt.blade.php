@@ -110,7 +110,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 </header>
 
 @if($mode === 'home' || $mode === 'pricing')
-<section class="hero">
+<section class="hero" data-landing-section="hero">
   <div class="wrap hero-grid">
     <div>
       <span class="kicker"><i class="bi bi-stars"></i> {{ $landing['badge'] }}</span>
@@ -139,7 +139,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
   </div>
 </section>
 @elseif($mode === 'content' && ! $cmsPage)
-<section class="hero" style="padding-bottom:20px"><div class="wrap" style="text-align:center">
+<section class="hero" data-landing-section="hero" style="padding-bottom:20px"><div class="wrap" style="text-align:center">
   <span class="kicker">{{ $cmsVals['landing_products_eyebrow'] }}</span>
   <h1 style="margin-bottom:8px">{{ $landing['title'] }}</h1>
   <p class="lead" style="margin:0 auto">{{ $landing['subtitle'] }}</p>
@@ -175,7 +175,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if($mode === 'home')
-<section class="block" id="produk">
+<section class="block" id="produk" data-landing-section="products">
   <div class="wrap">
     <div class="head"><span class="eyebrow">{{ $cmsVals['landing_products_eyebrow'] }}</span><h2>{{ $cmsVals['landing_products_title'] }}</h2><p>{{ $cmsVals['landing_products_subtitle'] }}</p></div>
     <div class="eco-grid">
@@ -197,7 +197,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if($mode === 'home' || $pageSlug === 'fitur' || $mode === 'product')
-<section class="block band" id="solusi">
+<section class="block band" id="solusi" data-landing-section="architecture">
   <div class="wrap">
     <div class="info-grid">
       <div class="info-card arch">
@@ -223,7 +223,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if(($mode === 'product' || $pageSlug === 'fitur') && $featureGroups->isNotEmpty())
-<section class="block" id="fitur">
+<section class="block" id="fitur" data-landing-section="blueprint">
   <div class="wrap">
     <div class="head"><span class="eyebrow">Blueprint Fitur</span><h2>{{ $selectedName }}</h2></div>
     <div class="addons">
@@ -236,7 +236,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if($mode === 'home')
-<section class="block" style="padding-top:6px">
+<section class="block" style="padding-top:6px" data-landing-section="trust">
   <div class="wrap">
     <div class="trust">
       <div class="trust-card">
@@ -270,7 +270,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 </section>
 @endif
 
-<section class="block band" id="harga">
+<section class="block band" id="harga" data-landing-section="pricing">
   <div class="wrap">
     <div class="head"><span class="eyebrow">Harga &amp; Paket</span><h2>{{ $landing['pricing_title'] }}</h2><p>{{ $landing['pricing_subtitle'] }} Produk terpilih: <strong>{{ $selectedName }}</strong>.</p></div>
     <div class="pricing-toolbar">
@@ -319,7 +319,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
   </div>
 </section>
 
-<section class="block" id="addons">
+<section class="block" id="addons" data-landing-section="addons">
   <div class="wrap">
     <div class="head"><span class="eyebrow">{{ $cmsVals['landing_addons_eyebrow'] }}</span><h2>{{ $cmsVals['landing_addons_title'] }}</h2><p>{{ $cmsVals['landing_addons_subtitle'] }}</p></div>
     @if($addons->isNotEmpty())
@@ -335,7 +335,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 </section>
 
 @if($posts->isNotEmpty())
-<section class="block band" id="wawasan">
+<section class="block band" id="wawasan" data-landing-section="insights">
   <div class="wrap">
     <div class="head"><span class="eyebrow">{{ $cmsVals['landing_insights_eyebrow'] }}</span><h2>{{ $cmsVals['landing_insights_title'] }}</h2><p>{{ $cmsVals['landing_insights_subtitle'] }}</p></div>
     <div class="posts">
@@ -348,7 +348,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if($testimonials->isNotEmpty())
-<section class="block">
+<section class="block" data-landing-section="testimonials">
   <div class="wrap">
     <div class="head"><span class="eyebrow">{{ $cmsVals['landing_testimonials_eyebrow'] }}</span><h2>{{ $cmsVals['landing_testimonials_title'] }}</h2></div>
     <div class="addons">
@@ -361,7 +361,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if($faqs->isNotEmpty())
-<section class="block band" id="faq">
+<section class="block band" id="faq" data-landing-section="faq">
   <div class="wrap">
     <div class="head"><span class="eyebrow">{{ $cmsVals['landing_faq_eyebrow'] }}</span><h2>{{ $cmsVals['landing_faq_title'] }}</h2></div>
     <div class="faq-list">@foreach($faqs as $faq)<div class="faq"><strong>{{ $faq->question }}</strong><p>{{ $faq->answer }}</p></div>@endforeach</div>
@@ -370,7 +370,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if($mode === 'contact')
-<section class="block" id="kontak">
+<section class="block" id="kontak" data-landing-section="contact">
   <div class="wrap">
     <div class="head"><span class="eyebrow">Kontak</span><h2>{{ $cmsVals['landing_contact_title'] }}</h2><p>{{ $cmsVals['landing_contact_subtitle'] }}</p></div>
     <div class="contact-grid">
@@ -421,7 +421,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 @endif
 
 @if(!empty($cmsContent['custom_sections']))
-<section class="block custom-sections" id="section-kustom">
+<section class="block custom-sections" id="section-kustom" data-landing-section="custom">
   <div class="wrap">
     @foreach($cmsContent['custom_sections'] as $customSection)
     <div class="custom-block style-{{ $customSection['style'] }} align-{{ $customSection['align'] }}">
@@ -433,7 +433,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 </section>
 @endif
 
-<section class="block" style="padding-top:18px;padding-bottom:8px">
+<section class="block" style="padding-top:18px;padding-bottom:8px" data-landing-section="cta">
   <div class="wrap"><div class="cta-band">
     <h2>{{ $cmsVals['landing_cta_title'] }}</h2>
     <p>{{ $cmsVals['landing_cta_subtitle'] }}</p>
@@ -482,6 +482,24 @@ function setCycle(mode){var monthly=mode==='monthly';var bm=document.getElementB
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 (function(){var KEY='saas_attr_v1';function cookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}function newId(){if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();return 'v-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);}function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};}}function write(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}var vid=cookie('saas_vid')||'';try{vid=vid||localStorage.getItem('saas_vid')||'';}catch(e){}if(!vid){vid=newId();}try{localStorage.setItem('saas_vid',vid);}catch(e){}var params=new URLSearchParams(location.search);var utmKeys=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];var attr=read();var hasUtm=utmKeys.some(function(k){return params.get(k);});if(hasUtm){utmKeys.forEach(function(k){attr[k]=params.get(k)||'';});attr.referrer=document.referrer||'';attr.landing_page=location.pathname;write(attr);}else if(!attr.landing_page){attr.referrer=document.referrer||'';attr.landing_page=location.pathname;}attr.visitor_id=vid;function apply(){document.querySelectorAll('form[data-track]').forEach(function(form){Object.keys(attr).forEach(function(k){if((attr[k]===''||attr[k]===null)&&k!=='visitor_id')return;var input=form.querySelector('input[type="hidden"][name="'+k+'"]');if(!input){input=document.createElement('input');input.type='hidden';input.name=k;form.appendChild(input);}input.value=attr[k];});});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();})();
 </script>
+@if(!empty($landingSectionLayout))
+<script id="landing-section-layout-script">
+(function () {
+  var layout = @json($landingSectionLayout);
+  if (!Array.isArray(layout) || !layout.length) return;
+  var footer = document.querySelector('footer.site');
+  function apply() {
+    layout.forEach(function (item) {
+      document.querySelectorAll('[data-landing-section="' + item.key + '"]').forEach(function (el) {
+        el.style.display = item.visible ? '' : 'none';
+        if (footer && el.parentNode === document.body) document.body.insertBefore(el, footer);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+})();
+</script>
+@endif
 @if(!empty($landingJsEnabled) && !empty($landingJs))<script id="landing-custom-js">{!! $landingJs !!}</script>@endif
 </body>
 </html>

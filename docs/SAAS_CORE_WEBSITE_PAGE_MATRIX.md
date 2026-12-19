@@ -20,6 +20,7 @@
 | API operasional 4 produk vertikal | VERIFIED (v2.45.0) | `/api/v1/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}/...` di atas DB Product Tenant | `VerticalApiTest` (3 test / 134 assertion) |
 | Redirect manager publik | VERIFIED (v2.45.0) | CRUD `/saas/cms` + middleware global 301/302/307/308 + hit | `CmsRedirectManagerTest` |
 | UI operasional 4 produk vertikal | VERIFIED (v2.46.0) | `/app/workspace/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}` + link Buka Operasional; formulir/daftar/transisi/bayar/kitchen/work order/laundry/obat-batch-resep-FEFO; `VerticalWorkspaceUiTest` (4 test / 178 assertion) |
+| Drag-drop urutan/visibilitas section bawaan | VERIFIED (v2.47.0) | `/saas/cms/landing` drag-drop + naik/turun + tampil/sembunyi 13 section, audit, reset; `LandingSectionLayoutTest` + verifikasi Playwright |
 | QA aksesibilitas & CWV landing | VERIFIED (v2.46.0, proxy) | `tests/Browser/landing-qa.mjs` (`npm run qa:landing`) 7 halaman × 3 viewport × 3 template = 63 halaman lulus label/alt/heading/manifest/theme-color/overflow/console/LCP proxy; Lighthouse/axe penuh belum |
 
 ## Navigasi & konten

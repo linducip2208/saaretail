@@ -44,6 +44,7 @@ class SaasLandingController extends Controller
         private WhiteLabelService $whiteLabel,
         private LandingAssetService $landingAssets,
         private LandingFormService $landingForm,
+        private \App\Services\Saas\LandingSectionLayoutService $sectionLayout,
     ) {}
 
     private function landingEnabled(): bool
@@ -367,6 +368,7 @@ class SaasLandingController extends Controller
         $landingJs = $assets['js'];
         $landingJsEnabled = $assets['js_enabled'];
         $contactFields = $this->landingForm->activeFields($settings);
+        $landingSectionLayout = $this->sectionLayout->layout($settings);
         $this->analytics->recordPageView($request, $request->path());
 
         $products = $this->tenantProducts();
@@ -515,7 +517,7 @@ class SaasLandingController extends Controller
             'productSlug', 'productNames', 'blueprint', 'featureGroups', 'mainMenuItems',
             'footerMenuItems', 'mode', 'cmsPage', 'pageSlug', 'organizationSchema',
             'socialLinks', 'whatsappRaw', 'whatsappDigits', 'cmsContent', 'cmsVals', 'landingTemplate', 'landingBrand',
-            'landingCss', 'landingJs', 'landingJsEnabled', 'contactFields'
+            'landingCss', 'landingJs', 'landingJsEnabled', 'contactFields', 'landingSectionLayout'
         ));
     }
 

@@ -242,6 +242,71 @@
 })();
 </script>
 
+<form method="POST" action="{{ route('saas.cms.landing.section-layout.update') }}" id="sectionLayoutForm">@csrf
+<div class="card">
+    <h2 style="margin-top:0">Urutan &amp; Visibilitas Section Bawaan</h2>
+    <p class="mut" style="margin-top:0">Seret pegangan <strong>&#8942;&#8942;</strong> atau gunakan tombol naik/turun untuk mengubah urutan section bawaan landing. Hilangkan centang <strong>tampil</strong> untuk menyembunyikan section di publik (berlaku semua template; section yang tidak ada di template diabaikan).</p>
+    <div id="layoutRows">
+        @foreach($sectionLayout as $i => $sec)
+        <div class="layout-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:7px;background:#fbfdff">
+            <input type="hidden" name="layout[{{ $i }}][key]" value="{{ $sec['key'] }}">
+            <span class="layout-handle" draggable="true" title="Seret untuk mengubah urutan" style="cursor:grab;font-size:18px;color:var(--mut);user-select:none;padding:0 4px">&#8942;&#8942;</span>
+            <strong style="flex:1;min-width:150px">{{ $sec['label'] }} <span class="mut" style="font-weight:500;font-size:10.5px">({{ $sec['key'] }})</span></strong>
+            <input type="hidden" name="layout[{{ $i }}][visible]" value="0">
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:700"><input type="checkbox" name="layout[{{ $i }}][visible]" value="1" style="width:auto" @checked($sec['visible'])> tampil</label>
+            <button type="button" class="btn sec sm layout-up" title="Naikkan">&uarr;</button>
+            <button type="button" class="btn sec sm layout-down" title="Turunkan">&darr;</button>
+        </div>
+        @endforeach
+    </div>
+    <button class="btn" type="submit"><i class="bi bi-save"></i> Simpan Urutan Section</button>
+</div>
+</form>
+
+<script>
+(function () {
+  var wrap = document.getElementById('layoutRows');
+  if (!wrap) return;
+  var dragged = null;
+  function reindex() {
+    wrap.querySelectorAll('.layout-row').forEach(function (row, i) {
+      row.querySelectorAll('[name]').forEach(function (el) {
+        el.name = el.name.replace(/^layout\[\d+\]/, 'layout[' + i + ']');
+      });
+    });
+  }
+  wrap.addEventListener('dragstart', function (e) {
+    var handle = e.target.closest('.layout-handle');
+    if (!handle) { e.preventDefault(); return; }
+    dragged = handle.closest('.layout-row');
+    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'layout'); } catch (err) {}
+  });
+  wrap.addEventListener('dragover', function (e) {
+    if (!dragged) return;
+    e.preventDefault();
+    var target = e.target.closest('.layout-row');
+    if (!target || target === dragged) return;
+    var rect = target.getBoundingClientRect();
+    if (e.clientY < rect.top + rect.height / 2) wrap.insertBefore(dragged, target);
+    else wrap.insertBefore(dragged, target.nextSibling);
+    reindex();
+  });
+  wrap.addEventListener('drop', function (e) { if (dragged) e.preventDefault(); });
+  wrap.addEventListener('dragend', function () { dragged = null; });
+  wrap.addEventListener('click', function (e) {
+    var row = e.target.closest('.layout-row');
+    if (!row) return;
+    if (e.target.closest('.layout-up')) {
+      var prev = row.previousElementSibling;
+      if (prev) { wrap.insertBefore(row, prev); reindex(); }
+    } else if (e.target.closest('.layout-down')) {
+      var next = row.nextElementSibling;
+      if (next) { wrap.insertBefore(next, row); reindex(); }
+    }
+  });
+})();
+</script>
+
 <form method="POST" action="{{ route('saas.cms.landing.update') }}" id="landingForm">@csrf
 <div class="card">
     <h2 style="margin-top:0">Pilih Template Landing</h2>

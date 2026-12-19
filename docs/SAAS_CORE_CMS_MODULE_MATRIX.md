@@ -24,7 +24,7 @@
 | Sitemap untuk route baru | VERIFIED (v2.40.0) | `/sitemap-static.xml` memuat route SaaS baru, `/sitemap-cms.xml` artikel published; `PwaAndSitemapTest` |
 | Theme/branding runtime publik | VERIFIED (v2.41.0) | custom domain reseller/tenant terverifikasi menimpa brand + manifest PWA; `LandingAnalyticsWhiteLabelTest` |
 | Form builder landing/kontak | VERIFIED (v2.46.0) | `landing_contact_fields`: field kustom teks/email/telp/textarea/select, key snake_case unik non-reserved, validasi + jawaban masuk lead `Data form`, render semua template, reset; `LandingFormBuilderTest` (2 test) |
-| Drag-drop visual builder section bawaan | MISSING | urutan/visibilitas section bawaan template belum dapat diubah dari CMS; section kustom sudah bisa tambah/duplikat/urut/hapus |
+| Drag-drop visual builder section bawaan | VERIFIED (v2.47.0) | Pengaturan urutan (drag/naik-turun) & tampil/sembunyi 13 section bawaan di `/saas/cms/landing` (`landing_section_layout`), diterapkan di semua template; `LandingSectionLayoutTest` + verifikasi browser |
 
 ## Permission
 - Area admin CMS dilindungi `saas.can:cms.manage`; modul paket/add-on dilindungi `saas.can:plans.manage`.

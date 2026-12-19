@@ -90,6 +90,20 @@
 
 - **v2.46.0:** UI operasional 4 produk vertikal di `/app/workspace/vertical/{product}`, form builder kontak landing, dan QA aksesibilitas/CWV proxy (63 halaman × template) sudah terverifikasi; drag-drop section bawaan, Lighthouse/axe penuh, isolasi MySQL fisik/async worker, live Tripay/SMTP/restore, pentest/load/CSP nonce tetap TODO/BLOCKED.
 
+## Tambahan v2.47.0 - Drag-drop urutan & visibilitas section bawaan landing
+- `LandingSectionLayoutService` + setting `landing_section_layout`; route `POST /saas/cms/landing/section-layout`;
+  UI drag-and-drop/naik-turun + checkbox tampil di `/saas/cms/landing`; audit + reset.
+- Atribut `data-landing-section` + skrip layout di `saas-landing.blade.php` (mockup) dan `saas-landing-alt.blade.php`
+  (minimal/bold) untuk 13 section bawaan.
+- `LandingSectionLayoutTest` (2 test / 39 assertions): simpan urutan/visibilitas, normalisasi key tak dikenal,
+  render JSON layout & atribut, reset, RBAC viewer 403.
+- Targeted suite v2.47.0: `LandingSectionLayoutTest`, `LandingCmsTemplateTest`, `LandingCustomSectionsTest`,
+  `PwaAndSitemapTest`, `LandingFormBuilderTest` -> **10 passed / 269 assertions**.
+- Full suite v2.47.0: **682 passed / 0 failed / 5346 assertions** (478.629 ms).
+- Verifikasi browser Playwright lokal: layout `pricing:1, hero:1, products:0, architecture:0, cta:1, addons:1`
+  menghasilkan urutan DOM terlihat `pricing → hero → cta → addons`, `products` & `architecture` hidden,
+  overflow 0; lalu pengaturan direset.
+
 ## Tambahan v2.46.0 - UI vertikal, form builder & QA aksesibilitas
 - `VerticalWorkspaceUiTest` (4 test / 178 assertions): UI web tenant untuk RestO/Bengkel/Laundry/Apotek di atas DB
   Product Tenant terisolasi (order/kitchen/pay, work order/item/transisi, layanan/order/pickup/tahap, obat/batch/
