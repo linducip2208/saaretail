@@ -54,3 +54,11 @@ push sementara ke `origin` (`saaretail.git`) `main`.
 - Sitemap: static memuat route SaaS baru (`/produk`, `/harga`, `/bandingkan-paket`, `/fitur`, `/solusi`, `/tentang`, `/kontak`, `/wawasan`); CMS sitemap memuat artikel `/wawasan/{slug}` published saja.
 - Responsive QA Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 untuk mockup/minimal/bold: HTTP 200, tanpa overflow, 0 console error.
 - Sisa TODO: Lighthouse/aksesibilitas, white-label landing, visual section builder bebas, analytics/UTM, live Tripay/SMTP, provisioning produk non-retail.
+
+## 2026-12-19 — v2.41.0: Analitik UTM, Lead Attribution & White-Label Landing Runtime
+- Landing analytics: `saas_landing_events`, kolom UTM/referrer/landing_page/visitor_id di `saas_leads`, service `LandingAnalyticsService`, cookie visitor anonim `saas_vid` (non-enkripsi), script localStorage/hidden input di 3 template, admin `/saas/cms/landing/analytics`, export CSV UTM, tabel leads CMS.
+- White-label landing runtime: custom domain terverifikasi reseller/tenant menimpa nama, logo, favicon, warna, theme-color, support email di landing & `/wawasan` & manifest PWA; domain belum verifikasi/domain pusat tetap default.
+- `RequirePair` mengecualikan route publik landing/manifest/newsletter; middleware `encryptCookies(except: ['saas_vid'])`.
+- Test `LandingAnalyticsWhiteLabelTest` (3 test), targeted suite 66 passed / 652 assertions; full suite v2.41.0 **657 passed / 0 failed / 4496 assertions** (561.346 ms); browser QA Playwright UTM + submit form + lead DB + mobile 390 + 0 console error.
+- Belum: visual section builder, custom CSS/scripts governance, Lighthouse/aksesibilitas, pentest/load, live Tripay/SMTP, provisioning produk non-retail (batch berikut).
+- Remote push tetap ke `origin` (`saaretail.git`) `main`.

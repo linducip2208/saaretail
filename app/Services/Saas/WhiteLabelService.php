@@ -130,7 +130,8 @@ class WhiteLabelService
             return $this->brandForTenant($profile->tenant);
         }
         $reseller = Reseller::where('custom_domain', $domain)
-            ->whereNotNull('custom_domain_verified_at')->where('active', true)->first();
+            ->whereNotNull('custom_domain_verified_at')->where('active', true)
+            ->where('white_label_enabled', true)->first();
         if ($reseller) {
             return $this->brandForReseller($reseller);
         }

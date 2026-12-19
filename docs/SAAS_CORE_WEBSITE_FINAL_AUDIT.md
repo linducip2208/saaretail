@@ -2,8 +2,9 @@
 
 Tanggal: 2026-12-19
 Status keseluruhan: **NOT PRODUCTION READY** untuk seluruh scope yang diminta
-(runtime publik, CMS, pricing, dan pendaftaran sudah terverifikasi otomatis; visual builder,
-browser QA, checkout/payment live, dan white-label publik belum).
+(runtime publik, CMS, pricing, pendaftaran, analitik UTM, dan white-label landing sudah terverifikasi
+otomatis; visual section builder, uji live Tripay/SMTP, Lighthouse/aksesibilitas, dan provisioning
+aplikasi non-retail end-to-end belum).
 
 ## 1. Fitur yang sudah ada (existing, dipertahankan)
 - CMS pusat `saas_cms_*` + `CmsController`: halaman, artikel, kategori, FAQ, testimonial, banner, menu, media, setting, leads/export, sanitasi, audit.
@@ -31,10 +32,12 @@ browser QA, checkout/payment live, dan white-label publik belum).
 
 ## 4. Batasan yang tersisa (jujur)
 - **Visual CMS section builder** (tambah/edit/hapus/duplikat/reorder/enable section berbasis blok) belum ada; halaman masih HTML tersanitasi + section landing dinamis.
-- Custom CSS/scripts governance, redirect manager, newsletter, form builder, analytics/UTM/conversion tracking belum ada.
-- White-label runtime pada landing publik belum terintegrasi (brand SAAS CORE tetap).
+- Custom CSS/scripts governance, redirect manager, form builder belum ada.
+- **v2.41.0:** analytics/UTM/conversion tracking + lead attribution dan white-label runtime landing publik
+  (custom domain reseller/tenant terverifikasi, semua template + manifest PWA) sudah terintegrasi dan diuji.
 - Checkout/payment live, webhook provider nyata, SMTP nyata tidak dapat diuji tanpa kredensial.
-- `ProductSubscription` per produk dari form `/daftar` belum otomatis dibuat; alur langganan produk tetap lewat workspace tenant existing. Untuk produk non-retail, entitlement trial dibuat, tetapi provisioning DB produk terpisah belum end-to-end dari form publik.
+- `ProductSubscription` per produk + provisioning DB produk non-retail dari form `/daftar` masih TODO
+  (batch berikut).
 - Browser QA (desktop/tablet/mobile), screenshot, Lighthouse, load test, pentest, CI MySQL fresh install/rollback untuk migrasi baru belum dijalankan.
 - Sitemap route publik baru belum diverifikasi/diperbarui.
 - Remote target `github.com/linducip2208/saas-core` masih 404; push ke `origin` (`saaretail.git`) `main`.
@@ -93,5 +96,13 @@ Checklist aktivasi eksternal:
 - `PricingAdminUiTest` (3 test): form edit lengkap product plan & add-on; landing langsung mencerminkan harga/nama baru; RBAC `plans.manage`.
 - `PwaAndSitemapTest` (2 test): manifest dinamis dari CMS (`site_name`, meta description), ikon/shortcuts, link manifest + apple icon + theme-color + registrasi SW di template mockup/bold, `sw.js` v8; sitemap static memuat route SaaS baru, sitemap CMS hanya artikel `/wawasan/{slug}` published.
 - Browser QA responsif: Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 pada tiga template → HTTP 200, scrollWidth == clientWidth, 0 console error; service worker terdaftar dan manifest termuat.
-- Belum: Lighthouse/aksesibilitas otomatis, white-label landing runtime, visual section builder bebas, analytics/UTM, uji live Tripay/SMTP, provisioning produk non-retail.
-- Full suite v2.40.0: **654 passed / 0 failed / 4406 assertions** (575.038 ms).
+- Suite v2.41.0 (`LandingAnalyticsWhiteLabelTest`, `SaasLandingPricingTest`, `LandingCmsTemplateTest`, `PwaAndSitemapTest`, `WhiteLabelPlatformTest`, `TripayBillingTest`, `OpsCrudTest`, `CrawlCheckTest`, `WebRoutesTest`, `LaunchCheckTest`, `FinalizationReadinessTest`): **66 passed / 0 failed / 652 assertions**. Full suite menyusul setelah batch v2.41.0.
+
+## 2026-12-19 — v2.41.0: Analitik UTM, Lead Attribution & White-Label Landing Runtime
+- Landing analytics: tabel `saas_landing_events`, kolom atribusi di `saas_leads`, cookie visitor anonim `saas_vid` (dikecualikan dari enkripsi cookie agar terbaca JS), script localStorage + hidden input otomatis di form kontak/newsletter semua template.
+- Admin analitik `/saas/cms/landing/analytics` + export CSV UTM + tabel leads CMS menampilkan UTM.
+- White-label landing runtime via custom domain terverifikasi reseller (`white_label_enabled`) / tenant: brand, logo, favicon, warna, theme-color, support email; manifest PWA mengikuti brand domain; domain belum terverifikasi tetap default.
+- `RequirePair` mengecualikan route publik landing/manifest/newsletter agar domain kustom white-label tetap melayani halaman publik.
+- Browser QA Playwright: UTM localStorage + hidden input + submit kontak/newsletter berhasil, lead DB teratribusi, mobile 390 tanpa overflow, 0 console error.
+- Test `LandingAnalyticsWhiteLabelTest` (3 test); targeted suite 66 passed / 652 assertions.
+- Full suite v2.41.0: **657 passed / 0 failed / 4496 assertions** (561.346 ms).

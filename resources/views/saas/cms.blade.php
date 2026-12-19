@@ -7,6 +7,7 @@
         <p class="mut" style="margin:2px 0 0">Halaman, artikel/blog, kategori, banner, FAQ, testimonial, menu builder, media library, pengaturan, dan pipeline leads. Semua konten publik tersedia via API Core v1.</p>
     </div>
     <a class="btn sec" href="{{ route('saas.cms.landing') }}">Landing Page Builder</a>
+    <a class="btn sec" href="{{ route('saas.cms.landing.analytics') }}">Analitik Landing</a>
     <a class="btn sec" href="{{ route('saas.cms.leads.export') }}">Export Leads CSV</a>
 </div>
 
@@ -283,14 +284,17 @@
 </div>
 </form>
 <div class="table-responsive">
-<table><tr><th>Waktu</th><th>Nama</th><th>Email</th><th>Perusahaan</th><th>Sumber</th><th>Pesan</th><th>Status / Catatan</th></tr>
+<table><tr><th>Waktu</th><th>Nama</th><th>Email</th><th>Perusahaan</th><th>Sumber / UTM</th><th>Pesan</th><th>Status / Catatan</th></tr>
 @forelse($leads as $l)
 <tr>
     <td class="mut">{{ $l->created_at }}</td>
     <td>{{ $l->name }}<br><span class="mut">{{ $l->phone }}</span></td>
     <td>{{ $l->email }}</td>
     <td class="mut">{{ $l->company }}</td>
-    <td class="mut">{{ $l->source }}</td>
+    <td class="mut" style="font-size:11px">{{ $l->source }}
+        @if($l->utm_source || $l->utm_medium || $l->utm_campaign)<br>{{ $l->utm_source ?: '-' }} / {{ $l->utm_medium ?: '-' }}<br>{{ $l->utm_campaign ?: '-' }}@endif
+        @if($l->landing_page)<br><span title="{{ $l->referrer }}">{{ $l->landing_page }}</span>@endif
+    </td>
     <td class="mut">{{ \Illuminate\Support\Str::limit($l->message, 80) }}</td>
     <td>
         <form method="POST" action="{{ route('saas.cms.leads.update', $l->getKey()) }}">@csrf @method('PATCH')

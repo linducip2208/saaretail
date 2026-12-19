@@ -172,12 +172,15 @@ class LandingContentService
 
     /**
      * @param  array<string,string>|null  $stored  hasil SaasCmsSetting::pluck('value','key')
+     * @param  string|null  $siteNameOverride  nama brand runtime (custom domain white-label)
      * @return array<string,mixed>
      */
-    public function resolve(?array $stored = null): array
+    public function resolve(?array $stored = null, ?string $siteNameOverride = null): array
     {
         $stored ??= SaasCmsSetting::pluck('value', 'key')->all();
-        $siteName = trim((string) ($stored['site_name'] ?? '')) ?: 'SAAS CORE';
+        $override = $siteNameOverride !== null ? trim($siteNameOverride) : '';
+        $siteName = $override !== '' ? $override : (trim((string) ($stored['site_name'] ?? '')) ?: 'SAAS CORE');
+        $replaceLiteral = $override !== '' && strcasecmp($override, 'SAAS CORE') !== 0;
 
         $values = [];
         foreach ($this->fields() as $key => $def) {
@@ -185,7 +188,11 @@ class LandingContentService
             $value = ($storedValue !== null && trim((string) $storedValue) !== '')
                 ? trim((string) $storedValue)
                 : (string) $def['default'];
-            $values[$key] = str_replace('{site_name}', $siteName, $value);
+            $value = str_replace('{site_name}', $siteName, $value);
+            if ($replaceLiteral) {
+                $value = str_replace(['SAAS CORE', 'SaaS Core'], $siteName, $value);
+            }
+            $values[$key] = $value;
         }
 
         $template = strtolower(trim((string) ($stored['landing_template'] ?? 'mockup')));

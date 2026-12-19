@@ -1,4 +1,28 @@
-﻿## 2026-12-19 — Landing SAAS CORE sesuai mockup + tracking tindak lanjut (v2.38.0)
+﻿## 2026-12-19 - Analitik UTM, Lead Attribution & White-Label Landing Runtime (v2.41.0)
+
+- [x] **Analitik landing + UTM/conversion tracking**: `saas_landing_events` (`page_view`, `lead_submit`),
+      kolom atribusi di `saas_leads` (`utm_*`, `referrer`, `landing_page`, `visitor_id`), cookie visitor
+      anonim `saas_vid`, script localStorage + hidden input otomatis di form kontak/newsletter (template
+      `mockup`, `minimal`, `bold`), honeypot tidak tercatat.
+- [x] **Admin analitik landing**: `/saas/cms/landing/analytics` (page view, unique visitor, lead, konversi,
+      top sources/campaign/pages/referrers, lead per sumber, lead terbaru + atribusi); export CSV leads
+      memuat kolom UTM/referrer/visitor; tabel leads CMS menampilkan UTM.
+- [x] **White-label/domain kustom pada landing publik**: custom domain reseller terverifikasi
+      (`white_label_enabled`) dan tenant branding terverifikasi menimpa brand runtime (nama, tagline, logo,
+      favicon, warna, theme-color, support email) di landing semua template, `/wawasan`, dan manifest PWA
+      (`white_label_source`); domain belum terverifikasi/domain pusat tetap brand SAAS CORE.
+- [x] **Gate lisensi route publik**: route landing/CMS publik + `/manifest.webmanifest` dikecualikan dari
+      `RequirePair` agar domain kustom white-label tetap melayani halaman publik.
+- [x] Test `LandingAnalyticsWhiteLabelTest` (3 test): event/atribusi lead/newsletter/honeypot, admin
+      analitik + RBAC, export CSV, brand custom domain reseller/tenant + manifest, domain belum verifikasi.
+- [x] Browser QA Playwright: UTM localStorage + hidden input + submit kontak/newsletter + lead DB
+      teratribusi + mobile 390 tanpa overflow + 0 console error.
+
+- [ ] Visual section builder lanjutan (blok section tersimpan dengan tambah/hapus/duplikat/reorder bebas);
+      saat ini urutan section mengikuti template, seluruh teks & data sudah CMS-driven.
+- [ ] Custom CSS/scripts governance + permission terpisah.
+
+## 2026-12-19 — Landing SAAS CORE sesuai mockup + tracking tindak lanjut (v2.38.0)
 
 - [x] Landing publik disesuaikan dengan mockup: header nav + dropdown + search, hero headline dua baris
       (navy/biru), checklist 6 poin, CTA "Mulai Uji Coba Gratis 14 Hari" + "Lihat Demo", komposisi
@@ -18,10 +42,6 @@
       reset default via `POST /saas/cms/landing/reset` (audit `cms.landing_updated` / `cms.landing_reset`).
 - [x] **Pilihan template landing**: `mockup` (default, sesuai mockup SAAS CORE), `minimal` (Minimal Clean),
       `bold` (Bold Enterprise) — dipilih dari CMS, dirender lewat view berbeda + atribut `data-template`.
-- [ ] Visual section builder lanjutan (blok section tersimpan dengan tambah/hapus/duplikat/reorder bebas);
-      saat ini urutan section mengikuti template, seluruh teks & data sudah CMS-driven.
-- [ ] Custom CSS/scripts governance + permission terpisah.
-- [ ] Integrasi white-label/domain kustom ke landing publik (brand SAAS CORE masih statis).
 - [x] **Payment gateway tidak hardcode (v2.39.1)**: admin `/saas/payment-gateways` mengelola gateway
       (kode, driver dari `config('saas.payment_drivers')`, kredensial terenkripsi, mode, base URL,
       default channel, aktif/default); billing memakai `POST /saas/billing/invoices/{invoice}/pay`
@@ -44,9 +64,7 @@
 - [x] **Sitemap (v2.40.0)**: `/sitemap-static.xml` memuat `/produk`, `/harga`, `/bandingkan-paket`,
       `/fitur`, `/solusi`, `/tentang`, `/kontak`, `/wawasan`; `/sitemap-cms.xml` memuat artikel SaaS CMS
       published (`/wawasan/{slug}`) dan bukan draft; test `PwaAndSitemapTest`.
-- [ ] Audit aksesibilitas otomatis (kontras/axe) + Lighthouse/Core Web Vitals + uji browser lintas perangkat.
-- [ ] Pentest/load test, CSP/security header produksi, verifikasi migrasi MySQL fresh + rollback.
-- [ ] Remote target `github.com/linducip2208/saas-core` (masih 404) - saat ini push ke `origin` (`saaretail.git`) `main`.
+
 ## MASTER EXECUTION — progres (2026-12-06, v2.22.3)
 
 - [x] Fase 1 Identitas pusat: `global_users` + `tenant_memberships` +

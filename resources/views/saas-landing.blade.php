@@ -7,7 +7,7 @@
     $heroTitleParts = preg_split('/\s+(?=Bisnis Tanpa Batas\.?$)/u', trim((string) $landing['title']), 2) ?: [$landing['title']];
     $titlePart1 = $heroTitleParts[0] ?? $landing['title'];
     $titlePart2 = $heroTitleParts[1] ?? null;
-    $selectedName = $selectedProduct?->name ?? 'SAAS CORE';
+    $selectedName = $selectedProduct?->name ?? $siteName;
     $productSubtitles = $cmsContent['product_subtitles'];
     $productTints = ['tint-blue', 'tint-orange', 'tint-green', 'tint-purple', 'tint-pink', 'tint-teal'];
     $productIcons = [
@@ -21,6 +21,13 @@
     $trustTestimonial = $testimonials->first();
     $whatsappHref = $whatsappDigits !== '' ? 'https://wa.me/'.$whatsappDigits : route('saas.page', ['slug' => 'kontak']);
     $landingFeatures = $cmsContent['features'];
+    $brand = $landingBrand ?? [];
+    $brandPrimary = $brand['primary_color'] ?? '#1668e8';
+    $brandAccent = $brand['accent_color'] ?? '#2f7cf6';
+    $brandSecondary = $brand['secondary_color'] ?? '#0b2559';
+    $brandLogo = $brand['logo_url'] ?? null;
+    $brandFavicon = $brand['favicon_url'] ?? null;
+    $brandCustom = ! empty($brand['is_custom']);
 @endphp
 <!DOCTYPE html>
 <html lang="id" data-template="{{ $landingTemplate }}">
@@ -35,9 +42,9 @@
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+@if($brandFavicon)<link rel="icon" href="{{ $brandFavicon }}">@else<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">@endif
 <link rel="manifest" href="{{ route('pwa.manifest') }}">
-<meta name="theme-color" content="#1668e8">
+<meta name="theme-color" content="{{ $brandPrimary }}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -176,6 +183,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 @media(max-width:1120px){.trust-strip{grid-template-columns:1fr 1fr}.trust-copy{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.trust-copy p{margin:0}.nav-links{gap:0}.nav-links>a,.nav-item>a{padding:8px 9px;font-size:12px}.eco-head{font-size:14px}}
 @media(max-width:980px){.nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 46px rgba(12,38,90,.16);padding:12px;flex-direction:column;align-items:stretch;gap:2px;margin:0;z-index:90}.nav-links.open{display:flex}.nav-links>a,.nav-item>a{justify-content:space-between;padding:10px 12px}.dropdown{display:none!important}.mobile-toggle{display:grid;place-items:center;margin-left:auto}.nav-actions{margin-left:0}.nav-actions .icon-btn{display:none}.hero-grid{grid-template-columns:1fr;gap:10px}.hero-copy{text-align:left}.hero-copy p.lead{max-width:680px}.hero-visual{min-height:380px;max-width:620px;margin:4px auto 0;width:100%}.scribble{display:none}.laptop{width:80%}.phone{width:23%;max-width:145px}.eco-grid{grid-template-columns:repeat(3,1fr)}.showcase-grid{grid-template-columns:1fr}.arch-card{grid-template-columns:1fr}.arch-copy p{max-width:100%}.feat-copy{max-width:70%}.trust-strip{grid-template-columns:1fr}.trust-copy{grid-column:auto}.plans-grid{grid-template-columns:repeat(2,1fr)}.plan-card.recommended{transform:none}.products-grid,.features-grid,.insights-grid{grid-template-columns:repeat(2,1fr)}.addons-grid{grid-template-columns:repeat(2,1fr)}.detail-grid,.contact-grid{grid-template-columns:1fr}footer.site .cols{grid-template-columns:1.2fr 1fr 1fr}.newsletter{grid-column:1/-1}}
 @media(max-width:640px){.wrap{padding:0 15px}.brand{font-size:18px}.brand svg{width:36px;height:36px}.brand small{font-size:8px}.nav{min-height:64px}.nav-actions .btn.ghost{display:none}.nav-actions .btn{padding:9px 13px;font-size:12px}.hero{padding:26px 0 20px}.hero-copy h1{font-size:36px;letter-spacing:-1.3px;margin-bottom:12px}.hero-copy p.lead{font-size:13.5px;line-height:1.65}.hero-checks{grid-template-columns:1fr;font-size:11.5px;gap:6px;margin-bottom:16px}.hero-actions .btn{padding:11px 15px;font-size:12.5px}.hero-visual{min-height:300px}.laptop{top:18px;width:86%}.phone{width:27%;max-width:118px;left:2%;bottom:2px}.illus-note{font-size:8px;right:4%}.eco-card-wrap{padding:14px 12px}.eco-head{font-size:12px;white-space:normal;text-align:center}.eco-grid{grid-template-columns:repeat(2,1fr)}.showcase-grid{margin-bottom:8px}.arch-card,.feat-card{padding:19px 16px;border-radius:18px}.arch-copy h2{font-size:22px}.arch-nodes{grid-template-columns:repeat(3,1fr);gap:8px}.arch-connector{display:none}.feat-copy{max-width:100%}.feat-illus{display:none}.feat-grid{grid-template-columns:1fr 1fr}.price-teaser{flex-direction:column;align-items:flex-start}.pt-stats{padding-top:8px}.trust-copy{display:block}.quote-teaser{align-items:flex-start}.section-head h2{font-size:24px}section.block{padding:34px 0}.plans-grid,.products-grid,.features-grid,.addons-grid,.faq-grid,.insights-grid,.promo-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.cta-band{padding:28px 18px}.cta-band h2{font-size:23px}footer.site .cols{grid-template-columns:1fr 1fr;gap:18px}.footer-bottom{flex-direction:column}.wa-float{width:46px;height:46px;font-size:19px;right:14px;bottom:14px}}
+@if($brandCustom):root{--blue:{{ $brandPrimary }};--blue2:{{ $brandAccent }};--navy:{{ $brandSecondary }};--navy2:{{ $brandPrimary }}} .btn.primary{background:linear-gradient(180deg,{{ $brandAccent }},{{ $brandPrimary }})} .brand img{height:42px;width:auto;object-fit:contain;border-radius:8px}@endif
 </style>
 </head>
 <body>
@@ -192,7 +200,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 <header class="site">
   <div class="wrap nav">
     <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName }} — Beranda">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="url(#saasLogoGrad)" d="M14.5 39.5h22a8 8 0 0 0 1.8-15.8A12.8 12.8 0 0 0 13.6 20 9.8 9.8 0 0 0 14.5 39.5Z"/><path fill="#fff" d="M17 30.6 20.4 21h3l1.7 4.7 1.7-4.7h3.1l3.4 9.6h-3l-1.8-5.4-1.9 5.4h-2.5l-1.9-5.4-1.7 5.4Z"/><circle cx="24" cy="17" r="2.4" fill="#fff" opacity=".9"/></svg>
+      @if($brandLogo)<img src="{{ $brandLogo }}" alt="{{ $siteName }}">@else<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="url(#saasLogoGrad)" d="M14.5 39.5h22a8 8 0 0 0 1.8-15.8A12.8 12.8 0 0 0 13.6 20 9.8 9.8 0 0 0 14.5 39.5Z"/><path fill="#fff" d="M17 30.6 20.4 21h3l1.7 4.7 1.7-4.7h3.1l3.4 9.6h-3l-1.8-5.4-1.9 5.4h-2.5l-1.9-5.4-1.7 5.4Z"/><circle cx="24" cy="17" r="2.4" fill="#fff" opacity=".9"/></svg>@endif
       <span>{{ $siteName }}<small>One Platform. Six Solutions.</small></span>
     </a>
 
@@ -289,7 +297,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         </div>
       </div>
 
-      <div class="hero-visual" aria-label="Ilustrasi dashboard SAAS CORE di laptop dan aplikasi POS di ponsel">
+      <div class="hero-visual" aria-label="Ilustrasi dashboard {{ $siteName }} di laptop dan aplikasi POS di ponsel">
         <div class="halo"></div>
         <div class="bg-tile t1"></div>
         <div class="bg-tile t2"></div>
@@ -298,7 +306,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
           <div class="laptop-screen">
             <div class="screen-inner">
               <aside class="lap-side">
-                <div class="lap-brand"><i class="bi bi-clouds-fill"></i> SAAS CORE</div>
+                <div class="lap-brand"><i class="bi bi-clouds-fill"></i> {{ $siteName }}</div>
                 <div class="lap-menu active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</div>
                 <div class="lap-menu"><i class="bi bi-buildings"></i> Tenant</div>
                 <div class="lap-menu"><i class="bi bi-credit-card-2-front"></i> Subscription</div>
@@ -339,7 +347,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         <div class="phone" aria-hidden="true">
           <div class="phone-screen">
             <div class="phone-head">
-              <span class="plogo"><i class="bi bi-clouds-fill"></i> SAAS CORE</span>
+              <span class="plogo"><i class="bi bi-clouds-fill"></i> {{ $siteName }}</span>
               <b>Kelola Bisnis<br>Lebih Mudah</b>
             </div>
             <div class="phone-apps">
@@ -358,7 +366,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         </div>
 
         <div class="scribble" aria-hidden="true">
-          Grow Your<br>Business<br><span style="white-space:nowrap">With SAAS CORE</span>
+          Grow Your<br>Business<br><span style="white-space:nowrap">With {{ $siteName }}</span>
           <svg viewBox="0 0 180 16" fill="none"><path d="M4 11 C40 2, 96 2, 176 8 M122 4 C140 4, 160 6, 174 9" stroke="#246fe0" stroke-width="2.6" stroke-linecap="round"/></svg>
         </div>
         <div class="illus-note">{{ $cmsVals['landing_hero_note'] }}</div>
@@ -414,7 +422,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
             @endforeach
           </ul>
         </div>
-        <div class="arch-diagram-v2" aria-label="Diagram isolasi database SAAS CORE">
+        <div class="arch-diagram-v2" aria-label="Diagram isolasi database {{ $siteName }}">
           <div class="arch-platform"><i class="bi bi-clouds-fill"></i> {{ $cmsVals['landing_arch_platform'] }}</div>
           <div class="arch-connector"></div>
           <div class="arch-nodes">
@@ -558,7 +566,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
     @elseif($mode === 'content' && ! $cmsPage)
       <div class="section-head" style="margin-bottom:0">
         <span class="eyebrow">{{ ucfirst($pageSlug ?: 'Informasi') }}</span>
-        <h2>{{ $pageSlug === 'fitur' ? 'Fitur Lengkap SAAS CORE' : ($pageSlug === 'solusi' ? 'Solusi untuk Setiap Industri' : 'SAAS CORE') }}</h2>
+        <h2>{{ $pageSlug === 'fitur' ? 'Fitur Lengkap '.$siteName : ($pageSlug === 'solusi' ? 'Solusi untuk Setiap Industri' : $siteName) }}</h2>
         <p>{{ $landing['subtitle'] }}</p>
       </div>
     @endif
@@ -795,7 +803,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         @if($errors->any())
         <div class="alert bad"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
-        <form method="POST" action="{{ route('saas.contact.submit') }}">
+        <form method="POST" action="{{ route('saas.contact.submit') }}" data-track="contact">
           @csrf
           <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="product_slug" value="{{ request('product', $productSlug) }}">
@@ -836,7 +844,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
     <div class="cols">
       <div>
         <a class="brand" href="{{ route('home') }}">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#2b86ff" d="M14.5 39.5h22a8 8 0 0 0 1.8-15.8A12.8 12.8 0 0 0 13.6 20 9.8 9.8 0 0 0 14.5 39.5Z"/><path fill="#fff" d="M17 30.6 20.4 21h3l1.7 4.7 1.7-4.7h3.1l3.4 9.6h-3l-1.8-5.4-1.9 5.4h-2.5l-1.9-5.4-1.7 5.4Z"/><circle cx="24" cy="17" r="2.4" fill="#fff" opacity=".9"/></svg>
+          @if($brandLogo)<img src="{{ $brandLogo }}" alt="{{ $siteName }}">@else<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#2b86ff" d="M14.5 39.5h22a8 8 0 0 0 1.8-15.8A12.8 12.8 0 0 0 13.6 20 9.8 9.8 0 0 0 14.5 39.5Z"/><path fill="#fff" d="M17 30.6 20.4 21h3l1.7 4.7 1.7-4.7h3.1l3.4 9.6h-3l-1.8-5.4-1.9 5.4h-2.5l-1.9-5.4-1.7 5.4Z"/><circle cx="24" cy="17" r="2.4" fill="#fff" opacity=".9"/></svg>@endif
           <span>{{ $siteName }}<small>One Platform. Six Solutions.</small></span>
         </a>
         <p class="f-desc">{{ $cmsVals['landing_footer_description'] }}</p>
@@ -887,7 +895,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         <p style="margin-top:-3px">{{ $cmsVals['landing_newsletter_text'] }}</p>
         <div class="newsletter">
           @if(session('newsletter_success'))<div class="alert ok">{{ session('newsletter_success') }}</div>@endif
-          <form method="POST" action="{{ route('saas.newsletter.subscribe') }}">
+          <form method="POST" action="{{ route('saas.newsletter.subscribe') }}" data-track="newsletter">
             @csrf
             <input type="email" name="email" placeholder="Email Anda" aria-label="Email newsletter" required value="{{ old('email') }}">
             <button type="submit" aria-label="Berlangganan newsletter"><i class="bi bi-arrow-right"></i></button>
@@ -906,7 +914,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
   </div>
 </footer>
 
-<a class="wa-float" href="{{ $whatsappHref }}" @if($whatsappDigits !== '') target="_blank" rel="noopener" @endif aria-label="Hubungi SAAS CORE"><i class="bi bi-chat-dots-fill"></i></a>
+<a class="wa-float" href="{{ $whatsappHref }}" @if($whatsappDigits !== '') target="_blank" rel="noopener" @endif aria-label="Hubungi {{ $siteName }}"><i class="bi bi-chat-dots-fill"></i></a>
 
 <script>
 function setCycle(mode) {
@@ -952,6 +960,52 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () {});
   });
 }
+(function () {
+  var KEY = 'saas_attr_v1';
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function newId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+  function read() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function write(obj) {
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  var vid = cookie('saas_vid') || '';
+  try { vid = vid || localStorage.getItem('saas_vid') || ''; } catch (e) {}
+  if (!vid) { vid = newId(); }
+  try { localStorage.setItem('saas_vid', vid); } catch (e) {}
+  var params = new URLSearchParams(location.search);
+  var utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  var attr = read();
+  var hasUtm = utmKeys.some(function (k) { return params.get(k); });
+  if (hasUtm) {
+    utmKeys.forEach(function (k) { attr[k] = params.get(k) || ''; });
+    attr.referrer = document.referrer || '';
+    attr.landing_page = location.pathname;
+    write(attr);
+  } else if (!attr.landing_page) {
+    attr.referrer = document.referrer || '';
+    attr.landing_page = location.pathname;
+  }
+  attr.visitor_id = vid;
+  function apply() {
+    document.querySelectorAll('form[data-track]').forEach(function (form) {
+      Object.keys(attr).forEach(function (k) {
+        if ((attr[k] === '' || attr[k] === null) && k !== 'visitor_id') return;
+        var input = form.querySelector('input[type="hidden"][name="' + k + '"]');
+        if (!input) { input = document.createElement('input'); input.type = 'hidden'; input.name = k; form.appendChild(input); }
+        input.value = attr[k];
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+})();
 </script>
 </body>
 </html>

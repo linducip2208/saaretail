@@ -204,6 +204,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     Route::middleware('saas.can:cms.manage')->group(function () {
         Route::get('/cms', [CmsController::class, 'index'])->name('cms');
         Route::get('/cms/landing', [CmsController::class, 'landingEditor'])->name('cms.landing');
+        Route::get('/cms/landing/analytics', [CmsController::class, 'landingAnalytics'])->name('cms.landing.analytics');
         Route::post('/cms/landing', [CmsController::class, 'landingUpdate'])->name('cms.landing.update');
         Route::post('/cms/landing/reset', [CmsController::class, 'landingReset'])->name('cms.landing.reset');
         Route::get('/cms/leads/export', [CmsController::class, 'leadExport'])->name('cms.leads.export');

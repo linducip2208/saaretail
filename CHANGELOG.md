@@ -3,6 +3,31 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.41.0] - 2026-12-19
+
+### White-Label Landing Runtime, Analitik UTM & Lead Attribution
+
+- **White-label runtime landing publik**: custom domain terverifikasi milik reseller (`white_label_enabled`)
+  atau tenant (`tenant_branding_profiles`) kini menimpa brand landing publik: nama, tagline, logo,
+  favicon, warna primer/sekunder/aksen, theme-color, dan kontak support. Berlaku di semua template
+  (`mockup`, `minimal`, `bold`), halaman `/wawasan`, serta manifest PWA dinamis
+  (`/manifest.webmanifest` ikut brand domain + `white_label_source`). Brand tidak bocor ke domain pusat.
+- **Public landing bebas lock domain lisensi**: route publik `/produk`, `/harga`, `/bandingkan-paket`,
+  `/fitur`, `/solusi`, `/tentang`, `/kontak`, `/wawasan`, `/manifest.webmanifest`, `/newsletter`
+  dikecualikan dari gate `RequirePair` agar domain kustom white-label tetap dapat diakses.
+- **Analitik landing & atribusi UTM**: tabel `saas_landing_events` (`page_view`, `lead_submit`) dan kolom
+  atribusi di `saas_leads` (`utm_source/medium/campaign/term/content`, `referrer`, `landing_page`,
+  `visitor_id`). Script landing menyimpan atribusi di localStorage + mengisi hidden input form kontak &
+  newsletter; server juga mencatat UTM query dan cookie visitor anonim `saas_vid` (tanpa enkripsi agar
+  dibaca JS, tanpa PII). Honeypot tidak mencatat lead/event.
+- **Admin analitik**: `/saas/cms/landing/analytics` (page view, unique visitor, lead, konversi,
+  top sources/campaign/pages/referrers, lead per sumber, lead terbaru + atribusi); export CSV leads
+  memuat kolom UTM/referrer/visitor; tabel leads CMS menampilkan sumber/UTM.
+- Test baru `LandingAnalyticsWhiteLabelTest` (3 test / 150+ assertion); targeted suite 66 passed.
+- Browser QA Playwright: UTM tersimpan di localStorage, hidden input form terisi otomatis, submit
+  newsletter + kontak berhasil, lead di DB membawa UTM `playwright/qa/batch241` + visitor UUID,
+  mobile 390 tanpa overflow, 0 console error.
+
 ## [2.40.0] - 2026-12-19
 
 ### CMS Pricing Edit Penuh, PWA Landing Dinamis, Sitemap & Responsive QA

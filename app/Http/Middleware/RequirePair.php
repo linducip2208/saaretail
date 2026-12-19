@@ -64,6 +64,13 @@ class RequirePair
         // Public marketing & docs (accessible without license)
         if ($path === '/' || $path === '') return true;
         if ($path === '/docs' || str_starts_with($path, '/docs/')) return true;
+
+        // Website publik SAAS CORE (landing/CMS/pricing/PWA) tetap dapat diakses
+        // dari domain kustom white-label tanpa terikat host lisensi panel.
+        $publicSaas = ['/produk', '/harga', '/bandingkan-paket', '/fitur', '/solusi', '/tentang', '/kontak', '/wawasan', '/manifest.webmanifest', '/newsletter'];
+        foreach ($publicSaas as $publicPath) {
+            if ($path === $publicPath || str_starts_with($path, $publicPath.'/')) return true;
+        }
         if ($path === '/sitemap.xml' || str_starts_with($path, '/sitemap-')) return true;
         if ($path === '/sitemap') return true;
         if ($path === '/llms.txt' || $path === '/llms-full.txt') return true;

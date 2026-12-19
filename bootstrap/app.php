@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(\App\Http\Middleware\RequestId::class);
 
+        // Visitor id anonim landing (UUID acak, tanpa PII) dibaca JS untuk atribusi form.
+        $middleware->encryptCookies(except: ['saas_vid']);
+
         // Gate lisensi paripurna: berjalan PALING AWAL untuk semua grup
         // (web, api). Prioritas di atas middleware auth: instalasi belum
         // pairing langsung diarahkan ke wizard walau belum login.

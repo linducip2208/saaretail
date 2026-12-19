@@ -6,6 +6,7 @@
         <h1 style="margin:0">Landing Page Builder</h1>
         <p class="mut" style="margin:3px 0 0">Semua teks landing & pilihan template dikelola dari CMS. Produk, fitur blueprint, harga, add-on, FAQ, testimonial, dan artikel tetap diambil dari sumber datanya masing-masing (live).</p>
     </div>
+    <a class="btn sec" href="{{ route('saas.cms.landing.analytics') }}"><i class="bi bi-graph-up"></i> Analitik Landing</a>
     <a class="btn sec" href="{{ route('home') }}" target="_blank" rel="noopener">Lihat Landing <i class="bi bi-box-arrow-up-right"></i></a>
     <a class="btn sec" href="{{ route('saas.cms') }}">Kembali ke CMS</a>
 </div>

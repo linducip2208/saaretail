@@ -35,7 +35,21 @@
 - Browser QA template: `mockup` (1536×1024 & 390×844), `minimal` (desktop/mobile), `bold` (desktop/mobile) → HTTP 200, `scrollWidth == clientWidth` (1536/390), 0 console error/page error; screenshot `%TEMP%/opencode/landing-*-desktop.png` & `-mobile.png`.
 - **Belum diuji live:** Tripay sandbox/production dengan kredensial asli + callback HTTPS publik; full suite regresi belum dijalankan ulang setelah v2.39.0.
 
-## Tambahan v2.40.0 — Pricing UI penuh, PWA dinamis, sitemap & responsive
+## Tambahan v2.41.0 - White-label landing runtime, analitik UTM & lead attribution
+- `LandingAnalyticsWhiteLabelTest` (3 test): page_view + UTM query, atribusi lead kontak/newsletter,
+  honeypot tidak tersimpan, event `lead_submit`, admin `/saas/cms/landing/analytics`, RBAC `cms.manage`,
+  export CSV memuat UTM, custom domain reseller/tenant menimpa brand semua template + manifest PWA,
+  domain belum terverifikasi/domain pusat tetap brand SAAS CORE.
+- Gate `RequirePair`: route publik landing/manifest/newsletter dikecualikan agar domain kustom white-label
+  dapat diakses tanpa terikat host lisensi panel.
+- Browser QA Playwright (Chromium headless, MySQL lokal): UTM masuk localStorage + hidden input form,
+  submit newsletter & kontak sukses, lead DB menyimpan `playwright/qa/batch241` + visitor UUID,
+  mobile 390 `scrollWidth == clientWidth`, 0 console error.
+- Targeted suite v2.41.0: `LandingAnalyticsWhiteLabelTest`, `SaasLandingPricingTest`, `LandingCmsTemplateTest`,
+  `PwaAndSitemapTest`, `WhiteLabelPlatformTest`, `TripayBillingTest`, `OpsCrudTest`, `CrawlCheckTest`,
+  `WebRoutesTest`, `LaunchCheckTest`, `FinalizationReadinessTest` -> **66 passed / 0 failed / 652 assertions**.
+
+## Tambahan v2.40.0 - Pricing UI penuh, PWA dinamis, sitemap & responsive
 - `PricingAdminUiTest` (3 test): edit penuh `product_plans` (semua harga/kuota/fitur/urutan/deskripsi/aktif) dan
   add-on (harga/plan/produk/limit/aktif), landing publik langsung berubah, RBAC `plans.manage`.
 - `PwaAndSitemapTest` (2 test): manifest `/manifest.webmanifest` mengikuti branding CMS + ikon/shortcuts, landing
@@ -45,8 +59,9 @@
   `mockup`, `minimal`, `bold` → HTTP 200, scrollWidth == clientWidth (768/1024/844), 0 console error; manifest
   terpasang dan script service worker terdeteksi di semua halaman.
 - Full suite v2.40.0: **654 passed / 0 failed / 4406 assertions** (575.038 ms), termasuk seluruh test legacy + SaaS + Tripay + test baru v2.40.0.
-- TODO tersisa: Lighthouse/aksesibilitas otomatis, white-label landing runtime, visual section builder bebas,
-  analytics/UTM, uji live Tripay/SMTP, provisioning produk non-retail.
+- TODO tersisa: visual section builder bebas, custom CSS/scripts governance, Lighthouse/aksesibilitas otomatis,
+  analytics/UTM (selesai v2.41.0), white-label landing (selesai v2.41.0), uji live Tripay/SMTP, provisioning
+  produk non-retail.
 
 ## Belum diuji / tidak tersedia
 - Browser QA 3 viewport (desktop/tablet/mobile), screenshot, Lighthouse, console error, broken-link crawler.

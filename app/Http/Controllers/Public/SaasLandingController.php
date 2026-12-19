@@ -15,10 +15,12 @@ use App\Models\Saas\SaasCmsPost;
 use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\SaasCmsTestimonial;
 use App\Models\Saas\SaasLead;
+use App\Services\Saas\LandingAnalyticsService;
 use App\Services\Saas\LandingContentService;
 use App\Services\Saas\ProductBlueprintService;
 use App\Services\Saas\ProductRegistryService;
 use App\Services\Saas\TenantPlanService;
+use App\Services\Saas\WhiteLabelService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -36,6 +38,8 @@ class SaasLandingController extends Controller
         private ProductRegistryService $registry,
         private ProductBlueprintService $blueprints,
         private LandingContentService $landingContent,
+        private LandingAnalyticsService $analytics,
+        private WhiteLabelService $whiteLabel,
     ) {}
 
     private function landingEnabled(): bool
@@ -142,7 +146,8 @@ class SaasLandingController extends Controller
             $message = trim($message."\n\nProduk diminati: ".$data['product_slug']);
         }
 
-        SaasLead::create([
+        $attribution = $this->analytics->attribution($request);
+        $lead = SaasLead::create(array_merge([
             'name' => $data['name'],
             'email' => strtolower(trim($data['email'])),
             'phone' => $data['phone'] ?? null,
@@ -150,7 +155,8 @@ class SaasLandingController extends Controller
             'message' => $message !== '' ? $message : null,
             'source' => 'website-kontak',
             'status' => 'new',
-        ]);
+        ], $attribution));
+        $this->analytics->recordLeadSubmit($lead, $request, 'contact');
 
         return redirect()->route('saas.page', ['slug' => 'kontak'])
             ->with('success', 'Pesan Anda sudah kami terima. Tim kami akan menghubungi Anda.');
@@ -165,13 +171,14 @@ class SaasLandingController extends Controller
 
         $email = strtolower(trim($data['email']));
         if (! SaasLead::where('email', $email)->where('source', 'website-newsletter')->exists()) {
-            SaasLead::create([
+            $lead = SaasLead::create(array_merge([
                 'name' => 'Subscriber Newsletter',
                 'email' => $email,
                 'message' => 'Berlangganan newsletter dari website SAAS CORE.',
                 'source' => 'website-newsletter',
                 'status' => 'new',
-            ]);
+            ], $this->analytics->attribution($request)));
+            $this->analytics->recordLeadSubmit($lead, $request, 'newsletter');
         }
 
         return redirect()->to(route('home').'#newsletter')
@@ -194,15 +201,17 @@ class SaasLandingController extends Controller
         $posts = $query->paginate(9)->withQueryString();
         $product = null;
         $productSlug = 'pos-retail';
-        $settings = $this->settings();
-        $landing = $this->landingCopy($settings);
+        [$settings, $landingBrand] = $this->resolveSite($request, $this->settings());
+        $cmsContent = $this->landingContent->resolve($settings, $landingBrand['resolve_name']);
+        $landing = $this->copyFromContent($cmsContent);
         $mainMenuItems = $this->mainMenuItems();
         $footerMenuItems = $this->footerMenuItems();
+        $this->analytics->recordPageView($request, $request->path());
 
-        return view('saas-insights', compact('posts', 'settings', 'landing', 'mainMenuItems', 'footerMenuItems'));
+        return view('saas-insights', compact('posts', 'settings', 'landing', 'mainMenuItems', 'footerMenuItems', 'landingBrand'));
     }
 
-    public function insightShow(string $slug)
+    public function insightShow(Request $request, string $slug)
     {
         abort_unless($this->landingEnabled(), 404);
         $this->registry->ensureDefaults();
@@ -213,10 +222,12 @@ class SaasLandingController extends Controller
             ->where('id', '!=', $post->getKey())
             ->when($post->category_id, fn ($q) => $q->where('category_id', $post->category_id))
             ->latest('published_at')->limit(3)->get();
-        $settings = $this->settings();
-        $landing = $this->landingCopy($settings);
+        [$settings, $landingBrand] = $this->resolveSite($request, $this->settings());
+        $cmsContent = $this->landingContent->resolve($settings, $landingBrand['resolve_name']);
+        $landing = $this->copyFromContent($cmsContent);
         $mainMenuItems = $this->mainMenuItems();
         $footerMenuItems = $this->footerMenuItems();
+        $this->analytics->recordPageView($request, $request->path());
         $articleSchema = json_encode([
             '@context' => 'https://schema.org',
             '@type' => 'Article',
@@ -227,7 +238,7 @@ class SaasLandingController extends Controller
             'author' => ['@type' => 'Organization', 'name' => $post->author_name ?: ($settings['site_name'] ?? 'SAAS CORE')],
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
-        return view('saas-insight', compact('post', 'related', 'settings', 'landing', 'mainMenuItems', 'footerMenuItems', 'articleSchema'));
+        return view('saas-insight', compact('post', 'related', 'settings', 'landing', 'mainMenuItems', 'footerMenuItems', 'articleSchema', 'landingBrand'));
     }
 
     /** @return Collection<int, Product> */
@@ -311,10 +322,12 @@ class SaasLandingController extends Controller
         $plans->ensureDefaults();
 
         $settings = $this->settings();
-        $cmsContent = $this->landingContent->resolve($settings);
+        [$settings, $landingBrand] = $this->resolveSite($request, $settings);
+        $cmsContent = $this->landingContent->resolve($settings, $landingBrand['resolve_name']);
         $landing = $this->copyFromContent($cmsContent);
         $landingTemplate = $cmsContent['template'];
         $cmsVals = $cmsContent['values'];
+        $this->analytics->recordPageView($request, $request->path());
 
         $products = $this->tenantProducts();
         $showcaseProducts = $this->showcaseProducts();
@@ -461,7 +474,76 @@ class SaasLandingController extends Controller
             'testimonials', 'banners', 'posts', 'settings', 'landing', 'selectedProduct',
             'productSlug', 'productNames', 'blueprint', 'featureGroups', 'mainMenuItems',
             'footerMenuItems', 'mode', 'cmsPage', 'pageSlug', 'organizationSchema',
-            'socialLinks', 'whatsappRaw', 'whatsappDigits', 'cmsContent', 'cmsVals', 'landingTemplate'
+            'socialLinks', 'whatsappRaw', 'whatsappDigits', 'cmsContent', 'cmsVals', 'landingTemplate', 'landingBrand'
         ));
+    }
+
+    /**
+     * Resolusi brand runtime landing: custom domain terverifikasi milik reseller/tenant
+     * menimpa brand default tanpa mengubah data CMS pusat.
+     *
+     * @param  array<string,string>  $settings
+     * @return array{0:array<string,string>,1:array<string,mixed>}
+     */
+    private function resolveSite(Request $request, array $settings): array
+    {
+        $brand = null;
+        try {
+            $brand = $this->whiteLabel->brandForDomain($request->getHost());
+        } catch (\Throwable) {
+            $brand = null;
+        }
+
+        $default = [
+            'source' => 'default',
+            'is_custom' => false,
+            'resolve_name' => null,
+            'name' => ($settings['site_name'] ?? '') ?: 'SAAS CORE',
+            'tagline' => $settings['tagline'] ?? '',
+            'logo_url' => null,
+            'favicon_url' => null,
+            'primary_color' => '#1668e8',
+            'secondary_color' => '#0b2559',
+            'accent_color' => '#2f7cf6',
+            'hide_platform_branding' => false,
+            'custom_domain' => null,
+        ];
+        if (! is_array($brand) || empty($brand['brand_name'])) {
+            return [$settings, $default];
+        }
+
+        $name = trim((string) $brand['brand_name']);
+        if ($name === '') {
+            return [$settings, $default];
+        }
+        $settings['site_name'] = $name;
+        if (! empty($brand['tagline'])) {
+            $settings['tagline'] = (string) $brand['tagline'];
+        }
+        if (! empty($brand['support_email'])) {
+            $settings['contact_email'] = (string) $brand['support_email'];
+        }
+
+        return [$settings, [
+            'source' => (string) ($brand['source'] ?? 'reseller'),
+            'is_custom' => true,
+            'resolve_name' => $name,
+            'name' => $name,
+            'tagline' => (string) ($brand['tagline'] ?? ($settings['tagline'] ?? '')),
+            'logo_url' => ! empty($brand['logo_url']) ? (string) $brand['logo_url'] : null,
+            'favicon_url' => ! empty($brand['favicon_url']) ? (string) $brand['favicon_url'] : null,
+            'primary_color' => $this->safeHex($brand['primary_color'] ?? null, '#1668e8'),
+            'secondary_color' => $this->safeHex($brand['secondary_color'] ?? null, '#0b2559'),
+            'accent_color' => $this->safeHex($brand['accent_color'] ?? null, '#2f7cf6'),
+            'hide_platform_branding' => (bool) ($brand['hide_platform_branding'] ?? false),
+            'custom_domain' => ! empty($brand['custom_domain']) ? (string) $brand['custom_domain'] : $request->getHost(),
+        ]];
+    }
+
+    private function safeHex(mixed $value, string $fallback): string
+    {
+        $value = is_string($value) ? trim($value) : '';
+
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? strtolower($value) : $fallback;
     }
 }

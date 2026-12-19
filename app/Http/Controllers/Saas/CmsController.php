@@ -15,6 +15,7 @@ use App\Models\Saas\SaasCmsPageRevision;
 use App\Models\Saas\SaasCmsPost;
 use App\Models\Saas\SaasCmsSetting;
 use App\Models\Saas\SaasCmsTestimonial;
+use App\Models\Saas\SaasLandingEvent;
 use App\Models\Saas\SaasLead;
 use App\Services\Saas\CmsService;
 use App\Services\Saas\LandingContentService;
@@ -83,6 +84,55 @@ class CmsController extends Controller
         $this->audit('cms.landing_reset', 'Konten & template landing SAAS CORE dikembalikan ke default.');
 
         return redirect()->route('saas.cms.landing')->with('success', 'Konten & template landing dikembalikan ke default (mockup SAAS CORE).');
+    }
+
+    /** Analitik landing: page view, unique visitor, sumber UTM, konversi lead. */
+    public function landingAnalytics(Request $request)
+    {
+        $days = (int) $request->query('days', 30);
+        $days = in_array($days, [7, 30, 90, 365], true) ? $days : 30;
+        $from = now()->subDays($days - 1)->startOfDay();
+
+        $events = SaasLandingEvent::where('created_at', '>=', $from);
+        $pageViews = (clone $events)->where('event', 'page_view')->count();
+        $uniqueVisitors = (clone $events)->where('event', 'page_view')->distinct('visitor_id')->count('visitor_id');
+        $leadEvents = (clone $events)->where('event', 'lead_submit')->count();
+        $leadsQuery = SaasLead::where('created_at', '>=', $from);
+        $leadsCount = (clone $leadsQuery)->count();
+        $attributedLeads = (clone $leadsQuery)->where(function ($q) {
+            $q->whereNotNull('utm_source')->orWhereNotNull('utm_campaign')->orWhereNotNull('referrer');
+        })->count();
+
+        $topSources = (clone $events)->where('event', 'page_view')->whereNotNull('utm_source')
+            ->selectRaw('utm_source, COUNT(*) as total')->groupBy('utm_source')->orderByDesc('total')->limit(10)->get();
+        $topCampaigns = (clone $events)->where('event', 'page_view')->whereNotNull('utm_campaign')
+            ->selectRaw('utm_campaign, COUNT(*) as total')->groupBy('utm_campaign')->orderByDesc('total')->limit(10)->get();
+        $topPages = (clone $events)->where('event', 'page_view')
+            ->selectRaw('path, COUNT(*) as total')->groupBy('path')->orderByDesc('total')->limit(10)->get();
+        $topReferrers = (clone $events)->where('event', 'page_view')->whereNotNull('referrer')->where('referrer', '!=', '')
+            ->selectRaw('referrer, COUNT(*) as total')->groupBy('referrer')->orderByDesc('total')->limit(8)->get();
+        $leadSources = (clone $leadsQuery)->selectRaw('COALESCE(utm_source, source) as label, COUNT(*) as total')
+            ->groupBy('label')->orderByDesc('total')->limit(10)->get();
+        $recentLeads = (clone $leadsQuery)->latest('id')->limit(20)->get();
+
+        return view('saas.cms-landing-analytics', [
+            'days' => $days,
+            'from' => $from,
+            'metrics' => [
+                'page_views' => $pageViews,
+                'unique_visitors' => $uniqueVisitors,
+                'leads' => $leadsCount,
+                'lead_events' => $leadEvents,
+                'attributed_leads' => $attributedLeads,
+                'conversion_rate' => $pageViews > 0 ? round(($leadEvents / $pageViews) * 100, 2) : 0.0,
+            ],
+            'topSources' => $topSources,
+            'topCampaigns' => $topCampaigns,
+            'topPages' => $topPages,
+            'topReferrers' => $topReferrers,
+            'leadSources' => $leadSources,
+            'recentLeads' => $recentLeads,
+        ]);
     }
 
     public function index(Request $request)
@@ -666,11 +716,16 @@ class CmsController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             $safe = fn ($v) => is_string($v) && $v !== '' && in_array($v[0], ['=', '+', '-', '@'], true) ? "'".$v : $v;
-            fputcsv($out, ['created_at', 'name', 'email', 'phone', 'company', 'source', 'status', 'message', 'notes', 'contacted_at']);
+            fputcsv($out, [
+                'created_at', 'name', 'email', 'phone', 'company', 'source', 'status', 'message', 'notes', 'contacted_at',
+                'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'referrer', 'landing_page', 'visitor_id',
+            ]);
             foreach (SaasLead::orderBy('id')->cursor() as $l) {
                 fputcsv($out, array_map($safe, [
                     $l->created_at?->toDateTimeString(), $l->name, $l->email, $l->phone, $l->company,
                     $l->source, $l->status, $l->message, $l->notes, $l->contacted_at?->toDateTimeString(),
+                    $l->utm_source, $l->utm_medium, $l->utm_campaign, $l->utm_term, $l->utm_content,
+                    $l->referrer, $l->landing_page, $l->visitor_id,
                 ]));
             }
             fclose($out);
