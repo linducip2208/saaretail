@@ -6,6 +6,7 @@ use App\Events\OrderCreated;
 use App\Services\EmailService;
 use App\Services\JournalService;
 use App\Services\ReferralService;
+use App\Services\Saas\ProductEventPublisher;
 use App\Services\WhatsAppService;
 use App\Traits\Auditable;
 use App\Traits\HasOutletScope;
@@ -20,8 +21,17 @@ class Order extends Model
 {
     use Auditable, HasFactory, HasOutletScope, SoftDeletes;
 
+    /** @var array<string,string|null> Status sebelum perubahan untuk menentukan event refund. */
+    protected static array $previousStatus = [];
+
     protected static function booted(): void
     {
+        static::updating(function (Order $order) {
+            if ($order->isDirty('order_status')) {
+                static::$previousStatus[(string) $order->getKey()] = $order->getOriginal('order_status');
+            }
+        });
+
         static::creating(function (Order $order) {
             if (blank($order->branch_name_snapshot) && $order->outlet_id) {
                 $order->forceFill(app(\App\Services\Saas\LocationSnapshotService::class)->forOutlet((int) $order->outlet_id));
@@ -47,6 +57,8 @@ class Order extends Model
             if ($order->order_status === 'completed') {
                 JournalService::postOrderRevenue($order);
                 ReferralService::awardIfEligible($order);
+                // Event sale.completed untuk checkout dipublikasikan CheckoutService
+                // setelah transaksi selesai (items + pembayaran sudah lengkap).
             }
         });
 
@@ -54,10 +66,17 @@ class Order extends Model
             if ($order->wasChanged('order_status') && $order->order_status === 'completed') {
                 JournalService::postOrderRevenue($order);
                 ReferralService::awardIfEligible($order);
+                app(ProductEventPublisher::class)->publishOrderSaleAfterCommit((int) $order->getKey());
             }
 
             if ($order->wasChanged('order_status') && $order->order_status === 'cancelled') {
+                $key = (string) $order->getKey();
+                $previous = static::$previousStatus[$key] ?? null;
+                unset(static::$previousStatus[$key]);
                 static::reverseOrderCancel($order);
+                if ($previous === 'completed') {
+                    app(ProductEventPublisher::class)->publishOrderCancelledAfterCommit((int) $order->getKey(), (float) $order->total_amount);
+                }
             }
         });
     }

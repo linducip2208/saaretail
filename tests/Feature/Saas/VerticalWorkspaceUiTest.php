@@ -128,6 +128,8 @@ class VerticalWorkspaceUiTest extends SaasTestCase
         $this->assertSame('paid', $final['order']['status']);
         $this->assertSame(60000, (int) $final['order']['paid_total']);
         $this->assertSame('available', $final['table']);
+        $this->assertTrue(\App\Models\Saas\EventInbox::where('company_tenant_id', $tenant->getKey())
+            ->where('event_type', 'resto.order.completed')->exists(), 'UI pay harus mengirim event resto.order.completed');
         $this->get('/app/workspace/vertical/pos-resto')->assertOk()->assertSee('paid', false);
     }
 

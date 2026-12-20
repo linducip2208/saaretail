@@ -32,16 +32,24 @@
 
 ## 3. Peta status integrasi 5 POS (jujur)
 
-| Produk | Repository | Blueprint/event | Media isolation | Provisioning end-to-end | Audit repo |
-|---|---|---|---|---|---|
-| POS Retail | `linducip2208/posretail` | siap + legacy aktif | `t/{company}/` (legacy) / siap `pt/` | legacy company DB aktif | belum diaudit ulang (rate limit) |
-| POS RestO | `linducip2208/posresto` | siap | `pt/{slug}/` siap | BLOCKED (bundle belum di-mount) | 66/100 WARNING |
-| POS Bengkel | `linducip2208/bengkel` | siap | `pt/{slug}/` siap | BLOCKED | 69/100 WARNING |
-| POS Laundry | `linducip2208/laundrypro` (private) | siap | `pt/{slug}/` siap | BLOCKED | NOT AUDITED (private/404) |
-| POS Apotek | `linducip2208/apotik` | siap | `pt/{slug}/` siap | BLOCKED | 66/100 WARNING |
+| Produk | Repository | Blueprint/event | Media isolation | Provisioning end-to-end (host) | Event otomatis host | Audit repo (fresh 2026-12-20) |
+|---|---|---|---|---|---|---|
+| POS Retail | `linducip2208/posretail` | siap + legacy aktif | `t/{company}/` (legacy) / siap `pt/` | legacy company DB aktif | `sale.completed`, `payment.received`, refund/cancel, `expense.recorded`, `purchase.received` | 66/100 WARNING |
+| POS RestO | `linducip2208/posresto` | siap | `pt/{slug}/` siap | adapter + bundle siap; async queue MySQL lokal terverifikasi | `resto.order.completed` saat bayar | 66/100 WARNING |
+| POS Bengkel | `linducip2208/bengkel` | siap | `pt/{slug}/` siap | adapter + bundle siap | `workshop.service.invoiced` saat status `invoiced` | 69/100 WARNING |
+| POS Laundry | `linducip2208/laundrypro` (private) | siap | `pt/{slug}/` siap | adapter + bundle siap | `laundry.order.completed` saat `delivered/picked_up/paid` | NOT AUDITED (private/404) |
+| POS Apotek | `linducip2208/apotik` | siap | `pt/{slug}/` siap | adapter + bundle siap | `pharmacy.sale.dispensed` saat dispensing FEFO | 35/100 FAIL (tree GitHub 0 file) |
 
 Implementasi aplikasi eksternal tidak diklaim selesai; `implementation_score` blueprint tetap
-0/100 sampai bukti test repo produk tersedia di host.
+0/100 sampai bukti test repo produk tersedia di host. Audit fresh 2026-12-20 menemukan repo
+`linducip2208/apotik` tidak berisi file yang terbaca (0 controller/migrasi/test) sehingga
+berstatus FAIL sampai repo diperbaiki atau URL registry dikoreksi.
+
+**Host event publisher (v2.51.0):** transaksi host POS Retail dan 4 vertikal memanggil
+`ProductEventPublisher` / `VerticalEventPublisher` (idempoten, best-effort, hanya aktif saat
+ada konteks tenant). Event masuk inbox → `FinancialReportService` → ledger konsolidasi dan
+outbox webhook. Ini membuktikan koneksi host/adapter; kontrak di repo aplikasi eksternal tetap
+belum terverifikasi (audit 13 kategori).
 
 ## 4. Dokumen per aplikasi
 

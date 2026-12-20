@@ -34,7 +34,7 @@ class CheckoutService
      */
     public function checkout(array $payload, int $userId): Order
     {
-        return DB::transaction(function () use ($payload, $userId) {
+        $order = DB::transaction(function () use ($payload, $userId) {
             $outletId = (int) ($payload['outlet_id'] ?? 0);
             if ($outletId <= 0) {
                 throw ValidationException::withMessages(['outlet_id' => 'Outlet wajib diisi.']);
@@ -298,6 +298,13 @@ class CheckoutService
 
             return $order->fresh();
         });
+
+        // Event bus dipanggil setelah transaksi komit agar item/payment lengkap
+        // dan transaksi yang gagal tidak menghasilkan event konsolidasi.
+        app(\App\Services\Saas\ProductEventPublisher::class)
+            ->publishOrderSaleAfterCommit((int) $order->getKey());
+
+        return $order;
     }
 
     /**

@@ -1,13 +1,13 @@
 ---
 title: Roadmap Rilis & TODO Pengembangan
-description: Status rilis terkini SAARetail v2.50.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
+description: Status rilis terkini SAARetail v2.51.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
 order: 2
 updated: 2026-12-20
 ---
 
 Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teruji, serta apa yang masih menjadi TODO.
 
-> Versi saat ini: **v2.50.0** — audit aksesibilitas axe-core 24 halaman lulus, Lighthouse lokal (Accessibility/Best Practices/SEO 100), verifikasi migrasi MySQL fresh + rollback, backup-restore drill MySQL lokal, serta provisioning vertikal async `pos-resto` + E2E browser UI vertikal di MySQL nyata.
+> Versi saat ini: **v2.51.0** — transaksi host POS Retail & 4 aplikasi vertikal otomatis mengirim event ke Event Bus SAAS CORE (ledger konsolidasi + outbox webhook), audit 13 kategori aplikasi disinkronkan, dan smoke beban lokal 80 request / 0 error lulus.
 
 ## Baru-baru ini selesai
 
@@ -19,6 +19,15 @@ Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teru
 - **Analitik UTM/atribusi lead, white-label landing runtime, PWA manifest dinamis, dan sitemap**.
 - **Provisioning tenant otomatis saat `/daftar`** — `ProductSubscription` trial + `ProductTenant` DB terisolasi + health check.
 - **Domain service vertikal** (`RestoService`, `BengkelService`, `LaundryService`, `ApotekService`) di atas database Product Tenant hasil migrasi.
+
+## Baru-baru ini selesai (v2.51.0)
+
+- [x] **Event otomatis host POS Retail**: checkout, payment, cancel/retur, expense, dan PO diterima mengirim event `sale.completed`, `payment.received`, `sale.refunded`, `payment.refunded`, `expense.recorded`, `purchase.received` ke Event Bus → ledger konsolidasi → outbox webhook (idempoten, hanya konteks tenant). Test `ProductEventConnectivityTest`.
+- [x] **Event otomatis 4 vertikal host**: `resto.order.completed`, `workshop.service.invoiced`, `laundry.order.completed`, `pharmacy.sale.dispensed` dikirim dari UI dan API.
+- [x] **Audit aplikasi fresh 13 kategori**: SAAS CORE 90 PASS, SAARetail 89 PASS, POS Retail 66 WARNING, POS RestO 66 WARNING, POS Bengkel 69 WARNING, POS Laundry NOT AUDITED, POS Apotek 35 FAIL (tree repo GitHub 0 file).
+- [x] **Smoke beban lokal**: `npm run qa:load` (80 request / 8 paralel, 0 error; bukan benchmark produksi).
+- [x] **Full suite**: `tests/Feature` 636 test / 6.531 assertion lulus.
+- [ ] **Repo aplikasi eksternal**: perbaiki repo `apotik`, verifikasi akses `laundrypro`, implementasi kontrak API Core v1 + TenantDatabaseManager di repo `posretail`/`posresto`/`bengkel`.
 
 ## Baru-baru ini selesai (v2.50.0)
 

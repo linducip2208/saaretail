@@ -3,6 +3,37 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.51.0] - 2026-12-20
+
+### Event Otomatis Transaksi Host ke Event Bus & Sinkronisasi Audit Standar Aplikasi
+
+- **Konektivitas event otomatis host POS Retail**: `ProductEventPublisher` (idempoten, best-effort,
+  hanya aktif saat konteks tenant) dipanggil dari transaksi host — checkout → `sale.completed`,
+  payment → `payment.received`, cancel/retur → `sale.refunded` + `payment.refunded`,
+  expense → `expense.recorded`, PO received → `purchase.received`. Event masuk inbox →
+  `FinancialReportService` → ledger konsolidasi + outbox webhook; transaksi tanpa tenant
+  (instalasi single-DB) tidak terpengaruh.
+- **Konektivitas event otomatis 4 vertikal host**: `VerticalEventPublisher` mengirim
+  `resto.order.completed` (pay), `workshop.service.invoiced` (transisi invoiced + COGS sparepart),
+  `laundry.order.completed` (delivered/picked_up/paid), dan `pharmacy.sale.dispensed`
+  (dispensing FEFO + COGS batch) — dari UI (`TenantVerticalController`) maupun API
+  (`Api\V1\VerticalController`).
+- **Test konektivitas**: `ProductEventConnectivityTest` (checkout → sale/payment event → laporan
+  konsolidasi; cancel + expense → refund/opex; idempoten), plus assertion event di
+  `VerticalApiTest` & `VerticalWorkspaceUiTest`.
+- **Audit aplikasi fresh & sinkronisasi dokumen**: audit 13 kategori dijalankan ulang
+  (SAAS CORE 90 PASS, SAARetail 89 PASS, POS Retail 66 WARNING, POS RestO 66 WARNING,
+  POS Bengkel 69 WARNING, POS Laundry NOT AUDITED, POS Apotek 35 FAIL karena tree GitHub 0 file).
+  `PRODUCT_REGISTRY.md`, `PRODUCT_INTEGRATION_STANDARD.md`, `POS_*_INTEGRATION.md`,
+  `FEATURE_COMPLETION_MATRIX.md`, `TECHNICAL_DEBT.md`, `PRODUCTION_READINESS.md`, `README`
+  SAAS CORE, dan catatan integrasi registry disinkronkan dengan status nyata (tidak ada klaim
+  provisioning BLOCKED yang sudah tidak berlaku).
+- **Smoke beban lokal**: `tests/Browser/load-smoke.mjs` (`npm run qa:load`) — 80 request / 8
+  paralel ke halaman publik/docs: 80 OK, 0 error (latensi bukan benchmark produksi karena
+  memakai PHP built-in server).
+- **Test**: Full suite `tests/Feature` lulus **636 test / 6.531 assertion** (0 gagal).
+- **Versi**: `VERSION` & `config/saas.php` → 2.51.0.
+
 ## [2.50.0] - 2026-12-20
 
 ### QA Aksesibilitas & Lighthouse, Migrasi/Backup/Restore MySQL, dan Provisioning Vertikal Async

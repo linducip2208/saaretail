@@ -11,7 +11,10 @@
   tidak dapat dibaca/dihapus/ditampilkan dari Product Tenant lain (diuji
   `ProductMediaIsolationTest`). Produk, pelanggan kendaraan, work order bengkel hanya di DB
   product tenant bengkel milik company tersebut.
-- Status integrasi nyata: **BLOCKED** — migration bundle repo bengkel belum di-mount;
-  audit repo GitHub terakhir 69/100 WARNING (`56847e2`). `implementation_score` 0/100.
+- Status integrasi host: adapter + migration bundle `database/product-migrations/pos-bengkel`
+  tersedia; transisi work order ke `invoiced` otomatis mengirim event `workshop.service.invoiced`
+  (termasuk COGS sparepart) ke Event Bus (`VerticalEventPublisher`); UI/API host aktif.
+- Status repo eksternal: audit GitHub fresh 2026-12-20 = **69/100 WARNING** (`56847e2`) —
+  `has_saas_core_integration=false` & `has_tenant_db_manager=false`; `implementation_score` 0/100.
 - Bukti host: `ProductBlueprintTest` (5 produk termasuk event workshop → laporan konsolidasi),
-  `ProductMediaIsolationTest` (folder bengkel vs laundry).
+  `ProductMediaIsolationTest` (folder bengkel vs laundry), `VerticalApiTest`, `VerticalWorkspaceUiTest`.

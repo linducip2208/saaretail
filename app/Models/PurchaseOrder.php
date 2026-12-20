@@ -23,6 +23,7 @@ class PurchaseOrder extends Model
         static::updated(function (PurchaseOrder $po) {
             if ($po->wasChanged('status') && $po->status === 'received') {
                 \App\Services\JournalService::postPOReceived($po);
+                app(\App\Services\Saas\ProductEventPublisher::class)->publishPurchaseReceivedAfterCommit((int) $po->getKey());
             }
         });
     }

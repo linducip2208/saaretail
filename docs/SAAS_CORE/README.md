@@ -12,12 +12,16 @@ operasional masing-masing.
 
 ## Status aktual
 
-- Full suite: **585 passed / 0 failed / 3462 assertions** (`docs/SAAS_CORE/TEST_EVIDENCE.md`).
+- Full suite `tests/Feature` terakhir: **636 passed / 0 failed / 6531 assertions** (v2.51.0);
+  termasuk `ProductEventConnectivityTest` + assertion event vertikal.
 - Internal platform: Product Tenant, Event Bus, consolidated reporting, Report Center,
   CMS besar, White-Label + custom domain, Company profile, Branch scope, API key integration
-  â€” COMPLETE dengan bukti test.
-- Integrasi aplikasi POS eksternal: kontrak/blueprint siap; provisioning end-to-end BLOCKED
-  sampai migration bundle repo produk di-mount di host. Tidak ada klaim integrated palsu.
+  - COMPLETE dengan bukti test.
+- Host adapter 4 vertikal + event otomatis transaksi host → Event Bus sudah aktif (v2.51.0).
+- Integrasi repo aplikasi POS eksternal: audit 13 kategori fresh 2026-12-20 — POS Retail 66
+  WARNING, POS RestO 66 WARNING, POS Bengkel 69 WARNING, POS Laundry NOT AUDITED, POS Apotek
+  35 FAIL (tree GitHub 0 file); `implementation_score` blueprint 0/100. Tidak ada klaim
+  integrated palsu.
 - Lihat: `EXECUTION_LEDGER.md`, `FEATURE_COMPLETION_MATRIX.md`, `FINAL_AUDIT.md`,
   `TEST_EVIDENCE.md`, dan `../SAAS_CORE_ISOLATION_STANDARD.md`.
 

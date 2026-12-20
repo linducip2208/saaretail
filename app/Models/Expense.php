@@ -16,6 +16,7 @@ class Expense extends Model
     {
         static::created(function (Expense $expense) {
             \App\Services\JournalService::postExpense($expense);
+            app(\App\Services\Saas\ProductEventPublisher::class)->publishExpenseAfterCommit((int) $expense->getKey());
         });
     }
 

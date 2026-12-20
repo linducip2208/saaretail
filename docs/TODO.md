@@ -1,4 +1,15 @@
-﻿## 2026-12-20 - QA Aksesibilitas/Lighthouse, Migrasi & Backup/Restore MySQL, Provisioning Vertikal Async (v2.50.0)
+﻿## 2026-12-20 - Event Otomatis Host → Event Bus & Sinkronisasi Audit Aplikasi (v2.51.0)
+
+- [x] **Event otomatis POS Retail host**: `ProductEventPublisher` + hook model/CheckoutService mengirim `sale.completed`, `payment.received`, `sale.refunded`, `payment.refunded`, `expense.recorded`, `purchase.received` ke inbox/ledger konsolidasi/outbox webhook (idempoten, best-effort, aktif hanya saat tenant context). Test `ProductEventConnectivityTest`.
+- [x] **Event otomatis 4 vertikal host**: `VerticalEventPublisher` dipanggil dari UI & API untuk `resto.order.completed`, `workshop.service.invoiced` (+COGS sparepart), `laundry.order.completed`, `pharmacy.sale.dispensed` (+COGS FEFO). Assertion ditambahkan di `VerticalApiTest` & `VerticalWorkspaceUiTest`.
+- [x] **Audit aplikasi fresh 13 kategori (2026-12-20)**: SAAS CORE 90 PASS, SAARetail 89 PASS, POS Retail 66 WARNING, POS RestO 66 WARNING, POS Bengkel 69 WARNING, POS Laundry NOT AUDITED, POS Apotek 35 FAIL (tree GitHub 0 file). Blueprint 5 POS: 154 fitur `contracted`, `implementation_score` tetap 0/100 (bukti repo eksternal belum ada).
+- [x] **Dokumentasi disinkronkan**: `PRODUCT_REGISTRY.md`, `PRODUCT_INTEGRATION_STANDARD.md`, `POS_*_INTEGRATION.md`, `FEATURE_COMPLETION_MATRIX.md`, `TECHNICAL_DEBT.md`, `PRODUCTION_READINESS.md`, `docs/SAAS_CORE/README.md`, catatan `integration_notes` registry.
+- [x] **Smoke beban lokal**: `tests/Browser/load-smoke.mjs` (`npm run qa:load`): 80 request / 8 paralel = 80 OK, 0 error (bukan benchmark produksi).
+- [x] **Full suite**: `tests/Feature` 636 test / 6.531 assertion lulus (0 gagal).
+- [ ] **Repo eksternal POS**: perbaiki repo `linducip2208/apotik` (tree 0 file / audit 35 FAIL), buka/verifikasi akses `laundrypro` (private/404), dan implementasikan kontrak API Core v1 + TenantDatabaseManager di repo `posretail`/`posresto`/`bengkel` (audit saat ini 66/69 WARNING).
+- [ ] **Sisa TODO eksternal**: Tripay/SMTP live, server MySQL fisik terpisah/PITR off-site, Supervisor staging/produksi, field Core Web Vitals, pentest/load staging, CSP strict nonce, perangkat fisik & `apps/*` standalone.
+
+## 2026-12-20 - QA Aksesibilitas/Lighthouse, Migrasi & Backup/Restore MySQL, Provisioning Vertikal Async (v2.50.0)
 
 - [x] **Audit axe-core (WCAG 2.1 A+AA)**: `tests/Browser/axe-qa.mjs` (`npm run qa:axe`) memeriksa 24 halaman publik, `/docs`, `/saas`, `/app`, workspace, users & undangan; hasil akhir 0 pelanggaran serious/critical. Perbaikan: kontras token warna app/docs/Metronic, label & kontrol form seluruh view admin/tenant, `aria-label` checkbox/tombol ikon/select, `<main>` landing, target sentuh footer, badge solid Tabler.
 - [x] **Audit Lighthouse lokal**: `tests/Browser/lighthouse-qa.mjs` (`npm run qa:lighthouse`); mobile Performance 71-89, Accessibility/Best Practices/SEO 100; desktop Accessibility/Best Practices/SEO 100. Perbaikan `robots.txt` dinamis (Sitemap absolut), dimensi eksplisit gambar dokumentasi, `<main>`, target sentuh.

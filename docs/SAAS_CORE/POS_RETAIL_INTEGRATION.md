@@ -13,7 +13,14 @@
 - API Core: token + `X-Tenant-Slug`/`X-Product`, event bertanda tangan, license validate.
 - Media isolation: `TenantFiles` path guard + `Products:isolate-media` command; foreign path
   ditolak/tidak ditampilkan.
+- Event otomatis host (v2.51.0): checkout → `sale.completed`, payment → `payment.received`,
+  cancel/retur → `sale.refunded` & `payment.refunded`, beban → `expense.recorded`, PO diterima →
+  `purchase.received` lewat `ProductEventPublisher` (idempoten, hanya saat konteks tenant) →
+  inbox → `FinancialReportService` → ledger konsolidasi + outbox webhook.
 - Bukti host: `CorePlatformTest`, `ProductTenantTest`, `TenantFileIsolationTest`,
-  `ProductMediaIsolationTest`, `ProductImageApiTest`, `ProductImageFilamentReproTest`.
-- Status jujur: aplikasi POS Retail berjalan di host (legacy); verifikasi repo `posretail`
-  eksternal + audit ulang repository BELUM dilakukan di sesi ini (rate limit GitHub).
+  `ProductMediaIsolationTest`, `ProductImageApiTest`, `ProductImageFilamentReproTest`,
+  `ProductEventConnectivityTest`, `FeatureConnectivityTest`.
+- Status jujur: aplikasi POS Retail berjalan di host (legacy) dan event host sudah tersambung;
+  audit repo eksternal `posretail` fresh 2026-12-20 = **66/100 WARNING** (`126278c`) —
+  `multi_tenant_isolation` 20 & `saas_core_integration_readiness` 25 (kontrak API Core v1/
+  TenantDatabaseManager belum ada di repo eksternal). `implementation_score` blueprint 0/100.

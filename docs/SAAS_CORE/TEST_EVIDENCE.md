@@ -19,6 +19,8 @@ Environment: Windows, PHP 8.3, Laravel 13, SQLite `:memory:` central + file sqli
 | Full regression suite v2.36.0 | `php artisan test --compact` | **595 passed / 0 failed / 3770 assertions** |
 | Full regression suite v2.36.1 | `php artisan test --compact` | **596 passed / 0 failed / 3777 assertions** |
 | Full regression suite v2.37.0 | `php artisan test --compact` | **598 passed / 0 failed / 3796 assertions** |
+| Full regression suite v2.50.0 | `php artisan test --compact tests/Feature` | **635 passed / 0 failed / 6353 assertions** |
+| Full regression suite v2.51.0 | `php artisan test --compact tests/Feature` | **636 passed / 0 failed / 6531 assertions** |
 
 Tidak ada test yang dinonaktifkan, dilewati, atau dihapus untuk memperoleh hasil hijau.
 Baseline sebelumnya 554 passed / 2719 assertions; total penambahan 12 test / 163 assertions

@@ -4,7 +4,7 @@
 |---|---|---|---|
 | TD-01 | Auth | UI riwayat login untuk user tenant pusat belum. | P2 |
 | TD-02 | Billing | Rekonsiliasi bank & laporan pajak detail belum. | P2 |
-| TD-04 | Produk | Implementasi aplikasi POS selain Retail ada di repo terpisah; belum di-mount/diintegrasi end-to-end. | P1 |
+| TD-04 | Produk | Host adapter + event otomatis sudah tersedia untuk 4 vertikal; repo aplikasi eksternal belum memiliki kontrak SAAS CORE (audit WARNING/FAIL/NOT AUDITED). | P1 |
 | TD-05 | Notifikasi | Adapter WA/push butuh endpoint eksternal; email HTML kaya belum. | P2 |
 | TD-06 | Marketplace | Katalog publik mandiri & multi-tier komisi belum. | P2 |
 | TD-08 | CMS | Blog/testimonial/FAQ sudah di CMS central; kategori lanjutan/SEO audit belum. | P2 |
@@ -13,12 +13,12 @@
 | TD-12 | Browser QA | QA visual 3 viewport halaman baru (Product Tenant, Report Center, Blueprint, CMS, White-Label, RBAC, Warehouse) belum. | P2 |
 | TD-13 | Backup | Restore MySQL produksi/off-site/RPO-RTO belum diuji; backup central otomatis belum. | P1 |
 | TD-14 | Monitoring | Health command ada; APM/alert eksternal belum. | P2 |
-| TD-15 | Product Tenant | Adapter migrasi RestO/Bengkel/Laundry/Apotek menunggu bundle repo di-mount. | P1 |
+| TD-15 | Product Tenant | Bundle migrasi host 4 vertikal tersedia; provisioning async RestO MySQL lokal terverifikasi. Audit repo eksternal: POS Apotek 35 FAIL (tree GitHub 0 file), Laundry private NOT AUDITED. | P1 |
 | TD-16 | Report Center | Export async dataset besar belum; laporan inventory lintas cabang dari `stock_balances` belum terhubung. | P2 |
 | TD-17 | Payment | Adapter provider lain (Xendit dll) & uji sandbox/live belum. | P2 |
 | TD-18 | Event Bus | Rotasi secret per-produk event belum; live webhook eksternal belum. | P2 |
 | TD-19 | White-label | Route custom domain untuk aplikasi produk eksternal & email HTML kaya belum; host tenant sudah. | P2 |
-| TD-20 | Product Blueprints | `implementation_score` aplikasi eksternal 0/100 sampai bukti test repo di host. | P1 |
+| TD-20 | Product Blueprints | `implementation_score` aplikasi eksternal 0/100 sampai bukti test repo di host; event transaksi host sudah otomatis masuk Event Bus (tidak otomatis menaikkan skor repo eksternal). | P1 |
 | TD-21 | Location/History | Snapshot alamat dokumen produk eksternal belum; entity lokasi fisik sudah ada. | P1 |
 | TD-22 | Performance | Load test/APM/profiling MySQL, cache Redis/pooling belum; N+1 audit menyeluruh belum. | P1 |
 | TD-23 | Security | Pentest eksternal & dependency vulnerability scan belum. | P1 |

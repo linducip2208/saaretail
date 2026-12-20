@@ -2,6 +2,17 @@
 
 Tanggal: 2026-12-20 - Mode: continuous execution - Repository resmi: `origin` (`https://github.com/linducip2208/saaretail.git`), branch `main` (tanpa remote terpisah).
 
+## 2026-12-20 - v2.51.0: Event Otomatis Host → Event Bus & Sinkronisasi Audit Aplikasi
+
+- **Event otomatis POS Retail host**: `ProductEventPublisher` dipanggil dari `CheckoutService`/hook `Order`, `Payment`, `Expense`, `PurchaseOrder`, `Retur` → `sale.completed`, `payment.received`, `sale.refunded`, `payment.refunded`, `expense.recorded`, `purchase.received`; event id deterministik (`auto:sha1(...)`), best-effort, skip bila tidak ada tenant context / tabel central belum ada. `afterCommit` dipakai di produksi; test `RefreshDatabase` dijalankan langsung agar event dapat diverifikasi.
+- **Event otomatis 4 vertikal host**: `VerticalEventPublisher` dari UI `TenantVerticalController` & API `Api\V1\VerticalController` — `resto.order.completed` saat pay; `workshop.service.invoiced` saat transisi invoiced; `laundry.order.completed` saat delivered/picked_up/paid; `pharmacy.sale.dispensed` saat dispensing FEFO; payload COGS dihitung dari sparepart/batch.
+- **Test**: `ProductEventConnectivityTest` (POS Retail checkout → sale/payment event → laporan konsolidasi; cancel + expense → refund/opex; idempoten) + assertion event di `VerticalApiTest` (RestO/Bengkel/Laundry/Apotek) & `VerticalWorkspaceUiTest`; target group 23 test / 667 assertion lulus.
+- **Audit fresh 13 kategori**: SAAS CORE 90 PASS, SAARetail 89 PASS, POS Retail 66 WARNING, POS RestO 66 WARNING, POS Bengkel 69 WARNING, POS Laundry NOT AUDITED, POS Apotek 35 FAIL (tree GitHub 0 file). Blueprint 5 POS 154 fitur `contracted`; `implementation_score` 0/100.
+- **Dokumentasi & registry disinkronkan** dengan status host adapter/event/provisioning dan hasil audit fresh; klaim lama "provisioning BLOCKED karena bundle belum di-mount" & "POS Apotek 66 WARNING" dikoreksi.
+- **Smoke beban lokal**: `tests/Browser/load-smoke.mjs` (`npm run qa:load`) 80 request / 8 concurrency: 80 OK, 0 error, p95 ~7s pada PHP built-in server single-thread (bukan benchmark produksi).
+- **Full suite**: `php artisan test --compact tests/Feature` = **636 passed / 0 failed / 6.531 assertions**.
+- **TODO eksternal tetap jujur**: repo `apotik` kosong/perlu diperbaiki, `laundrypro` private, repo eksternal belum punya kontrak API Core/tenant manager; Tripay/SMTP live, MySQL fisik/PITR, Supervisor staging, field CWV, pentest/load staging, CSP strict nonce, perangkat fisik & `apps/*` standalone.
+
 ## 2026-12-20 - v2.50.0: QA Aksesibilitas/Lighthouse, Verifikasi Migrasi & Backup/Restore MySQL, Provisioning Vertikal Async
 
 - **Axe (WCAG 2.1 A+AA)**: `tests/Browser/axe-qa.mjs` (`npm run qa:axe`) - 24 halaman (9 publik, `/daftar`, 4 `/docs`, 7 `/saas`, `/app`, workspace, users, undangan) lulus 0 serious/critical. Perbaikan kontras token CSS (app/docs/metronic), `<main>` landing, footer target sentuh 24px, label form (pembungkusan implisit seluruh view admin/tenant + `for`/`id` pada form user), `aria-label` checkbox notifikasi/tombol cari/select lead & redirect, `aria-label` logo, badge solid Tabler, serta nav topbar responsif 1200-1500px tanpa overflow.

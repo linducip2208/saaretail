@@ -15,8 +15,15 @@ class Payment extends Model
     protected static function booted(): void
     {
         static::created(function (Payment $payment) {
-            if (in_array($payment->status, ['success', 'confirmed', 'completed'])) {
+            if (in_array($payment->status, ['success', 'confirmed', 'completed'], true)) {
                 \App\Services\JournalService::postPaymentReceived($payment);
+                app(\App\Services\Saas\ProductEventPublisher::class)->publishPaymentReceivedAfterCommit((int) $payment->getKey());
+            }
+        });
+
+        static::updated(function (Payment $payment) {
+            if ($payment->wasChanged('status') && $payment->status === 'refunded') {
+                app(\App\Services\Saas\ProductEventPublisher::class)->publishPaymentRefundedAfterCommit((int) $payment->getKey());
             }
         });
     }

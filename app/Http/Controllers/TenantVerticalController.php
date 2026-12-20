@@ -7,6 +7,7 @@ use App\Models\Saas\ProductTenant;
 use App\Models\Saas\Tenant;
 use App\Services\Saas\EntitlementService;
 use App\Services\Saas\ProductTenantDatabaseManager;
+use App\Services\Saas\VerticalEventPublisher;
 use App\Support\Saas\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -150,6 +151,7 @@ class TenantVerticalController extends Controller
 
         return $this->withProduct($request, 'pos-resto', function (PDO $pdo) use ($order, $data) {
             $res = (new RestoService($pdo))->payOrder($order, (int) $data['paid_amount']);
+            app(VerticalEventPublisher::class)->restoPaid($pdo, $order);
 
             return 'Order #'.$order.' lunas. Dibayar Rp'.number_format($res['paid_total']).'.';
         });
@@ -209,6 +211,9 @@ class TenantVerticalController extends Controller
 
         return $this->withProduct($request, 'pos-bengkel', function (PDO $pdo) use ($workOrder, $data, $request) {
             $next = (new BengkelService($pdo))->transition($workOrder, $data['status'], auth()->user()?->name);
+            if ($next === 'invoiced') {
+                app(VerticalEventPublisher::class)->bengkelInvoiced($pdo, $workOrder);
+            }
 
             return 'Work order #'.$workOrder.' menjadi '.$next.'.';
         });
@@ -267,6 +272,9 @@ class TenantVerticalController extends Controller
 
         return $this->withProduct($request, 'pos-laundry', function (PDO $pdo) use ($order, $data) {
             $next = (new LaundryService($pdo))->transition($order, $data['status'], auth()->user()?->name);
+            if (in_array($next, ['delivered', 'picked_up', 'paid'], true)) {
+                app(VerticalEventPublisher::class)->laundryCompleted($pdo, $order);
+            }
 
             return 'Order laundry #'.$order.' menjadi '.$next.'.';
         });
@@ -368,6 +376,7 @@ class TenantVerticalController extends Controller
         return $this->withProduct($request, 'pos-apotek', function (PDO $pdo) use ($prescription) {
             $user = auth()->user();
             $res = (new ApotekService($pdo))->dispense($prescription, (string) ($user?->role ?? ''), (string) ($user?->name ?? 'user'), gmdate('Y-m-d'));
+            app(VerticalEventPublisher::class)->apotekDispensed($pdo, $prescription);
 
             return 'Resep #'.$prescription.' diserahkan ('.$res['status'].', '.count($res['allocations']).' batch FEFO).';
         });

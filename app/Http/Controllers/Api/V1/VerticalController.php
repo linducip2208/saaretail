@@ -8,6 +8,7 @@ use App\Models\Saas\ProductTenant;
 use App\Models\Saas\Tenant;
 use App\Services\Saas\EntitlementService;
 use App\Services\Saas\ProductTenantDatabaseManager;
+use App\Services\Saas\VerticalEventPublisher;
 use App\Support\Saas\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -175,7 +176,12 @@ class VerticalController extends Controller
     {
         $data = $request->validate(['paid_amount' => 'required|integer|min:0']);
 
-        return $this->run($request, 'pos-resto', fn (PDO $pdo) => (new RestoService($pdo))->payOrder($order, (int) $data['paid_amount']));
+        return $this->run($request, 'pos-resto', function (PDO $pdo) use ($order, $data) {
+            $res = (new RestoService($pdo))->payOrder($order, (int) $data['paid_amount']);
+            app(VerticalEventPublisher::class)->restoPaid($pdo, $order);
+
+            return $res;
+        });
     }
 
     public function restoKitchenTransition(Request $request, int $ticket): JsonResponse
@@ -248,10 +254,14 @@ class VerticalController extends Controller
     {
         $data = $request->validate(['status' => 'required|in:estimated,approved,rejected,cancelled,in_progress,qc,rework,completed,invoiced,paid']);
 
-        return $this->run($request, 'pos-bengkel', fn (PDO $pdo) => [
-            'work_order_id' => $workOrder,
-            'status' => (new BengkelService($pdo))->transition($workOrder, $data['status'], $request->user()?->name),
-        ]);
+        return $this->run($request, 'pos-bengkel', function (PDO $pdo) use ($workOrder, $data, $request) {
+            $next = (new BengkelService($pdo))->transition($workOrder, $data['status'], $request->user()?->name);
+            if ($next === 'invoiced') {
+                app(VerticalEventPublisher::class)->bengkelInvoiced($pdo, $workOrder);
+            }
+
+            return ['work_order_id' => $workOrder, 'status' => $next];
+        });
     }
 
     // ── POS Laundry ──────────────────────────────────────────────────────────
@@ -334,10 +344,14 @@ class VerticalController extends Controller
     {
         $data = $request->validate(['status' => 'required|in:washing,drying,ironing,packing,qc,rewash,ready,delivered,picked_up,paid,cancelled']);
 
-        return $this->run($request, 'pos-laundry', fn (PDO $pdo) => [
-            'order_id' => $order,
-            'status' => (new LaundryService($pdo))->transition($order, $data['status'], $request->user()?->name),
-        ]);
+        return $this->run($request, 'pos-laundry', function (PDO $pdo) use ($order, $data, $request) {
+            $next = (new LaundryService($pdo))->transition($order, $data['status'], $request->user()?->name);
+            if (in_array($next, ['delivered', 'picked_up', 'paid'], true)) {
+                app(VerticalEventPublisher::class)->laundryCompleted($pdo, $order);
+            }
+
+            return ['order_id' => $order, 'status' => $next];
+        });
     }
 
     public function laundryPickupStore(Request $request, int $order): JsonResponse
@@ -488,9 +502,14 @@ class VerticalController extends Controller
         $data = $request->validate(['today' => 'nullable|date_format:Y-m-d']);
         $user = $request->user();
 
-        return $this->run($request, 'pos-apotek', fn (PDO $pdo) => (new ApotekService($pdo))->dispense(
-            $prescription, (string) ($user->role ?? ''), (string) ($user->name ?? 'user'), $data['today'] ?? gmdate('Y-m-d')
-        ));
+        return $this->run($request, 'pos-apotek', function (PDO $pdo) use ($prescription, $user, $data) {
+            $res = (new ApotekService($pdo))->dispense(
+                $prescription, (string) ($user->role ?? ''), (string) ($user->name ?? 'user'), $data['today'] ?? gmdate('Y-m-d')
+            );
+            app(VerticalEventPublisher::class)->apotekDispensed($pdo, $prescription);
+
+            return $res;
+        });
     }
 
     /**

@@ -185,6 +185,7 @@ class Retur extends Model
             JournalService::postSalesReturn($this);
 
             $this->updateQuietly(['completed_at' => now()]);
+            app(\App\Services\Saas\ProductEventPublisher::class)->publishReturnRefundAfterCommit((int) $this->getKey());
         });
     }
 }

@@ -21,13 +21,12 @@ Sumber kebenaran: `MASTER_FINALIZATION_100.md`, `FINAL_AUDIT.md`, `FEATURE_COMPL
 - [x] Suite regresi host lulus (596 test; lihat `TEST_EVIDENCE.md`).
 
 ## Belum siap / BLOCKED
-- [ ] Restore drill import MySQL nyata & PITR/off-site backup (butuh root/scratch DB; percobaan
-      `CREATE DATABASE` sebagai `saas_provisioner` ditolak 1044).
+- [x] Restore drill MySQL lokal (central + tenant terenkripsi) terverifikasi; [ ] PITR/off-site backup & staging produksi belum.
 - [ ] Grant provisioner hardening + recreate procedure utf8mb4 + cleanup tabel legacy central
       (butuh root).
-- [ ] Queue worker/Supervisor & cron scheduler aktif di host (kode/command/jadwal ada).
+- [x] Queue worker database + job provisioning vertikal (`toko_demo-pos-resto`) terverifikasi lokal; [ ] Supervisor/cron aktif di staging/produksi.
 - [ ] Live payment sandbox Midtrans/webhook (credential kosong).
-- [ ] Provisioning & integration test 4 POS eksternal (repo/migration bundle belum di-mount).
+- [ ] Provisioning host adapter 4 vertikal & event otomatis sudah tersedia/teruji; integrasi repo eksternal 4 POS tetap BLOCKED (POS Apotek repo kosong, Laundry private, RestO/Bengkel audit 66/69 WARNING).
 - [ ] Flutter build/runtime/device test (toolchain/device tidak tersedia).
 - [ ] Browser QA ulang 3 viewport untuk halaman plan/report/CMS/white-label terbaru.
 - [ ] Load test/APM/performance benchmark & pentest/dependency scan eksternal.
