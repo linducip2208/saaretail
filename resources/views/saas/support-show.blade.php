@@ -6,9 +6,9 @@
 <div class="card"><h2>Ubah tiket</h2>
 <form method="POST" action="{{ route('saas.support.update', $ticket->getKey()) }}">@csrf
 <div class="grid">
-<div><label>Status</label><select name="status">@foreach(['open','pending','resolved','closed'] as $s)<option value="{{ $s }}" @selected($ticket->status===$s)>{{ $s }}</option>@endforeach</select></div>
-<div><label>Prioritas</label><select name="priority">@foreach(['low','normal','high','urgent'] as $p)<option value="{{ $p }}" @selected($ticket->priority===$p)>{{ $p }}</option>@endforeach</select></div>
-<div><label>Assignee</label><select name="assigned_to_saas_user_id"><option value="">-</option>@foreach($staff as $s)<option value="{{ $s->id }}" @selected($ticket->assigned_to_saas_user_id===$s->id)>{{ $s->name }}</option>@endforeach</select></div>
+<div><label>Status<select name="status">@foreach(['open','pending','resolved','closed'] as $s)<option value="{{ $s }}" @selected($ticket->status===$s)>{{ $s }}</option>@endforeach</select></label></div>
+<div><label>Prioritas<select name="priority">@foreach(['low','normal','high','urgent'] as $p)<option value="{{ $p }}" @selected($ticket->priority===$p)>{{ $p }}</option>@endforeach</select></label></div>
+<div><label>Assignee<select name="assigned_to_saas_user_id"><option value="">-</option>@foreach($staff as $s)<option value="{{ $s->id }}" @selected($ticket->assigned_to_saas_user_id===$s->id)>{{ $s->name }}</option>@endforeach</select></label></div>
 </div>
 <button class="btn sec" type="submit">Simpan</button></form></div>
 <div class="card"><h2>Percakapan</h2>
@@ -25,8 +25,8 @@
 </div>
 <div class="card"><h2>Balas</h2>
 <form method="POST" action="{{ route('saas.support.reply', $ticket->getKey()) }}" enctype="multipart/form-data">@csrf
-<label>Pesan</label><textarea name="body" rows="4" required></textarea>
-<label>Lampiran (opsional, maks 5MB)</label><input type="file" name="attachment">
+<label>Pesan<textarea name="body" rows="4" required></textarea></label>
+<label>Lampiran (opsional, maks 5MB)<input type="file" name="attachment"></label>
 <label><input type="checkbox" name="is_internal" value="1" style="width:auto"> catatan internal (tidak terlihat tenant)</label>
 <button class="btn" type="submit">Kirim balasan</button></form></div>
 <p><a href="{{ route('saas.support') }}">← Kembali ke daftar tiket</a></p>

@@ -17,10 +17,10 @@
         <h3 style="margin-top:0">Tambah Meja</h3>
         <form method="POST" action="{{ route('workspace.vertical.resto.table.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Kode</label><input name="code" required maxlength="30" placeholder="M01"></div>
-                <div><label>Nama</label><input name="name" required maxlength="190" placeholder="Meja 01"></div>
-                <div><label>Area</label><input name="area" maxlength="80" placeholder="Indoor"></div>
-                <div><label>Kapasitas</label><input type="number" name="capacity" min="1" max="100" value="4"></div>
+                <div><label>Kode<input name="code" required maxlength="30" placeholder="M01"></label></div>
+                <div><label>Nama<input name="name" required maxlength="190" placeholder="Meja 01"></label></div>
+                <div><label>Area<input name="area" maxlength="80" placeholder="Indoor"></label></div>
+                <div><label>Kapasitas<input type="number" name="capacity" min="1" max="100" value="4"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Simpan Meja</button>
         </form>
@@ -29,10 +29,10 @@
         <h3 style="margin-top:0">Tambah Menu</h3>
         <form method="POST" action="{{ route('workspace.vertical.resto.menu.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Nama menu</label><input name="name" required maxlength="190" placeholder="Nasi Goreng"></div>
-                <div><label>Harga</label><input type="number" name="price" required min="0" value="25000"></div>
-                <div><label>Kategori</label><input name="category_name" maxlength="120" placeholder="Makanan"></div>
-                <div><label>Station dapur</label><select name="station"><option value="grill">grill</option><option value="fry">fry</option><option value="bar">bar</option><option value="">-</option></select></div>
+                <div><label>Nama menu<input name="name" required maxlength="190" placeholder="Nasi Goreng"></label></div>
+                <div><label>Harga<input type="number" name="price" required min="0" value="25000"></label></div>
+                <div><label>Kategori<input name="category_name" maxlength="120" placeholder="Makanan"></label></div>
+                <div><label>Station dapur<select name="station"><option value="grill">grill</option><option value="fry">fry</option><option value="bar">bar</option><option value="">-</option></select></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Simpan Menu</button>
         </form>
@@ -41,10 +41,10 @@
         <h3 style="margin-top:0">Buat Order</h3>
         <form method="POST" action="{{ route('workspace.vertical.resto.order.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Meja (opsional)</label><select name="table_id"><option value="">Tanpa meja / takeaway</option>@foreach($tables as $t)<option value="{{ $t['id'] }}">{{ $t['code'] }} - {{ $t['name'] }} ({{ $t['status'] }})</option>@endforeach</select></div>
-                <div><label>Menu</label><select name="menu_item_id" required>@forelse($menu as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} — Rp{{ number_format((int) $m['price']) }}</option>@empty<option value="">Belum ada menu</option>@endforelse</select></div>
-                <div><label>Jumlah</label><input type="number" step="0.01" name="quantity" required min="0.01" value="1"></div>
-                <div><label>Tamu</label><input type="number" name="guests" min="1" max="100" value="2"></div>
+                <div><label>Meja (opsional)<select name="table_id"><option value="">Tanpa meja / takeaway</option>@foreach($tables as $t)<option value="{{ $t['id'] }}">{{ $t['code'] }} - {{ $t['name'] }} ({{ $t['status'] }})</option>@endforeach</select></label></div>
+                <div><label>Menu<select name="menu_item_id" required>@forelse($menu as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} — Rp{{ number_format((int) $m['price']) }}</option>@empty<option value="">Belum ada menu</option>@endforelse</select></label></div>
+                <div><label>Jumlah<input type="number" step="0.01" name="quantity" required min="0.01" value="1"></label></div>
+                <div><label>Tamu<input type="number" name="guests" min="1" max="100" value="2"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Buat Order</button>
         </form>
@@ -99,15 +99,15 @@
         <h3 style="margin-top:0">Work Order Baru</h3>
         <form method="POST" action="{{ route('workspace.vertical.bengkel.work-order.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Nama pelanggan</label><input name="customer_name" required maxlength="190"></div>
-                <div><label>Telepon</label><input name="phone" required maxlength="40"></div>
-                <div><label>Nomor polisi</label><input name="plate_number" required maxlength="30" placeholder="B 1234 XYZ"></div>
-                <div><label>Merek kendaraan</label><input name="brand" required maxlength="80"></div>
-                <div><label>Jasa utama</label><input name="labor_name" required maxlength="190" value="Jasa servis"></div>
-                <div><label>Harga jasa</label><input type="number" name="labor_price" required min="0" value="150000"></div>
-                <div><label>Sparepart (opsional)</label><input name="part_name" maxlength="190" placeholder="Oli mesin"></div>
-                <div><label>Harga part</label><input type="number" name="part_price" min="0" value="75000"></div>
-                <div><label>Qty part</label><input type="number" name="part_qty" min="1" value="1"></div>
+                <div><label>Nama pelanggan<input name="customer_name" required maxlength="190"></label></div>
+                <div><label>Telepon<input name="phone" required maxlength="40"></label></div>
+                <div><label>Nomor polisi<input name="plate_number" required maxlength="30" placeholder="B 1234 XYZ"></label></div>
+                <div><label>Merek kendaraan<input name="brand" required maxlength="80"></label></div>
+                <div><label>Jasa utama<input name="labor_name" required maxlength="190" value="Jasa servis"></label></div>
+                <div><label>Harga jasa<input type="number" name="labor_price" required min="0" value="150000"></label></div>
+                <div><label>Sparepart (opsional)<input name="part_name" maxlength="190" placeholder="Oli mesin"></label></div>
+                <div><label>Harga part<input type="number" name="part_price" min="0" value="75000"></label></div>
+                <div><label>Qty part<input type="number" name="part_qty" min="1" value="1"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Buat Work Order</button>
         </form>
@@ -116,11 +116,11 @@
         <h3 style="margin-top:0">Tambah Item ke Work Order</h3>
         <form method="POST" action="{{ route('workspace.vertical.bengkel.work-order.item', 0) }}" id="bengkelItemForm">@csrf
             <div class="grid gap-2">
-                <div><label>Work order</label><select id="bengkelWoSelect">@forelse($workOrders as $w)<option value="{{ $w['id'] }}">#{{ $w['id'] }} {{ $w['number'] }} ({{ $w['status'] }})</option>@empty<option value="">Belum ada work order</option>@endforelse</select></div>
-                <div><label>Tipe</label><select name="type"><option value="labor">Jasa</option><option value="part">Sparepart</option></select></div>
-                <div><label>Nama item</label><input name="name" required maxlength="190"></div>
-                <div><label>Qty</label><input type="number" name="qty" required min="1" value="1"></div>
-                <div><label>Harga satuan</label><input type="number" name="unit_price" required min="0" value="50000"></div>
+                <div><label>Work order<select id="bengkelWoSelect">@forelse($workOrders as $w)<option value="{{ $w['id'] }}">#{{ $w['id'] }} {{ $w['number'] }} ({{ $w['status'] }})</option>@empty<option value="">Belum ada work order</option>@endforelse</select></label></div>
+                <div><label>Tipe<select name="type"><option value="labor">Jasa</option><option value="part">Sparepart</option></select></label></div>
+                <div><label>Nama item<input name="name" required maxlength="190"></label></div>
+                <div><label>Qty<input type="number" name="qty" required min="1" value="1"></label></div>
+                <div><label>Harga satuan<input type="number" name="unit_price" required min="0" value="50000"></label></div>
             </div>
             <button class="btn sec sm" type="submit" style="margin-top:8px">Tambah Item</button>
         </form>
@@ -152,11 +152,11 @@
     <div class="card"><h3 style="margin-top:0">Tambah Layanan</h3>
         <form method="POST" action="{{ route('workspace.vertical.laundry.service.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Kode</label><input name="code" required maxlength="60" placeholder="CK"></div>
-                <div><label>Nama layanan</label><input name="name" required maxlength="190" placeholder="Cuci Kering"></div>
-                <div><label>Tipe</label><select name="type"><option value="weight">Kiloan</option><option value="unit">Satuan</option><option value="package">Paket</option></select></div>
-                <div><label>Harga</label><input type="number" name="price" required min="0" value="7000"></div>
-                <div><label>Estimasi jam</label><input type="number" name="estimated_hours" min="1" value="24"></div>
+                <div><label>Kode<input name="code" required maxlength="60" placeholder="CK"></label></div>
+                <div><label>Nama layanan<input name="name" required maxlength="190" placeholder="Cuci Kering"></label></div>
+                <div><label>Tipe<select name="type"><option value="weight">Kiloan</option><option value="unit">Satuan</option><option value="package">Paket</option></select></label></div>
+                <div><label>Harga<input type="number" name="price" required min="0" value="7000"></label></div>
+                <div><label>Estimasi jam<input type="number" name="estimated_hours" min="1" value="24"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Simpan Layanan</button>
         </form>
@@ -164,12 +164,12 @@
     <div class="card"><h3 style="margin-top:0">Order Laundry Baru</h3>
         <form method="POST" action="{{ route('workspace.vertical.laundry.order.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Layanan</label><select name="laundry_service_id" required>@forelse($services as $s)<option value="{{ $s['id'] }}">{{ $s['name'] }} ({{ $s['type'] }}) — Rp{{ number_format((int) $s['price']) }}</option>@empty<option value="">Belum ada layanan</option>@endforelse</select></div>
-                <div><label>Jumlah / berat (kg)</label><input type="number" step="0.01" name="qty" required min="0.01" value="3.5"></div>
-                <div><label>Deposit</label><input type="number" name="deposit" min="0" value="0"></div>
+                <div><label>Layanan<select name="laundry_service_id" required>@forelse($services as $s)<option value="{{ $s['id'] }}">{{ $s['name'] }} ({{ $s['type'] }}) — Rp{{ number_format((int) $s['price']) }}</option>@empty<option value="">Belum ada layanan</option>@endforelse</select></label></div>
+                <div><label>Jumlah / berat (kg)<input type="number" step="0.01" name="qty" required min="0.01" value="3.5"></label></div>
+                <div><label>Deposit<input type="number" name="deposit" min="0" value="0"></label></div>
                 <div><label><input type="checkbox" name="express" value="1" style="width:auto"> Express (+50%)</label></div>
                 <div><label><input type="checkbox" name="pickup_delivery" value="1" style="width:auto"> Pickup / delivery</label></div>
-                <div><label>Alamat</label><input name="address" maxlength="500"></div>
+                <div><label>Alamat<input name="address" maxlength="500"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Buat Order Laundry</button>
         </form>
@@ -177,11 +177,11 @@
     <div class="card"><h3 style="margin-top:0">Jadwal Pickup / Delivery</h3>
         <form method="POST" action="{{ route('workspace.vertical.laundry.order.pickup', 0) }}" id="laundryPickupForm">@csrf
             <div class="grid gap-2">
-                <div><label>Order</label><select id="laundryOrderSelect">@forelse($orders as $o)<option value="{{ $o['id'] }}">#{{ $o['id'] }} {{ $o['number'] }} ({{ $o['status'] }})</option>@empty<option value="">Belum ada order</option>@endforelse</select></div>
-                <div><label>Tipe</label><select name="type"><option value="delivery">Delivery</option><option value="pickup">Pickup</option></select></div>
-                <div><label>Kurir</label><input name="courier_name" maxlength="120"></div>
-                <div><label>Jadwal</label><input type="datetime-local" name="scheduled_at"></div>
-                <div><label>Alamat</label><input name="address" maxlength="500"></div>
+                <div><label>Order<select id="laundryOrderSelect">@forelse($orders as $o)<option value="{{ $o['id'] }}">#{{ $o['id'] }} {{ $o['number'] }} ({{ $o['status'] }})</option>@empty<option value="">Belum ada order</option>@endforelse</select></label></div>
+                <div><label>Tipe<select name="type"><option value="delivery">Delivery</option><option value="pickup">Pickup</option></select></label></div>
+                <div><label>Kurir<input name="courier_name" maxlength="120"></label></div>
+                <div><label>Jadwal<input type="datetime-local" name="scheduled_at"></label></div>
+                <div><label>Alamat<input name="address" maxlength="500"></label></div>
             </div>
             <button class="btn sec sm" type="submit" style="margin-top:8px">Simpan Jadwal</button>
         </form>
@@ -218,13 +218,13 @@
     <div class="card"><h3 style="margin-top:0">Tambah Obat</h3>
         <form method="POST" action="{{ route('workspace.vertical.apotek.medicine.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>SKU</label><input name="sku" required maxlength="60" placeholder="PARA-500"></div>
-                <div><label>Nama obat</label><input name="name" required maxlength="190"></div>
-                <div><label>Nama generik</label><input name="generic_name" maxlength="190"></div>
-                <div><label>Kategori</label><input name="category" maxlength="100"></div>
-                <div><label>Satuan</label><input name="unit" maxlength="30" value="tablet"></div>
-                <div><label>Harga</label><input type="number" name="price" required min="0" value="1500"></div>
-                <div><label>Min stok</label><input type="number" step="0.001" name="min_stock" min="0" value="10"></div>
+                <div><label>SKU<input name="sku" required maxlength="60" placeholder="PARA-500"></label></div>
+                <div><label>Nama obat<input name="name" required maxlength="190"></label></div>
+                <div><label>Nama generik<input name="generic_name" maxlength="190"></label></div>
+                <div><label>Kategori<input name="category" maxlength="100"></label></div>
+                <div><label>Satuan<input name="unit" maxlength="30" value="tablet"></label></div>
+                <div><label>Harga<input type="number" name="price" required min="0" value="1500"></label></div>
+                <div><label>Min stok<input type="number" step="0.001" name="min_stock" min="0" value="10"></label></div>
                 <div><label><input type="checkbox" name="is_controlled" value="1" style="width:auto"> Obat terkontrol</label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Simpan Obat</button>
@@ -233,11 +233,11 @@
     <div class="card"><h3 style="margin-top:0">Tambah Batch / Stok</h3>
         <form method="POST" action="{{ route('workspace.vertical.apotek.batch.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Obat</label><select name="medicine_id" required>@forelse($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} ({{ $m['sku'] }})</option>@empty<option value="">Belum ada obat</option>@endforelse</select></div>
-                <div><label>No. batch</label><input name="batch_number" required maxlength="80"></div>
-                <div><label>Kedaluwarsa</label><input type="date" name="expired_date" required></div>
-                <div><label>Jumlah</label><input type="number" step="0.001" name="quantity" required min="0.001"></div>
-                <div><label>Harga beli</label><input type="number" name="cost_price" min="0" value="600"></div>
+                <div><label>Obat<select name="medicine_id" required>@forelse($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} ({{ $m['sku'] }})</option>@empty<option value="">Belum ada obat</option>@endforelse</select></label></div>
+                <div><label>No. batch<input name="batch_number" required maxlength="80"></label></div>
+                <div><label>Kedaluwarsa<input type="date" name="expired_date" required></label></div>
+                <div><label>Jumlah<input type="number" step="0.001" name="quantity" required min="0.001"></label></div>
+                <div><label>Harga beli<input type="number" name="cost_price" min="0" value="600"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Simpan Batch</button>
         </form>
@@ -245,12 +245,12 @@
     <div class="card"><h3 style="margin-top:0">Resep Baru</h3>
         <form method="POST" action="{{ route('workspace.vertical.apotek.prescription.store') }}">@csrf
             <div class="grid gap-2">
-                <div><label>Pasien</label><input name="patient_name" required maxlength="190"></div>
-                <div><label>Telepon pasien</label><input name="patient_phone" maxlength="40"></div>
-                <div><label>Dokter</label><input name="doctor_name" maxlength="150"></div>
-                <div><label>Obat</label><select name="medicine_id" required>@forelse($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} — Rp{{ number_format((int) $m['price']) }}</option>@empty<option value="">Belum ada obat</option>@endforelse</select></div>
-                <div><label>Jumlah</label><input type="number" step="0.01" name="quantity" required min="0.01" value="10"></div>
-                <div><label>Dosis / aturan pakai</label><input name="dosage" maxlength="120" placeholder="3x1 setelah makan"></div>
+                <div><label>Pasien<input name="patient_name" required maxlength="190"></label></div>
+                <div><label>Telepon pasien<input name="patient_phone" maxlength="40"></label></div>
+                <div><label>Dokter<input name="doctor_name" maxlength="150"></label></div>
+                <div><label>Obat<select name="medicine_id" required>@forelse($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} — Rp{{ number_format((int) $m['price']) }}</option>@empty<option value="">Belum ada obat</option>@endforelse</select></label></div>
+                <div><label>Jumlah<input type="number" step="0.01" name="quantity" required min="0.01" value="10"></label></div>
+                <div><label>Dosis / aturan pakai<input name="dosage" maxlength="120" placeholder="3x1 setelah makan"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Buat Resep</button>
         </form>

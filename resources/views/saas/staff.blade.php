@@ -5,10 +5,10 @@
 <div class="card"><h2>Tambah staf</h2>
 <form method="POST" action="{{ route('saas.staff.store') }}">@csrf
 <div class="grid">
-<div><label>Nama</label><input name="name" required></div>
-<div><label>Email</label><input type="email" name="email" required></div>
-<div><label>Password</label><input type="password" name="password" required minlength="8"></div>
-<div><label>Role</label><select name="role_slug">@foreach($roles as $r)<option value="{{ $r->slug }}">{{ $r->name }}</option>@endforeach</select></div>
+<div><label>Nama<input name="name" required></label></div>
+<div><label>Email<input type="email" name="email" required></label></div>
+<div><label>Password<input type="password" name="password" required minlength="8"></label></div>
+<div><label>Role<select name="role_slug">@foreach($roles as $r)<option value="{{ $r->slug }}">{{ $r->name }}</option>@endforeach</select></label></div>
 </div>
 <button class="btn" type="submit">Tambah staf</button></form></div>
 <div class="card"><h2>Daftar staf</h2>
@@ -31,8 +31,7 @@
 @if($r->slug === 'superadmin')<span class="mut">— semua permission (*)</span>
 @else
 <form method="POST" action="{{ route('saas.staff.roles.permissions', $r->getKey()) }}">@csrf
-<label>Permission (pisahkan koma)</label>
-<input name="permissions[]" value="{{ $r->permissions->pluck('permission')->join(',') }}" placeholder="billing.view,billing.manage">
+<label>Permission (pisahkan koma)<input name="permissions[]" value="{{ $r->permissions->pluck('permission')->join(',') }}" placeholder="billing.view,billing.manage"></label>
 <button class="btn sec" type="submit">Simpan permission</button></form>
 @endif
 </div>

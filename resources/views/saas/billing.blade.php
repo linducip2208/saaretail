@@ -31,14 +31,14 @@
 <div class="card"><h2>Buat invoice manual</h2>
 <form method="POST" action="{{ route('saas.billing.invoice') }}">@csrf
 <div class="grid">
-<div><label>Subscription</label><select name="subscription_id" required>
+<div><label>Subscription<select name="subscription_id" required>
 @foreach($subscriptions as $s)<option value="{{ $s->getKey() }}">#{{ $s->getKey() }} — {{ $s->tenant?->company_name }} ({{ $s->plan?->name }}/{{ $s->status }})</option>@endforeach
-</select></div>
-<div><label>Nominal subtotal (Rp)</label><input type="number" name="amount" min="1" required></div>
-<div><label>Jatuh tempo (hari)</label><input type="number" name="due_days" value="7" required></div>
-<div><label>Kupon (opsional)</label><input name="coupon_code" placeholder="HEMAT10"></div>
-<div><label>Pajak (%)</label><input type="number" name="tax_percent" value="0" min="0" max="100"></div>
-<div><label>Catatan</label><input name="notes"></div>
+</select></label></div>
+<div><label>Nominal subtotal (Rp)<input type="number" name="amount" min="1" required></label></div>
+<div><label>Jatuh tempo (hari)<input type="number" name="due_days" value="7" required></label></div>
+<div><label>Kupon (opsional)<input name="coupon_code" placeholder="HEMAT10"></label></div>
+<div><label>Pajak (%)<input type="number" name="tax_percent" value="0" min="0" max="100"></label></div>
+<div><label>Catatan<input name="notes"></label></div>
 </div>
 <button class="btn" type="submit">Buat invoice</button></form></div>
 
@@ -93,11 +93,11 @@
 <div class="card"><h2>Kupon</h2>
 <form method="POST" action="{{ route('saas.billing.coupons.store') }}">@csrf
 <div class="grid">
-<div><label>Kode</label><input name="code" required></div>
-<div><label>Tipe</label><select name="type"><option value="percent">Persen</option><option value="fixed">Nominal tetap</option></select></div>
-<div><label>Nilai</label><input type="number" name="value" min="1" required></div>
-<div><label>Maks pemakaian</label><input type="number" name="max_uses" min="1"></div>
-<div><label>Kedaluwarsa</label><input type="date" name="expires_at"></div>
+<div><label>Kode<input name="code" required></label></div>
+<div><label>Tipe<select name="type"><option value="percent">Persen</option><option value="fixed">Nominal tetap</option></select></label></div>
+<div><label>Nilai<input type="number" name="value" min="1" required></label></div>
+<div><label>Maks pemakaian<input type="number" name="max_uses" min="1"></label></div>
+<div><label>Kedaluwarsa<input type="date" name="expires_at"></label></div>
 </div>
 <button class="btn" type="submit">Simpan kupon</button></form>
 <table><tr><th>Kode</th><th>Tipe</th><th>Nilai</th><th>Pakai</th><th>Status</th><th></th></tr>

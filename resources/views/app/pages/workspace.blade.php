@@ -51,19 +51,19 @@
 @if($isManager)
 <form method="POST" action="{{ route('workspace.checkout') }}">@csrf
 <div class="grid gap-2">
-<div><label>Checkout plan</label><select name="plan_slug">@foreach($plans as $pl)<option value="{{ $pl->slug }}">{{ $pl->name }}</option>@endforeach</select></div>
-<div><label>Siklus</label><select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></div>
-<div><label>Catatan</label><input name="note"></div>
+<div><label>Checkout plan<select name="plan_slug">@foreach($plans as $pl)<option value="{{ $pl->slug }}">{{ $pl->name }}</option>@endforeach</select></label></div>
+<div><label>Siklus<select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></label></div>
+<div><label>Catatan<input name="note"></label></div>
 </div>
 <button class="btn" type="submit">Buat invoice checkout</button>
 </form>
 <form method="POST" action="{{ route('workspace.subscription.request') }}">@csrf
 <div class="grid gap-2">
-<div><label>Jenis permintaan</label><select name="type"><option value="upgrade">Upgrade</option><option value="downgrade">Downgrade</option><option value="renew">Perpanjang</option><option value="cancel">Batalkan</option><option value="addon">Tambah add-on</option></select></div>
-<div><label>Plan tujuan</label><select name="plan_slug"><option value="">-</option>@foreach($plans as $pl)<option value="{{ $pl->slug }}">{{ $pl->name }}</option>@endforeach</select></div>
-<div><label>Add-on</label><select name="addon_slug"><option value="">-</option>@foreach($addons as $ad)<option value="{{ $ad->code }}">{{ $ad->name }} (+Rp{{ number_format($ad->price_monthly) }}/bln)</option>@endforeach</select></div>
-<div><label>Siklus</label><select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></div>
-<div><label>Catatan</label><input name="note"></div>
+<div><label>Jenis permintaan<select name="type"><option value="upgrade">Upgrade</option><option value="downgrade">Downgrade</option><option value="renew">Perpanjang</option><option value="cancel">Batalkan</option><option value="addon">Tambah add-on</option></select></label></div>
+<div><label>Plan tujuan<select name="plan_slug"><option value="">-</option>@foreach($plans as $pl)<option value="{{ $pl->slug }}">{{ $pl->name }}</option>@endforeach</select></label></div>
+<div><label>Add-on<select name="addon_slug"><option value="">-</option>@foreach($addons as $ad)<option value="{{ $ad->code }}">{{ $ad->name }} (+Rp{{ number_format($ad->price_monthly) }}/bln)</option>@endforeach</select></label></div>
+<div><label>Siklus<select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></label></div>
+<div><label>Catatan<input name="note"></label></div>
 </div>
 <button class="btn sec" type="submit">Kirim permintaan ke admin</button>
 </form>
@@ -133,16 +133,16 @@
 <form method="POST" action="{{ route('workspace.branches.store') }}">
 @csrf
 <div class="grid gap-2">
-<div><label>Nama cabang</label><input name="name" required></div>
-<div><label>Kode</label><input name="code" required></div>
-<div><label>Alamat</label><input name="address"></div>
-<div><label>Provinsi</label><input name="province"></div>
-<div><label>Kota</label><input name="city"></div>
-<div><label>Kecamatan</label><input name="district"></div>
-<div><label>Kode pos</label><input name="postal_code"></div>
-<div><label>Timezone</label><input name="timezone" placeholder="Asia/Jakarta"></div>
-<div><label>Telepon</label><input name="phone"></div>
-<div><label>Catatan lokasi</label><input name="location_notes"></div>
+<div><label>Nama cabang<input name="name" required></label></div>
+<div><label>Kode<input name="code" required></label></div>
+<div><label>Alamat<input name="address"></label></div>
+<div><label>Provinsi<input name="province"></label></div>
+<div><label>Kota<input name="city"></label></div>
+<div><label>Kecamatan<input name="district"></label></div>
+<div><label>Kode pos<input name="postal_code"></label></div>
+<div><label>Timezone<input name="timezone" placeholder="Asia/Jakarta"></label></div>
+<div><label>Telepon<input name="phone"></label></div>
+<div><label>Catatan lokasi<input name="location_notes"></label></div>
 </div>
 <button class="btn" type="submit">Tambah cabang</button>
 </form>
@@ -164,7 +164,7 @@
 <h3>API Keys</h3>
 @if($isManager)
 <form method="POST" action="{{ route('workspace.api-keys.store') }}">@csrf
-<div class="grid gap-2"><div><label>Nama key</label><input name="name" required placeholder="Integrasi ERP"></div></div>
+<div class="grid gap-2"><div><label>Nama key<input name="name" required placeholder="Integrasi ERP"></label></div></div>
 <button class="btn sec" type="submit">Buat API key</button></form>
 @endif
 <table><tr><th>Nama</th><th>Prefix</th><th>Dibuat</th><th>Status</th><th></th></tr>
@@ -179,8 +179,8 @@
 @if($isManager)
 <form method="POST" action="{{ route('workspace.webhooks.store') }}">@csrf
 <div class="grid gap-2">
-<div><label>URL webhook</label><input name="url" required placeholder="https://contoh.id/webhook"></div>
-<div><label>Event (pisahkan koma, kosong = semua)</label><input name="events" placeholder="sale.completed,payment.received"></div>
+<div><label>URL webhook<input name="url" required placeholder="https://contoh.id/webhook"></label></div>
+<div><label>Event (pisahkan koma, kosong = semua)<input name="events" placeholder="sale.completed,payment.received"></label></div>
 </div>
 <button class="btn sec" type="submit">Tambah webhook</button></form>
 @endif
@@ -206,12 +206,12 @@
 @if($isManager)
 <form method="POST" action="{{ route('workspace.warehouses.store') }}">@csrf
 <div class="grid">
-<div><label>Cabang/Outlet</label><select name="outlet_id" required>@foreach($branches as $b)<option value="{{ $b->getKey() }}">{{ $b->name }} ({{ $b->code }})</option>@endforeach</select></div>
-<div><label>Nama lokasi</label><input name="name" required></div>
-<div><label>Kode</label><input name="code" required></div>
-<div><label>Tipe</label><select name="type"><option value="warehouse">warehouse</option><option value="work_area">work_area</option><option value="storage">storage</option></select></div>
-<div><label>Alamat lokasi</label><input name="address"></div>
-<div><label>Catatan</label><input name="location_notes"></div>
+<div><label>Cabang/Outlet<select name="outlet_id" required>@foreach($branches as $b)<option value="{{ $b->getKey() }}">{{ $b->name }} ({{ $b->code }})</option>@endforeach</select></label></div>
+<div><label>Nama lokasi<input name="name" required></label></div>
+<div><label>Kode<input name="code" required></label></div>
+<div><label>Tipe<select name="type"><option value="warehouse">warehouse</option><option value="work_area">work_area</option><option value="storage">storage</option></select></label></div>
+<div><label>Alamat lokasi<input name="address"></label></div>
+<div><label>Catatan<input name="location_notes"></label></div>
 </div>
 <button class="btn sec" type="submit">Tambah gudang/area kerja</button></form>
 @endif
@@ -220,21 +220,21 @@
 <div class="card"><h2>Profil Perusahaan</h2>
 <form method="POST" action="{{ route('workspace.company-profile.update') }}">@csrf
 <div class="grid">
-<div><label>Nama perusahaan</label><input name="company_name" value="{{ $tenant->company_name }}" required></div>
-<div><label>Nama legal</label><input name="legal_name" value="{{ $tenant->legal_name }}"></div>
-<div><label>NPWP / Tax ID</label><input name="tax_id" value="{{ $tenant->tax_id }}"></div>
-<div><label>Jenis bisnis</label><input name="business_type" value="{{ $tenant->business_type }}"></div>
-<div><label>Telepon</label><input name="phone" value="{{ $tenant->phone }}"></div>
-<div><label>Website</label><input name="website_url" value="{{ $tenant->website_url }}"></div>
-<div><label>Provinsi</label><input name="province" value="{{ $tenant->province }}"></div>
-<div><label>Kota</label><input name="city" value="{{ $tenant->city }}"></div>
-<div><label>Kecamatan</label><input name="district" value="{{ $tenant->district }}"></div>
-<div><label>Kode pos</label><input name="postal_code" value="{{ $tenant->postal_code }}"></div>
-<div><label>Timezone</label><input name="timezone" value="{{ $tenant->timezone ?: 'Asia/Jakarta' }}"></div>
-<div><label>Email billing</label><input type="email" name="billing_email" value="{{ $tenant->billing_email }}"></div>
+<div><label>Nama perusahaan<input name="company_name" value="{{ $tenant->company_name }}" required></label></div>
+<div><label>Nama legal<input name="legal_name" value="{{ $tenant->legal_name }}"></label></div>
+<div><label>NPWP / Tax ID<input name="tax_id" value="{{ $tenant->tax_id }}"></label></div>
+<div><label>Jenis bisnis<input name="business_type" value="{{ $tenant->business_type }}"></label></div>
+<div><label>Telepon<input name="phone" value="{{ $tenant->phone }}"></label></div>
+<div><label>Website<input name="website_url" value="{{ $tenant->website_url }}"></label></div>
+<div><label>Provinsi<input name="province" value="{{ $tenant->province }}"></label></div>
+<div><label>Kota<input name="city" value="{{ $tenant->city }}"></label></div>
+<div><label>Kecamatan<input name="district" value="{{ $tenant->district }}"></label></div>
+<div><label>Kode pos<input name="postal_code" value="{{ $tenant->postal_code }}"></label></div>
+<div><label>Timezone<input name="timezone" value="{{ $tenant->timezone ?: 'Asia/Jakarta' }}"></label></div>
+<div><label>Email billing<input type="email" name="billing_email" value="{{ $tenant->billing_email }}"></label></div>
 </div>
-<label>Alamat perusahaan</label><textarea name="address" rows="2">{{ $tenant->address }}</textarea>
-<label>Alamat billing</label><textarea name="billing_address" rows="2">{{ $tenant->billing_address }}</textarea>
+<label>Alamat perusahaan<textarea name="address" rows="2">{{ $tenant->address }}</textarea></label>
+<label>Alamat billing<textarea name="billing_address" rows="2">{{ $tenant->billing_address }}</textarea></label>
 <button class="btn" type="submit">Simpan profil perusahaan</button></form></div>
 @endif
 
@@ -268,18 +268,18 @@
 @if($isManager)
 <form method="POST" action="{{ route('workspace.branding.update') }}">@csrf
 <div class="grid">
-<div><label>Nama tampilan</label><input name="display_name" value="{{ $brandingProfile?->display_name }}"></div>
-<div><label>Logo URL</label><input name="logo_url" value="{{ $brandingProfile?->logo_url }}"></div>
-<div><label>Favicon URL</label><input name="favicon_url" value="{{ $brandingProfile?->favicon_url }}"></div>
-<div><label>Warna utama</label><input name="primary_color" value="{{ $brandingProfile?->primary_color }}" placeholder="#2563eb"></div>
-<div><label>Warna sekunder</label><input name="secondary_color" value="{{ $brandingProfile?->secondary_color }}" placeholder="#0f172a"></div>
-<div><label>Warna aksen</label><input name="accent_color" value="{{ $brandingProfile?->accent_color }}" placeholder="#3b82f6"></div>
-<div><label>Email from name</label><input name="email_from_name" value="{{ $brandingProfile?->email_from_name }}"></div>
-<div><label>Email from address</label><input type="email" name="email_from_address" value="{{ $brandingProfile?->email_from_address }}"></div>
-<div><label>Invoice prefix</label><input name="invoice_prefix" value="{{ $brandingProfile?->invoice_prefix }}"></div>
-<div><label>Custom domain</label><input name="custom_domain" value="{{ $brandingProfile?->custom_domain }}" placeholder="pos.perusahaan.id"></div>
+<div><label>Nama tampilan<input name="display_name" value="{{ $brandingProfile?->display_name }}"></label></div>
+<div><label>Logo URL<input name="logo_url" value="{{ $brandingProfile?->logo_url }}"></label></div>
+<div><label>Favicon URL<input name="favicon_url" value="{{ $brandingProfile?->favicon_url }}"></label></div>
+<div><label>Warna utama<input name="primary_color" value="{{ $brandingProfile?->primary_color }}" placeholder="#2563eb"></label></div>
+<div><label>Warna sekunder<input name="secondary_color" value="{{ $brandingProfile?->secondary_color }}" placeholder="#0f172a"></label></div>
+<div><label>Warna aksen<input name="accent_color" value="{{ $brandingProfile?->accent_color }}" placeholder="#3b82f6"></label></div>
+<div><label>Email from name<input name="email_from_name" value="{{ $brandingProfile?->email_from_name }}"></label></div>
+<div><label>Email from address<input type="email" name="email_from_address" value="{{ $brandingProfile?->email_from_address }}"></label></div>
+<div><label>Invoice prefix<input name="invoice_prefix" value="{{ $brandingProfile?->invoice_prefix }}"></label></div>
+<div><label>Custom domain<input name="custom_domain" value="{{ $brandingProfile?->custom_domain }}" placeholder="pos.perusahaan.id"></label></div>
 </div>
-<label>Email footer</label><textarea name="email_footer" rows="2">{{ $brandingProfile?->email_footer }}</textarea>
+<label>Email footer<textarea name="email_footer" rows="2">{{ $brandingProfile?->email_footer }}</textarea></label>
 <label style="display:inline"><input type="checkbox" name="hide_platform_branding" value="1" @checked($brandingProfile?->hide_platform_branding)> sembunyikan branding platform</label>
 <label style="display:inline"><input type="checkbox" name="active" value="1" @checked($brandingProfile?->active ?? true)> aktif</label>
 <button class="btn" type="submit">Simpan white-label</button>
@@ -297,7 +297,7 @@
 <tr><td><code>{{ $ev }}</code></td>
 @foreach($prefChannels as $ch)
 @php($pref = $preferences->get($ev.'|'.$ch))
-<td><input type="checkbox" name="prefs[{{ $ev }}][{{ $ch }}]" value="1" style="width:auto" @checked($pref ? $pref->enabled : true)></td>
+<td><input type="checkbox" name="prefs[{{ $ev }}][{{ $ch }}]" aria-label="Notifikasi {{ $ev }} via {{ $ch }}" value="1" style="width:auto" @checked($pref ? $pref->enabled : true)></td>
 @endforeach
 </tr>
 @endforeach</table>

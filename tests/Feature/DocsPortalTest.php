@@ -57,6 +57,12 @@ class DocsPortalTest extends TestCase
                 $path = parse_url($src, PHP_URL_PATH);
                 $this->assertFileExists(public_path(ltrim((string) $path, '/')), "Gambar tidak ditemukan ({$src}) di {$label}");
             }
+
+            preg_match_all('/<img\b[^>]*>/', $article['html'], $imgTags);
+            foreach ($imgTags[0] as $imgTag) {
+                $this->assertStringContainsString('width="', $imgTag, "Gambar tanpa width di {$label}");
+                $this->assertStringContainsString('height="', $imgTag, "Gambar tanpa height di {$label}");
+            }
         }
     }
 

@@ -31,13 +31,12 @@
                 <button type="button" class="btn danger sm sec-del" title="Hapus blok">Hapus</button>
             </div>
             <div class="grid">
-                <div><label>Judul section</label><input name="sections[{{ $i }}][title]" value="{{ $sec['title'] }}" maxlength="190" placeholder="Contoh: Siap Membantu Implementasi"></div>
-                <div><label>Gaya latar</label><select name="sections[{{ $i }}][style]">@foreach($sectionStyles as $val => $label)<option value="{{ $val }}" @selected($sec['style'] === $val)>{{ $label }}</option>@endforeach</select></div>
-                <div><label>Perataan</label><select name="sections[{{ $i }}][align]">@foreach($sectionAligns as $val => $label)<option value="{{ $val }}" @selected($sec['align'] === $val)>{{ $label }}</option>@endforeach</select></div>
-                <div><label>Status</label><input type="hidden" name="sections[{{ $i }}][active]" value="0"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="sections[{{ $i }}][active]" value="1" style="width:auto" @checked($sec['active'])> Tampilkan di landing</label></div>
+                <div><label>Judul section<input name="sections[{{ $i }}][title]" value="{{ $sec['title'] }}" maxlength="190" placeholder="Contoh: Siap Membantu Implementasi"></label></div>
+                <div><label>Gaya latar<select name="sections[{{ $i }}][style]">@foreach($sectionStyles as $val => $label)<option value="{{ $val }}" @selected($sec['style'] === $val)>{{ $label }}</option>@endforeach</select></label></div>
+                <div><label>Perataan<select name="sections[{{ $i }}][align]">@foreach($sectionAligns as $val => $label)<option value="{{ $val }}" @selected($sec['align'] === $val)>{{ $label }}</option>@endforeach</select></label></div>
+                <div><label>Status<input type="hidden" name="sections[{{ $i }}][active]" value="0"></label><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="sections[{{ $i }}][active]" value="1" style="width:auto" @checked($sec['active'])> Tampilkan di landing</label></div>
             </div>
-            <label>Isi section (HTML aman: p, strong, em, h2-h4, ul, ol, li, a, img, table, blockquote)</label>
-            <textarea name="sections[{{ $i }}][body]" rows="4" maxlength="20000" style="min-height:84px">{{ $sec['body'] }}</textarea>
+            <label>Isi section (HTML aman: p, strong, em, h2-h4, ul, ol, li, a, img, table, blockquote)<textarea name="sections[{{ $i }}][body]" rows="4" maxlength="20000" style="min-height:84px">{{ $sec['body'] }}</textarea></label>
         </div>
         @endforeach
     </div>
@@ -60,13 +59,12 @@
             <button type="button" class="btn danger sm sec-del" title="Hapus blok">Hapus</button>
         </div>
         <div class="grid">
-            <div><label>Judul section</label><input name="sections[__i__][title]" value="" maxlength="190" placeholder="Contoh: Siap Membantu Implementasi"></div>
-            <div><label>Gaya latar</label><select name="sections[__i__][style]">@foreach($sectionStyles as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></div>
-            <div><label>Perataan</label><select name="sections[__i__][align]">@foreach($sectionAligns as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></div>
-            <div><label>Status</label><input type="hidden" name="sections[__i__][active]" value="0"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="sections[__i__][active]" value="1" style="width:auto" checked> Tampilkan di landing</label></div>
+            <div><label>Judul section<input name="sections[__i__][title]" value="" maxlength="190" placeholder="Contoh: Siap Membantu Implementasi"></label></div>
+            <div><label>Gaya latar<select name="sections[__i__][style]">@foreach($sectionStyles as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></label></div>
+            <div><label>Perataan<select name="sections[__i__][align]">@foreach($sectionAligns as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></label></div>
+            <div><label>Status<input type="hidden" name="sections[__i__][active]" value="0"></label><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="sections[__i__][active]" value="1" style="width:auto" checked> Tampilkan di landing</label></div>
         </div>
-        <label>Isi section (HTML aman: p, strong, em, h2-h4, ul, ol, li, a, img, table, blockquote)</label>
-        <textarea name="sections[__i__][body]" rows="4" maxlength="20000" style="min-height:84px"></textarea>
+        <label>Isi section (HTML aman: p, strong, em, h2-h4, ul, ol, li, a, img, table, blockquote)<textarea name="sections[__i__][body]" rows="4" maxlength="20000" style="min-height:84px"></textarea></label>
     </div>
 </template>
 
@@ -161,13 +159,13 @@
                 <button type="button" class="btn danger sm cf-del">Hapus</button>
             </div>
             <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
-                <div><label>Label</label><input name="fields[{{ $i }}][label]" value="{{ $cf['label'] }}" maxlength="120" required></div>
-                <div><label>Key (opsional)</label><input name="fields[{{ $i }}][key]" value="{{ $cf['key'] }}" maxlength="60"></div>
-                <div><label>Tipe</label><select name="fields[{{ $i }}][type]">@foreach($formTypes as $val => $label)<option value="{{ $val }}" @selected($cf['type'] === $val)>{{ $label }}</option>@endforeach</select></div>
-                <div><label>Placeholder</label><input name="fields[{{ $i }}][placeholder]" value="{{ $cf['placeholder'] }}" maxlength="190"></div>
-                <div><label>Opsi (untuk Pilihan)</label><input name="fields[{{ $i }}][options]" value="{{ implode(', ', $cf['options']) }}" maxlength="1000" placeholder="retail, resto, laundry"></div>
-                <div><label>Wajib</label><input type="hidden" name="fields[{{ $i }}][required]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[{{ $i }}][required]" value="1" style="width:auto" @checked($cf['required'])> wajib</label></div>
-                <div><label>Status</label><input type="hidden" name="fields[{{ $i }}][active]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[{{ $i }}][active]" value="1" style="width:auto" @checked($cf['active'])> tampil</label></div>
+                <div><label>Label<input name="fields[{{ $i }}][label]" value="{{ $cf['label'] }}" maxlength="120" required></label></div>
+                <div><label>Key (opsional)<input name="fields[{{ $i }}][key]" value="{{ $cf['key'] }}" maxlength="60"></label></div>
+                <div><label>Tipe<select name="fields[{{ $i }}][type]">@foreach($formTypes as $val => $label)<option value="{{ $val }}" @selected($cf['type'] === $val)>{{ $label }}</option>@endforeach</select></label></div>
+                <div><label>Placeholder<input name="fields[{{ $i }}][placeholder]" value="{{ $cf['placeholder'] }}" maxlength="190"></label></div>
+                <div><label>Opsi (untuk Pilihan)<input name="fields[{{ $i }}][options]" value="{{ implode(', ', $cf['options']) }}" maxlength="1000" placeholder="retail, resto, laundry"></label></div>
+                <div><label>Wajib<input type="hidden" name="fields[{{ $i }}][required]" value="0"></label><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[{{ $i }}][required]" value="1" style="width:auto" @checked($cf['required'])> wajib</label></div>
+                <div><label>Status<input type="hidden" name="fields[{{ $i }}][active]" value="0"></label><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[{{ $i }}][active]" value="1" style="width:auto" @checked($cf['active'])> tampil</label></div>
             </div>
         </div>
         @endforeach
@@ -191,13 +189,13 @@
             <button type="button" class="btn danger sm cf-del">Hapus</button>
         </div>
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
-            <div><label>Label</label><input name="fields[__i__][label]" maxlength="120" required></div>
-            <div><label>Key (opsional)</label><input name="fields[__i__][key]" maxlength="60"></div>
-            <div><label>Tipe</label><select name="fields[__i__][type]">@foreach($formTypes as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></div>
-            <div><label>Placeholder</label><input name="fields[__i__][placeholder]" maxlength="190"></div>
-            <div><label>Opsi (untuk Pilihan)</label><input name="fields[__i__][options]" maxlength="1000" placeholder="retail, resto, laundry"></div>
-            <div><label>Wajib</label><input type="hidden" name="fields[__i__][required]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[__i__][required]" value="1" style="width:auto"> wajib</label></div>
-            <div><label>Status</label><input type="hidden" name="fields[__i__][active]" value="0"><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[__i__][active]" value="1" style="width:auto" checked> tampil</label></div>
+            <div><label>Label<input name="fields[__i__][label]" maxlength="120" required></label></div>
+            <div><label>Key (opsional)<input name="fields[__i__][key]" maxlength="60"></label></div>
+            <div><label>Tipe<select name="fields[__i__][type]">@foreach($formTypes as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach</select></label></div>
+            <div><label>Placeholder<input name="fields[__i__][placeholder]" maxlength="190"></label></div>
+            <div><label>Opsi (untuk Pilihan)<input name="fields[__i__][options]" maxlength="1000" placeholder="retail, resto, laundry"></label></div>
+            <div><label>Wajib<input type="hidden" name="fields[__i__][required]" value="0"></label><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[__i__][required]" value="1" style="width:auto"> wajib</label></div>
+            <div><label>Status<input type="hidden" name="fields[__i__][active]" value="0"></label><label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="fields[__i__][active]" value="1" style="width:auto" checked> tampil</label></div>
         </div>
     </div>
 </template>

@@ -20,8 +20,8 @@
 <h2>Provision Product Tenant baru</h2>
 <form method="POST" action="{{ route('saas.product-tenants.store') }}">@csrf
 <div class="filters">
-    <div><label>Company</label><select name="tenant_id" required>@foreach($tenants as $t)<option value="{{ $t->getKey() }}">{{ $t->company_name }} ({{ $t->slug }})</option>@endforeach</select></div>
-    <div><label>Produk POS</label><select name="product_slug" required>@foreach($products as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select></div>
+    <div><label>Company<select name="tenant_id" required>@foreach($tenants as $t)<option value="{{ $t->getKey() }}">{{ $t->company_name }} ({{ $t->slug }})</option>@endforeach</select></label></div>
+    <div><label>Produk POS<select name="product_slug" required>@foreach($products as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select></label></div>
     <div><button class="btn" type="submit">Provision</button></div>
 </div>
 <p class="mut">Provisioning membutuhkan adapter migrasi produk tersedia di host SAAS CORE; jika belum tersedia, proses gagal aman dan tercatat di log (tidak membuat skema palsu).</p>
@@ -32,9 +32,9 @@
 <div class="card">
 <form method="GET" action="{{ route('saas.product-tenants') }}">
     <div class="filters">
-        <div><label>Cari</label><input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="perusahaan / ID toko / database"></div>
-        <div><label>Produk</label><select name="product_id"><option value="">Semua</option>@foreach($products as $p)<option value="{{ $p->getKey() }}" @selected((string)($filters['product_id'] ?? '')===(string)$p->getKey())>{{ $p->name }}</option>@endforeach</select></div>
-        <div><label>Status</label><select name="status"><option value="">Semua</option>@foreach(['pending','provisioning','active','suspended','failed','archived'] as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '')===$s)>{{ $s }}</option>@endforeach</select></div>
+        <div><label>Cari<input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="perusahaan / ID toko / database"></label></div>
+        <div><label>Produk<select name="product_id"><option value="">Semua</option>@foreach($products as $p)<option value="{{ $p->getKey() }}" @selected((string)($filters['product_id'] ?? '')===(string)$p->getKey())>{{ $p->name }}</option>@endforeach</select></label></div>
+        <div><label>Status<select name="status"><option value="">Semua</option>@foreach(['pending','provisioning','active','suspended','failed','archived'] as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '')===$s)>{{ $s }}</option>@endforeach</select></label></div>
         <div><button class="btn" type="submit">Filter</button> <a class="btn sec" href="{{ route('saas.product-tenants') }}">Reset</a></div>
     </div>
 </form>

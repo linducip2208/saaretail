@@ -21,33 +21,30 @@
 <h2>Daftarkan perusahaan Anda</h2>
 <p class="mut">Alamat Toko (subdomain) menjadi alamat toko Anda (<code>toko_maju</code>.{{ config('saas.central_domain') }}). Gunakan huruf kecil, angka, atau garis bawah, 3-32 karakter.</p>
 <form method="POST" action="/daftar">@csrf
-<label>Nama perusahaan</label><input name="company_name" required value="{{ old('company_name') }}">
+<label>Nama perusahaan<input name="company_name" required value="{{ old('company_name') }}"></label>
 @if($errors->has('company_name'))<p style="color:#b00">{{ $errors->first('company_name') }}</p>@endif
-<label>Alamat Toko (subdomain)</label><input name="slug" required value="{{ old('slug') }}" pattern="[a-z0-9][a-z0-9_]{2,31}" title="huruf kecil/angka/underscore, 3-32 karakter" placeholder="contoh: toko_maju">
+<label>Alamat Toko (subdomain)<input name="slug" required value="{{ old('slug') }}" pattern="[a-z0-9][a-z0-9_]{2,31}" title="huruf kecil/angka/underscore, 3-32 karakter" placeholder="contoh: toko_maju"></label>
 @if($errors->has('slug'))<p style="color:#b00">{{ $errors->first('slug') }}</p>@endif
-<label>Nama pemilik</label><input name="owner_name" required value="{{ old('owner_name') }}">
-<label>Email pemilik</label><input type="email" name="owner_email" required value="{{ old('owner_email') }}">
-<label>Password akun SaaS</label><input type="password" name="password" required minlength="8">
+<label>Nama pemilik<input name="owner_name" required value="{{ old('owner_name') }}"></label>
+<label>Email pemilik<input type="email" name="owner_email" required value="{{ old('owner_email') }}"></label>
+<label>Password akun SaaS<input type="password" name="password" required minlength="8"></label>
 @if($errors->has('password'))<p style="color:#b00">{{ $errors->first('password') }}</p>@endif
-<label>Kode referral reseller (opsional)</label><input name="ref" value="{{ old('ref', request('ref')) }}" placeholder="MAJU">
+<label>Kode referral reseller (opsional)<input name="ref" value="{{ old('ref', request('ref')) }}" placeholder="MAJU"></label>
 @if(isset($products) && $products->isNotEmpty())
-<label>Aplikasi pertama</label>
-<select name="product_slug">
+<label>Aplikasi pertama<select name="product_slug">
   @foreach($products as $prod)
   <option value="{{ $prod->slug }}" @selected(old('product_slug', $selectedProduct ?? '') === $prod->slug)>{{ $prod->name }}</option>
   @endforeach
-</select>
+</select></label>
 @if($errors->has('product_slug'))<p style="color:#b00">{{ $errors->first('product_slug') }}</p>@endif
 @endif
-<label>Plan langganan</label>
-<select name="plan_slug">@foreach($plans as $p)<option value="{{ $p->slug }}" @selected(old('plan_slug', $selectedPlan ?? '') === $p->slug)>{{ $p->name }} — Rp{{ number_format($p->price_monthly) }}/bln (trial {{ $p->trial_days }} hari)</option>@endforeach</select>
+<label>Plan langganan<select name="plan_slug">@foreach($plans as $p)<option value="{{ $p->slug }}" @selected(old('plan_slug', $selectedPlan ?? '') === $p->slug)>{{ $p->name }} — Rp{{ number_format($p->price_monthly) }}/bln (trial {{ $p->trial_days }} hari)</option>@endforeach</select></label>
 @if($errors->has('plan_slug'))<p style="color:#b00">{{ $errors->first('plan_slug') }}</p>@endif
-<label>Siklus billing</label>
-<select name="billing_cycle">
+<label>Siklus billing<select name="billing_cycle">
   @foreach(['monthly' => 'Bulanan', 'quarterly' => 'Kuartalan', 'yearly' => 'Tahunan'] as $cycle => $cycleLabel)
   <option value="{{ $cycle }}" @selected(old('billing_cycle', $selectedCycle ?? 'monthly') === $cycle)>{{ $cycleLabel }}</option>
   @endforeach
-</select>
+</select></label>
 @if($errors->has('billing_cycle'))<p style="color:#b00">{{ $errors->first('billing_cycle') }}</p>@endif
 <button class="btn" type="submit">Daftar &amp; buat tenant</button>
 </form>

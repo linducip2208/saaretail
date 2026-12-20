@@ -8,6 +8,11 @@
  */
 
 :root {
+    /* WCAG AA: Metronic blue-500 (#2b7fff) hanya 3.76:1 di atas putih;
+       biru sedikit lebih gelap ini mencapai 5.74:1 untuk teks/tombol. */
+    --primary: #1d5fd6;
+    --color-blue-500: #1d5fd6;
+
     /* Legacy variable aliases still referenced by inline styles in Blade views */
     --bg: #f7f8fa;
     --ink: var(--foreground);
@@ -605,7 +610,7 @@ body.saas-admin .kt-wrapper {
 :is(.saas-content, .saas-auth) .badge.muted,
 :is(.saas-content, .saas-auth) .badge.not_audited {
     background: var(--muted);
-    color: var(--muted-foreground);
+    color: #52525b;
     border-color: var(--border);
 }
 

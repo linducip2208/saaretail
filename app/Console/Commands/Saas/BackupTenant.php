@@ -75,7 +75,7 @@ class BackupTenant extends Command
             // daftar proses. File cnf selalu dihapus (finally di helper).
             $code = \App\Support\Saas\MysqlCnf::with($conn, function (string $cnf) use ($dump, $tenant, $file) {
                 $cmd = sprintf(
-                    '%s --defaults-extra-file=%s --single-transaction --routines --events %s 2>%s | gzip > %s',
+                    '%s --defaults-extra-file=%s --no-tablespaces --single-transaction --routines --events %s 2>%s | gzip > %s',
                     escapeshellarg($dump),
                     escapeshellarg($cnf),
                     escapeshellarg($tenant->database_name),

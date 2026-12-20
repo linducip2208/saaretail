@@ -51,10 +51,17 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('stock_transfers', function (Blueprint $table) {
+            $table->dropForeign(['from_warehouse_id']);
+            $table->dropForeign(['to_warehouse_id']);
+        });
+        Schema::table('stock_transfers', function (Blueprint $table) {
             $table->dropColumn([
                 'from_warehouse_id', 'to_warehouse_id', 'requested_by', 'approved_by', 'received_by',
                 'requested_at', 'approved_at', 'in_transit_at', 'received_at', 'completed_at', 'discrepancy_notes',
             ]);
+        });
+        Schema::table('stock_movements', function (Blueprint $table) {
+            $table->dropForeign(['warehouse_id']);
         });
         Schema::table('stock_movements', function (Blueprint $table) {
             $table->dropColumn(['warehouse_id', 'unit', 'reason', 'created_by', 'movement_type']);

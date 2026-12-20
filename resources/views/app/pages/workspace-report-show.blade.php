@@ -53,10 +53,10 @@
 </div>
 <form method="GET" action="{{ $exportBase }}">
     <div class="filters">
-        <div><label>Dari tanggal</label><input type="date" name="from" value="{{ request('from', $report['meta']['from'] ?? now()->startOfMonth()->toDateString()) }}"></div>
-        <div><label>Sampai tanggal</label><input type="date" name="to" value="{{ request('to', $report['meta']['to'] ?? now()->toDateString()) }}"></div>
-        <div><label>Currency</label><input name="currency" value="{{ request('currency', $report['meta']['currency'] ?? 'IDR') }}" maxlength="3"></div>
-        <div><label>Outlet / Branch ID (opsional)</label><input name="outlet_id" value="{{ request('outlet_id', request('branch_id')) }}"></div>
+        <div><label>Dari tanggal<input type="date" name="from" value="{{ request('from', $report['meta']['from'] ?? now()->startOfMonth()->toDateString()) }}"></label></div>
+        <div><label>Sampai tanggal<input type="date" name="to" value="{{ request('to', $report['meta']['to'] ?? now()->toDateString()) }}"></label></div>
+        <div><label>Currency<input name="currency" value="{{ request('currency', $report['meta']['currency'] ?? 'IDR') }}" maxlength="3"></label></div>
+        <div><label>Outlet / Branch ID (opsional)<input name="outlet_id" value="{{ request('outlet_id', request('branch_id')) }}"></label></div>
         <div><button class="btn" type="submit">Terapkan</button></div>
     </div>
 </form>

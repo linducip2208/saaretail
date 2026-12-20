@@ -11,13 +11,13 @@
 <form method="POST" action="{{ route('saas.audits.store') }}">@csrf
 <div class="card">
     <div class="grid">
-        <div><label>Produk</label><select name="product_id" required>
+        <div><label>Produk<select name="product_id" required>
             @foreach($products as $p)<option value="{{ $p->getKey() }}" @selected((string) old('product_id', $selectedProductId)===(string)$p->getKey())>{{ $p->name }} ({{ $p->product_code ?? $p->slug }})</option>@endforeach
-        </select></div>
-        <div><label>Judul audit</label><input name="title" value="{{ old('title') }}" placeholder="Audit Manual v1"></div>
-        <div><label>Tanggal audit</label><input type="datetime-local" name="audited_at" value="{{ old('audited_at', now()->format('Y-m-d\TH:i')) }}"></div>
+        </select></label></div>
+        <div><label>Judul audit<input name="title" value="{{ old('title') }}" placeholder="Audit Manual v1"></label></div>
+        <div><label>Tanggal audit<input type="datetime-local" name="audited_at" value="{{ old('audited_at', now()->format('Y-m-d\TH:i')) }}"></label></div>
     </div>
-    <label>Ringkasan</label><textarea name="summary" rows="2">{{ old('summary') }}</textarea>
+    <label>Ringkasan<textarea name="summary" rows="2">{{ old('summary') }}</textarea></label>
 </div>
 <div class="card">
 <h2>Kategori Audit (13)</h2>

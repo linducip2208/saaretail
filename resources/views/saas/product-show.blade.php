@@ -103,19 +103,19 @@
         <h2>Ubah Metadata Repository &amp; Produk</h2>
         <form method="POST" action="{{ route('saas.products.update', $product->getKey()) }}">@csrf @method('PATCH')
         <div class="grid">
-            <div><label>Nama</label><input name="name" value="{{ $product->name }}" required></div>
-            <div><label>Kode produk</label><input name="product_code" value="{{ $product->product_code }}"></div>
-            <div><label>URL repository</label><input name="repository_url" value="{{ $product->repository_url }}"></div>
-            <div><label>Visibilitas repo</label><select name="repository_visibility">@foreach(['public','private','unknown'] as $v)<option value="{{ $v }}" @selected($product->repository_visibility===$v)>{{ $v }}</option>@endforeach</select></div>
-            <div><label>Framework</label><input name="framework" value="{{ $product->framework }}"></div>
-            <div><label>Versi</label><input name="version" value="{{ $product->version }}"></div>
-            <div><label>URL repo Flutter</label><input name="flutter_repo_url" value="{{ $product->flutter_repo_url }}"></div>
-            <div><label>Status pengembangan</label><select name="development_status">@foreach(\App\Models\Saas\Product::DEVELOPMENT_STATUSES as $s)<option value="{{ $s }}" @selected($product->development_status===$s)>{{ $s }}</option>@endforeach</select></div>
-            <div><label>Status produksi</label><select name="production_status">@foreach(\App\Models\Saas\Product::PRODUCTION_STATUSES as $s)<option value="{{ $s }}" @selected($product->production_status===$s)>{{ $s }}</option>@endforeach</select></div>
-            <div><label>Integrasi SAAS CORE</label><select name="integration_status">@foreach(\App\Models\Saas\Product::INTEGRATION_STATUSES as $s)<option value="{{ $s }}" @selected($product->integration_status===$s)>{{ $s }}</option>@endforeach</select></div>
+            <div><label>Nama<input name="name" value="{{ $product->name }}" required></label></div>
+            <div><label>Kode produk<input name="product_code" value="{{ $product->product_code }}"></label></div>
+            <div><label>URL repository<input name="repository_url" value="{{ $product->repository_url }}"></label></div>
+            <div><label>Visibilitas repo<select name="repository_visibility">@foreach(['public','private','unknown'] as $v)<option value="{{ $v }}" @selected($product->repository_visibility===$v)>{{ $v }}</option>@endforeach</select></label></div>
+            <div><label>Framework<input name="framework" value="{{ $product->framework }}"></label></div>
+            <div><label>Versi<input name="version" value="{{ $product->version }}"></label></div>
+            <div><label>URL repo Flutter<input name="flutter_repo_url" value="{{ $product->flutter_repo_url }}"></label></div>
+            <div><label>Status pengembangan<select name="development_status">@foreach(\App\Models\Saas\Product::DEVELOPMENT_STATUSES as $s)<option value="{{ $s }}" @selected($product->development_status===$s)>{{ $s }}</option>@endforeach</select></label></div>
+            <div><label>Status produksi<select name="production_status">@foreach(\App\Models\Saas\Product::PRODUCTION_STATUSES as $s)<option value="{{ $s }}" @selected($product->production_status===$s)>{{ $s }}</option>@endforeach</select></label></div>
+            <div><label>Integrasi SAAS CORE<select name="integration_status">@foreach(\App\Models\Saas\Product::INTEGRATION_STATUSES as $s)<option value="{{ $s }}" @selected($product->integration_status===$s)>{{ $s }}</option>@endforeach</select></label></div>
         </div>
-        <label>Tech stack</label><input name="tech_stack" value="{{ $product->tech_stack }}">
-        <label>Deskripsi</label><textarea name="description" rows="2">{{ $product->description }}</textarea>
+        <label>Tech stack<input name="tech_stack" value="{{ $product->tech_stack }}"></label>
+        <label>Deskripsi<textarea name="description" rows="2">{{ $product->description }}</textarea></label>
         <button class="btn" type="submit">Simpan metadata</button>
         </form>
         @endif
@@ -152,14 +152,14 @@
         <h2>Tambah / perbarui versi</h2>
         <form method="POST" action="{{ route('saas.products.versions.store', $product->getKey()) }}">@csrf
         <div class="grid">
-            <div><label>Versi</label><input name="version" required placeholder="1.1.0"></div>
-            <div><label>Channel</label><select name="release_channel"><option value="stable">stable</option><option value="beta">beta</option><option value="alpha">alpha</option><option value="rc">rc</option></select></div>
-            <div><label>Status</label><select name="status"><option value="draft">draft</option><option value="published">published</option><option value="deprecated">deprecated</option><option value="archived">archived</option></select></div>
-            <div><label>Min core version</label><input name="min_core_version"></div>
-            <div><label>Max core version</label><input name="max_core_version"></div>
-            <div><label>Tanggal rilis</label><input type="date" name="released_at"></div>
+            <div><label>Versi<input name="version" required placeholder="1.1.0"></label></div>
+            <div><label>Channel<select name="release_channel"><option value="stable">stable</option><option value="beta">beta</option><option value="alpha">alpha</option><option value="rc">rc</option></select></label></div>
+            <div><label>Status<select name="status"><option value="draft">draft</option><option value="published">published</option><option value="deprecated">deprecated</option><option value="archived">archived</option></select></label></div>
+            <div><label>Min core version<input name="min_core_version"></label></div>
+            <div><label>Max core version<input name="max_core_version"></label></div>
+            <div><label>Tanggal rilis<input type="date" name="released_at"></label></div>
         </div>
-        <label>Catatan rilis</label><textarea name="notes" rows="2"></textarea>
+        <label>Catatan rilis<textarea name="notes" rows="2"></textarea></label>
         <button class="btn" type="submit">Simpan versi</button>
         </form>
     </div>
@@ -180,11 +180,11 @@
         <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
         <form method="POST" action="{{ route('saas.products.integration', $product->getKey()) }}">@csrf
         <div class="grid">
-            <div><label>Status integrasi</label><select name="integration_status">@foreach(\App\Models\Saas\Product::INTEGRATION_STATUSES as $s)<option value="{{ $s }}" @selected($product->integration_status===$s)>{{ $s }}</option>@endforeach</select></div>
-            <div><label>Status pengembangan</label><select name="development_status">@foreach(\App\Models\Saas\Product::DEVELOPMENT_STATUSES as $s)<option value="{{ $s }}" @selected($product->development_status===$s)>{{ $s }}</option>@endforeach</select></div>
-            <div><label>Status produksi</label><select name="production_status">@foreach(\App\Models\Saas\Product::PRODUCTION_STATUSES as $s)<option value="{{ $s }}" @selected($product->production_status===$s)>{{ $s }}</option>@endforeach</select></div>
+            <div><label>Status integrasi<select name="integration_status">@foreach(\App\Models\Saas\Product::INTEGRATION_STATUSES as $s)<option value="{{ $s }}" @selected($product->integration_status===$s)>{{ $s }}</option>@endforeach</select></label></div>
+            <div><label>Status pengembangan<select name="development_status">@foreach(\App\Models\Saas\Product::DEVELOPMENT_STATUSES as $s)<option value="{{ $s }}" @selected($product->development_status===$s)>{{ $s }}</option>@endforeach</select></label></div>
+            <div><label>Status produksi<select name="production_status">@foreach(\App\Models\Saas\Product::PRODUCTION_STATUSES as $s)<option value="{{ $s }}" @selected($product->production_status===$s)>{{ $s }}</option>@endforeach</select></label></div>
         </div>
-        <label>Catatan integrasi</label><textarea name="integration_notes" rows="3">{{ $product->integration_notes }}</textarea>
+        <label>Catatan integrasi<textarea name="integration_notes" rows="3">{{ $product->integration_notes }}</textarea></label>
         <button class="btn" type="submit">Simpan status integrasi</button>
         </form>
         @endif

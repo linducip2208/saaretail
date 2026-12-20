@@ -268,7 +268,7 @@ Route::get('/robots.txt', function () {
     $content .= "Disallow: /api\n";
     $content .= "Disallow: /__pair\n";
     $content .= "Disallow: /webhooks\n";
-    $content .= "Sitemap: /sitemap.xml\n";
+    $content .= "Sitemap: ".url('/sitemap.xml')."\n";
     $content .= "\n";
     $content .= "# AI crawlers: ringkasan resmi tersedia di /llms.txt (ringkas) dan /llms-full.txt (lengkap)\n";
     $content .= "User-agent: GPTBot\n";

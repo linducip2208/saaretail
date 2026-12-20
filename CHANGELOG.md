@@ -3,6 +3,44 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.50.0] - 2026-12-20
+
+### QA Aksesibilitas & Lighthouse, Migrasi/Backup/Restore MySQL, dan Provisioning Vertikal Async
+
+- **QA aksesibilitas otomatis (axe-core / WCAG 2.1 A+AA)**: skrip baru `tests/Browser/axe-qa.mjs`
+  (`npm run qa:axe`) mengaudit 24 halaman (publik, `/docs`, `/saas`, `/app`, workspace & tim) - lulus
+  0 pelanggaran serious/critical. Perbaikan yang dilakukan: kontras warna token (`--app-muted`,
+  `--app-success`, `--docs-muted`, badge solid Tabler, primary Metronic `#1d5fd6`), landmark `<main>`
+  landing, target sentuh footer >=24px, asosiasi label/ kontrol form di seluruh view admin/tenant,
+  tombol ikon & checkbox berlabel (`aria-label`), serta `aria-label` logo yang sesuai teks terlihat.
+- **Audit Lighthouse**: skrip baru `tests/Browser/lighthouse-qa.mjs` (`npm run qa:lighthouse`) untuk
+  halaman publik & `/docs`. Mobile: skor Performance 71-89, Accessibility 100, Best Practices 100,
+  SEO 100; desktop: Performance 98-100, Accessibility/Best Practices/SEO 100. Perbaikan: `<main>` landing, target sentuh,
+  dimensi eksplisit gambar screenshot dokumentasi (`width`/`height`), `robots.txt` dinamis dengan
+  `Sitemap:` absolut (file statis `public/robots.txt` dihapus agar route dinamis yang melayani), dan
+  label/heading kontras.
+- **Verifikasi migrasi MySQL fresh + rollback**: database central fresh (87 tabel) dan tenant fresh
+  (107 tabel) diuji naik lalu rollback sampai bersih (1 tabel `migrations`). Bug rollback diperbaiki:
+  `dropForeign` sebelum `dropColumn` (`inventory_ledger_and_warehouse_stock`, `happyhour_to_discount_templates`),
+  guard kolom `deleted_at` (`fix_softdeletes_and_sessions_fk`), dan recreated `table_areas` dengan
+  `softDeletes` di rollback cleanup restoran.
+- **Backup & restore drill MySQL lokal**: `pos:backup-database` + import ke database scratch (190 tabel,
+  2 tenant identik) dan `saas:backup-tenant toko_demo --encrypt` + `saas:restore-tenant toko_demo --force`
+  (6 user/0 order tetap sama, audit log `tenant.backup`/`tenant.restored` tercatat). Perintah backup
+  memakai `--no-tablespaces` agar tidak butuh privilege `PROCESS`.
+- **Async queue worker + provisioning vertikal MySQL**: job `ProvisionProductTenantJob` diproses
+  `queue:work database --once`; Product Tenant `toko_demo-pos-resto` berhasil dibuat di database
+  terisolasi `pt_posresto_8fc5c8e6a74fc8f5` (10 tabel, status active, health ok). E2E browser UI
+  `/app/workspace/vertical/pos-resto` di MySQL nyata berhasil membuat meja, menu, order, transisi
+  `confirmed -> preparing -> ready -> served -> paid` (total Rp57.750) tanpa console error.
+- **Responsif topbar aplikasi**: padding/ukuran menu nav disesuaikan pada lebar 1200-1500px sehingga
+  tidak ada overflow horizontal di 1200/1280/1366px.
+- **Test**: Full suite `tests/Feature` lulus **635 test / 6.353 assertion**; 125 test targeted /
+  2.680 assertion lulus (DocsPortal, SlugTerminology, AdminTheme, WebRoutes, CrawlCheck, PWA/Sitemap,
+  TeamApp, BackupStreaming, SecurityHardening, ProductTenant, Provisioning, Landing*, Vertical*,
+  TenantMemberScope, ProductManagementAudit), lalu 22 test / 1.450 assertion lulus ulang setelah
+  assertion baru `robots.txt` dan dimensi screenshot dokumentasi.
+
 ## [2.49.0] - 2026-12-20
 
 ### Scope User per Toko/Aplikasi & Istilah UI Ramah Pengguna

@@ -24,22 +24,22 @@
             <input type="hidden" name="product_scopes_present" value="1">
             <div class="row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Nama *</label>
-                    <input name="name" class="form-control" value="{{ old('name', $user->name) }}" maxlength="255" required>
+                    <label class="form-label" for="edit-user-name">Nama *</label>
+                    <input id="edit-user-name" name="name" class="form-control" value="{{ old('name', $user->name) }}" maxlength="255" required>
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Email *</label>
-                    <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" maxlength="255" required>
+                    <label class="form-label" for="edit-user-email">Email *</label>
+                    <input id="edit-user-email" type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" maxlength="255" required>
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Password baru (kosongkan = tetap)</label>
-                    <input type="password" name="password" class="form-control" minlength="8">
+                    <label class="form-label" for="edit-user-password">Password baru (kosongkan = tetap)</label>
+                    <input id="edit-user-password" type="password" name="password" class="form-control" minlength="8">
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Role *</label>
-                    <select name="role" class="form-select">
+                    <label class="form-label" for="edit-user-role">Role *</label>
+                    <select id="edit-user-role" name="role" class="form-select">
                         @foreach($roles as $r)
                         <option value="{{ $r->slug }}" {{ old('role', $user->role) === $r->slug ? 'selected' : '' }}>{{ $r->name }}</option>
                         @endforeach

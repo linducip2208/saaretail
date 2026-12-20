@@ -59,7 +59,8 @@ php artisan license:status    # cek status lisensi (opsional --json)
 
 ## Backup & restore
 
-- Backup rutin database central, database tenant, dan folder `storage/`.
+- Backup rutin database central (`php artisan pos:backup-database`), database tenant (`php artisan saas:backup-tenant <id-toko> --encrypt`), dan folder `storage/`. Perintah mysqldump memakai `--no-tablespaces` agar tidak membutuhkan privilege `PROCESS`.
+- Restore tenant: `php artisan saas:restore-tenant <id-toko> --force` (default memakai backup terenkripsi terbaru; verifikasi tabel inti `users`/`orders`).
 - Untuk migrasi tenant tertentu saja: `php artisan saas:tenant-migrate --tenant=<id-toko>`; jika pre-backup gagal, perbaiki lalu jalankan `--retry-failed`. Opsi `--no-backup` hanya untuk staging.
 - Panel admin menyediakan halaman `/saas/backups` untuk melihat tenant dengan folder backup dan menjalankan restore dengan konfirmasi ID Toko.
 - Uji restore di staging secara berkala (backup yang belum diuji restore belum bisa diandalkan).

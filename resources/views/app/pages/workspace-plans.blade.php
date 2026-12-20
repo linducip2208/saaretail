@@ -58,9 +58,9 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
             <form method="POST" action="{{ route('workspace.plans.branches.add', $sub['product_slug']) }}" style="display:flex;gap:6px;align-items:end;flex-wrap:wrap">
                 @csrf
-                <div><label>Outlet</label><select name="outlet_id">
+                <div><label>Outlet<select name="outlet_id">
                     @foreach($outlets as $o)<option value="{{ $o['id'] }}">{{ $o['name'] }} ({{ $o['code'] ?? '#' . $o['id'] }})</option>@endforeach
-                </select></div>
+                </select></label></div>
                 <button class="btn sec sm" type="submit">Tambah Cabang</button>
             </form>
             <form method="POST" action="{{ route('workspace.plans.sync', $sub['product_slug']) }}" class="inline">@csrf<button class="btn sec sm" type="submit">Sinkron Outlet</button></form>
@@ -74,15 +74,13 @@
         @if($isManager && $catalogForProduct->isNotEmpty())
         <form method="POST" action="{{ route('workspace.plans.change', $sub['product_slug']) }}" class="grid-2" style="margin-top:10px">
             @csrf
-            <div><label>Ganti plan aplikasi</label>
-                <select name="plan_slug">
+            <div><label>Ganti plan aplikasi<select name="plan_slug">
                     @foreach($catalogForProduct as $p)<option value="{{ $p->slug }}" @selected($p->slug === $sub['plan_slug'])>{{ $p->name }} — Rp{{ number_format($p->price_monthly) }}/bln ({{ $p->included_outlets }} outlet)</option>@endforeach
-                </select>
+                </select></label>
             </div>
-            <div><label>Siklus</label>
-                <select name="billing_cycle">
+            <div><label>Siklus<select name="billing_cycle">
                     @foreach(['monthly'=>'Bulanan','quarterly'=>'Kuartalan','yearly'=>'Tahunan'] as $k=>$v)<option value="{{ $k }}" @selected($k === $sub['billing_cycle'])>{{ $v }}</option>@endforeach
-                </select>
+                </select></label>
             </div>
             <div><button class="btn sec sm" type="submit">Simpan Ganti Plan</button></div>
         </form>
@@ -96,15 +94,13 @@
             @endif
             <form method="POST" action="{{ route('workspace.plans.schedule', $sub['product_slug']) }}" class="grid-2" style="margin-top:8px">
                 @csrf
-                <div><label>Jadwalkan ganti plan</label>
-                    <select name="plan_slug">
+                <div><label>Jadwalkan ganti plan<select name="plan_slug">
                         @foreach($catalogForProduct as $p)<option value="{{ $p->slug }}">{{ $p->name }} — Rp{{ number_format($p->price_monthly) }}/bln</option>@endforeach
-                    </select>
+                    </select></label>
                 </div>
-                <div><label>Siklus</label>
-                    <select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select>
+                <div><label>Siklus<select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></label>
                 </div>
-                <div><label>Efektif pada</label><input type="datetime-local" name="effective_at" required></div>
+                <div><label>Efektif pada<input type="datetime-local" name="effective_at" required></label></div>
                 <div><button class="btn sec sm" type="submit">Jadwalkan</button></div>
             </form>
         </div>
@@ -143,22 +139,19 @@
     <h2>Simulasi Harga (Quote)</h2>
     <form method="GET" action="{{ route('workspace.plans') }}">
         <div class="grid">
-            <div><label>Aplikasi</label>
-                <select name="product_slug">
+            <div><label>Aplikasi<select name="product_slug">
                     @foreach($webProducts as $slug)<option value="{{ $slug }}" @selected(request('product_slug') === $slug)>{{ $productNames[$slug] ?? $slug }} ({{ $slug }})</option>@endforeach
-                </select>
+                </select></label>
             </div>
-            <div><label>Plan</label>
-                <select name="plan_slug">
+            <div><label>Plan<select name="plan_slug">
                     @foreach($catalog as $slug => $plans)
                         @foreach($plans as $p)<option value="{{ $p->slug }}" @selected(request('plan_slug') === $p->slug && request('product_slug') === $slug)>{{ $productNames[$slug] ?? $slug }} — {{ $p->name }} (Rp{{ number_format($p->price_monthly) }}/bln)</option>@endforeach
                     @endforeach
-                </select>
+                </select></label>
             </div>
-            <div><label>Siklus</label>
-                <select name="billing_cycle">
+            <div><label>Siklus<select name="billing_cycle">
                     @foreach(['monthly'=>'Bulanan','quarterly'=>'Kuartalan','yearly'=>'Tahunan'] as $k=>$v)<option value="{{ $k }}" @selected(request('billing_cycle', 'monthly') === $k)>{{ $v }}</option>@endforeach
-                </select>
+                </select></label>
             </div>
         </div>
         <label>Cabang yang dipakai aplikasi (centang sesuai outlet)</label>
@@ -189,20 +182,17 @@
     <form method="POST" action="{{ route('workspace.plans.subscribe') }}">
         @csrf
         <div class="grid">
-            <div><label>Aplikasi</label>
-                <select name="product_slug" required>
+            <div><label>Aplikasi<select name="product_slug" required>
                     @foreach($webProducts as $slug)<option value="{{ $slug }}">{{ $productNames[$slug] ?? $slug }} ({{ $slug }})</option>@endforeach
-                </select>
+                </select></label>
             </div>
-            <div><label>Plan</label>
-                <select name="plan_slug" required>
+            <div><label>Plan<select name="plan_slug" required>
                     @foreach($catalog as $slug => $plans)
                         @foreach($plans as $p)<option value="{{ $p->slug }}">{{ $productNames[$slug] ?? $slug }} — {{ $p->name }} (Rp{{ number_format($p->price_monthly) }}/bln, {{ $p->included_outlets }} outlet)</option>@endforeach
                     @endforeach
-                </select>
+                </select></label>
             </div>
-            <div><label>Siklus</label>
-                <select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select>
+            <div><label>Siklus<select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></label>
             </div>
         </div>
         <label>Outlet untuk aplikasi ini</label>

@@ -57,7 +57,7 @@
 
 <header class="docs-topbar">
     <div class="docs-topbar-inner">
-        <a class="docs-brand" href="{{ route('docs') }}" aria-label="Dokumentasi SAARetail">
+        <a class="docs-brand" href="{{ route('docs') }}" aria-label="SAARetail Dokumentasi">
             <span class="docs-brand-mark"><x-ti name="book" /></span>
             <span class="docs-brand-text">
                 <strong>SAARetail</strong>
@@ -174,7 +174,7 @@
     <button type="button" class="docs-lightbox-close" id="docsLightboxClose" aria-label="Tutup pratinjau">
         <x-ti name="x" />
     </button>
-    <img id="docsLightboxImg" src="" alt="">
+    <img id="docsLightboxImg" src="" alt="" width="1440" height="900">
 </div>
 
 <script src="{{ asset('docs/docs.js') }}?v={{ @filemtime(public_path('docs/docs.js')) ?: '1' }}"></script>

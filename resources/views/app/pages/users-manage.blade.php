@@ -31,8 +31,8 @@
 <div class="card table-card mb-4">
     <div class="table-toolbar">
         <form method="GET" action="{{ route('team.users') }}" class="d-flex gap-2">
-            <input name="q" class="form-control" placeholder="Cari nama/email..." value="{{ request('q') }}">
-            <button class="btn btn-light" type="submit"><i class="bi bi-search"></i></button>
+            <input name="q" class="form-control" aria-label="Cari nama atau email pengguna" placeholder="Cari nama/email..." value="{{ request('q') }}">
+            <button class="btn btn-light" type="submit" aria-label="Cari pengguna"><i class="bi bi-search"></i></button>
         </form>
     </div>
     <div class="table-responsive">
@@ -81,25 +81,25 @@
             @csrf
             <div class="row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Nama *</label>
-                    <input name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" maxlength="255" required>
+                    <label class="form-label" for="new-user-name">Nama *</label>
+                    <input id="new-user-name" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" maxlength="255" required>
                     @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Email *</label>
-                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" maxlength="255" required>
+                    <label class="form-label" for="new-user-email">Email *</label>
+                    <input id="new-user-email" type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" maxlength="255" required>
                     @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Password * (min 8)</label>
-                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
+                    <label class="form-label" for="new-user-password">Password * (min 8)</label>
+                    <input id="new-user-password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
                     @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Role *</label>
-                    <select name="role" class="form-select">
+                    <label class="form-label" for="new-user-role">Role *</label>
+                    <select id="new-user-role" name="role" class="form-select">
                         @foreach($roles as $r)
                         <option value="{{ $r->slug }}" {{ old('role') === $r->slug ? 'selected' : '' }}>{{ $r->name }}</option>
                         @endforeach

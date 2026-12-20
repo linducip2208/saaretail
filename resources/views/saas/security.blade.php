@@ -15,11 +15,11 @@
 <p class="mut">Secret: <code>{{ $secret }}</code></p>
 @if($otpauth)<p class="mut" style="word-break:break-all">otpauth: <code>{{ $otpauth }}</code></p>@endif
 <form method="POST" action="{{ route('saas.security.mfa.enable') }}">@csrf
-<label>Kode dari authenticator</label><input name="code" required>
+<label>Kode dari authenticator<input name="code" required></label>
 <button class="btn" type="submit">Aktifkan MFA</button></form>
 @else
 <form method="POST" action="{{ route('saas.security.mfa.disable') }}">@csrf
-<label>Password saat ini</label><input type="password" name="password" required>
+<label>Password saat ini<input type="password" name="password" required></label>
 <button class="btn danger" type="submit">Nonaktifkan MFA</button></form>
 @endif
 </div>

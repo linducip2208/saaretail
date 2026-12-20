@@ -12,12 +12,11 @@
 
 <div class="card">
     <form method="GET" action="{{ route('saas.cms.landing.analytics') }}" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
-        <div><label>Periode</label>
-            <select name="days">
+        <div><label>Periode<select name="days">
                 @foreach([7 => '7 hari', 30 => '30 hari', 90 => '90 hari', 365 => '1 tahun'] as $val => $label)
                     <option value="{{ $val }}" @selected($days === $val)>{{ $label }}</option>
                 @endforeach
-            </select>
+            </select></label>
         </div>
         <button class="btn sec" type="submit">Terapkan</button>
     </form>

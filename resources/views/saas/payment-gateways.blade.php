@@ -15,20 +15,20 @@
     <h2>Tambah Payment Gateway</h2>
     <form method="POST" action="{{ route('saas.gateways.store') }}">@csrf
         <div class="grid">
-            <div><label>Kode gateway (unik)</label><input name="code" required placeholder="tripay-utama" value="{{ old('code') }}"></div>
-            <div><label>Driver</label><select name="driver" required>
+            <div><label>Kode gateway (unik)<input name="code" required placeholder="tripay-utama" value="{{ old('code') }}"></label></div>
+            <div><label>Driver<select name="driver" required>
                 @foreach($drivers as $driver => $class)
                 <option value="{{ $driver }}" @selected(old('driver') === $driver)>{{ $driverLabels[$driver] ?? $driver }}</option>
                 @endforeach
-            </select></div>
-            <div><label>Nama tampilan</label><input name="name" required placeholder="Tripay" value="{{ old('name') }}"></div>
-            <div><label>Mode</label><select name="mode"><option value="sandbox">sandbox</option><option value="production">production</option></select></div>
-            <div><label>Base URL (opsional, override)</label><input name="base_url" placeholder="https://tripay.co.id/api-sandbox" value="{{ old('base_url') }}"></div>
-            <div><label>Merchant Code (opsional)</label><input name="merchant_code" value="{{ old('merchant_code') }}"></div>
-            <div><label>Default channel (opsional)</label><input name="default_channel" placeholder="mis. QRIS / BRIVA" value="{{ old('default_channel') }}"></div>
-            <div><label>API Key (opsional)</label><input name="api_key" type="password" autocomplete="new-password"></div>
-            <div><label>Private Key / API Secret (opsional)</label><input name="private_key" type="password" autocomplete="new-password"></div>
-            <div><label>Webhook Secret (opsional)</label><input name="webhook_secret" type="password" autocomplete="new-password"></div>
+            </select></label></div>
+            <div><label>Nama tampilan<input name="name" required placeholder="Tripay" value="{{ old('name') }}"></label></div>
+            <div><label>Mode<select name="mode"><option value="sandbox">sandbox</option><option value="production">production</option></select></label></div>
+            <div><label>Base URL (opsional, override)<input name="base_url" placeholder="https://tripay.co.id/api-sandbox" value="{{ old('base_url') }}"></label></div>
+            <div><label>Merchant Code (opsional)<input name="merchant_code" value="{{ old('merchant_code') }}"></label></div>
+            <div><label>Default channel (opsional)<input name="default_channel" placeholder="mis. QRIS / BRIVA" value="{{ old('default_channel') }}"></label></div>
+            <div><label>API Key (opsional)<input name="api_key" type="password" autocomplete="new-password"></label></div>
+            <div><label>Private Key / API Secret (opsional)<input name="private_key" type="password" autocomplete="new-password"></label></div>
+            <div><label>Webhook Secret (opsional)<input name="webhook_secret" type="password" autocomplete="new-password"></label></div>
         </div>
         <div class="grid" style="margin-top:10px">
             <div><label style="display:inline"><input type="checkbox" name="active" value="1" checked> aktif</label></div>
@@ -45,18 +45,18 @@
     Callback billing: <code>{{ url('/api/v1/webhooks/saas/'.$g->code) }}</code> · Rahasia: API Key {{ $g->api_key_encrypted ? 'tersimpan' : 'kosong' }}, Private Key {{ $g->private_key_encrypted ? 'tersimpan' : 'kosong' }}, Webhook Secret {{ $g->webhook_secret_encrypted ? 'tersimpan' : 'kosong' }}</p>
     <form method="POST" action="{{ route('saas.gateways.update', $g->getKey()) }}">@csrf @method('PATCH')
         <div class="grid">
-            <div><label>Kode</label><input name="code" value="{{ $g->code }}" required></div>
-            <div><label>Driver</label><select name="driver" required>
+            <div><label>Kode<input name="code" value="{{ $g->code }}" required></label></div>
+            <div><label>Driver<select name="driver" required>
                 @foreach($drivers as $driver => $class)<option value="{{ $driver }}" @selected($g->driver === $driver)>{{ $driverLabels[$driver] ?? $driver }}</option>@endforeach
-            </select></div>
-            <div><label>Nama</label><input name="name" value="{{ $g->name }}" required></div>
-            <div><label>Mode</label><select name="mode"><option value="sandbox" @selected($g->mode === 'sandbox')>sandbox</option><option value="production" @selected($g->mode === 'production')>production</option></select></div>
-            <div><label>Base URL</label><input name="base_url" value="{{ $g->base_url }}"></div>
-            <div><label>Merchant Code</label><input name="merchant_code" value="{{ $g->merchant_code }}"></div>
-            <div><label>Default channel</label><input name="default_channel" value="{{ $g->default_channel }}"></div>
-            <div><label>API Key (kosongkan = tetap)</label><input name="api_key" type="password" autocomplete="new-password"></div>
-            <div><label>Private Key (kosongkan = tetap)</label><input name="private_key" type="password" autocomplete="new-password"></div>
-            <div><label>Webhook Secret (kosongkan = tetap)</label><input name="webhook_secret" type="password" autocomplete="new-password"></div>
+            </select></label></div>
+            <div><label>Nama<input name="name" value="{{ $g->name }}" required></label></div>
+            <div><label>Mode<select name="mode"><option value="sandbox" @selected($g->mode === 'sandbox')>sandbox</option><option value="production" @selected($g->mode === 'production')>production</option></select></label></div>
+            <div><label>Base URL<input name="base_url" value="{{ $g->base_url }}"></label></div>
+            <div><label>Merchant Code<input name="merchant_code" value="{{ $g->merchant_code }}"></label></div>
+            <div><label>Default channel<input name="default_channel" value="{{ $g->default_channel }}"></label></div>
+            <div><label>API Key (kosongkan = tetap)<input name="api_key" type="password" autocomplete="new-password"></label></div>
+            <div><label>Private Key (kosongkan = tetap)<input name="private_key" type="password" autocomplete="new-password"></label></div>
+            <div><label>Webhook Secret (kosongkan = tetap)<input name="webhook_secret" type="password" autocomplete="new-password"></label></div>
         </div>
         <div class="grid" style="margin-top:10px">
             <div><label style="display:inline"><input type="checkbox" name="active" value="1" @checked($g->active)> aktif</label></div>

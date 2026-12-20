@@ -33,6 +33,7 @@ class WebRoutesTest extends TestCase
     {
         $response = $this->get('/robots.txt');
         $response->assertStatus(200);
+        $response->assertSee('Sitemap: '.url('/sitemap.xml'), false);
     }
 
     public function test_auth_user_redirects_to_app(): void

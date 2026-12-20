@@ -33,7 +33,7 @@
     <aside class="kt-sidebar bg-background border-e border-e-border fixed top-0 bottom-0 z-20 hidden lg:flex flex-col items-stretch shrink-0" id="saasSidebar" aria-label="Navigasi SAAS CORE">
         <div class="kt-sidebar-header hidden lg:flex items-center relative justify-between px-3 lg:px-6 shrink-0" id="sidebar_header">
             <div class="kt-sidebar-logo min-w-0">
-                <a class="saas-sidebar-logo" href="{{ route('saas.dashboard') }}" aria-label="SAAS CORE Dashboard">
+                <a class="saas-sidebar-logo" href="{{ route('saas.dashboard') }}" aria-label="SAAS CORE Platform Admin — Dashboard">
                     <span class="saas-logo-default">
                         <span class="saas-logo-mark"><i class="ki-filled ki-element-11 text-lg"></i></span>
                         <span class="saas-logo-text">

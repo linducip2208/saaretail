@@ -14,9 +14,9 @@
 <div class="card">
 <form method="GET" action="{{ route('saas.audits') }}">
     <div class="filters">
-        <div><label>Cari</label><input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="produk / judul / ringkasan"></div>
-        <div><label>Produk</label><select name="product_id"><option value="">Semua</option>@foreach($products as $p)<option value="{{ $p->getKey() }}" @selected((string)($filters['product_id'] ?? '')===(string)$p->getKey())>{{ $p->name }}</option>@endforeach</select></div>
-        <div><label>Status</label><select name="status"><option value="">Semua</option>@foreach(\App\Models\Saas\ProductAudit::STATUSES as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '')===$s)>{{ strtoupper($s) }}</option>@endforeach</select></div>
+        <div><label>Cari<input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="produk / judul / ringkasan"></label></div>
+        <div><label>Produk<select name="product_id"><option value="">Semua</option>@foreach($products as $p)<option value="{{ $p->getKey() }}" @selected((string)($filters['product_id'] ?? '')===(string)$p->getKey())>{{ $p->name }}</option>@endforeach</select></label></div>
+        <div><label>Status<select name="status"><option value="">Semua</option>@foreach(\App\Models\Saas\ProductAudit::STATUSES as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '')===$s)>{{ strtoupper($s) }}</option>@endforeach</select></label></div>
         <div><button class="btn" type="submit">Filter</button> <a class="btn sec" href="{{ route('saas.audits') }}">Reset</a></div>
     </div>
 </form>

@@ -30,7 +30,7 @@ class BackupDatabase extends Command
             // Password via option-file 0600 (bukan argv `set MYSQL_PWD`,
             // yang Windows-only dan tetap terlihat di environ proses).
             $command = sprintf(
-                'mysqldump --defaults-extra-file=%s --user=%s --host=%s --port=%s %s > %s',
+                'mysqldump --defaults-extra-file=%s --no-tablespaces --user=%s --host=%s --port=%s %s > %s',
                 escapeshellarg($cnf),
                 escapeshellarg($config['username']),
                 escapeshellarg($config['host']),

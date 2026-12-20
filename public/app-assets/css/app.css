@@ -16,7 +16,7 @@
   --app-navy: #0B1530;
   --app-navy-2: #111D3D;
   --app-navy-3: #1B2A52;
-  --app-success: #059669;
+  --app-success: #047857;
   --app-success-rgb: 5, 150, 105;
   --app-warning: #D97706;
   --app-warning-rgb: 245, 158, 11;
@@ -26,8 +26,8 @@
   --app-violet: #7C3AED;
   --app-heading: #0F1E3D;
   --app-body: #334155;
-  --app-muted: #64748B;
-  --app-subtle: #94A3B8;
+  --app-muted: #556377;
+  --app-subtle: #5B6B82;
   --app-surface: #FFFFFF;
   --app-bg: #F2F5FB;
   --app-border: #E6EAF4;
@@ -59,6 +59,7 @@ h1, h2, h3, .card-title, .page-title {
   --app-heading: #F1F5F9;
   --app-body: #CBD5E1;
   --app-muted: #94A3B8;
+  --app-subtle: #94A3B8;
   --app-surface: #141D33;
   --app-bg: #0B1226;
   --app-border: #26314d;
@@ -1182,7 +1183,7 @@ h1, h2, h3, .card-title, .page-title {
   margin: 0;
   padding: 0;
   list-style: none;
-  gap: 4px;
+  gap: 2px;
   overflow: visible;
   scrollbar-width: none;
 }
@@ -1205,7 +1206,7 @@ h1, h2, h3, .card-title, .page-title {
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 10px;
   font-family: var(--app-font);
   font-size: 0.875rem;
   font-weight: 600;
@@ -2871,10 +2872,18 @@ a.table-id:hover {
 
 /* Varian status: pastel + teks berwarna. */
 .status-success {
-  color: var(--app-success);
+  color: #047857;
   background-color: rgba(var(--app-success-rgb), 0.12);
   box-shadow: inset 0 0 0 1px rgba(var(--app-success-rgb), 0.25);
 }
+
+/* Badge solid Tabler: pastikan teks kontras WCAG AA di atas latar solid. */
+.badge.bg-success { color: #fff; background-color: #157347 !important; }
+.badge.bg-danger { color: #fff; background-color: #b02a37 !important; }
+.badge.bg-warning { color: #3d2c00; background-color: #f0b429 !important; }
+.badge.bg-info { color: #fff; background-color: #0b6bcb !important; }
+.badge.bg-primary { color: #fff; background-color: #4338ca !important; }
+.badge.bg-secondary { color: #fff; background-color: #475569 !important; }
 
 .status-danger {
   color: var(--app-danger);
@@ -4631,6 +4640,26 @@ a.list-title:hover {
 }
 
 /* ============ 2. RESPONSIVE GLOBAL ============ */
+@media (max-width: 1500px) {
+  .app-topbar .nav-link {
+    padding: 0 8px;
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .app-topbar .nav-menu {
+    gap: 1px;
+  }
+}
+
+@media (max-width: 1300px) {
+  .app-topbar .nav-link {
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+
 @media (max-width: 1199px) {
   .app-topbar .topbar-nav,
   .app-topbar-nav,

@@ -217,13 +217,15 @@ class DocsService
                 $safeCaption = e($caption);
                 $safeUrl = e($frameUrl);
                 $safeSrc = e($src);
+                $dims = $this->shotDimensions($src);
+                $dimsAttr = ' width="'.$dims[0].'" height="'.$dims[1].'"';
 
                 return "\n\n<figure class=\"doc-shot\">"
                     .'<div class="doc-shot-window">'
                     .'<div class="doc-shot-bar"><span class="doc-shot-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
                     .'<span class="doc-shot-url">'.$safeUrl.'</span></div>'
                     .'<button type="button" class="doc-shot-open" data-zoom-src="'.$safeSrc.'" data-zoom-alt="'.$safeCaption.'" aria-label="Perbesar screenshot: '.$safeCaption.'">'
-                    .'<img src="'.$safeSrc.'" alt="'.$safeCaption.'" loading="lazy" decoding="async">'
+                    .'<img src="'.$safeSrc.'" alt="'.$safeCaption.'"'.$dimsAttr.' loading="lazy" decoding="async">'
                     .'</button>'
                     .'</div>'
                     .'<figcaption>'.$safeCaption.'</figcaption>'
@@ -262,5 +264,17 @@ class DocsService
         }, $html) ?? $html;
 
         return ['html' => $html, 'toc' => $toc];
+    }
+
+    /** @return array{0:int,1:int} Dimensi gambar untuk mencegah layout shift (CLS). */
+    private function shotDimensions(string $src): array
+    {
+        $file = public_path(ltrim($src, '/'));
+        $dims = is_file($file) ? @getimagesize($file) : false;
+        if (is_array($dims) && ($dims[0] ?? 0) > 0 && ($dims[1] ?? 0) > 0) {
+            return [(int) $dims[0], (int) $dims[1]];
+        }
+
+        return [1440, 900];
     }
 }

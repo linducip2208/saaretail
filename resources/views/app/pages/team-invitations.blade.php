@@ -14,14 +14,12 @@
     </div>
     <form method="POST" action="{{ route('team.invitations.store') }}">
         @csrf
-        <label>Email</label>
-        <input type="email" name="email" required value="{{ old('email') }}" placeholder="nama@perusahaan.id">
-        <label>Peran</label>
-        <select name="role">
+        <label>Email<input type="email" name="email" required value="{{ old('email') }}" placeholder="nama@perusahaan.id"></label>
+        <label>Peran<select name="role">
             @foreach($roles as $r)
                 <option value="{{ $r->slug }}" @selected(old('role') === $r->slug)>{{ $r->name }}</option>
             @endforeach
-        </select>
+        </select></label>
 
         <div style="margin:10px 0">
             <label>Cabang / Outlet yang boleh diakses <span class="mut">(kosongkan = semua outlet untuk non-owner)</span></label>

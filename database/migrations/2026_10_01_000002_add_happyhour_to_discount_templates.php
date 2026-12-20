@@ -27,6 +27,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('discount_templates', function (Blueprint $t) {
+            $t->dropForeign(['product_id']);
+        });
+        Schema::table('discount_templates', function (Blueprint $t) {
             $t->dropColumn(['happy_start', 'happy_end', 'days', 'product_id']);
         });
     }

@@ -56,6 +56,7 @@ return new class extends Migration
                 $table->integer('sort_order')->default(0);
                 $table->boolean('active')->default(true);
                 $table->timestamps();
+                $table->softDeletes();
             });
         }
 

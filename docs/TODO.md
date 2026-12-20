@@ -1,4 +1,20 @@
-﻿## 2026-12-20 - Scope User per Toko/Aplikasi & Istilah UI Ramah Pengguna (v2.49.0)
+﻿## 2026-12-20 - QA Aksesibilitas/Lighthouse, Migrasi & Backup/Restore MySQL, Provisioning Vertikal Async (v2.50.0)
+
+- [x] **Audit axe-core (WCAG 2.1 A+AA)**: `tests/Browser/axe-qa.mjs` (`npm run qa:axe`) memeriksa 24 halaman publik, `/docs`, `/saas`, `/app`, workspace, users & undangan; hasil akhir 0 pelanggaran serious/critical. Perbaikan: kontras token warna app/docs/Metronic, label & kontrol form seluruh view admin/tenant, `aria-label` checkbox/tombol ikon/select, `<main>` landing, target sentuh footer, badge solid Tabler.
+- [x] **Audit Lighthouse lokal**: `tests/Browser/lighthouse-qa.mjs` (`npm run qa:lighthouse`); mobile Performance 71-89, Accessibility/Best Practices/SEO 100; desktop Accessibility/Best Practices/SEO 100. Perbaikan `robots.txt` dinamis (Sitemap absolut), dimensi eksplisit gambar dokumentasi, `<main>`, target sentuh.
+- [x] **Verifikasi migrasi MySQL fresh + rollback**: database central fresh 87 tabel -> rollback 1 tabel; tenant fresh 107 tabel -> rollback 1 tabel; 4 perbaikan migration rollback (dropForeign sebelum dropColumn, guard deleted_at, softDeletes table_areas).
+- [x] **Backup & restore drill MySQL lokal**: central `pos:backup-database` -> import scratch (190 tabel/2 tenant identik); tenant encrypted `saas:backup-tenant toko_demo --encrypt` -> `saas:restore-tenant toko_demo --force` (verifikasi user/order + audit). Perintah mysqldump kini memakai `--no-tablespaces`.
+- [x] **Async queue worker + provisioning vertikal MySQL lokal**: `queue:work database --once` memproses `ProvisionProductTenantJob`; DB terisolasi `toko_demo-pos-resto` aktif (10 tabel, health ok). E2E browser UI RestO MySQL nyata: meja/menu/order + transisi sampai paid Rp57.750 tanpa console error.
+- [x] **QA proxy landing**: `landing-qa.mjs` 21 halaman x viewport lulus (overflow 0, 0 console error).
+- [ ] **Tripay sandbox/live + SMTP live**: butuh `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`, `TRIPAY_MERCHANT_CODE`, URL callback HTTPS publik, dan kredensial SMTP.
+- [ ] **Isolasi server MySQL fisik terpisah**: saat ini tenant memakai database & user MySQL terpisah di server lokal yang sama; uji multi-host/HA butuh server DB kedua.
+- [ ] **Supervisor queue worker produksi**: konfigurasi ada di `DEPLOYMENT.md`; belum dijalankan di server staging/produksi.
+- [ ] **Core Web Vitals lapangan**: Lighthouse lokal sudah ada; data lapangan (CrUX/RUM) butuh trafik produksi.
+- [ ] **Pentest & load test menyeluruh**: load smoke lokal belum menggantikan uji beban staging; pentest independen belum.
+- [ ] **CSP strict berbasis nonce**: security headers global sudah ada; migrasi inline script/handler ke nonce + refactor `onclick` belum.
+- [ ] **E2E perangkat fisik/HP + aplikasi standalone `apps/*`**: E2E browser MySQL lokal sudah; perangkat nyata dan app standalone belum.
+
+## 2026-12-20 - Scope User per Toko/Aplikasi & Istilah UI Ramah Pengguna (v2.49.0)
 
 - [x] **Tambah user tenant per toko/cabang & aplikasi**:
       - `/app/team/users` membuat user + role + checkbox outlet (`user_outlet`) + checkbox aplikasi/produk; `/app/team/undangan` mengirim undangan email 7 hari dengan pilihan cabang/outlet dan aplikasi/produk, lalu otomatis membuat `GlobalUser` + `TenantMembership` + user tenant + `user_outlet` + scope aplikasi saat diterima.

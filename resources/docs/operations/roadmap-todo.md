@@ -1,13 +1,13 @@
 ---
 title: Roadmap Rilis & TODO Pengembangan
-description: Status rilis terkini SAARetail v2.49.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
+description: Status rilis terkini SAARetail v2.50.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
 order: 2
 updated: 2026-12-20
 ---
 
 Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teruji, serta apa yang masih menjadi TODO.
 
-> Versi saat ini: **v2.49.0** — scope user per cabang/outlet & aplikasi per user, istilah teknis "slug" di UI diganti dengan istilah ramah pengguna (ID Toko/Alamat Toko/Kode/Alamat URL), tema admin `/saas` memakai Metronic, dan dokumentasi publik `/docs` lengkap dengan screenshot asli.
+> Versi saat ini: **v2.50.0** — audit aksesibilitas axe-core 24 halaman lulus, Lighthouse lokal (Accessibility/Best Practices/SEO 100), verifikasi migrasi MySQL fresh + rollback, backup-restore drill MySQL lokal, serta provisioning vertikal async `pos-resto` + E2E browser UI vertikal di MySQL nyata.
 
 ## Baru-baru ini selesai
 
@@ -20,6 +20,16 @@ Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teru
 - **Provisioning tenant otomatis saat `/daftar`** — `ProductSubscription` trial + `ProductTenant` DB terisolasi + health check.
 - **Domain service vertikal** (`RestoService`, `BengkelService`, `LaundryService`, `ApotekService`) di atas database Product Tenant hasil migrasi.
 
+## Baru-baru ini selesai (v2.50.0)
+
+- [x] **QA aksesibilitas axe-core (WCAG 2.1 A+AA)**: 24 halaman publik, dokumentasi, panel `/saas`, dan tenant lulus 0 pelanggaran serious/critical (`tests/Browser/axe-qa.mjs` / `npm run qa:axe`).
+- [x] **Lighthouse lokal**: `tests/Browser/lighthouse-qa.mjs` (`npm run qa:lighthouse`) — mobile Performance 71-89, Accessibility/Best Practices/SEO 100; desktop Performance 98-100, Accessibility/Best Practices/SEO 100. `robots.txt` dinamis memakai Sitemap absolut, screenshot dokumentasi memakai dimensi eksplisit.
+- [x] **Verifikasi migrasi MySQL fresh + rollback**: central fresh 87 tabel -> rollback 1 tabel; tenant fresh 107 tabel -> rollback 1 tabel; 4 bug rollback migration diperbaiki.
+- [x] **Backup-restore drill MySQL lokal**: backup central diimpor ke database scratch (190 tabel/2 tenant identik); backup tenant `toko_demo` terenkripsi berhasil direstore dan terverifikasi (audit log tercatat). Perintah mysqldump memakai `--no-tablespaces`.
+- [x] **Async queue worker + provisioning vertikal MySQL lokal**: `ProvisionProductTenantJob` diproses worker database; product tenant `toko_demo-pos-resto` aktif di DB terisolasi (10 tabel, health ok). E2E browser UI RestO di MySQL nyata berhasil membuat meja, menu, order, transisi sampai pembayaran lunas.
+- [x] **Scope user per toko & aplikasi (v2.49.0)**: undangan tim dan form pengguna memilih cabang/outlet + aplikasi/produk; enforcement 403 di aplikasi yang tidak diizinkan; owner selalu akses penuh.
+- [x] **Istilah teknis identifier URL di UI diganti (v2.49.0)**: tenant menjadi **Alamat Toko (subdomain) / ID Toko**, produk/paket menjadi **Kode Produk / Kode Paket**, halaman/artikel menjadi **Alamat URL**, kategori/merek menjadi **Kode**.
+
 ## Baru-baru ini selesai (v2.49.0)
 
 - [x] **Scope user per toko & aplikasi**: undangan tim (`/app/team/undangan`) dan form pengguna (`/app/team/users`) sekarang memilih cabang/outlet dan aplikasi/produk; undangan menerapkan `user_outlet` + scope aplikasi saat diterima; user yang dibatasi aplikasi mendapat 403 di POS Retail, UI/API vertikal aplikasi lain; owner selalu akses penuh. Test `TenantMemberScopeTest`.
@@ -29,13 +39,11 @@ Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teru
 
 - [ ] **Uji live payment gateway** — Tripay sandbox/production (butuh `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`, `TRIPAY_MERCHANT_CODE`, dan URL callback HTTPS publik). Saat ini diuji dengan fake HTTP.
 - [ ] **SMTP live & email verifikasi nyata** — konfigurasi SMTP produksi dan uji pengiriman email transaksional.
-- [ ] **Backup-restore drill MySQL nyata** — uji restore penuh di staging termasuk verifikasi data tenant dan hardening grant database.
-- [ ] **Lighthouse & axe penuh + Core Web Vitals lapangan** — QA proxy Playwright landing sudah ada; pengukuran Lighthouse/axe penuh dan field data belum.
-- [ ] **Pentest & load test** — pengujian beban dan keamanan menyeluruh.
-- [ ] **CSP strict berbasis nonce** — security headers global sudah ada; CSP strict belum diaktifkan.
-- [ ] **Verifikasi migrasi MySQL fresh + rollback** di lingkungan bersih/CI.
-- [ ] **Isolasi MySQL fisik + async queue worker produksi** untuk provisioning produk vertikal.
-- [ ] **Uji browser end-to-end UI vertikal pada MySQL nyata/HP fisik** — test HTTP feature saat ini memakai SQLite testing.
+- [ ] **Isolasi server MySQL fisik terpisah** — backup-restore drill lokal dan database-per-tenant sudah terverifikasi; uji multi-host/HA butuh server MySQL kedua.
+- [ ] **Supervisor queue worker produksi** — konfigurasi tersedia di `DEPLOYMENT.md`; belum dijalankan di staging/produksi.
+- [ ] **Core Web Vitals lapangan** — Lighthouse lokal sudah ada; data lapangan (CrUX/RUM) butuh trafik produksi.
+- [ ] **Pentest & load test menyeluruh** — pengujian beban dan keamanan independen di staging.
+- [ ] **CSP strict berbasis nonce** — security headers global sudah ada; migrasi inline script/handler ke nonce belum.
 - [ ] **Pengayaan fitur vertikal lanjutan** — modul akuntansi/laporan khusus industri, fitur lanjutan RestO/Bengkel/Laundry/Apotek, dan aplikasi standalone di `apps/*`.
 - [ ] **Uji perangkat fisik** — HP, printer thermal, scanner kamera/BLE, offline sync nyata.
 

@@ -16,8 +16,8 @@
 </div>
 <div class="card"><h2>Balas</h2>
 <form method="POST" action="{{ route('workspace.support.reply', $ticket->getKey()) }}" enctype="multipart/form-data">@csrf
-<label>Pesan</label><textarea name="body" rows="4" required></textarea>
-<label>Lampiran (opsional, maks 5MB)</label><input type="file" name="attachment">
+<label>Pesan<textarea name="body" rows="4" required></textarea></label>
+<label>Lampiran (opsional, maks 5MB)<input type="file" name="attachment"></label>
 <button class="btn" type="submit">Kirim balasan</button></form>
 @if(! in_array($ticket->status, ['closed'], true))
 <form method="POST" action="{{ route('workspace.support.close', $ticket->getKey()) }}" style="margin-top:8px">@csrf<button class="btn sec" type="submit">Tutup tiket</button></form>

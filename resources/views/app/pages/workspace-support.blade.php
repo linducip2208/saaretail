@@ -6,11 +6,11 @@
 <p><a href="{{ route('workspace.index') }}">← Kembali ke Tenant Dashboard</a></p>
 <form method="POST" action="{{ route('workspace.support.store') }}">@csrf
 <div class="grid gap-2">
-<div><label>Subjek</label><input name="subject" required maxlength="190"></div>
-<div><label>Kategori</label><input name="category" maxlength="60"></div>
-<div><label>Prioritas</label><select name="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+<div><label>Subjek<input name="subject" required maxlength="190"></label></div>
+<div><label>Kategori<input name="category" maxlength="60"></label></div>
+<div><label>Prioritas<select name="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div>
 </div>
-<label>Pesan</label><textarea name="body" rows="3" required></textarea>
+<label>Pesan<textarea name="body" rows="3" required></textarea></label>
 <button class="btn" type="submit">Buat tiket</button>
 </form>
 </div>

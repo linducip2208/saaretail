@@ -19,12 +19,16 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('table_areas', function (Blueprint $table) {
-            $table->dropSoftDeletes();
-        });
+        if (Schema::hasTable('table_areas') && Schema::hasColumn('table_areas', 'deleted_at')) {
+            Schema::table('table_areas', function (Blueprint $table) {
+                $table->dropSoftDeletes();
+            });
+        }
 
-        Schema::table('raw_materials', function (Blueprint $table) {
-            $table->dropSoftDeletes();
-        });
+        if (Schema::hasTable('raw_materials') && Schema::hasColumn('raw_materials', 'deleted_at')) {
+            Schema::table('raw_materials', function (Blueprint $table) {
+                $table->dropSoftDeletes();
+            });
+        }
     }
 };

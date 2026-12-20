@@ -6,12 +6,16 @@
         "build": "vite build",
         "dev": "vite",
         "qa:browser": "node tests/Browser/tillora-qa.js",
-        "qa:landing": "node tests/Browser/landing-qa.mjs"
+        "qa:landing": "node tests/Browser/landing-qa.mjs",
+        "qa:axe": "node tests/Browser/axe-qa.mjs",
+        "qa:lighthouse": "node tests/Browser/lighthouse-qa.mjs"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^3.1",
+        "lighthouse": "^13.9.1",
         "playwright": "^1.60.0",
         "puppeteer-core": "^26.0.0",
         "tailwindcss": "^4.0.0",

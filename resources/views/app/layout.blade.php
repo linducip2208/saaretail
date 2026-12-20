@@ -57,7 +57,7 @@
             <button class="topbar-icon-btn d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-controls="mobileNav" aria-label="Open navigation menu">
                 <i class="bi bi-list fs-4"></i>
             </button>
-            <a class="topbar-brand" href="{{ url('/app') }}" aria-label="Home">
+            <a class="topbar-brand" href="{{ url('/app') }}">
                 @php($brandLogo = \App\Services\BrandService::logoUrl())
                 <span class="brand-mark"><img src="{{ $brandLogo ?: asset('app-assets/images/logo-mark.svg') }}" alt="" width="34" height="34"></span>
                 <span class="brand-text"><span class="brand-name">{{ \App\Services\BrandService::name() }}</span><span class="brand-sub">Retail OS</span></span>

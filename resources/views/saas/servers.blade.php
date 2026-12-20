@@ -4,11 +4,11 @@
 <h1>Server database</h1>
 <div class="card"><h2>Tambah server</h2>
 <form method="POST" action="{{ route('saas.servers.store') }}">@csrf
-<label>Nama</label><input name="name" required>
-<label>Host</label><input name="host" required value="127.0.0.1">
-<label>Port</label><input type="number" name="port" value="3306" required>
-<label>Kapasitas (tenant)</label><input type="number" name="capacity" value="100">
-<label>Catatan</label><input name="notes">
+<label>Nama<input name="name" required></label>
+<label>Host<input name="host" required value="127.0.0.1"></label>
+<label>Port<input type="number" name="port" value="3306" required></label>
+<label>Kapasitas (tenant)<input type="number" name="capacity" value="100"></label>
+<label>Catatan<input name="notes"></label>
 <button class="btn" type="submit">Tambah</button></form></div>
 <div class="card"><table><tr><th>Nama</th><th>Host</th><th>Tenant</th><th>Default</th><th>Aktif</th><th></th></tr>
 @foreach($servers as $s)<tr>

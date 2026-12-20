@@ -11,7 +11,7 @@
     --docs-blue-soft: #eff6ff;
     --docs-ink: #0f172a;
     --docs-text: #334155;
-    --docs-muted: #64748b;
+    --docs-muted: #556377;
     --docs-border: #e2e8f0;
     --docs-border-strong: #cbd5e1;
     --docs-bg: #f6f8fc;
@@ -415,7 +415,7 @@ body.docs-body {
 }
 
 .docs-nav-link.active {
-    color: var(--docs-blue);
+    color: #1d4ed8;
     background: rgba(37, 99, 235, 0.09);
     font-weight: 600;
 }

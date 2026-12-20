@@ -20,21 +20,21 @@
 <div class="card"><h2>Profil Perusahaan</h2>
 <form method="POST" action="{{ route('saas.tenants.profile', $tenant->getKey()) }}">@csrf
 <div class="grid">
-<div><label>Nama perusahaan</label><input name="company_name" value="{{ $tenant->company_name }}" required></div>
-<div><label>Nama legal</label><input name="legal_name" value="{{ $tenant->legal_name }}"></div>
-<div><label>NPWP / Tax ID</label><input name="tax_id" value="{{ $tenant->tax_id }}"></div>
-<div><label>Jenis bisnis</label><input name="business_type" value="{{ $tenant->business_type }}"></div>
-<div><label>Telepon</label><input name="phone" value="{{ $tenant->phone }}"></div>
-<div><label>Website</label><input name="website_url" value="{{ $tenant->website_url }}"></div>
-<div><label>Provinsi</label><input name="province" value="{{ $tenant->province }}"></div>
-<div><label>Kota</label><input name="city" value="{{ $tenant->city }}"></div>
-<div><label>Kecamatan</label><input name="district" value="{{ $tenant->district }}"></div>
-<div><label>Kode pos</label><input name="postal_code" value="{{ $tenant->postal_code }}"></div>
-<div><label>Timezone</label><input name="timezone" value="{{ $tenant->timezone ?: 'Asia/Jakarta' }}"></div>
-<div><label>Email billing</label><input type="email" name="billing_email" value="{{ $tenant->billing_email }}"></div>
+<div><label>Nama perusahaan<input name="company_name" value="{{ $tenant->company_name }}" required></label></div>
+<div><label>Nama legal<input name="legal_name" value="{{ $tenant->legal_name }}"></label></div>
+<div><label>NPWP / Tax ID<input name="tax_id" value="{{ $tenant->tax_id }}"></label></div>
+<div><label>Jenis bisnis<input name="business_type" value="{{ $tenant->business_type }}"></label></div>
+<div><label>Telepon<input name="phone" value="{{ $tenant->phone }}"></label></div>
+<div><label>Website<input name="website_url" value="{{ $tenant->website_url }}"></label></div>
+<div><label>Provinsi<input name="province" value="{{ $tenant->province }}"></label></div>
+<div><label>Kota<input name="city" value="{{ $tenant->city }}"></label></div>
+<div><label>Kecamatan<input name="district" value="{{ $tenant->district }}"></label></div>
+<div><label>Kode pos<input name="postal_code" value="{{ $tenant->postal_code }}"></label></div>
+<div><label>Timezone<input name="timezone" value="{{ $tenant->timezone ?: 'Asia/Jakarta' }}"></label></div>
+<div><label>Email billing<input type="email" name="billing_email" value="{{ $tenant->billing_email }}"></label></div>
 </div>
-<label>Alamat perusahaan</label><textarea name="address" rows="2">{{ $tenant->address }}</textarea>
-<label>Alamat billing</label><textarea name="billing_address" rows="2">{{ $tenant->billing_address }}</textarea>
+<label>Alamat perusahaan<textarea name="address" rows="2">{{ $tenant->address }}</textarea></label>
+<label>Alamat billing<textarea name="billing_address" rows="2">{{ $tenant->billing_address }}</textarea></label>
 <button class="btn" type="submit">Simpan profil</button></form></div>
 
 <div class="card"><h2>Produk &amp; Entitlement</h2>
@@ -62,9 +62,9 @@
 @endforelse</table>
 <form method="POST" action="{{ route('saas.licenses.store', $tenant->getKey()) }}">@csrf
 <div class="grid">
-<div><label>Produk</label><select name="product_slug">@foreach($availableProducts as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select></div>
-<div><label>Batas perangkat</label><input type="number" name="device_limit" value="1" min="1"></div>
-<div><label>Berlaku (hari)</label><input type="number" name="expires_days" value="365" min="1"></div>
+<div><label>Produk<select name="product_slug">@foreach($availableProducts as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select></label></div>
+<div><label>Batas perangkat<input type="number" name="device_limit" value="1" min="1"></label></div>
+<div><label>Berlaku (hari)<input type="number" name="expires_days" value="365" min="1"></label></div>
 </div>
 <button class="btn" type="submit">Terbitkan lisensi</button></form></div>
 <div class="card"><h2>Domain</h2>
@@ -74,8 +74,7 @@
 <table><tr><th>Plan</th><th>Siklus</th><th>Status</th><th>Trial s.d.</th><th>Periode s.d.</th></tr>
 @foreach($tenant->subscriptions as $s)<tr><td>{{ $s->plan?->name }}</td><td>{{ $s->billing_cycle }}</td><td>{{ $s->status }}</td><td>{{ $s->trial_ends_at }}</td><td>{{ $s->current_period_ends_at }}</td></tr>@endforeach</table>
 <form method="POST" action="{{ route('saas.tenants.subscription', $tenant->getKey()) }}">@csrf
-<label>Ganti plan</label>
-<select name="plan_slug">@foreach(\App\Models\Saas\Plan::where('active', true)->get() as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select>
+<label>Ganti plan<select name="plan_slug">@foreach(\App\Models\Saas\Plan::where('active', true)->get() as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select></label>
 <select name="billing_cycle"><option value="monthly">Bulanan</option><option value="yearly">Tahunan</option></select>
 <button class="btn sec" type="submit">Simpan langganan</button></form></div>
 <div class="card"><h2>Pemakaian vs batas plan</h2>
@@ -112,9 +111,9 @@
 @endif
 <form method="POST" action="{{ route('saas.tenants.schedule', $tenant->getKey()) }}">@csrf
 <div class="grid">
-<div><label>Plan tujuan</label><select name="plan_slug">@foreach(\App\Models\Saas\Plan::where('active', true)->get() as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select></div>
-<div><label>Siklus</label><select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></div>
-<div><label>Efektif pada</label><input type="datetime-local" name="effective_at" required></div>
+<div><label>Plan tujuan<select name="plan_slug">@foreach(\App\Models\Saas\Plan::where('active', true)->get() as $p)<option value="{{ $p->slug }}">{{ $p->name }}</option>@endforeach</select></label></div>
+<div><label>Siklus<select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></label></div>
+<div><label>Efektif pada<input type="datetime-local" name="effective_at" required></label></div>
 </div>
 <button class="btn sec" type="submit">Jadwalkan ganti plan</button></form></div>
 <div class="card"><h2>Status migrasi tenant</h2>
