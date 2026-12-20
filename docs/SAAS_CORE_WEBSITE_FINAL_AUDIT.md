@@ -102,7 +102,14 @@ Checklist aktivasi eksternal:
 - Browser QA responsif: Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 pada tiga template → HTTP 200, scrollWidth == clientWidth, 0 console error; service worker terdaftar dan manifest termuat.
 - Suite v2.41.0 (`LandingAnalyticsWhiteLabelTest`, `SaasLandingPricingTest`, `LandingCmsTemplateTest`, `PwaAndSitemapTest`, `WhiteLabelPlatformTest`, `TripayBillingTest`, `OpsCrudTest`, `CrawlCheckTest`, `WebRoutesTest`, `LaunchCheckTest`, `FinalizationReadinessTest`): **66 passed / 0 failed / 652 assertions**. Full suite menyusul setelah batch v2.41.0.
 
-## 2026-12-19 — v2.41.0: Analitik UTM, Lead Attribution & White-Label Landing Runtime
+## 2026-12-20 - v2.48.0: Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs`
+- Panel `/saas` memakai template Metronic (sidebar fixed, header sticky, dropdown akun, collapse sidebar, drawer mobile, bridge CSS legacy) dengan verifikasi 26 halaman desktop/tablet/mobile (200, overflow 0, 0 console error) dan `saas-product-qa.js` lulus.
+- Dokumentasi publik lengkap di `/docs`: 32 artikel Markdown dalam 8 kategori (termasuk Panel SaaS `/saas`, Workspace Tenant, POS Retail, 4 vertikal, API, Operasional & Roadmap/TODO), pencarian, TOC, lightbox, drawer mobile, dan 47 screenshot asli aplikasi di `public/docs/screenshots/`.
+- TODO lanjutan dicatat jujur di `docs/TODO.md` dan `/docs/operations/roadmap-todo`: scope user per cabang/outlet & aplikasi per user (undangan/form user, enforcement UI/API vertikal, test E2E) serta penggantian istilah teknis "slug" di UI pengguna (ID Toko/Alamat Toko/Kode/Nama Pendek/URL); belum diimplementasikan pada rilis ini.
+- Test baru: `DocsPortalTest` (3 test) dan `AdminThemeMetronicTest` (2 test) lulus; QA Playwright 32 URL `/docs` lulus (200, semua gambar termuat, tanpa overflow/console error).
+- Batasan tetap jujur: live Tripay/SMTP, restore drill MySQL, Lighthouse/axe penuh + field CWV, pentest/load/CSP strict nonce, fresh migration rollback, MySQL fisik + async queue worker produksi, dan E2E browser UI vertikal di perangkat nyata belum dijalankan.
+
+## 2026-12-19 - v2.41.0: Analitik UTM, Lead Attribution & White-Label Landing Runtime
 - Landing analytics: tabel `saas_landing_events`, kolom atribusi di `saas_leads`, cookie visitor anonim `saas_vid` (dikecualikan dari enkripsi cookie agar terbaca JS), script localStorage + hidden input otomatis di form kontak/newsletter semua template.
 - Admin analitik `/saas/cms/landing/analytics` + export CSV UTM + tabel leads CMS menampilkan UTM.
 - White-label landing runtime via custom domain terverifikasi reseller (`white_label_enabled`) / tenant: brand, logo, favicon, warna, theme-color, support email; manifest PWA mengikuti brand domain; domain belum terverifikasi tetap default.

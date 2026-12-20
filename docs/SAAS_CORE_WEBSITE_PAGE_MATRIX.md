@@ -1,4 +1,4 @@
-# SAAS CORE WEBSITE PAGE MATRIX
+﻿# SAAS CORE WEBSITE PAGE MATRIX
 
 | Halaman/Route | Status | Sumber data | Bukti |
 |---|---|---|---|
@@ -21,9 +21,13 @@
 | Redirect manager publik | VERIFIED (v2.45.0) | CRUD `/saas/cms` + middleware global 301/302/307/308 + hit | `CmsRedirectManagerTest` |
 | UI operasional 4 produk vertikal | VERIFIED (v2.46.0) | `/app/workspace/vertical/{pos-resto,pos-bengkel,pos-laundry,pos-apotek}` + link Buka Operasional; formulir/daftar/transisi/bayar/kitchen/work order/laundry/obat-batch-resep-FEFO; `VerticalWorkspaceUiTest` (4 test / 178 assertion) |
 | Drag-drop urutan/visibilitas section bawaan | VERIFIED (v2.47.0) | `/saas/cms/landing` drag-drop + naik/turun + tampil/sembunyi 13 section, audit, reset; `LandingSectionLayoutTest` + verifikasi Playwright |
-| QA aksesibilitas & CWV landing | VERIFIED (v2.46.0, proxy) | `tests/Browser/landing-qa.mjs` (`npm run qa:landing`) 7 halaman × 3 viewport × 3 template = 63 halaman lulus label/alt/heading/manifest/theme-color/overflow/console/LCP proxy; Lighthouse/axe penuh belum |
+| QA aksesibilitas & CWV landing | VERIFIED (v2.46.0, proxy) | `tests/Browser/landing-qa.mjs` (`npm run qa:landing`) 7 halaman Ã— 3 viewport Ã— 3 template = 63 halaman lulus label/alt/heading/manifest/theme-color/overflow/console/LCP proxy; Lighthouse/axe penuh belum |
 
 ## Navigasi & konten
 - Menu utama/footer CMS (`key=main`/`footer`) menggantikan link bawaan; item nonaktif tidak dirender.
 - Banner aktif, FAQ aktif, testimonial aktif, artikel published dirender dari DB; tidak ada data pelanggan/statistik palsu.
-- Landing hanya menampilkan statistik/ilustrasi berlabel "Ilustrasi · data contoh".
+- Landing hanya menampilkan statistik/ilustrasi berlabel "Ilustrasi Â· data contoh".
+
+
+| `/docs` dokumentasi publik lengkap (8 kategori, 32 artikel, `/docs/{section}`, `/docs/{section}/{slug}`) | VERIFIED (v2.48.0) | `DocsService` + `DocsController` + Markdown `resources/docs/`, pencarian, TOC, lightbox, 47 screenshot asli di `public/docs/screenshots/`, panduan tambah user + TODO scope aplikasi & istilah slug | `DocsPortalTest` (3 test); QA Playwright 32 URL 200, gambar termuat, tanpa overflow/console error |
+| Tema admin `/saas` Metronic | VERIFIED (v2.48.0) | `public/metronic/*`, `saas-bridge.css`, `saas-admin.js`, layout sidebar fixed/header sticky/dropdown/collapse/drawer mobile, login/MFA/dashboard | `AdminThemeMetronicTest` (2 test); QA Playwright 26 halaman desktop/tablet/mobile + `saas-product-qa.js` |

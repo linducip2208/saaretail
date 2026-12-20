@@ -1,4 +1,48 @@
-﻿- [x] **Repository resmi tunggal: `origin` `https://github.com/linducip2208/saaretail.git` (`main`)** —
+﻿## 2026-12-20 - TODO Lanjutan: Scope User per Toko/Aplikasi & Istilah "Slug"
+
+- [ ] **Tambah user tenant per toko/cabang & aplikasi (belum selesai — TODO)**:
+      - Saat ini `/app/team/users` sudah bisa membuat user + memilih role + checkbox outlet (`user_outlet`), dan `/app/team/undangan` mengirim undangan email 7 hari (email + role saja) yang otomatis membuat `GlobalUser` + `TenantMembership` + user tenant saat diterima.
+      - Isolasi tenant sudah berjalan: Karyawan A yang diundang/dibuat hanya di Toko A hanya punya membership Toko A; Karyawan B hanya di Toko B; satu email lintas toko memilih toko di `/pilih-toko`.
+      - Gap TODO: undangan belum memilih cabang/outlet; penerima undangan belum otomatis diberi `user_outlet`; belum ada scope aplikasi/produk per user (Karyawan B hanya aplikasi B) di form undangan/form user; guard per-user aplikasi belum di-enforce di `/app/workspace/vertical/{produk}`, `/api/v1/vertical/{produk}/...`, dan route POS Retail.
+      - Rencana implementasi: tambah `outlet_ids` + `product_scopes` pada undangan/user, checkbox outlet + aplikasi di UI `/app/team/undangan` & `/app/team/users` (+ edit), metode `canAccessProduct` di `User`, guard di `TenantVerticalController`, `VerticalController`, `EnsureTenantSession`/`EnsureCoreTenant`, test E2E Karyawan A (Toko A) vs Karyawan B (Toko B + aplikasi B) termasuk penolakan akses lintas toko/aplikasi.
+      - Dokumentasi publik sementara (cara saat ini + TODO) ditambahkan di `/docs/tenant/tambah-user-dan-scope` dengan screenshot asli `/app/team/users` dan `/app/team/undangan`.
+- [ ] **Ganti istilah "slug" di seluruh UI pengguna (TODO)**:
+      - Alasan: *slug* adalah istilah teknis untuk identifier ramah-URL; membingungkan pengguna non-teknis (landing `/daftar`, admin `/saas`, CMS, produk, plan, menu, reseller, dll).
+      - Rencana pengganti: tenant → **ID Toko** atau **Alamat Toko (subdomain)**; produk/paket/add-on/kategori/halaman → **Kode** atau **Nama Pendek**; artikel/tautan → **Alamat URL**; field/kolom/API internal tetap memakai `slug` agar kompatibel.
+      - Audit semua label, placeholder, helper text, pesan validasi, tabel admin, serta dokumentasi pengguna; tambah test/QA agar kata "slug" tidak muncul di UI publik.
+
+## 2026-12-20 - Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs` (v2.48.0)
+
+- [x] **Tema admin Metronic untuk `/saas`**: aset Metronic disalin ke `public/metronic/` (styles, core bundle,
+  KTUI, keenicons, background auth), `resources/views/saas/layout.blade.php` memakai sidebar fixed, header
+  sticky, dropdown akun, collapse sidebar, dan drawer mobile; `public/metronic/css/saas-bridge.css` menyelaraskan
+  seluruh komponen legacy (card, tabel, form, tombol, badge, tabs, chart, alert) + `saas-admin.js` untuk toggle
+  sidebar/tabs. Login, MFA, dan dashboard `/saas` dirapikan.
+- [x] **Verifikasi browser `/saas`**: 26 halaman admin dicek pada desktop 1440, tablet 768, dan mobile 390
+  (200, overflow 0, 0 console error, 0 request gagal), collapse sidebar, dropdown akun, dan drawer mobile
+  berfungsi; `tests/Browser/saas-product-qa.js` lulus desktop/tablet/mobile.
+- [x] **Dokumentasi publik lengkap di `/docs`**: `App\Services\Docs\DocsService` memuat 31 artikel Markdown dari
+  `resources/docs/` (8 kategori: Mulai, Website & CMS, Panel SaaS `/saas`, Workspace Tenant, POS Retail,
+  Aplikasi Vertikal, API & Integrasi, Operasional & Rilis) dengan front matter, TOC otomatis, shortcode
+  screenshot, pencarian, dan halaman kategori/artikel; `DocsController` + `routes/web.php` menambah
+  `/docs/{section}` dan `/docs/{section}/{slug}`; desain responsif `public/docs/docs.css`, drawer mobile,
+  lightbox screenshot, dan scrollspy TOC di `public/docs/docs.js`.
+- [x] **Screenshot asli aplikasi**: 45 screenshot JPEG dari aplikasi berjalan di `public/docs/screenshots/`
+  (landing publik, login SaaS/tenant, 30+ halaman `/saas` termasuk mobile/sidebar, workspace tenant) ditambah
+  screenshot asli POS Retail yang sudah ada; dokumentasi memuat screenshot panel `/saas` di bawah kategori
+  khusus `/saas`.
+- [x] **QA dokumentasi**: 32 URL `/docs` (home, kategori, seluruh artikel) status 200, seluruh gambar termuat,
+  overflow 0 di desktop/mobile, 0 console error/request gagal, pencarian, lightbox, dan drawer mobile lulus;
+  test `DocsPortalTest` (3 test) + `AdminThemeMetronicTest` (2 test) lulus.
+- [x] **TODO & rilis**: `VERSION` 2.48.0, `CHANGELOG.md`, `config/saas.php` (`app_version`), halaman publik
+  Roadmap & TODO di `/docs/operations/roadmap-todo`.
+- [ ] Uji isolasi MySQL fisik + provisioning async queue worker produksi untuk produk vertikal.
+- [ ] Lighthouse/axe penuh + Core Web Vitals lapangan (QA proxy DOM/LCP/CLS sudah ada).
+- [ ] Uji live Tripay sandbox/production + SMTP live + backup-restore drill MySQL.
+- [ ] Pentest/load test, CSP strict berbasis nonce, verifikasi migrasi MySQL fresh + rollback.
+- [ ] Uji browser E2E UI vertikal pada MySQL nyata/HP fisik + aplikasi standalone `apps/*`.
+
+- [x] **Repository resmi tunggal: `origin` `https://github.com/linducip2208/saaretail.git` (`main`)** -
       tidak ada remote terpisah; catatan produk SAAS CORE di registry menunjuk repo resmi `saaretail`.
 
 ## 2026-12-19 - Drag-Drop Urutan & Visibilitas Section Bawaan Landing (v2.47.0)

@@ -69,7 +69,7 @@ return [
 
     // Versi kontrak API Core (dikirim ke produk untuk validasi kompatibilitas).
     'core_api_version' => env('SAAS_CORE_API_VERSION', '1.0.0'),
-    'app_version' => env('SAAS_APP_VERSION', '2.29.0'),
+    'app_version' => env('SAAS_APP_VERSION', '2.48.0'),
 
     // Adapter notifikasi eksternal (kosong = channel skipped, tidak pernah hardcode).
     'notification_webhook_url' => env('SAAS_NOTIFICATION_WEBHOOK_URL', ''),

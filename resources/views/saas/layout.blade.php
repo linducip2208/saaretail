@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html class="h-full" data-kt-theme="true" data-kt-theme-mode="light" dir="ltr" lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,224 +7,405 @@
 <title>@yield('title', 'SaaS') — SAAS CORE</title>
 @php
     $assetVer = static fn (string $rel): string => (string) (@filemtime(public_path($rel)) ?: '1');
+    $saasUser = auth('saas')->user();
 @endphp
-<link rel="stylesheet" href="{{ asset('vendor/tabler/css/tabler.min.css') }}?v={{ $assetVer('vendor/tabler/css/tabler.min.css') }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}">
+<link rel="stylesheet" href="{{ asset('metronic/keenicons/styles.bundle.css') }}?v={{ $assetVer('metronic/keenicons/styles.bundle.css') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}?v={{ $assetVer('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
-<style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#1a2333;--mut:#67748a;--line:#e5e9f2;--pri:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--side:#0f172a;--side2:#1e293b;--sidemut:#94a3b8}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-a{color:var(--pri)}
-.app-shell{display:flex;min-height:100vh}
-.sidebar{width:252px;background:var(--side);color:#cbd5e1;position:fixed;inset:0 auto 0 0;z-index:1040;display:flex;flex-direction:column;overflow-y:auto;transition:transform .2s ease}
-.sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;color:#fff;text-decoration:none;border-bottom:1px solid #1e293b}
-.sidebar-brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:17px}
-.sidebar-brand strong{font-size:15px;letter-spacing:.3px;display:block}
-.sidebar-brand small{color:var(--sidemut);font-size:11px}
-.side-group{padding:12px 12px 2px;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#64748b;font-weight:700}
-.side-link{display:flex;align-items:center;gap:10px;padding:9px 14px;margin:1px 8px;border-radius:9px;color:#cbd5e1;text-decoration:none;font-size:13.5px}
-.side-link i{font-size:15px;width:18px;text-align:center}
-.side-link:hover{background:#1e293b;color:#fff}
-.side-link.active{background:#1d4ed8;color:#fff}
-.sidebar-footer{padding:14px 16px;border-top:1px solid #1e293b;margin-top:auto;font-size:11.5px;color:#64748b}
-.main{flex:1;margin-left:252px;min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:1020;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:12px;min-height:58px}
-.topbar h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.menu-toggle{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:18px;line-height:1;color:var(--ink)}
-.topbar-user{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);white-space:nowrap}
-.topbar-user strong{color:var(--ink);font-weight:600}
-.content{padding:22px;max-width:1500px;width:100%}
-.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:1030}
-.sidebar-backdrop.show{display:block}
-.auth-shell{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px}
-.auth-brand{font-weight:800;font-size:20px;color:var(--side);margin-bottom:18px;letter-spacing:.3px}
-.auth-card{width:100%;max-width:520px}
-.wrap{width:100%;max-width:1500px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;overflow-x:auto}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.grid-2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.stat .n{font-size:26px;font-weight:700;line-height:1.15}
-.stat .l{color:var(--mut);font-size:12.5px;margin-top:4px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);font-weight:600}
-.table-responsive{overflow-x:auto}
-.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:#e8edf7;color:#334155;white-space:nowrap}
-.badge.ok,.badge.pass{background:#dcfce7;color:#166534}
-.badge.warn,.badge.warning{background:#fef3c7;color:#92400e}
-.badge.bad,.badge.fail{background:#fee2e2;color:#991b1b}
-.badge.muted,.badge.not_audited{background:#e5e7eb;color:#4b5563}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 13px;font-size:13.5px;cursor:pointer;text-decoration:none;font-weight:500}
-.btn:hover{filter:brightness(.96)}
-.btn.sec{background:#e8edf7;color:var(--ink)}
-.btn.danger{background:var(--bad)}
-.btn.sm{padding:5px 10px;font-size:12px}
-input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;margin:4px 0 10px;background:#fff;color:var(--ink)}
-input[type=checkbox],input[type=radio]{width:auto;margin:0 4px 0 0}
-label{font-size:12.5px;color:var(--mut);font-weight:500}
-form.inline{display:inline}
-.alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13.5px}
-.alert.ok{background:#dcfce7;color:#166534}.alert.err{background:#fee2e2;color:#991b1b}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.top a{color:var(--pri);text-decoration:none;font-size:13px}
-.nav{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
-.mut{color:var(--mut);font-size:12.5px}
-code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:12.5px;word-break:break-word}
-.filters{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
-.filters label{margin-bottom:2px;display:block}
-.filters input,.filters select{margin:0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
-.tab-btn{background:transparent;border:0;border-bottom:2px solid transparent;padding:8px 12px;font-size:13.5px;color:var(--mut);cursor:pointer;font-weight:600}
-.tab-btn.active{color:var(--pri);border-bottom-color:var(--pri)}
-.tab-pane{display:none}.tab-pane.active{display:block}
-.chart-row{display:grid;grid-template-columns:160px 1fr 54px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}
-.chart-track{height:10px;border-radius:999px;background:#e8edf7;overflow:hidden}
-.chart-fill{height:100%;border-radius:999px;background:var(--pri)}
-.chart-fill.pass{background:var(--ok)}.chart-fill.warning{background:var(--warn)}.chart-fill.fail{background:var(--bad)}.chart-fill.not_audited{background:#94a3b8}
-.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;font-size:13.5px}
-.kv dt{color:var(--mut)}.kv dd{margin:0}
-@media (max-width:991px){
-  .sidebar{display:none}
-  .sidebar.open{display:flex}
-  .main{margin-left:0}
-  .menu-toggle{display:inline-flex}
-  .content{padding:14px}
-  .topbar{padding:9px 14px}
-  .topbar-user span.email{display:none}
-  .kv{grid-template-columns:1fr}
-}
-@media (max-width:575px){
-  .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-  .stat .n{font-size:22px}
-  .chart-row{grid-template-columns:110px 1fr 44px}
-}
-</style>
+<link rel="stylesheet" href="{{ asset('metronic/css/styles.css') }}?v={{ $assetVer('metronic/css/styles.css') }}">
+<link rel="stylesheet" href="{{ asset('metronic/css/saas-bridge.css') }}?v={{ $assetVer('metronic/css/saas-bridge.css') }}">
 @stack('styles')
 </head>
-<body>
-@php($saasUser = auth('saas')->user())
 @if($saasUser)
-<div class="app-shell">
-    <aside class="sidebar" id="saasSidebar" aria-label="Navigasi SAAS CORE">
-        <a class="sidebar-brand" href="{{ route('saas.dashboard') }}">
-            <span class="logo"><i class="bi bi-hexagon-fill"></i></span>
-            <span><strong>SAAS CORE</strong><small>Platform Management</small></span>
-        </a>
-        <div class="side-group">Overview</div>
-        <a class="side-link {{ request()->routeIs('saas.dashboard') ? 'active' : '' }}" href="{{ route('saas.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-        @if($saasUser->hasPermission('products.view'))
-        <div class="side-group">Product &amp; Audit</div>
-        <a class="side-link {{ request()->routeIs('saas.products') ? 'active' : '' }}" href="{{ route('saas.products') }}"><i class="bi bi-boxes"></i><span>Dashboard Produk</span></a>
-        <a class="side-link {{ request()->routeIs('saas.products.list') || request()->routeIs('saas.products.show') ? 'active' : '' }}" href="{{ route('saas.products.list') }}"><i class="bi bi-list-ul"></i><span>Daftar Produk</span></a>
-        <a class="side-link {{ request()->routeIs('saas.audits*') ? 'active' : '' }}" href="{{ route('saas.audits') }}"><i class="bi bi-clipboard2-check"></i><span>Audit Aplikasi</span></a>
-        <a class="side-link {{ request()->routeIs('saas.product-blueprints*') ? 'active' : '' }}" href="{{ route('saas.product-blueprints') }}"><i class="bi bi-diagram-2"></i><span>Product Blueprints</span></a>
-        @endif
-        @if($saasUser->hasPermission('tenants.manage'))
-        <div class="side-group">Platform</div>
-        <a class="side-link {{ request()->routeIs('saas.tenants*') ? 'active' : '' }}" href="{{ route('saas.tenants') }}"><i class="bi bi-buildings"></i><span>Tenant / Company</span></a>
-        <a class="side-link {{ request()->routeIs('saas.product-tenants*') ? 'active' : '' }}" href="{{ route('saas.product-tenants') }}"><i class="bi bi-diagram-3"></i><span>Product Tenant</span></a>
-        @endif
-        @if($saasUser->hasPermission('products.manage'))
-        <a class="side-link {{ request()->routeIs('saas.licenses*') ? 'active' : '' }}" href="{{ route('saas.licenses') }}"><i class="bi bi-patch-check"></i><span>Lisensi</span></a>
-        @endif
-        @if($saasUser->hasPermission('plans.view'))
-        <a class="side-link {{ request()->routeIs('saas.plans') ? 'active' : '' }}" href="{{ route('saas.plans') }}"><i class="bi bi-layers"></i><span>Plan &amp; Add-on</span></a>
-        <a class="side-link {{ request()->routeIs('saas.product-plans*') ? 'active' : '' }}" href="{{ route('saas.product-plans') }}"><i class="bi bi-collection"></i><span>Plan Aplikasi &amp; Cabang</span></a>
-        @endif
-        @if($saasUser->hasPermission('billing.view'))
-        <a class="side-link {{ request()->routeIs('saas.billing*') ? 'active' : '' }}" href="{{ route('saas.billing') }}"><i class="bi bi-receipt"></i><span>Billing</span></a>
-        @endif
-        @if($saasUser->hasPermission('billing.manage'))
-        <a class="side-link {{ request()->routeIs('saas.gateways*') ? 'active' : '' }}" href="{{ route('saas.gateways') }}"><i class="bi bi-credit-card-2-front"></i><span>Payment Gateway</span></a>
-        @endif
-        @if($saasUser->hasPermission('servers.manage'))
-        <a class="side-link {{ request()->routeIs('saas.servers*') ? 'active' : '' }}" href="{{ route('saas.servers') }}"><i class="bi bi-hdd-network"></i><span>Server DB</span></a>
-        <a class="side-link {{ request()->routeIs('saas.backups*') ? 'active' : '' }}" href="{{ route('saas.backups') }}"><i class="bi bi-cloud-arrow-down"></i><span>Backup &amp; Restore</span></a>
-        @endif
-        <div class="side-group">Operasional</div>
-        @if($saasUser->hasPermission('support.manage'))
-        <a class="side-link {{ request()->routeIs('saas.support*') ? 'active' : '' }}" href="{{ route('saas.support') }}"><i class="bi bi-life-preserver"></i><span>Support Center</span></a>
-        @endif
-        @if($saasUser->hasPermission('resellers.manage'))
-        <a class="side-link {{ request()->routeIs('saas.resellers*') ? 'active' : '' }}" href="{{ route('saas.resellers') }}"><i class="bi bi-people"></i><span>Reseller</span></a>
-        @endif
-        @if($saasUser->hasPermission('staff.manage'))
-        <a class="side-link {{ request()->routeIs('saas.staff*') ? 'active' : '' }}" href="{{ route('saas.staff') }}"><i class="bi bi-person-badge"></i><span>Staf &amp; Role</span></a>
-        <a class="side-link {{ request()->routeIs('saas.rbac*') ? 'active' : '' }}" href="{{ route('saas.rbac') }}"><i class="bi bi-shield-check"></i><span>RBAC Matrix</span></a>
-        @endif
-        @if($saasUser->hasPermission('cms.manage'))
-        <a class="side-link {{ request()->routeIs('saas.cms*') ? 'active' : '' }}" href="{{ route('saas.cms') }}"><i class="bi bi-window"></i><span>CMS &amp; Leads</span></a>
-        @endif
-        @if($saasUser->hasPermission('monitoring.view'))
-        <a class="side-link {{ request()->routeIs('saas.readiness*') ? 'active' : '' }}" href="{{ route('saas.readiness') }}"><i class="bi bi-clipboard2-pulse"></i><span>Finalization Readiness</span></a>
-        <a class="side-link {{ request()->routeIs('saas.notifications*') ? 'active' : '' }}" href="{{ route('saas.notifications') }}"><i class="bi bi-bell"></i><span>Notifikasi</span></a>
-        @endif
-        @if($saasUser->hasPermission('reports.view'))
-        <a class="side-link {{ request()->routeIs('saas.reports*') ? 'active' : '' }}" href="{{ route('saas.reports') }}"><i class="bi bi-file-earmark-bar-graph"></i><span>Report Center</span></a>
-        @endif
-        @if($saasUser->hasPermission('audit.view'))
-        <a class="side-link {{ request()->routeIs('saas.audit') ? 'active' : '' }}" href="{{ route('saas.audit') }}"><i class="bi bi-journal-text"></i><span>Audit Log</span></a>
-        @endif
-        <a class="side-link {{ request()->routeIs('saas.security') ? 'active' : '' }}" href="{{ route('saas.security') }}"><i class="bi bi-shield-lock"></i><span>Keamanan &amp; MFA</span></a>
-        @if($saasUser->role?->slug === 'reseller')
-        <div class="side-group">Reseller</div>
-        <a class="side-link" href="{{ route('reseller.dashboard') }}"><i class="bi bi-shop-window"></i><span>Dashboard Reseller</span></a>
-        @endif
-        <div class="sidebar-footer">SAAS CORE v{{ config('saas.app_version') }} · {{ $saasUser->role?->name ?? 'Admin' }}</div>
+<body class="antialiased flex h-full text-base text-foreground bg-background demo1 kt-sidebar-fixed kt-header-fixed saas-admin">
+@php
+    $roleName = $saasUser->role?->name ?? 'Admin';
+    $is = static fn (...$patterns): bool => request()->routeIs(...$patterns);
+    $menuItem = static fn (bool $active): string => 'kt-menu-item'.($active ? ' active' : '');
+    $menuLink = 'kt-menu-link gap-[10px] ps-[10px] pe-[10px] py-[6px] border border-transparent kt-menu-item-active:bg-accent/60 dark:menu-item-active:border-border kt-menu-item-active:rounded-lg hover:bg-accent/60 hover:rounded-lg';
+    $menuIcon = 'kt-menu-icon items-start text-muted-foreground kt-menu-item-active:text-primary kt-menu-link-hover:!text-primary w-[20px]';
+    $menuTitle = 'kt-menu-title text-sm font-medium text-foreground kt-menu-item-active:text-primary kt-menu-link-hover:!text-primary';
+    $initials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($saasUser->name ?: 'A', 0, 1));
+@endphp
+<!-- Page -->
+<div class="flex grow">
+    <!-- Sidebar -->
+    <aside class="kt-sidebar bg-background border-e border-e-border fixed top-0 bottom-0 z-20 hidden lg:flex flex-col items-stretch shrink-0" id="saasSidebar" aria-label="Navigasi SAAS CORE">
+        <div class="kt-sidebar-header hidden lg:flex items-center relative justify-between px-3 lg:px-6 shrink-0" id="sidebar_header">
+            <div class="kt-sidebar-logo min-w-0">
+                <a class="saas-sidebar-logo" href="{{ route('saas.dashboard') }}" aria-label="SAAS CORE Dashboard">
+                    <span class="saas-logo-default">
+                        <span class="saas-logo-mark"><i class="ki-filled ki-element-11 text-lg"></i></span>
+                        <span class="saas-logo-text">
+                            <strong>SAARetail</strong>
+                            <small>SAAS CORE Admin</small>
+                        </span>
+                    </span>
+                    <span class="saas-logo-mini">
+                        <span class="saas-logo-mark"><i class="ki-filled ki-element-11 text-lg"></i></span>
+                    </span>
+                </a>
+            </div>
+            <button class="kt-btn kt-btn-outline kt-btn-icon size-[30px] absolute start-full top-2/4 z-40 -translate-x-2/4 -translate-y-2/4 rtl:translate-x-2/4" data-kt-toggle="body" data-kt-toggle-class="kt-sidebar-collapse" id="sidebar_collapse_toggle" type="button" aria-label="Ciutkan sidebar" title="Ciutkan sidebar">
+                <i class="ki-filled ki-black-left-line kt-toggle-active:rotate-180 transition-all duration-300 rtl:translate rtl:rotate-180 rtl:kt-toggle-active:rotate-0"></i>
+            </button>
+            <button type="button" id="sidebarClose" class="kt-btn kt-btn-ghost kt-btn-icon lg:hidden" aria-label="Tutup menu">
+                <i class="ki-filled ki-cross text-lg"></i>
+            </button>
+        </div>
+        <div class="kt-sidebar-content flex grow shrink-0 py-5 pe-2" id="sidebar_content">
+            <div class="kt-scrollable-y-hover grow shrink-0 flex ps-2 lg:ps-5 pe-1 lg:pe-3" data-kt-scrollable="true" data-kt-scrollable-dependencies="#sidebar_header" data-kt-scrollable-height="auto" data-kt-scrollable-offset="0px" data-kt-scrollable-wrappers="#sidebar_content" id="sidebar_scrollable">
+                <!-- Sidebar Menu -->
+                <div class="kt-menu flex flex-col grow gap-1" data-kt-menu="true" id="sidebar_menu">
+                    <div class="{{ $menuItem($is('saas.dashboard')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.dashboard') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-element-11 text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Dashboard</span>
+                        </a>
+                    </div>
+
+                    @if($saasUser->hasPermission('products.view'))
+                    <div class="kt-menu-item pt-2.25 pb-px">
+                        <span class="kt-menu-heading uppercase text-xs font-medium text-muted-foreground ps-[10px] pe-[10px]">Product &amp; Audit</span>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.products')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.products') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-element-4 text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Dashboard Produk</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.products.list', 'saas.products.show')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.products.list') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-files text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Daftar Produk</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.audits*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.audits') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-questionnaire-tablet text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Audit Aplikasi</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.product-blueprints*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.product-blueprints') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-document text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Product Blueprints</span>
+                        </a>
+                    </div>
+                    @endif
+
+                    @if($saasUser->hasPermission('tenants.manage') || $saasUser->hasPermission('products.manage') || $saasUser->hasPermission('plans.view') || $saasUser->hasPermission('billing.view') || $saasUser->hasPermission('billing.manage') || $saasUser->hasPermission('servers.manage'))
+                    <div class="kt-menu-item pt-2.25 pb-px">
+                        <span class="kt-menu-heading uppercase text-xs font-medium text-muted-foreground ps-[10px] pe-[10px]">Platform</span>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('tenants.manage'))
+                    <div class="{{ $menuItem($is('saas.tenants*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.tenants') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-office-bag text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Tenant / Company</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.product-tenants*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.product-tenants') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-abstract-41 text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Product Tenant</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('products.manage'))
+                    <div class="{{ $menuItem($is('saas.licenses*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.licenses') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-verify text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Lisensi</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('plans.view'))
+                    <div class="{{ $menuItem($is('saas.plans')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.plans') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-badge text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Plan &amp; Add-on</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.product-plans*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.product-plans') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-book text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Plan Aplikasi &amp; Cabang</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('billing.view'))
+                    <div class="{{ $menuItem($is('saas.billing*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.billing') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-cheque text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Billing</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('billing.manage'))
+                    <div class="{{ $menuItem($is('saas.gateways*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.gateways') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-wallet text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Payment Gateway</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('servers.manage'))
+                    <div class="{{ $menuItem($is('saas.servers*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.servers') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-technology-2 text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Server DB</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.backups*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.backups') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-cloud-change text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Backup &amp; Restore</span>
+                        </a>
+                    </div>
+                    @endif
+
+                    <div class="kt-menu-item pt-2.25 pb-px">
+                        <span class="kt-menu-heading uppercase text-xs font-medium text-muted-foreground ps-[10px] pe-[10px]">Operasional</span>
+                    </div>
+                    @if($saasUser->hasPermission('support.manage'))
+                    <div class="{{ $menuItem($is('saas.support*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.support') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-support text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Support Center</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('resellers.manage'))
+                    <div class="{{ $menuItem($is('saas.resellers*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.resellers') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-people text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Reseller</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('staff.manage'))
+                    <div class="{{ $menuItem($is('saas.staff*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.staff') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-profile-circle text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Staf &amp; Role</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.rbac*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.rbac') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-security-user text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">RBAC Matrix</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('cms.manage'))
+                    <div class="{{ $menuItem($is('saas.cms*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.cms') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-picture text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">CMS &amp; Leads</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('monitoring.view'))
+                    <div class="{{ $menuItem($is('saas.readiness*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.readiness') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-chart-line-up-2 text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Finalization Readiness</span>
+                        </a>
+                    </div>
+                    <div class="{{ $menuItem($is('saas.notifications*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.notifications') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-notification-status text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Notifikasi</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('reports.view'))
+                    <div class="{{ $menuItem($is('saas.reports*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.reports') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-book text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Report Center</span>
+                        </a>
+                    </div>
+                    @endif
+                    @if($saasUser->hasPermission('audit.view'))
+                    <div class="{{ $menuItem($is('saas.audit')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.audit') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-document text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Audit Log</span>
+                        </a>
+                    </div>
+                    @endif
+                    <div class="{{ $menuItem($is('saas.security')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.security') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-shield-tick text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Keamanan &amp; MFA</span>
+                        </a>
+                    </div>
+                    @if($saasUser->role?->slug === 'reseller')
+                    <div class="kt-menu-item pt-2.25 pb-px">
+                        <span class="kt-menu-heading uppercase text-xs font-medium text-muted-foreground ps-[10px] pe-[10px]">Reseller</span>
+                    </div>
+                    <div class="kt-menu-item">
+                        <a class="{{ $menuLink }}" href="{{ route('reseller.dashboard') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-shop text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Dashboard Reseller</span>
+                        </a>
+                    </div>
+                    @endif
+
+                    <div class="saas-sidebar-footer">
+                        SAAS CORE v{{ config('saas.app_version') }}<br>
+                        <strong>{{ $roleName }}</strong>
+                    </div>
+                </div>
+                <!-- End of Sidebar Menu -->
+            </div>
+        </div>
     </aside>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-    <div class="main">
-        <header class="topbar">
-            <button class="menu-toggle" type="button" id="sidebarToggle" aria-label="Buka menu"><i class="bi bi-list"></i></button>
-            <h1>@yield('title', 'SaaS')</h1>
-            <div class="topbar-user">
-                <span class="email">{{ $saasUser->email }}</span>
-                <form class="inline" method="POST" action="{{ route('saas.logout') }}">@csrf<button class="btn sec sm" type="submit"><i class="bi bi-box-arrow-right"></i> Keluar</button></form>
+    <div class="saas-sidebar-backdrop" id="sidebarBackdrop"></div>
+    <!-- End of Sidebar -->
+
+    <!-- Wrapper -->
+    <div class="kt-wrapper flex grow flex-col">
+        <!-- Header -->
+        <header class="kt-header fixed top-0 z-10 start-0 end-0 flex items-stretch shrink-0 bg-background border-b border-border" id="header">
+            <div class="kt-container-fixed flex justify-between items-center lg:gap-4" id="headerContainer">
+                <!-- Mobile Logo / toggle -->
+                <div class="flex gap-2.5 lg:hidden items-center -ms-1">
+                    <a class="shrink-0 flex items-center" href="{{ route('saas.dashboard') }}" aria-label="SAAS CORE Dashboard">
+                        <span class="saas-logo-mark" style="width:32px;height:32px;border-radius:9px;font-size:0.95rem"><i class="ki-filled ki-element-11"></i></span>
+                    </a>
+                    <button type="button" id="sidebarToggle" class="kt-btn kt-btn-icon kt-btn-ghost" aria-label="Buka menu" aria-controls="saasSidebar" aria-expanded="false">
+                        <i class="ki-filled ki-menu text-lg"></i>
+                    </button>
+                </div>
+                <!-- Page context (desktop) -->
+                <div class="hidden lg:flex items-center saas-header-title">
+                    <span class="saas-crumb">SAAS CORE</span>
+                    <span class="text-muted-foreground">/</span>
+                    <span class="saas-page-title">@yield('title', 'Dashboard')</span>
+                </div>
+                <!-- Topbar -->
+                <div class="flex items-center gap-2.5">
+                    <a class="kt-btn kt-btn-ghost kt-btn-icon size-9 rounded-full hover:bg-primary/10 hover:[&_i]:text-primary" href="{{ route('home') }}" target="_blank" rel="noopener" title="Buka situs" aria-label="Buka situs">
+                        <i class="ki-filled ki-home-2 text-lg"></i>
+                    </a>
+                    @if($saasUser->hasPermission('monitoring.view'))
+                    <a class="kt-btn kt-btn-ghost kt-btn-icon size-9 rounded-full hover:bg-primary/10 hover:[&_i]:text-primary" href="{{ route('saas.notifications') }}" title="Notifikasi" aria-label="Notifikasi">
+                        <i class="ki-filled ki-notification-status text-lg"></i>
+                    </a>
+                    @endif
+                    <!-- User -->
+                    <div class="shrink-0" data-kt-dropdown="true" data-kt-dropdown-offset="10px, 10px" data-kt-dropdown-offset-rtl="-20px, 10px" data-kt-dropdown-placement="bottom-end" data-kt-dropdown-placement-rtl="bottom-start" data-kt-dropdown-trigger="click">
+                        <button type="button" class="flex items-center gap-2 cursor-pointer shrink-0 rounded-full pe-1 ps-1 py-1 hover:bg-accent/60 transition-colors" data-kt-dropdown-toggle="true" aria-label="Menu akun">
+                            <span class="saas-avatar-initials">{{ $initials }}</span>
+                            <span class="hidden md:flex flex-col items-start text-start" style="line-height:1.2">
+                                <span class="text-xs font-semibold text-mono">{{ $saasUser->name }}</span>
+                                <span class="text-[11px] text-muted-foreground">{{ $roleName }}</span>
+                            </span>
+                            <i class="ki-filled ki-arrow-down text-[10px] text-muted-foreground hidden md:inline"></i>
+                        </button>
+                        <div class="kt-dropdown-menu w-[260px]" data-kt-dropdown-menu="true">
+                            <div class="flex items-center justify-between px-2.5 py-1.5 gap-1.5">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="saas-avatar-initials">{{ $initials }}</span>
+                                    <div class="flex flex-col gap-1 min-w-0">
+                                        <span class="text-sm text-foreground font-semibold leading-none truncate">{{ $saasUser->name }}</span>
+                                        <span class="text-xs text-secondary-foreground font-medium leading-none truncate">{{ $saasUser->email }}</span>
+                                    </div>
+                                </div>
+                                <span class="kt-badge kt-badge-sm kt-badge-primary kt-badge-outline shrink-0">{{ $saasUser->role?->slug ?? 'admin' }}</span>
+                            </div>
+                            <ul class="kt-dropdown-menu-sub">
+                                <li><div class="kt-dropdown-menu-separator"></div></li>
+                                <li>
+                                    <a class="kt-dropdown-menu-link" href="{{ route('saas.security') }}">
+                                        <i class="ki-filled ki-shield-tick"></i> Keamanan &amp; MFA
+                                    </a>
+                                </li>
+                                @if($saasUser->hasPermission('monitoring.view'))
+                                <li>
+                                    <a class="kt-dropdown-menu-link" href="{{ route('saas.notifications') }}">
+                                        <i class="ki-filled ki-notification-status"></i> Notifikasi
+                                    </a>
+                                </li>
+                                @endif
+                                <li>
+                                    <a class="kt-dropdown-menu-link" href="{{ route('saas.dashboard') }}">
+                                        <i class="ki-filled ki-profile-circle"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="kt-dropdown-menu-link" href="{{ route('home') }}" target="_blank" rel="noopener">
+                                        <i class="ki-filled ki-home-2"></i> Buka situs
+                                    </a>
+                                </li>
+                            </ul>
+                            <div class="px-2.5 pt-1.5 mb-2.5 flex flex-col gap-2">
+                                <form method="POST" action="{{ route('saas.logout') }}">
+                                    @csrf
+                                    <button type="submit" class="kt-btn kt-btn-outline justify-center w-full">
+                                        <i class="ki-filled ki-exit-up"></i> Keluar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End of User -->
+                </div>
+                <!-- End of Topbar -->
             </div>
         </header>
-        <main class="content">
+        <!-- End of Header -->
+
+        <!-- Content -->
+        <main class="grow pt-5" id="content" role="main">
+            <div class="kt-container-fixed">
+                <div class="saas-content">
+                    @if(session('success'))<div class="alert ok">{{ session('success') }}</div>@endif
+                    @if($errors->any())<div class="alert err">{{ implode(' ', $errors->all()) }}</div>@endif
+                    @yield('content')
+                </div>
+            </div>
+        </main>
+        <!-- End of Content -->
+
+        <!-- Footer -->
+        <footer class="saas-footer">
+            <div class="kt-container-fixed">
+                <div class="saas-footer-inner">
+                    <span>&copy; {{ date('Y') }} <strong>SAARetail</strong> &middot; SAAS CORE v{{ config('saas.app_version') }}</span>
+                    <span>{{ $roleName }} &middot; {{ $saasUser->email }}</span>
+                </div>
+            </div>
+        </footer>
+        <!-- End of Footer -->
+    </div>
+    <!-- End of Wrapper -->
+</div>
+<!-- End of Page -->
+@else
+<body class="antialiased flex min-h-screen text-base text-foreground bg-background saas-admin saas-auth-page">
+<div class="saas-auth-bg">
+    <div class="saas-auth-bg-wrap">
+        <div class="saas-auth-brand">
+            <span class="saas-logo-mark"><i class="ki-filled ki-element-11 text-xl"></i></span>
+            <strong>SAARetail &middot; SAAS CORE</strong>
+            <small>Platform Management</small>
+        </div>
+        <div class="saas-auth">
             @if(session('success'))<div class="alert ok">{{ session('success') }}</div>@endif
             @if($errors->any())<div class="alert err">{{ implode(' ', $errors->all()) }}</div>@endif
             @yield('content')
-        </main>
-    </div>
-</div>
-@else
-<div class="auth-shell">
-    <div class="auth-brand"><i class="bi bi-hexagon-fill"></i> SAAS CORE</div>
-    <div class="auth-card">
-        @if(session('success'))<div class="alert ok">{{ session('success') }}</div>@endif
-        @if($errors->any())<div class="alert err">{{ implode(' ', $errors->all()) }}</div>@endif
-        @yield('content')
+        </div>
     </div>
 </div>
 @endif
-<script>
-(function () {
-    var sidebar = document.getElementById('saasSidebar');
-    var backdrop = document.getElementById('sidebarBackdrop');
-    var toggle = document.getElementById('sidebarToggle');
-    function closeSidebar() { if (sidebar) sidebar.classList.remove('open'); if (backdrop) backdrop.classList.remove('show'); }
-    if (toggle && sidebar) {
-        toggle.addEventListener('click', function () {
-            sidebar.classList.toggle('open');
-            if (backdrop) backdrop.classList.toggle('show');
-        });
-    }
-    if (backdrop) backdrop.addEventListener('click', closeSidebar);
-    document.querySelectorAll('[data-tab]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var target = btn.getAttribute('data-tab');
-            document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.remove('active'); });
-            document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
-            btn.classList.add('active');
-            var pane = document.getElementById(target);
-            if (pane) pane.classList.add('active');
-        });
-    });
-})();
-</script>
+<script src="{{ asset('metronic/js/core.bundle.js') }}?v={{ $assetVer('metronic/js/core.bundle.js') }}"></script>
+<script src="{{ asset('metronic/js/ktui.min.js') }}?v={{ $assetVer('metronic/js/ktui.min.js') }}"></script>
+<script src="{{ asset('metronic/js/saas-admin.js') }}?v={{ $assetVer('metronic/js/saas-admin.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

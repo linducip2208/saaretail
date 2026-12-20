@@ -1,6 +1,15 @@
-﻿# EXECUTION STATUS — SAAS CORE MONOREPO
+﻿# EXECUTION STATUS - SAAS CORE MONOREPO
 
-Tanggal: 2026-12-19 — Mode: continuous execution — Repository resmi: `origin` (`https://github.com/linducip2208/saaretail.git`), branch `main` (tanpa remote terpisah).
+Tanggal: 2026-12-20 - Mode: continuous execution - Repository resmi: `origin` (`https://github.com/linducip2208/saaretail.git`), branch `main` (tanpa remote terpisah).
+
+## 2026-12-20 - v2.48.0: Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs`
+
+- **Tema admin Metronic `/saas`**: aset `public/metronic/` (styles.css, core.bundle.js, ktui.min.js, keenicons, background auth), layout baru sidebar fixed/header sticky/dropdown akun/collapse/drawer mobile, bridge CSS `saas-bridge.css` untuk komponen legacy seluruh halaman admin, `saas-admin.js` untuk interaksi sidebar/tabs, login/MFA/dashboard dirapikan, `config/saas.php` app_version 2.48.0.
+- **QA `/saas`**: 26 halaman diuji Playwright 1440/768/390 → 200, overflow 0, 0 console error, 0 request gagal; collapse sidebar, dropdown akun, drawer mobile & backdrop berfungsi; `saas-product-qa.js` desktop/tablet/mobile lulus.
+- **Dokumentasi publik `/docs`**: 32 artikel Markdown dalam 8 kategori (`resources/docs/`), `DocsService` (front matter, TOC, shortcode screenshot, pencarian), `DocsController` index/section/show + route `/docs/{section}` & `/docs/{section}/{slug}`, layout docs responsif (`public/docs/docs.css`, `docs.js`), lightbox, drawer mobile, scrollspy TOC, 47 screenshot asli di `public/docs/screenshots/`, halaman Panel `/saas` disertakan lengkap dengan screenshot, termasuk panduan tambah user per toko/cabang/aplikasi + TODO scope aplikasi per user & penggantian istilah "slug".
+- **QA `/docs`**: 32 URL (home, kategori, seluruh artikel) Playwright → 200, semua gambar termuat, 0 overflow desktop/mobile, 0 console error/request gagal, pencarian, lightbox, drawer mobile lulus.
+- **Test**: `DocsPortalTest` (3 test) + `AdminThemeMetronicTest` (2 test) → 5 passed / 194 assertions. Full suite dijalankan ulang setelah batch ini (lihat evidence di commit/CHANGELOG).
+- **TODO terbuka (belum diklaim selesai)**: MySQL fisik + async queue worker produksi, Lighthouse/axe penuh + field CWV, live Tripay sandbox/production + SMTP live + restore drill MySQL, pentest/load/CSP strict nonce/fresh migration rollback, E2E browser UI vertikal MySQL nyata/HP fisik + app standalone `apps/*`.
 
 ## Phase status
 | Phase | Status | Bukti / catatan |

@@ -1,0 +1,913 @@
+/*
+ * SAAS CORE — Metronic bridge stylesheet.
+ * Loaded after Metronic's compiled styles.css. It styles the existing
+ * legacy class names (.card, .btn, .badge, .grid, table, form controls, ...)
+ * with Metronic design tokens so every /saas page stays consistent without
+ * rewriting each view, and adds the small custom pieces used by the
+ * Metronic sidebar/header/auth shell.
+ */
+
+:root {
+    /* Legacy variable aliases still referenced by inline styles in Blade views */
+    --bg: #f7f8fa;
+    --ink: var(--foreground);
+    --mut: var(--muted-foreground);
+    --line: var(--border);
+    --pri: var(--primary);
+    --ok: #16a34a;
+    --warn: #d97706;
+    --bad: #dc2626;
+    --side: #18181b;
+    --side2: #27272a;
+    --sidemut: #a1a1aa;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body.saas-admin {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+}
+
+/* ------------------------------------------------------------------ */
+/* Shell: sidebar / header / footer                                     */
+/* ------------------------------------------------------------------ */
+
+/* Allow the Metronic fixed-sidebar/fixed-header wrapper chain to shrink
+   inside the viewport. Without min-width:0 the flex/grid intrinsic width
+   of wide pages (tables, stat grids) pushes the whole shell horizontally. */
+body.saas-admin > .flex.grow,
+body.saas-admin .kt-wrapper,
+body.saas-admin #content,
+body.saas-admin .kt-container-fixed,
+body.saas-admin .saas-content {
+    min-width: 0;
+    max-width: 100%;
+}
+
+body.saas-admin .kt-wrapper {
+    width: 100%;
+}
+
+@media (max-width: 575.101px) {
+    body.saas-admin .kt-container-fixed {
+        padding-inline: 1rem;
+    }
+}
+
+.saas-page-bg {
+    background-color: var(--background);
+}
+
+.saas-sidebar-logo .saas-logo-default {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+}
+
+.saas-sidebar-logo .saas-logo-mini {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.demo1.kt-sidebar-collapse #saasSidebar:not(:hover) .saas-sidebar-logo .saas-logo-default {
+    display: none;
+}
+
+.demo1.kt-sidebar-collapse #saasSidebar:not(:hover) .saas-sidebar-logo .saas-logo-mini {
+    display: flex;
+}
+
+@media (min-width: 64rem) {
+    .demo1.kt-sidebar-collapse #saasSidebar:not(:hover) .saas-sidebar-footer {
+        display: none;
+    }
+}
+
+.saas-sidebar-logo {
+    display: block;
+    text-decoration: none;
+}
+
+.saas-sidebar-logo:hover {
+    text-decoration: none;
+}
+
+.saas-logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+    font-size: 1.05rem;
+    background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 55%, #7c3aed 100%);
+    box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.65);
+}
+
+.saas-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    min-width: 0;
+}
+
+.saas-logo-text strong {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--mono);
+    white-space: nowrap;
+}
+
+.saas-logo-text small {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+}
+
+#saasSidebar .kt-sidebar-content {
+    min-height: 0;
+}
+
+.saas-sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 0.85rem 1rem 0.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.7rem;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+}
+
+.saas-sidebar-footer strong {
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.saas-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgba(9, 9, 11, 0.48);
+    backdrop-filter: blur(1px);
+}
+
+.saas-header-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.saas-header-title .saas-crumb {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+}
+
+.saas-header-title .saas-page-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.saas-avatar-initials {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    flex-shrink: 0;
+}
+
+.saas-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 1.5rem;
+    padding: 1rem 0 1.25rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+}
+
+.saas-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+@media (max-width: 1023.98px) {
+    #saasSidebar {
+        display: none;
+    }
+
+    #saasSidebar .kt-sidebar-header {
+        display: flex;
+        height: 64px;
+        padding-inline: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    #sidebar_collapse_toggle {
+        display: none;
+    }
+
+    #saasSidebar.open {
+        display: flex;
+        z-index: 45;
+        width: min(300px, 86vw);
+        box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .saas-sidebar-backdrop.show {
+        display: block;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Auth pages                                                           */
+/* ------------------------------------------------------------------ */
+
+.saas-auth-page {
+    min-height: 100vh;
+}
+
+.saas-auth-bg {
+    min-height: 100vh;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.75rem 1rem;
+    background-image: url("../media/images/bg-10.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.saas-auth-bg-wrap {
+    width: 100%;
+    max-width: 960px;
+    margin-inline: auto;
+}
+
+.saas-auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.saas-auth-brand .saas-logo-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    font-size: 1.3rem;
+}
+
+.saas-auth-brand strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mono);
+    letter-spacing: 0.02em;
+}
+
+.saas-auth-brand small {
+    font-size: 0.72rem;
+    color: var(--muted-foreground);
+}
+
+.saas-auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 6px);
+    box-shadow: 0 22px 60px -30px rgba(15, 23, 42, 0.35);
+    padding: 2rem 1.75rem;
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+}
+
+.saas-auth-card h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--mono);
+    margin: 0 0 0.35rem;
+}
+
+.saas-auth-card p.mut {
+    margin: 0 0 1.1rem;
+}
+
+@media (max-width: 575px) {
+    .saas-auth-card {
+        padding: 1.5rem 1.15rem;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Legacy components restyled with Metronic tokens (scoped to pages)    */
+/* ------------------------------------------------------------------ */
+
+:is(.saas-content, .saas-auth) {
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.55;
+}
+
+:is(.saas-content, .saas-auth) h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--mono);
+    margin: 0 0 0.35rem;
+    letter-spacing: -0.01em;
+}
+
+:is(.saas-content, .saas-auth) h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--mono);
+    margin: 0 0 0.85rem;
+}
+
+:is(.saas-content, .saas-auth) h3 {
+    font-size: 0.925rem;
+    font-weight: 600;
+    color: var(--mono);
+    margin: 0 0 0.5rem;
+}
+
+:is(.saas-content, .saas-auth) p {
+    margin: 0 0 0.65rem;
+}
+
+:is(.saas-content, .saas-auth) p:last-child {
+    margin-bottom: 0;
+}
+
+:is(.saas-content, .saas-auth) ul {
+    list-style: disc;
+    padding-left: 1.15rem;
+    margin: 0.35rem 0 0.65rem;
+}
+
+:is(.saas-content, .saas-auth) ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+    margin: 0.35rem 0 0.65rem;
+}
+
+:is(.saas-content, .saas-auth) li {
+    margin: 0.15rem 0;
+}
+
+:is(.saas-content, .saas-auth) a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+:is(.saas-content, .saas-auth) a:hover {
+    text-decoration: underline;
+}
+
+:is(.saas-content, .saas-auth) strong {
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+:is(.saas-content, .saas-auth) hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1rem 0;
+}
+
+:is(.saas-content, .saas-auth) .mut {
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+}
+
+:is(.saas-content, .saas-auth) code {
+    background: var(--muted);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    padding: 0.08rem 0.38rem;
+    font-size: 0.74rem;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+:is(.saas-content, .saas-auth) pre {
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    padding: 0.85rem 1rem;
+    margin: 0.5rem 0 0.85rem;
+    overflow-x: auto;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+}
+
+/* Cards -------------------------------------------------------------- */
+:is(.saas-content, .saas-auth) .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+    padding: 1.25rem 1.35rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    min-width: 0;
+    overflow-x: auto;
+}
+
+:is(.saas-content, .saas-auth) .card > h1:first-child,
+:is(.saas-content, .saas-auth) .card > h2:first-child {
+    margin-top: 0;
+}
+
+/* Grids / stats ------------------------------------------------------- */
+:is(.saas-content, .saas-auth) .grid {
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+}
+
+:is(.saas-content, .saas-auth) .grid-2 {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+:is(.saas-content, .saas-auth) .card.stat {
+    padding: 1.05rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+:is(.saas-content, .saas-auth) .card.stat::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #3b82f6, #6366f1);
+    opacity: 0.85;
+}
+
+:is(.saas-content, .saas-auth) .stat .n {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--mono);
+    letter-spacing: -0.015em;
+}
+
+:is(.saas-content, .saas-auth) .stat .l {
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+    margin-top: 0.3rem;
+    line-height: 1.4;
+}
+
+/* Buttons ------------------------------------------------------------- */
+:is(.saas-content, .saas-auth) .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius) - 2px);
+    padding: 0.48rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+:is(.saas-content, .saas-auth) .btn:hover {
+    filter: brightness(0.95);
+    text-decoration: none;
+    color: var(--primary-foreground);
+}
+
+:is(.saas-content, .saas-auth) .btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+:is(.saas-content, .saas-auth) .btn.sec {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border-color: var(--border);
+}
+
+:is(.saas-content, .saas-auth) .btn.sec:hover {
+    background: var(--accent);
+    color: var(--secondary-foreground);
+    filter: none;
+}
+
+:is(.saas-content, .saas-auth) .btn.danger {
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+    border-color: transparent;
+}
+
+:is(.saas-content, .saas-auth) .btn.sm {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.74rem;
+    gap: 0.3rem;
+}
+
+:is(.saas-content, .saas-auth) .btn i {
+    font-size: 0.88rem;
+    line-height: 1;
+}
+
+:is(.saas-content, .saas-auth) form.inline {
+    display: inline;
+}
+
+/* Badges -------------------------------------------------------------- */
+:is(.saas-content, .saas-auth) .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    vertical-align: middle;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border: 1px solid var(--border);
+}
+
+:is(.saas-content, .saas-auth) .badge.ok,
+:is(.saas-content, .saas-auth) .badge.pass {
+    background: color-mix(in oklab, #16a34a 13%, var(--card));
+    color: color-mix(in oklab, #15803d 85%, var(--foreground));
+    border-color: color-mix(in oklab, #16a34a 31%, var(--border));
+}
+
+:is(.saas-content, .saas-auth) .badge.warn,
+:is(.saas-content, .saas-auth) .badge.warning {
+    background: color-mix(in oklab, #d97706 14%, var(--card));
+    color: color-mix(in oklab, #b45309 85%, var(--foreground));
+    border-color: color-mix(in oklab, #d97706 33%, var(--border));
+}
+
+:is(.saas-content, .saas-auth) .badge.bad,
+:is(.saas-content, .saas-auth) .badge.fail {
+    background: color-mix(in oklab, #dc2626 12%, var(--card));
+    color: color-mix(in oklab, #b91c1c 88%, var(--foreground));
+    border-color: color-mix(in oklab, #dc2626 30%, var(--border));
+}
+
+:is(.saas-content, .saas-auth) .badge.muted,
+:is(.saas-content, .saas-auth) .badge.not_audited {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border-color: var(--border);
+}
+
+/* Alerts -------------------------------------------------------------- */
+:is(.saas-content, .saas-auth) .alert {
+    padding: 0.7rem 0.95rem;
+    border-radius: calc(var(--radius) + 2px);
+    margin-bottom: 1rem;
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    background: var(--muted);
+    color: var(--foreground);
+}
+
+:is(.saas-content, .saas-auth) .alert.ok {
+    background: color-mix(in oklab, #16a34a 12%, var(--card));
+    color: color-mix(in oklab, #15803d 85%, var(--foreground));
+    border-color: color-mix(in oklab, #16a34a 32%, var(--border));
+}
+
+:is(.saas-content, .saas-auth) .alert.err {
+    background: color-mix(in oklab, #dc2626 10%, var(--card));
+    color: color-mix(in oklab, #b91c1c 88%, var(--foreground));
+    border-color: color-mix(in oklab, #dc2626 30%, var(--border));
+}
+
+/* Tables -------------------------------------------------------------- */
+:is(.saas-content, .saas-auth) table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+:is(.saas-content, .saas-auth) th,
+:is(.saas-content, .saas-auth) td {
+    text-align: left;
+    padding: 0.62rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+:is(.saas-content, .saas-auth) th {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted-foreground);
+    font-weight: 600;
+    background: color-mix(in oklab, var(--muted) 45%, transparent);
+    white-space: nowrap;
+}
+
+:is(.saas-content, .saas-auth) tbody tr:hover {
+    background: color-mix(in oklab, var(--accent) 42%, transparent);
+}
+
+:is(.saas-content, .saas-auth) tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+:is(.saas-content, .saas-auth) .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Forms --------------------------------------------------------------- */
+:is(.saas-content, .saas-auth) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+:is(.saas-content, .saas-auth) select,
+:is(.saas-content, .saas-auth) textarea {
+    display: block;
+    width: 100%;
+    padding: 0.52rem 0.72rem;
+    border: 1px solid var(--input);
+    border-radius: calc(var(--radius) - 1px);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--foreground);
+    background: var(--background);
+    margin: 0.25rem 0 0.7rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:is(.saas-content, .saas-auth) textarea {
+    min-height: 92px;
+    resize: vertical;
+}
+
+:is(.saas-content, .saas-auth) input[type="file"] {
+    display: block;
+    width: 100%;
+    margin: 0.25rem 0 0.7rem;
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+}
+
+:is(.saas-content, .saas-auth) input:not([type="checkbox"]):not([type="radio"]):focus,
+:is(.saas-content, .saas-auth) select:focus,
+:is(.saas-content, .saas-auth) textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+:is(.saas-content, .saas-auth) input[type="checkbox"],
+:is(.saas-content, .saas-auth) input[type="radio"] {
+    width: auto;
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0.35rem 0 0;
+    accent-color: var(--primary);
+}
+
+:is(.saas-content, .saas-auth) label {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    margin-bottom: 0.1rem;
+}
+
+:is(.saas-content, .saas-auth) .filters {
+    display: grid;
+    gap: 0.65rem;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: end;
+}
+
+:is(.saas-content, .saas-auth) .filters label {
+    margin-bottom: 0.1rem;
+}
+
+:is(.saas-content, .saas-auth) .filters input,
+:is(.saas-content, .saas-auth) .filters select {
+    margin: 0;
+}
+
+/* Page header / nav --------------------------------------------------- */
+:is(.saas-content, .saas-auth) .top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+:is(.saas-content, .saas-auth) .top a {
+    font-size: 0.82rem;
+}
+
+:is(.saas-content, .saas-auth) .nav {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+/* Tabs ---------------------------------------------------------------- */
+:is(.saas-content, .saas-auth) .tabs {
+    display: flex;
+    gap: 0.15rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+}
+
+:is(.saas-content, .saas-auth) .tab-btn {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.82rem;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 0;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+:is(.saas-content, .saas-auth) .tab-btn:hover {
+    color: var(--foreground);
+}
+
+:is(.saas-content, .saas-auth) .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+:is(.saas-content, .saas-auth) .tab-pane {
+    display: none;
+}
+
+:is(.saas-content, .saas-auth) .tab-pane.active {
+    display: block;
+}
+
+/* Progress bars (audit charts) ---------------------------------------- */
+:is(.saas-content, .saas-auth) .chart-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 54px;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0.45rem 0;
+    font-size: 0.78rem;
+}
+
+:is(.saas-content, .saas-auth) .chart-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--muted);
+    overflow: hidden;
+}
+
+:is(.saas-content, .saas-auth) .chart-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+}
+
+:is(.saas-content, .saas-auth) .chart-fill.pass {
+    background: #16a34a;
+}
+
+:is(.saas-content, .saas-auth) .chart-fill.warning {
+    background: #d97706;
+}
+
+:is(.saas-content, .saas-auth) .chart-fill.fail {
+    background: #dc2626;
+}
+
+:is(.saas-content, .saas-auth) .chart-fill.not_audited {
+    background: #a1a1aa;
+}
+
+/* Key/value list ------------------------------------------------------ */
+:is(.saas-content, .saas-auth) .kv {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.82rem;
+}
+
+:is(.saas-content, .saas-auth) .kv dt {
+    color: var(--muted-foreground);
+}
+
+:is(.saas-content, .saas-auth) .kv dd {
+    margin: 0;
+    color: var(--foreground);
+}
+
+/* Responsive tweaks --------------------------------------------------- */
+@media (max-width: 991.98px) {
+    :is(.saas-content, .saas-auth) .kv {
+        grid-template-columns: 1fr;
+    }
+
+    :is(.saas-content, .saas-auth) .card {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 640px) {
+    :is(.saas-content, .saas-auth) .top > div[style*="flex:1"]:not(:empty) {
+        flex-basis: 100% !important;
+    }
+}
+
+@media (max-width: 575.101px) {
+    :is(.saas-content, .saas-auth) .grid {
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    }
+
+    :is(.saas-content, .saas-auth) .stat .n {
+        font-size: 1.35rem;
+    }
+
+    :is(.saas-content, .saas-auth) .chart-row {
+        grid-template-columns: 110px 1fr 44px;
+    }
+}
+
+/* Print (invoice) ----------------------------------------------------- */
+@media print {
+    #saasSidebar,
+    .saas-sidebar-backdrop,
+    #header,
+    .saas-footer {
+        display: none !important;
+    }
+
+    .demo1.kt-sidebar-fixed .kt-wrapper {
+        padding-inline-start: 0 !important;
+    }
+
+    .demo1.kt-sidebar-fixed.kt-header-fixed .kt-wrapper {
+        padding-top: 0 !important;
+    }
+
+    .saas-content .card {
+        box-shadow: none;
+        border: 0;
+    }
+}

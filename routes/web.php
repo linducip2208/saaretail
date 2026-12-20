@@ -33,6 +33,8 @@ Route::get('/manifest.webmanifest', [App\Http\Controllers\Public\PwaController::
 
 Route::get('/docs', [DocsController::class, 'index'])->name('docs');
 Route::get('/docs/api', [ApiDocsController::class, 'index'])->name('docs.api');
+Route::get('/docs/{section}', [DocsController::class, 'section'])->name('docs.section');
+Route::get('/docs/{section}/{slug}', [DocsController::class, 'show'])->name('docs.show');
 
 Route::get('/pos', [PosController::class, 'index'])->name('pos')->middleware('auth');
 Route::get('/pos/csrf', [PosController::class, 'csrf'])->name('pos.csrf')->middleware('auth');

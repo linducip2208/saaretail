@@ -3,6 +3,35 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.48.0] - 2026-12-20
+
+### Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs`
+
+- **Tema admin Metronic untuk `/saas`**: aset Metronic (Tailwind `styles.css`, `core.bundle.js`, `ktui.min.js`,
+  keenicons, background auth) ditempatkan di `public/metronic/`; layout `/saas` ditulis ulang menjadi sidebar
+  fixed, header sticky, breadcrumb, dropdown akun, tombol collapse sidebar, dan drawer mobile. Bridge CSS
+  `public/metronic/css/saas-bridge.css` menyelaraskan komponen legacy (card, grid, tabel, form, tombol,
+  badge, tabs, progress chart, alert, print invoice) agar seluruh 40+ halaman admin konsisten. Login, MFA,
+  dan dashboard `/saas` dirapikan.
+- **Interaksi admin**: `public/metronic/js/saas-admin.js` menangani toggle sidebar mobile + backdrop, tombol
+  tutup, dukungan keyboard Escape, dan tab `data-tab`. KTUI menangani dropdown akun, collapse sidebar, dan
+  scrollable menu.
+- **Dokumentasi publik lengkap di `/docs`**: `App\Services\Docs\DocsService` + `DocsController` menyajikan
+  32 artikel Markdown dalam 8 kategori (Mulai, Website & CMS, Panel SaaS `/saas`, Workspace Tenant,
+  POS Retail, Aplikasi Vertikal, API & Integrasi, Operasional & Rilis) dengan pencarian, TOC otomatis,
+  navigasi kategori/artikel (`/docs/{section}`, `/docs/{section}/{slug}`), lightbox screenshot, drawer mobile,
+  dan halaman kategori responsif. Konten panel `/saas` dibawa lengkap ke bawah dokumentasi; panduan
+  [Tambah User per Toko, Cabang & Aplikasi](/docs/tenant/tambah-user-dan-scope) juga disertakan.
+- **Screenshot asli**: 47 screenshot JPEG diambil dari aplikasi berjalan di `public/docs/screenshots/`
+  (landing publik, login SaaS/tenant, dashboard & 30+ halaman `/saas`, tampilan mobile/sidebar, workspace
+  tenant, users & undangan tim) plus screenshot asli POS Retail existing. Setiap artikel memakai shortcode
+  screenshot berbingkai browser dengan caption dan URL halaman.
+- **QA browser**: 26 halaman `/saas` diuji Playwright desktop/tablet/mobile (200, overflow 0, 0 console
+  error); 32 URL `/docs` (home, kategori, seluruh artikel) lulus 200, seluruh gambar termuat, tanpa overflow,
+  pencarian/lightbox/drawer mobile berfungsi; `tests/Browser/saas-product-qa.js` lulus desktop/tablet/mobile.
+- Test `DocsPortalTest` (3 test) dan `AdminThemeMetronicTest` (2 test) lulus; versi aplikasi dinaikkan ke
+  2.48.0.
+
 ## [2.47.0] - 2026-12-19
 
 ### Drag-Drop Urutan & Visibilitas Section Bawaan Landing
