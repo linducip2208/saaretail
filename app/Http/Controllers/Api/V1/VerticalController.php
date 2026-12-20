@@ -510,6 +510,13 @@ class VerticalController extends Controller
         if (! $productModel) {
             return response()->json(['message' => 'Produk belum terdaftar di registry.', 'code' => 'PRODUCT_NOT_FOUND'], 404);
         }
+        $user = $request->user();
+        if ($user && method_exists($user, 'canAccessProduct') && ! $user->canAccessProduct($product)) {
+            return response()->json([
+                'message' => 'Akun Anda tidak memiliki akses ke aplikasi ini.',
+                'code' => 'PRODUCT_FORBIDDEN',
+            ], 403);
+        }
         if (! app(EntitlementService::class)->hasProduct($tenant, $product)) {
             return response()->json(['message' => 'Produk belum aktif/berlangganan untuk tenant ini.', 'code' => 'PRODUCT_NOT_ENTITLED'], 403);
         }

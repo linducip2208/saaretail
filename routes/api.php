@@ -18,7 +18,7 @@ Route::prefix('v1')->group(function () {
     // Public branding for Flutter (license-gated, no auth token needed)
     Route::get('/brand', [\App\Http\Controllers\Api\V1\BrandController::class, 'show'])->middleware('throttle:120,1');
 
-    Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
+    Route::middleware(['auth:api', 'throttle:120,1', \App\Http\Middleware\Saas\EnsureRetailProductAccess::class])->group(function () {
         Route::get('/user', [AuthController::class, 'user']);
         Route::get('/outlets', [AuthController::class, 'outlets']);
         Route::post('/logout', [AuthController::class, 'logout']);

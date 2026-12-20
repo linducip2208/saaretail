@@ -10,7 +10,7 @@
             <li class="breadcrumb-item active" aria-current="page">Artikel CMS</li>
         </ol></nav>
         <h1 class="page-title">Artikel CMS</h1>
-        <p class="page-subtitle">Konten publik di <code>/artikel/{slug}</code>.</p>
+        <p class="page-subtitle">Konten publik di <code>/artikel/&lt;alamat-url&gt;</code>.</p>
     </div>
     <div class="page-actions"><a href="{{ route('website.articles.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Artikel baru</a></div>
 </div>

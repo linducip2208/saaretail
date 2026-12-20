@@ -134,7 +134,7 @@
     <h2>Tenant terbaru</h2>
     <div class="table-responsive">
     <table>
-        <thead><tr><th>Perusahaan</th><th>Slug</th><th>Status</th><th>Provisioned</th><th></th></tr></thead>
+        <thead><tr><th>Perusahaan</th><th>ID Toko</th><th>Status</th><th>Provisioned</th><th></th></tr></thead>
         <tbody>
         @forelse($recentTenants as $t)
         <tr>

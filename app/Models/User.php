@@ -33,6 +33,7 @@ class User extends Authenticatable implements CanResetPasswordContract
         'role',
         'commission_percent',
         'active',
+        'product_scopes',
     ];
 
     /**
@@ -56,7 +57,53 @@ class User extends Authenticatable implements CanResetPasswordContract
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'active' => 'boolean',
+            'product_scopes' => 'array',
         ];
+    }
+
+    /**
+     * Slug aplikasi/produk yang dibatasi untuk user ini.
+     * Null/array kosong = tidak dibatasi (semua aplikasi aktif tenant).
+     *
+     * @return string[]
+     */
+    public function accessibleProductSlugs(): array
+    {
+        $scopes = $this->product_scopes;
+        if (is_string($scopes)) {
+            $scopes = json_decode($scopes, true) ?: [];
+        }
+        if (! is_array($scopes)) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn ($slug): string => is_string($slug) ? strtolower(trim($slug)) : '',
+            $scopes
+        ))));
+    }
+
+    /**
+     * Apakah user dibatasi ke aplikasi tertentu?
+     */
+    public function hasProductRestrictions(): bool
+    {
+        return ! $this->isSuperAdmin() && $this->accessibleProductSlugs() !== [];
+    }
+
+    /**
+     * Cek apakah user boleh mengakses aplikasi/produk (slug produk).
+     */
+    public function canAccessProduct(string $productSlug): bool
+    {
+        $productSlug = strtolower(trim($productSlug));
+        if ($productSlug === '' || $this->isSuperAdmin()) {
+            return true;
+        }
+
+        $scopes = $this->accessibleProductSlugs();
+
+        return $scopes === [] || in_array($productSlug, $scopes, true);
     }
 
     public function outlets(): BelongsToMany

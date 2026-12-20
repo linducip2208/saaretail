@@ -18,7 +18,7 @@
 <div class="card stat"><div class="n">Rp{{ number_format($paidCommission) }}</div><div class="l">Komisi dibayar</div></div>
 </div>
 <div class="card"><h2>Tenant terbaru</h2>
-<table><tr><th>Perusahaan</th><th>Slug</th><th>Status</th><th>Bergabung</th></tr>
+<table><tr><th>Perusahaan</th><th>ID Toko</th><th>Status</th><th>Bergabung</th></tr>
 @forelse($tenants as $t)<tr><td>{{ $t->company_name }}</td><td><code>{{ $t->slug }}</code></td><td>{{ $t->status }}</td><td class="mut">{{ $t->created_at }}</td></tr>
 @empty<tr><td colspan="4" class="mut">Belum ada tenant.</td></tr>@endforelse</table></div>
 <div class="card"><h2>Komisi</h2>

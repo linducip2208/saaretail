@@ -54,6 +54,8 @@ git fetch origin
 git status -sb            # harus bersih
 git pull --rebase --autostash
 php artisan migrate --force
+php artisan saas:migrate-central          # migrasi central SaaS (database/saas-migrations)
+php artisan saas:tenant-migrate           # migrasi tenant aktif (pre-backup otomatis per tenant)
 php artisan app:refresh-pwa-manifest   # sinkron nama/warna brand ke manifest.json
 php artisan optimize:clear
 php artisan config:cache && php artisan route:cache && php artisan view:cache

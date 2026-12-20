@@ -11,8 +11,8 @@ Semua harga yang tampil di landing dan ditagihkan ke tenant berasal dari katalog
 
 ## Plan & Add-on (`/saas/plans`)
 
-- Membuat dan mengubah plan langganan: nama, slug, harga bulanan, harga tahunan/kuartalan, masa trial (`trial_days`), kuota outlet, user, transaksi bulanan, storage, dan fitur.
-- Mengatur **add-on** (fitur tambahan) yang dapat diaktifkan per tenant: nama, slug, harga, dan produk terkait.
+- Membuat dan mengubah plan langganan: nama, **kode paket**, harga bulanan, harga tahunan/kuartalan, masa trial (`trial_days`), kuota outlet, user, transaksi bulanan, storage, dan fitur.
+- Mengatur **add-on** (fitur tambahan) yang dapat diaktifkan per tenant: nama, **kode add-on**, harga, dan produk terkait.
 - Perubahan harga langsung dipakai oleh kalkulasi invoice baru dan halaman harga publik.
 - Akses membutuhkan `plans.view` untuk melihat dan `plans.manage` untuk mengubah.
 
@@ -33,4 +33,4 @@ Halaman ini mengelola paket spesifik per produk (POS Retail, POS RestO, POS Beng
 3. Pembayaran dapat dilakukan melalui payment gateway yang dikonfigurasi di [Payment Gateway](/docs/saas-admin/billing-gateway).
 4. Admin dapat mengganti atau menjadwalkan perubahan plan tenant di [detail tenant](/docs/saas-admin/tenant-company).
 
-> **Tips:** Isi slug plan dan add-on secara konsisten karena dipakai oleh kode billing, laporan, dan integrasi API.
+> **Tips:** Isi kode paket dan add-on secara konsisten karena dipakai oleh sistem billing, laporan, dan integrasi API.

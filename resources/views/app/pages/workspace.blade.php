@@ -86,7 +86,7 @@
     <td>@if($pt)<span class="badge {{ $pt->status === 'active' ? 'ok' : ($pt->status === 'failed' ? 'bad' : 'warn') }}">{{ $pt->status }}</span>@else<span class="badge muted">-</span>@endif</td>
     <td>@if($pt)<span class="badge {{ $pt->health_status === 'ok' ? 'ok' : ($pt->health_status === 'error' ? 'bad' : 'muted') }}">{{ $pt->health_status }}</span>@else - @endif</td>
     <td>
-        @if($pt && $pt->status === 'active' && in_array($p->slug, ['pos-resto', 'pos-bengkel', 'pos-laundry', 'pos-apotek'], true))
+        @if($pt && $pt->status === 'active' && in_array($p->slug, ['pos-resto', 'pos-bengkel', 'pos-laundry', 'pos-apotek'], true) && (auth()->user()?->canAccessProduct($p->slug) ?? true))
         <a class="btn sec sm" href="{{ route('workspace.vertical.show', $p->slug) }}">Buka Operasional</a>
         @endif
         @if($pt && $pt->last_error)<span class="mut">{{ \Illuminate\Support\Str::limit($pt->last_error, 60) }}</span>@endif

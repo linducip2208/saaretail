@@ -13,16 +13,16 @@ Buka `/saas/cms` untuk mengelola seluruh konten publik dan pipeline lead. Akses 
 
 | Modul | Fungsi |
 |---|---|
-| **Halaman Publik** | Halaman statis dengan slug, template, status draft/published/scheduled, cover, meta SEO, dan konten HTML tersanitasi |
+| **Halaman Publik** | Halaman statis dengan Alamat URL, template, status draft/published/scheduled, cover, meta SEO, dan konten HTML tersanitasi |
 | **Artikel / Wawasan** | Postingan blog dengan kategori, tag, penulis, jadwal publikasi, dan revisi |
-| **Kategori Artikel** | Pengelompokan artikel, slug, urutan, deskripsi |
+| **Kategori Artikel** | Pengelompokan artikel, kode kategori, urutan, deskripsi |
 | **Banner & Testimonial** | Konten promosi dan bukti sosial untuk landing |
 | **FAQ** | Pertanyaan umum yang tampil di landing dan halaman `/faq` |
 | **Menu Builder** | Menu header/footer dengan item, urutan, dan tautan |
 | **Media Library** | Upload dan pemakaian gambar konten |
 | **Pengaturan CMS** | Identitas situs, kontak, sosial, meta default, dan opsi white-label |
 | **Leads** | Daftar pesan dari form kontak/newsletter, status, dan ekspor CSV |
-| **Redirect Manager** | Pengalihan URL 301/302 untuk menjaga SEO saat slug berubah |
+| **Redirect Manager** | Pengalihan URL 301/302 untuk menjaga SEO saat Alamat URL berubah |
 | **Revisi** | Riwayat perubahan halaman dan artikel beserta restore versi sebelumnya |
 
 ## Keamanan konten

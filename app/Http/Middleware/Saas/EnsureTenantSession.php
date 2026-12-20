@@ -80,9 +80,35 @@ class EnsureTenantSession
         }
         $this->db->useTenant($tenant);
         try {
+            $this->enforceProductScope($request);
+
             return $next($request);
         } finally {
             $this->db->restoreCentral();
+        }
+    }
+
+    /**
+     * Scope aplikasi per user untuk permukaan POS Retail.
+     * Workspace (/app/workspace*) dan tim (/app/team*) dikecualikan; route
+     * vertikal (/app/workspace/vertical/{produk}) dicek di controller masing-masing.
+     */
+    private function enforceProductScope(Request $request): void
+    {
+        $user = Auth::user();
+        if (! $user || ! method_exists($user, 'canAccessProduct')) {
+            return;
+        }
+        $path = '/'.ltrim((string) $request->path(), '/');
+        if ($path === '/app/workspace' || str_starts_with($path, '/app/workspace/')
+            || $path === '/app/team' || str_starts_with($path, '/app/team/')) {
+            return;
+        }
+        $isRetailSurface = $path === '/app' || str_starts_with($path, '/app/')
+            || $path === '/pos' || str_starts_with($path, '/pos/')
+            || str_starts_with($path, '/api/pos/');
+        if ($isRetailSurface && ! $user->canAccessProduct('pos-retail')) {
+            abort(403, 'Akun Anda tidak memiliki akses ke aplikasi POS Retail.');
         }
     }
 

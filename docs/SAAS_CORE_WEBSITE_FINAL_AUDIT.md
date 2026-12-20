@@ -102,6 +102,12 @@ Checklist aktivasi eksternal:
 - Browser QA responsif: Playwright tablet 768×1024, landscape 1024×768, mobile landscape 844×390 pada tiga template → HTTP 200, scrollWidth == clientWidth, 0 console error; service worker terdaftar dan manifest termuat.
 - Suite v2.41.0 (`LandingAnalyticsWhiteLabelTest`, `SaasLandingPricingTest`, `LandingCmsTemplateTest`, `PwaAndSitemapTest`, `WhiteLabelPlatformTest`, `TripayBillingTest`, `OpsCrudTest`, `CrawlCheckTest`, `WebRoutesTest`, `LaunchCheckTest`, `FinalizationReadinessTest`): **66 passed / 0 failed / 652 assertions**. Full suite menyusul setelah batch v2.41.0.
 
+## 2026-12-20 - v2.49.0: Scope User per Toko/Aplikasi & Istilah UI Ramah Pengguna
+- Undangan tim (`/app/team/undangan`) & form pengguna (`/app/team/users`) mendukung pilihan cabang/outlet dan aplikasi/produk; migrasi `users.product_scopes` (tenant) + `tenant_invitations.outlet_ids`/`product_scopes` (central); `TenantMemberScopeService`; `User::canAccessProduct()`; enforcement UI/API vertikal, POS Retail web/API, workspace; test `TenantMemberScopeTest` (2 test / 45 assertion).
+- Istilah teknis "slug" di UI diganti dengan Alamat Toko (subdomain)/ID Toko, Kode Produk, Kode Paket, Alamat URL, Kode, Kode Role/Permission; pesan validasi & dokumentasi publik diperbarui; field/API internal tetap kompatibel; test `SlugTerminologyTest` (3 test).
+- Screenshot dokumentasi diperbarui dari UI terbaru (`landing-register`, `tenant-team-users`, `tenant-team-invitations`, halaman admin terkait).
+- TODO terbuka tetap: MySQL fisik + async queue worker produksi, Lighthouse/axe penuh + field CWV, live Tripay/SMTP + restore drill, pentest/load/CSP strict nonce/fresh migration rollback, E2E UI vertikal MySQL nyata/HP fisik + app standalone `apps/*`.
+
 ## 2026-12-20 - v2.48.0: Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs`
 - Panel `/saas` memakai template Metronic (sidebar fixed, header sticky, dropdown akun, collapse sidebar, drawer mobile, bridge CSS legacy) dengan verifikasi 26 halaman desktop/tablet/mobile (200, overflow 0, 0 console error) dan `saas-product-qa.js` lulus.
 - Dokumentasi publik lengkap di `/docs`: 32 artikel Markdown dalam 8 kategori (termasuk Panel SaaS `/saas`, Workspace Tenant, POS Retail, 4 vertikal, API, Operasional & Roadmap/TODO), pencarian, TOC, lightbox, drawer mobile, dan 47 screenshot asli aplikasi di `public/docs/screenshots/`.

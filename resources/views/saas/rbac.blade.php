@@ -11,7 +11,7 @@
 <div class="card">
 <h2>Role Platform &amp; Permission</h2>
 <div class="table-responsive"><table>
-<thead><tr><th>Role</th><th>Slug</th><th>Permission</th></tr></thead>
+<thead><tr><th>Role</th><th>Kode Role</th><th>Permission</th></tr></thead>
 <tbody>
 @foreach($platformRoles as $role)
 <tr><td><strong>{{ $role->name }}</strong></td><td><code>{{ $role->slug }}</code></td>
@@ -30,13 +30,13 @@
 <td class="mut">{{ implode(', ', $def['permissions']) }}</td></tr>
 @endforeach
 </tbody></table></div>
-<p class="mut">Sinkronkan ke tenant yang sudah ada: <code>php artisan saas:rbac:seed-industry --tenant=slug</code> (tanpa opsi = semua tenant). Tenant baru otomatis mendapat role ini saat provisioning.</p>
+<p class="mut">Sinkronkan ke tenant yang sudah ada: <code>php artisan saas:rbac:seed-industry --tenant=id_toko</code> (tanpa opsi = semua tenant). Tenant baru otomatis mendapat role ini saat provisioning.</p>
 </div>
 
 <div class="card">
 <h2>Permission Tenant Standar</h2>
 <div class="table-responsive"><table>
-<thead><tr><th>Slug</th><th>Nama</th><th>Grup</th></tr></thead>
+<thead><tr><th>Kode Permission</th><th>Nama</th><th>Grup</th></tr></thead>
 <tbody>
 @foreach($industryPermissions as $slug => [$name, $group])
 <tr><td><code>{{ $slug }}</code></td><td>{{ $name }}</td><td class="mut">{{ $group }}</td></tr>

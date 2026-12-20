@@ -19,11 +19,11 @@
 @endforeach
 </div>
 <h2>Daftarkan perusahaan Anda</h2>
-<p class="mut">Slug menjadi subdomain Anda (<code>slug</code>.{{ config('saas.central_domain') }}). Huruf kecil/angka/underscore, 3–32 karakter.</p>
+<p class="mut">Alamat Toko (subdomain) menjadi alamat toko Anda (<code>toko_maju</code>.{{ config('saas.central_domain') }}). Gunakan huruf kecil, angka, atau garis bawah, 3-32 karakter.</p>
 <form method="POST" action="/daftar">@csrf
 <label>Nama perusahaan</label><input name="company_name" required value="{{ old('company_name') }}">
 @if($errors->has('company_name'))<p style="color:#b00">{{ $errors->first('company_name') }}</p>@endif
-<label>Slug tenant</label><input name="slug" required value="{{ old('slug') }}" pattern="[a-z0-9][a-z0-9_]{2,31}" title="huruf kecil/angka/underscore, 3-32 karakter">
+<label>Alamat Toko (subdomain)</label><input name="slug" required value="{{ old('slug') }}" pattern="[a-z0-9][a-z0-9_]{2,31}" title="huruf kecil/angka/underscore, 3-32 karakter" placeholder="contoh: toko_maju">
 @if($errors->has('slug'))<p style="color:#b00">{{ $errors->first('slug') }}</p>@endif
 <label>Nama pemilik</label><input name="owner_name" required value="{{ old('owner_name') }}">
 <label>Email pemilik</label><input type="email" name="owner_email" required value="{{ old('owner_email') }}">

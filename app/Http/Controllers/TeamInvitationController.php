@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Outlet;
 use App\Models\Role;
 use App\Models\Saas\GlobalUser;
 use App\Models\Saas\TenantInvitation;
 use App\Models\Saas\TenantMembership;
 use App\Models\User;
 use App\Services\Saas\TenantDatabaseManager;
+use App\Services\Saas\TenantMemberScopeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * Undangan anggota toko: owner/manager mengundang via email, penerima
@@ -43,10 +46,15 @@ class TeamInvitationController extends Controller
         $tenant = $this->tenant();
         $invites = TenantInvitation::where('tenant_id', $tenant->getKey())
             ->orderByDesc('id')->paginate(20);
+
+        $products = app(TenantMemberScopeService::class)->productsForTenant($tenant, true);
+
         return view('app.pages.team-invitations', [
             'invites' => $invites,
             'roles' => Role::orderBy('name')->get(),
             'tenant' => $tenant,
+            'outlets' => Outlet::where('active', true)->orderBy('name')->get(),
+            'products' => $products,
         ]);
     }
 
@@ -54,11 +62,23 @@ class TeamInvitationController extends Controller
     {
         $this->need('create-sistem');
         $tenant = $this->tenant();
+        $scopeService = app(TenantMemberScopeService::class);
+        $allowedSlugs = $scopeService->allowedProductSlugs($tenant);
+
         $data = $request->validate([
             'email' => ['required', 'email', 'max:190'],
             'role' => ['required', 'exists:roles,slug'],
+            'outlet_ids' => ['nullable', 'array'],
+            'outlet_ids.*' => ['integer', 'exists:outlets,id'],
+            'product_scopes' => ['nullable', 'array'],
+            'product_scopes.*' => $allowedSlugs === []
+                ? ['prohibited']
+                : ['string', Rule::in($allowedSlugs)],
         ]);
         $email = strtolower($data['email']);
+        $outletIds = array_values(array_map('intval', $data['outlet_ids'] ?? []));
+        $productScopes = $scopeService->normalizeProductScopes($data['product_scopes'] ?? [], $tenant, $data['role']);
+
         $db->useTenant($tenant);
         try {
             $exists = DB::connection('tenant')->table('users')->where('email', $email)->exists();
@@ -77,12 +97,25 @@ class TeamInvitationController extends Controller
                 'invited_by' => Auth::id(),
                 'expires_at' => now()->addDays(7),
                 'accepted_at' => null,
+                'outlet_ids' => $outletIds,
+                'product_scopes' => $productScopes,
             ]
         );
         $url = route('invitations.accept', ['token' => $plain]);
+        $scopeSummary = [];
+        if ($outletIds !== []) {
+            $names = Outlet::whereIn('id', $outletIds)->pluck('name')->implode(', ');
+            if ($names !== '') {
+                $scopeSummary[] = "Cabang: {$names}";
+            }
+        }
+        if ($productScopes !== null) {
+            $scopeSummary[] = 'Aplikasi: '.implode(', ', $productScopes);
+        }
+        $scopeLine = $scopeSummary === [] ? '' : "\n".implode(' | ', $scopeSummary)."\n";
         try {
             Mail::raw(
-                "Halo,\n\nAnda diundang bergabung ke toko {$tenant->company_name} sebagai {$data['role']}.\nTerima dalam 7 hari lewat tautan berikut:\n{$url}",
+                "Halo,\n\nAnda diundang bergabung ke toko {$tenant->company_name} sebagai {$data['role']}.{$scopeLine}\nTerima dalam 7 hari lewat tautan berikut:\n{$url}",
                 fn ($m) => $m->to($email)->subject("Undangan bergabung: {$tenant->company_name}")
             );
         } catch (\Throwable) {
@@ -170,23 +203,52 @@ class TeamInvitationController extends Controller
         $db = app(TenantDatabaseManager::class);
         $db->useTenant($tenant);
         try {
-            $row = DB::connection('tenant')->table('users')->where('email', $invite->email)->first();
+            $conn = DB::connection('tenant');
+            $outletIds = array_values(array_map('intval', (array) ($invite->outlet_ids ?? [])));
+            $validOutletIds = $outletIds === []
+                ? []
+                : $conn->table('outlets')->whereIn('id', $outletIds)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            // Undangan lama tanpa pilihan outlet: non-owner otomatis mendapat semua outlet aktif.
+            if ($validOutletIds === [] && strtolower((string) $invite->role) !== 'owner') {
+                $validOutletIds = $conn->table('outlets')->where('active', true)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            }
+            $scopes = $invite->product_scopes;
+            $scopesJson = is_array($scopes) && $scopes !== [] ? json_encode(array_values($scopes)) : null;
+
+            $row = $conn->table('users')->where('email', $invite->email)->first();
             if (! $row) {
-                $id = DB::connection('tenant')->table('users')->insertGetId([
+                $id = $conn->table('users')->insertGetId([
                     'name' => $name ?: $global->name,
                     'email' => $invite->email,
                     'password' => Hash::make(Str::random(32)),
                     'role' => $invite->role,
                     'active' => true,
+                    'product_scopes' => $scopesJson,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
                 $roleModel = \App\Models\Role::where('slug', $invite->role)->first();
                 if ($roleModel) {
-                    DB::connection('tenant')->table('role_user')->insert([
+                    $conn->table('role_user')->insert([
                         'role_id' => $roleModel->getKey(), 'user_id' => $id,
                     ]);
                 }
+            } else {
+                $id = (int) $row->id;
+                $conn->table('users')->where('id', $id)->update([
+                    'role' => $invite->role,
+                    'product_scopes' => $scopesJson,
+                    'updated_at' => now(),
+                ]);
+            }
+
+            foreach ($validOutletIds as $outletId) {
+                $conn->table('user_outlet')->insertOrIgnore([
+                    'user_id' => $id,
+                    'outlet_id' => $outletId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
             }
         } finally {
             $db->restoreCentral();

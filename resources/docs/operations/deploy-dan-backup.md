@@ -25,6 +25,8 @@ git pull --rebase --autostash origin main
 
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
+php artisan saas:migrate-central   # migrasi database central (database/saas-migrations)
+php artisan saas:tenant-migrate    # migrasi database semua tenant aktif (backup otomatis per tenant)
 npm ci && npm run build   # hanya bila aset resources/css atau resources/js berubah
 
 php artisan config:cache
@@ -58,7 +60,8 @@ php artisan license:status    # cek status lisensi (opsional --json)
 ## Backup & restore
 
 - Backup rutin database central, database tenant, dan folder `storage/`.
-- Panel admin menyediakan halaman `/saas/backups` untuk melihat tenant dengan folder backup dan menjalankan restore dengan konfirmasi slug.
+- Untuk migrasi tenant tertentu saja: `php artisan saas:tenant-migrate --tenant=<id-toko>`; jika pre-backup gagal, perbaiki lalu jalankan `--retry-failed`. Opsi `--no-backup` hanya untuk staging.
+- Panel admin menyediakan halaman `/saas/backups` untuk melihat tenant dengan folder backup dan menjalankan restore dengan konfirmasi ID Toko.
 - Uji restore di staging secara berkala (backup yang belum diuji restore belum bisa diandalkan).
 - Simpan backup di lokasi terpisah dari server aplikasi.
 

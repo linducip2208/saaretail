@@ -1,6 +1,6 @@
 ---
 title: Tambah User per Toko, Cabang & Aplikasi
-description: Cara admin tenant menambah karyawan ke toko/aplikasinya, contoh Karyawan A untuk Toko A dan Karyawan B untuk Toko B + aplikasi B, isolasi membership, scope outlet, dan TODO scope aplikasi per user.
+description: Cara admin tenant menambah karyawan ke toko/aplikasinya dengan pilihan cabang/outlet dan aplikasi/produk, contoh Karyawan A untuk Toko A dan Karyawan B untuk Toko B + aplikasi B, serta isolasi membership dan scope aplikasi.
 order: 3
 updated: 2026-12-20
 ---
@@ -29,12 +29,10 @@ Pastikan Anda login sebagai **owner/admin** tenant dan sudah memilih toko di `/p
 [shot:tenant-team-invitations|Halaman Undangan Tim — kirim tautan undangan 7 hari ke email karyawan|/app/team/undangan]
 
 1. Buka `/app/team/undangan`.
-2. Isi **email karyawan** dan pilih **peran** (kasir, admin, manager, gudang, dll).
+2. Isi **email karyawan**, pilih **peran** (kasir, admin, manager, gudang, dll), lalu centang **cabang/outlet** dan **aplikasi/produk** yang boleh diakses.
 3. Klik **Kirim undangan**. Sistem menyimpan undangan (berlaku 7 hari) dan mengirim tautan ke email.
 4. Karyawan membuka tautan `/undangan/{token}`, mengisi nama dan password.
-5. Setelah diterima, sistem otomatis membuat akun operasional tenant, membership pusat, dan peran role. Karyawan lalu masuk ke `/app`.
-
-> Catatan: form undangan saat ini baru memilih **email + peran**. Penentuan **cabang/outlet** dan **aplikasi** per karyawan dilakukan di menu **Users & tim** setelah akun dibuat (atau gunakan cara langsung di bawah).
+5. Setelah diterima, sistem otomatis membuat akun operasional tenant, membership pusat, peran role, `user_outlet`, dan scope aplikasi; karyawan lalu masuk ke `/pilih-toko` / `/lanjut` sesuai akunnya.
 
 ### 2. Buat pengguna langsung (`/app/team/users`)
 
@@ -43,8 +41,9 @@ Pastikan Anda login sebagai **owner/admin** tenant dan sudah memilih toko di `/p
 1. Buka `/app/team/users`.
 2. Isi **nama, email, password**, pilih **role**.
 3. Centang **outlet/cabang** yang boleh diakses. Kosongkan untuk owner (owner otomatis semua outlet).
-4. Klik **Buat pengguna**. Akun tenant, pivot role, pasangan `user_outlet`, serta identitas pusat (`GlobalUser` + `TenantMembership`) dibuat otomatis.
-5. Untuk mengubah role/cabang atau reset password, klik ikon pensil → `/app/team/users/{id}/ubah`. Ikon pause mengaktifkan/menonaktifkan akun; ikon tempat sampah menghapus.
+4. Centang **aplikasi/produk** yang boleh diakses (kosongkan = semua aplikasi aktif tenant).
+5. Klik **Buat pengguna**. Akun tenant, pivot role, pasangan `user_outlet`, scope aplikasi, serta identitas pusat (`GlobalUser` + `TenantMembership`) dibuat otomatis.
+6. Untuk mengubah role/cabang/aplikasi atau reset password, klik ikon pensil → `/app/team/users/{id}/ubah`. Ikon pause mengaktifkan/menonaktifkan akun; ikon tempat sampah menghapus.
 
 ### 3. Atur hak akses role (`/app/team/roles`)
 
@@ -56,11 +55,11 @@ Matriks permission per role (Owner, Manager, Admin, Kasir, Gudang, dst) dapat di
 - **Scope outlet/cabang**: `user_outlet` + scope query (`OutletScope`/`MultiOutletScope`) membatasi data POS, laporan, dan API ke outlet yang ditugaskan. Owner selalu melihat semua outlet.
 - **Kuota paket**: penambahan user dibatasi `max_users` plan tenant.
 
-## TODO pengembangan (belum selesai)
+## Yang sudah diimplementasikan (v2.49.0)
 
-- [ ] **Pilih cabang/outlet saat mengundang** di `/app/team/undangan` (checkbox outlet) dan otomatis mengisi `user_outlet` saat undangan diterima.
-- [ ] **Scope aplikasi/produk per user**: checkbox aplikasi (mis. hanya POS RestO untuk Karyawan B) di undangan, form pengguna, dan edit pengguna.
-- [ ] **Enforcement scope aplikasi** di UI workspace vertikal (`/app/workspace/vertical/{produk}`), API `/api/v1/vertical/{produk}/...`, dan route POS Retail, agar user yang dibatasi aplikasi B mendapat 403 di aplikasi lain.
-- [ ] **Test end-to-end** Karyawan A (Toko A) vs Karyawan B (Toko B + aplikasi B) termasuk percobaan akses lintas toko/aplikasi.
+- **Pilih cabang/outlet saat mengundang** di `/app/team/undangan` dan otomatis mengisi `user_outlet` saat undangan diterima.
+- **Scope aplikasi/produk per user**: checkbox aplikasi (mis. hanya POS RestO untuk Karyawan B) di undangan, form tambah pengguna, dan edit pengguna (`/app/team/users/{id}/ubah`).
+- **Enforcement scope aplikasi**: user yang dibatasi aplikasi B mendapat **403** saat membuka POS Retail atau aplikasi lain; UI `/app/workspace/vertical/{produk}` dan API `/api/v1/vertical/{produk}/...` hanya mengizinkan aplikasi yang tercantum di scope. Owner selalu mengakses semua aplikasi.
+- **Test**: `TenantMemberScopeTest` menguji undangan dengan outlet + aplikasi, penerapan scope saat diterima, penolakan `/app`, `/pos`, dan API POS Retail, serta validasi aplikasi yang tidak berlangganan.
 
 > Status lengkap ada di halaman [Roadmap & TODO](/docs/operations/roadmap-todo) dan file internal `docs/TODO.md`.

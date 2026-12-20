@@ -11,7 +11,7 @@ Halaman `/daftar` membuat perusahaan (tenant) baru beserta langganan trial dan d
 
 ## Yang perlu disiapkan
 
-- **Nama perusahaan** dan **slug tenant** (huruf kecil, angka, underscore; 3–32 karakter). Slug menjadi identitas subdomain.
+- **Nama perusahaan** dan **Alamat Toko / ID Toko** (huruf kecil, angka, garis bawah; 3-32 karakter). Alamat Toko menjadi identitas subdomain.
 - **Nama & email pemilik** serta password akun SaaS (minimal 8 karakter).
 - **Paket langganan** (`Starter`, `Growth`, `Business`, `Enterprise`) dan siklus billing (`bulanan`, `kuartalan`, `tahunan`).
 - **Aplikasi pertama** yang ingin diaktifkan, misalnya `pos-retail` atau `pos-resto`.

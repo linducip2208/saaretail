@@ -21,7 +21,7 @@
   <article class="card">
     <h1>{{ $page->title }}</h1>
     <div class="meta">
-      <span>Slug: <code>{{ $page->slug }}</code></span> · <span>Template: {{ $page->template }}</span>
+      <span>Alamat URL: <code>{{ $page->slug }}</code></span> · <span>Template: {{ $page->template }}</span>
       @if($page->meta_title) · <span>Meta: {{ $page->meta_title }}</span>@endif
       @if($page->published_at) · <span>Publish: {{ $page->published_at->format('d M Y H:i') }}</span>@endif
     </div>

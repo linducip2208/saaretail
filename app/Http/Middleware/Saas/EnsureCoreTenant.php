@@ -44,6 +44,24 @@ class EnsureCoreTenant
         $request->attributes->set('tenant_membership', $membership);
         $request->attributes->set('tenant_global_user', $global);
 
+        // Scope aplikasi per user: vertical path atau header X-Product.
+        if (method_exists($user, 'canAccessProduct')) {
+            $path = trim((string) $request->path(), '/');
+            $segments = explode('/', $path);
+            $scopedProduct = ($segments[0] ?? '') === 'api' && ($segments[1] ?? '') === 'v1' && ($segments[2] ?? '') === 'vertical'
+                ? strtolower((string) ($segments[3] ?? ''))
+                : '';
+            if ($scopedProduct === '') {
+                $scopedProduct = strtolower(trim((string) $request->header('X-Product', '')));
+            }
+            if ($scopedProduct !== '' && ! $user->canAccessProduct($scopedProduct)) {
+                return response()->json([
+                    'message' => 'Akun Anda tidak memiliki akses ke aplikasi ini.',
+                    'code' => 'PRODUCT_FORBIDDEN',
+                ], 403);
+            }
+        }
+
         // Validasi cabang opsional via X-Branch-Id terhadap DB tenant.
         $branchId = $request->header('X-Branch-Id');
         if ($branchId !== null && $branchId !== '') {

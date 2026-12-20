@@ -37,8 +37,8 @@
                     <span class="saas-logo-default">
                         <span class="saas-logo-mark"><i class="ki-filled ki-element-11 text-lg"></i></span>
                         <span class="saas-logo-text">
-                            <strong>SAARetail</strong>
-                            <small>SAAS CORE Admin</small>
+                            <strong>SAAS CORE</strong>
+                            <small>Platform Admin</small>
                         </span>
                     </span>
                     <span class="saas-logo-mini">
@@ -376,7 +376,7 @@
         <footer class="saas-footer">
             <div class="kt-container-fixed">
                 <div class="saas-footer-inner">
-                    <span>&copy; {{ date('Y') }} <strong>SAARetail</strong> &middot; SAAS CORE v{{ config('saas.app_version') }}</span>
+                    <span>&copy; {{ date('Y') }} <strong>SAAS CORE</strong> &middot; Platform Management v{{ config('saas.app_version') }}</span>
                     <span>{{ $roleName }} &middot; {{ $saasUser->email }}</span>
                 </div>
             </div>

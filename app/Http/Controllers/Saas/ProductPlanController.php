@@ -28,7 +28,7 @@ class ProductPlanController extends Controller
         $data = $this->validated($request);
         $exists = ProductPlan::where('product_slug', $data['product_slug'])->where('slug', $data['slug'])->exists();
         if ($exists) {
-            throw ValidationException::withMessages(['slug' => 'Slug plan sudah dipakai untuk aplikasi ini.']);
+            throw ValidationException::withMessages(['slug' => 'Kode Paket sudah dipakai untuk aplikasi ini.']);
         }
         $plan = ProductPlan::create($data + ['active' => $request->boolean('active', true)]);
         SaasAuditLog::create([
@@ -47,7 +47,7 @@ class ProductPlanController extends Controller
         $exists = ProductPlan::where('product_slug', $productPlan->product_slug)
             ->where('slug', $data['slug'])->where('id', '!=', $productPlan->getKey())->exists();
         if ($exists) {
-            throw ValidationException::withMessages(['slug' => 'Slug plan sudah dipakai untuk aplikasi ini.']);
+            throw ValidationException::withMessages(['slug' => 'Kode Paket sudah dipakai untuk aplikasi ini.']);
         }
         $data['product_slug'] = $productPlan->product_slug;
         unset($data['product_slug']);
@@ -86,11 +86,15 @@ class ProductPlanController extends Controller
             'features' => 'nullable|string|max:4000',
             'sort_order' => 'nullable|integer|min:0|max:1000',
             'active' => 'nullable|boolean',
+        ], [], [
+            'slug' => 'Kode Paket',
+            'product_slug' => 'Aplikasi',
+            'name' => 'Nama Paket',
         ]);
         $data['product_slug'] = strtolower(trim($data['product_slug']));
         $data['slug'] = strtolower(trim($data['slug']));
         if (! preg_match('/^[a-z0-9][a-z0-9_-]{1,48}$/', $data['slug'])) {
-            throw ValidationException::withMessages(['slug' => 'Slug hanya huruf kecil/angka/underscore/dash.']);
+            throw ValidationException::withMessages(['slug' => 'Kode Paket hanya huruf kecil/angka/underscore/dash.']);
         }
         $monthlyBase = (int) $data['price_monthly'];
         $monthlyExtra = (int) ($data['extra_outlet_price_monthly'] ?? 0);

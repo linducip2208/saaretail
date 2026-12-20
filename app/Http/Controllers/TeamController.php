@@ -6,7 +6,10 @@ use App\Models\Outlet;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Saas\TenantMemberScopeService;
+use App\Support\Saas\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Kelola pengguna & hak akses role dari UI Tillora (/app).
@@ -26,7 +29,7 @@ class TeamController extends Controller
      */
     private function syncIdentity(\App\Models\User $user, ?string $plainPassword = null): void
     {
-        $tenant = \App\Support\Saas\TenantContext::get();
+        $tenant = TenantContext::get();
         if (! $tenant) {
             return;
         }
@@ -47,7 +50,32 @@ class TeamController extends Controller
         }
     }
 
-    // ── Daftar + tambah pengguna ───────────────────────────────
+    /** @return \Illuminate\Support\Collection<int,\App\Models\Saas\Product> */
+    private function tenantProducts()
+    {
+        $tenant = TenantContext::get();
+
+        return $tenant ? app(TenantMemberScopeService::class)->productsForTenant($tenant, true) : collect();
+    }
+
+    /** @return string[] */
+    private function allowedProductSlugs(): array
+    {
+        $tenant = TenantContext::get();
+
+        return $tenant ? app(TenantMemberScopeService::class)->allowedProductSlugs($tenant) : [];
+    }
+
+    /** @return array<int,mixed> */
+    private function productScopeRules(array $allowedSlugs): array
+    {
+        return [
+            'product_scopes' => ['nullable', 'array'],
+            'product_scopes.*' => $allowedSlugs === []
+                ? ['prohibited']
+                : ['string', Rule::in($allowedSlugs)],
+        ];
+    }
 
     public function users(Request $request)
     {
@@ -61,6 +89,7 @@ class TeamController extends Controller
             'users' => $users,
             'roles' => Role::orderBy('name')->get(),
             'outlets' => Outlet::where('active', true)->orderBy('name')->get(),
+            'products' => $this->tenantProducts(),
         ]);
     }
 
@@ -68,6 +97,7 @@ class TeamController extends Controller
     {
         $this->need('create-sistem');
 
+        $allowedSlugs = $this->allowedProductSlugs();
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
@@ -75,17 +105,24 @@ class TeamController extends Controller
             'role' => 'required|exists:roles,slug',
             'outlet_ids' => 'nullable|array',
             'outlet_ids.*' => 'exists:outlets,id',
-        ]);
+        ] + $this->productScopeRules($allowedSlugs));
 
         $role = Role::where('slug', $data['role'])->firstOrFail();
 
         // Batas paket SaaS (hanya saat request bertenant; instalasi tunggal bebas).
-        if ($tenant = \App\Support\Saas\TenantContext::get()) {
+        $tenant = TenantContext::get();
+        if ($tenant) {
             $ent = app(\App\Services\Saas\EntitlementService::class);
             if (! $ent->canAddUser($tenant, User::count())) {
                 return back()->withErrors(['user' => 'Batas pengguna paket Anda tercapai. Upgrade paket untuk menambah pengguna.'])->withInput();
             }
         }
+
+        $productScopes = app(TenantMemberScopeService::class)->normalizeProductScopes(
+            $data['product_scopes'] ?? [],
+            $tenant,
+            $role->slug
+        );
 
         $user = User::create([
             'name' => $data['name'],
@@ -93,6 +130,7 @@ class TeamController extends Controller
             'password' => $data['password'],
             'role' => $role->slug,
             'active' => true,
+            'product_scopes' => $productScopes,
         ]);
         $user->roles()->sync([$role->id]);
         $user->outlets()->sync($data['outlet_ids'] ?? []);
@@ -109,6 +147,7 @@ class TeamController extends Controller
             'user' => $user->load('roles', 'outlets'),
             'roles' => Role::orderBy('name')->get(),
             'outlets' => Outlet::where('active', true)->orderBy('name')->get(),
+            'products' => $this->tenantProducts(),
         ]);
     }
 
@@ -116,6 +155,7 @@ class TeamController extends Controller
     {
         $this->need('edit-sistem');
 
+        $allowedSlugs = $this->allowedProductSlugs();
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
@@ -123,16 +163,32 @@ class TeamController extends Controller
             'role' => 'required|exists:roles,slug',
             'outlet_ids' => 'nullable|array',
             'outlet_ids.*' => 'exists:outlets,id',
-        ]);
+        ] + $this->productScopeRules($allowedSlugs));
 
         $role = Role::where('slug', $data['role'])->firstOrFail();
+        $tenant = TenantContext::get();
+        $existingScopes = $user->accessibleProductSlugs();
+        if ($role->slug === 'owner') {
+            $scopes = null;
+        } elseif ($request->has('product_scopes_present') || $request->exists('product_scopes')) {
+            $scopes = app(TenantMemberScopeService::class)->normalizeProductScopes(
+                $data['product_scopes'] ?? [],
+                $tenant,
+                $role->slug
+            );
+        } else {
+            $scopes = $existingScopes === [] ? null : $existingScopes;
+        }
+
         $user->update([
             'name' => $data['name'],
             'email' => $data['email'],
             'role' => $role->slug,
+            'product_scopes' => $scopes,
         ] + (! empty($data['password']) ? ['password' => $data['password']] : []));
         $user->roles()->sync([$role->id]);
         $user->outlets()->sync($data['outlet_ids'] ?? []);
+        $this->syncIdentity($user->fresh());
 
         return redirect()->route('team.users')->with('success', 'Pengguna "'.$user->name.'" disimpan.');
     }
@@ -165,7 +221,7 @@ class TeamController extends Controller
             return back()->withErrors(['user' => 'Pengguna ini tidak boleh dihapus (owner aktif terakhir).']);
         }
         try {
-            if ($tenant = \App\Support\Saas\TenantContext::get()) {
+            if ($tenant = TenantContext::get()) {
                 \App\Models\Saas\TenantMembership::where('tenant_id', $tenant->getKey())
                     ->whereHas('user', fn ($q) => $q->where('email', $email))->delete();
             }
@@ -174,8 +230,6 @@ class TeamController extends Controller
 
         return redirect()->route('team.users')->with('success', 'Pengguna "'.$name.'" dihapus.');
     }
-
-    // ── Matriks hak akses role ─────────────────────────────────
 
     public function rolePermissions(Request $request)
     {

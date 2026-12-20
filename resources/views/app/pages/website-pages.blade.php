@@ -10,7 +10,7 @@
             <li class="breadcrumb-item active" aria-current="page">Halaman</li>
         </ol></nav>
         <h1 class="page-title">Halaman</h1>
-        <p class="page-subtitle">Konten publik di <code>/halaman/{slug}</code>.</p>
+        <p class="page-subtitle">Konten publik di <code>/halaman/&lt;alamat-url&gt;</code>.</p>
     </div>
     <div class="page-actions"><a href="{{ route('website.pages.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Halaman baru</a></div>
 </div>
@@ -28,7 +28,7 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Judul</th><th>Slug</th><th>Status</th><th>Terbit</th><th></th></tr></thead>
+            <thead><tr><th>Judul</th><th>Alamat URL</th><th>Status</th><th>Terbit</th><th></th></tr></thead>
             <tbody>
                 @forelse($pages as $page)
                 <tr>

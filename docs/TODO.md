@@ -1,15 +1,17 @@
-﻿## 2026-12-20 - TODO Lanjutan: Scope User per Toko/Aplikasi & Istilah "Slug"
+﻿## 2026-12-20 - Scope User per Toko/Aplikasi & Istilah UI Ramah Pengguna (v2.49.0)
 
-- [ ] **Tambah user tenant per toko/cabang & aplikasi (belum selesai — TODO)**:
-      - Saat ini `/app/team/users` sudah bisa membuat user + memilih role + checkbox outlet (`user_outlet`), dan `/app/team/undangan` mengirim undangan email 7 hari (email + role saja) yang otomatis membuat `GlobalUser` + `TenantMembership` + user tenant saat diterima.
-      - Isolasi tenant sudah berjalan: Karyawan A yang diundang/dibuat hanya di Toko A hanya punya membership Toko A; Karyawan B hanya di Toko B; satu email lintas toko memilih toko di `/pilih-toko`.
-      - Gap TODO: undangan belum memilih cabang/outlet; penerima undangan belum otomatis diberi `user_outlet`; belum ada scope aplikasi/produk per user (Karyawan B hanya aplikasi B) di form undangan/form user; guard per-user aplikasi belum di-enforce di `/app/workspace/vertical/{produk}`, `/api/v1/vertical/{produk}/...`, dan route POS Retail.
-      - Rencana implementasi: tambah `outlet_ids` + `product_scopes` pada undangan/user, checkbox outlet + aplikasi di UI `/app/team/undangan` & `/app/team/users` (+ edit), metode `canAccessProduct` di `User`, guard di `TenantVerticalController`, `VerticalController`, `EnsureTenantSession`/`EnsureCoreTenant`, test E2E Karyawan A (Toko A) vs Karyawan B (Toko B + aplikasi B) termasuk penolakan akses lintas toko/aplikasi.
-      - Dokumentasi publik sementara (cara saat ini + TODO) ditambahkan di `/docs/tenant/tambah-user-dan-scope` dengan screenshot asli `/app/team/users` dan `/app/team/undangan`.
-- [ ] **Ganti istilah "slug" di seluruh UI pengguna (TODO)**:
-      - Alasan: *slug* adalah istilah teknis untuk identifier ramah-URL; membingungkan pengguna non-teknis (landing `/daftar`, admin `/saas`, CMS, produk, plan, menu, reseller, dll).
-      - Rencana pengganti: tenant → **ID Toko** atau **Alamat Toko (subdomain)**; produk/paket/add-on/kategori/halaman → **Kode** atau **Nama Pendek**; artikel/tautan → **Alamat URL**; field/kolom/API internal tetap memakai `slug` agar kompatibel.
-      - Audit semua label, placeholder, helper text, pesan validasi, tabel admin, serta dokumentasi pengguna; tambah test/QA agar kata "slug" tidak muncul di UI publik.
+- [x] **Tambah user tenant per toko/cabang & aplikasi**:
+      - `/app/team/users` membuat user + role + checkbox outlet (`user_outlet`) + checkbox aplikasi/produk; `/app/team/undangan` mengirim undangan email 7 hari dengan pilihan cabang/outlet dan aplikasi/produk, lalu otomatis membuat `GlobalUser` + `TenantMembership` + user tenant + `user_outlet` + scope aplikasi saat diterima.
+      - Isolasi tenant tetap berjalan: Karyawan A yang diundang/dibuat hanya di Toko A hanya punya membership Toko A; Karyawan B hanya di Toko B; satu email lintas toko memilih toko di `/pilih-toko`.
+      - Scope aplikasi per user: kolom tenant `users.product_scopes` (JSON nullable; null = semua aplikasi aktif) + kolom central `tenant_invitations.outlet_ids` & `product_scopes`; service `TenantMemberScopeService` normalisasi hanya aplikasi entitled tenant; method `User::canAccessProduct()` / `accessibleProductSlugs()` / `hasProductRestrictions()`.
+      - Enforcement: `TenantVerticalController` (UI workspace vertikal), `VerticalController` (API vertikal), `EnsureTenantSession` (permukaan POS Retail `/app`, `/pos`, `/api/pos`), `EnsureCoreTenant` (header `X-Product` / path vertikal), middleware `EnsureRetailProductAccess` (API POS Retail), dan tombol "Buka Operasional" di workspace. User yang dibatasi aplikasi lain mendapat 403 (`PRODUCT_FORBIDDEN`).
+      - Test `TenantMemberScopeTest` (2 test / 45 assertion): undangan dengan outlet + aplikasi, penerapan saat diterima, penolakan `/app`, `/pos`, dan `/api/v1/products`, validasi aplikasi tidak entitled, owner selalu akses penuh.
+      - Dokumentasi publik diperbarui di `/docs/tenant/tambah-user-dan-scope` dengan screenshot asli `/app/team/users` dan `/app/team/undangan`.
+- [x] **Ganti istilah "slug" di seluruh UI pengguna**:
+      - Tenant → **Alamat Toko (subdomain)** di `/daftar` dan **ID Toko** di tabel admin/dashboard/tenant/reseller/backup; produk → **Kode Produk**; paket/add-on → **Kode Paket**; halaman/artikel → **Alamat URL**; kategori/merek → **Kode**; peran/permission → **Kode Role / Kode Permission**.
+      - Field/kolom/API/header internal (`name="slug"`, `X-Tenant-Slug`, `slug` DB) tetap kompatibel; pesan validasi custom (`PublicController`, `ProductPlanController`, `BackupController`, `CmsController`, `PlanController`, `WebsiteController`) memakai istilah ramah pengguna.
+      - Dokumentasi publik (`resources/docs/**`) diperbarui memakai istilah Alamat Toko/ID Toko/Kode Paket/Alamat URL (header teknis API tetap didokumentasikan).
+      - Test `SlugTerminologyTest` (3 test): label `/daftar` & pesan validasi, scan Blade tidak ada label "Slug" yang tampil, dan halaman admin memakai istilah ramah pengguna.
 
 ## 2026-12-20 - Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs` (v2.48.0)
 

@@ -2,7 +2,7 @@
 @section('title', 'Backup & Restore')
 @section('content')
 <h1>Backup &amp; Restore Tenant</h1>
-<p class="mut">Backup terenkripsi streaming (AES-256-GCM, kunci dari APP_KEY). Restore membutuhkan konfirmasi slug tenant dan tidak dapat dibatalkan.</p>
+<p class="mut">Backup terenkripsi streaming (AES-256-GCM, kunci dari APP_KEY). Restore membutuhkan konfirmasi ID Toko dan tidak dapat dibatalkan.</p>
 <div class="card">
 <table>
 <tr><th>Tenant</th><th>Database</th><th>Backup</th><th>Terakhir</th><th>Aksi</th></tr>

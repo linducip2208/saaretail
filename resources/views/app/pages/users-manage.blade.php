@@ -2,6 +2,9 @@
 @section('title','Users & Tim')
 
 @section('content')
+@php
+    $productName = fn (string $slug): string => (string) (($products ?? collect())->firstWhere('slug', $slug)?->name ?? $slug);
+@endphp
 <div class="page-header">
     <div>
         <nav aria-label="Breadcrumb"><ol class="breadcrumb">
@@ -10,9 +13,12 @@
             <li class="breadcrumb-item active" aria-current="page">Users & tim</li>
         </ol></nav>
         <h1 class="page-title">Users & tim</h1>
-        <p class="page-subtitle">Tambah, ubah role/outlet, aktif-nonaktif, hapus pengguna.</p>
+        <p class="page-subtitle">Tambah, ubah role/outlet/aplikasi, aktif-nonaktif, hapus pengguna.</p>
     </div>
-    <div class="page-actions"><a href="/app/team/roles" class="btn btn-light"><i class="bi bi-key"></i>Hak akses role</a></div>
+    <div class="page-actions">
+        <a href="/app/team/undangan" class="btn btn-light"><i class="bi bi-envelope-plus"></i>Undangan tim</a>
+        <a href="/app/team/roles" class="btn btn-light"><i class="bi bi-key"></i>Hak akses role</a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -31,14 +37,21 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Outlet</th><th>Aktif</th><th></th></tr></thead>
+            <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Outlet</th><th>Aplikasi</th><th>Aktif</th><th></th></tr></thead>
             <tbody>
                 @forelse($users as $u)
+                @php
+                    $scopes = $u->accessibleProductSlugs();
+                    $scopeLabel = ($scopes === [] || $u->isSuperAdmin())
+                        ? 'Semua aplikasi'
+                        : collect($scopes)->map(fn ($s) => $productName($s))->implode(', ');
+                @endphp
                 <tr>
                     <td class="fw-semibold">{{ $u->name }}</td>
                     <td class="text-muted">{{ $u->email }}</td>
                     <td><span class="badge bg-secondary">{{ $u->role }}</span></td>
                     <td class="text-muted">{{ $u->outlets->pluck('code')->join(', ') ?: '—' }}</td>
+                    <td class="text-muted">{{ $scopeLabel }}</td>
                     <td>{!! $u->active ? '<span class="badge bg-success">Ya</span>' : '<span class="badge bg-danger">Tidak</span>' !!}</td>
                     <td class="col-actions text-end">
                         <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('team.users.edit', $u) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
@@ -53,7 +66,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada pengguna.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada pengguna.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -93,14 +106,25 @@
                     </select>
                 </div>
                 <div class="col-md-8 mb-3">
-                    <label class="form-label">Outlet (kosongkan = ikut role)</label>
+                    <label class="form-label">Outlet / cabang (kosongkan = ikut role)</label>
                     <div class="d-flex flex-wrap gap-3">
                         @foreach($outlets as $o)
-                        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1" name="outlet_ids[]" value="{{ $o->id }}" {{ in_array($o->id, old('outlet_ids', [])) ? 'checked' : '' }}>{{ $o->code }} — {{ $o->name }}</label>
+                        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1" name="outlet_ids[]" value="{{ $o->id }}" {{ in_array($o->id, (array) old('outlet_ids', [])) ? 'checked' : '' }}>{{ $o->code }} — {{ $o->name }}</label>
                         @endforeach
                     </div>
                 </div>
             </div>
+            @if(($products ?? collect())->isNotEmpty())
+            <div class="mb-3">
+                <label class="form-label">Aplikasi / produk yang boleh diakses <span class="text-muted">(kosongkan = semua aplikasi aktif tenant)</span></label>
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach($products as $p)
+                    <label class="form-check-label"><input type="checkbox" class="form-check-input me-1" name="product_scopes[]" value="{{ $p->slug }}" {{ in_array($p->slug, (array) old('product_scopes', [])) ? 'checked' : '' }}>{{ $p->name }}</label>
+                    @endforeach
+                </div>
+                <div class="form-text">Contoh: centang hanya POS RestO untuk karyawan yang khusus di aplikasi tersebut.</div>
+            </div>
+            @endif
             <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Buat pengguna</button>
         </form>
     </div>

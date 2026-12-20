@@ -382,6 +382,10 @@ class TenantVerticalController extends Controller
         if (! $tenant instanceof Tenant) {
             abort(403, 'Konteks tenant diperlukan.');
         }
+        $user = auth()->user();
+        if ($user && method_exists($user, 'canAccessProduct') && ! $user->canAccessProduct($product)) {
+            abort(403, 'Akun Anda tidak memiliki akses ke aplikasi '.self::LABELS[$product].'.');
+        }
         if (! app(EntitlementService::class)->hasProduct($tenant, $product)) {
             abort(403, 'Produk '.self::LABELS[$product].' belum aktif/berlangganan untuk tenant ini.');
         }
@@ -399,6 +403,9 @@ class TenantVerticalController extends Controller
         try {
             [, $pt, $manager] = $this->resolve($request, $product);
         } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            if ($e->getStatusCode() === 403 && str_contains($e->getMessage(), 'tidak memiliki akses ke aplikasi')) {
+                throw $e;
+            }
             return redirect()->route('workspace.vertical.show', $product)->withErrors(['vertical' => $e->getMessage()]);
         }
         $manager->use($pt);

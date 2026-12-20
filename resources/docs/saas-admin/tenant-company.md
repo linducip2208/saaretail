@@ -7,13 +7,13 @@ updated: 2026-12-20
 
 Menu **Tenant / Company** (`/saas/tenants`) menampilkan semua perusahaan yang terdaftar beserta status dan langganannya.
 
-[shot:saas-tenants|Daftar tenant dengan perusahaan, slug, status, langganan, waktu provisioning, dan tautan detail|/saas/tenants]
+[shot:saas-tenants|Daftar tenant dengan perusahaan, ID Toko, status, langganan, waktu provisioning, dan tautan detail|/saas/tenants]
 
 ## Daftar tenant
 
 Kolom yang ditampilkan:
 
-- **Perusahaan** dan **slug** tenant.
+- **Perusahaan** dan **ID Toko**.
 - **Status** — `active`, `pending`, `suspended`, `expired`, `archived`, `deletion_pending`.
 - **Langganan** — plan aktif dan statusnya.
 - **Provisioned** — waktu provisioning selesai/dijalankan.

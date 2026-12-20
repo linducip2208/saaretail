@@ -5,7 +5,7 @@
 <div class="card"><h2>Tambah plan</h2>
 <form method="POST" action="{{ route('saas.plans.store') }}">@csrf
 <div class="grid">
-<div><label>Slug</label><input name="slug" required></div>
+<div><label>Kode Paket</label><input name="slug" required placeholder="contoh: starter"></div>
 <div><label>Nama</label><input name="name" required></div>
 <div><label>Harga bulanan (Rp)</label><input type="number" name="price_monthly" value="0" required></div>
 <div><label>Harga kuartalan (Rp)</label><input type="number" name="price_quarterly" value="0"></div>

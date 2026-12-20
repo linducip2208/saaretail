@@ -21,6 +21,7 @@
     <div class="card-body">
         <form method="POST" action="{{ route('team.users.update', $user) }}">
             @csrf @method('PUT')
+            <input type="hidden" name="product_scopes_present" value="1">
             <div class="row">
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Nama *</label>
@@ -46,7 +47,7 @@
                     <div class="form-text">Pivot hak akses ikut disinkronkan otomatis.</div>
                 </div>
                 <div class="col-md-8 mb-3">
-                    <label class="form-label">Outlet</label>
+                    <label class="form-label">Outlet / cabang</label>
                     <div class="d-flex flex-wrap gap-3">
                         @php $mine = old('outlet_ids', $user->outlets->pluck('id')->all()); @endphp
                         @foreach($outlets as $o)
@@ -55,6 +56,21 @@
                     </div>
                 </div>
             </div>
+            @if(($products ?? collect())->isNotEmpty())
+                @php
+                    $currentScopes = $user->accessibleProductSlugs();
+                    $selectedScopes = old('product_scopes', $currentScopes !== [] ? $currentScopes : $products->pluck('slug')->all());
+                @endphp
+                <div class="mb-3">
+                    <label class="form-label">Aplikasi / produk yang boleh diakses <span class="text-muted">(kosongkan = semua aplikasi aktif tenant)</span></label>
+                    <div class="d-flex flex-wrap gap-3">
+                        @foreach($products as $p)
+                        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1" name="product_scopes[]" value="{{ $p->slug }}" {{ in_array($p->slug, (array) $selectedScopes) ? 'checked' : '' }}>{{ $p->name }}</label>
+                        @endforeach
+                    </div>
+                    <div class="form-text">Batasi karyawan hanya ke aplikasi yang ditugaskan (mis. POS RestO). Owner selalu dapat mengakses semua aplikasi.</div>
+                </div>
+            @endif
             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Simpan pengguna</button>
             <a href="{{ route('team.users') }}" class="btn btn-light">Batal</a>
         </form>

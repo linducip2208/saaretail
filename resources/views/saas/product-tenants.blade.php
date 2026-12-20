@@ -32,7 +32,7 @@
 <div class="card">
 <form method="GET" action="{{ route('saas.product-tenants') }}">
     <div class="filters">
-        <div><label>Cari</label><input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="company / slug / database"></div>
+        <div><label>Cari</label><input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="perusahaan / ID toko / database"></div>
         <div><label>Produk</label><select name="product_id"><option value="">Semua</option>@foreach($products as $p)<option value="{{ $p->getKey() }}" @selected((string)($filters['product_id'] ?? '')===(string)$p->getKey())>{{ $p->name }}</option>@endforeach</select></div>
         <div><label>Status</label><select name="status"><option value="">Semua</option>@foreach(['pending','provisioning','active','suspended','failed','archived'] as $s)<option value="{{ $s }}" @selected(($filters['status'] ?? '')===$s)>{{ $s }}</option>@endforeach</select></div>
         <div><button class="btn" type="submit">Filter</button> <a class="btn sec" href="{{ route('saas.product-tenants') }}">Reset</a></div>

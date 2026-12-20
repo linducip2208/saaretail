@@ -1,13 +1,13 @@
 ---
 title: Roadmap Rilis & TODO Pengembangan
-description: Status rilis terkini SAARetail v2.48.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
+description: Status rilis terkini SAARetail v2.49.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
 order: 2
 updated: 2026-12-20
 ---
 
 Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teruji, serta apa yang masih menjadi TODO.
 
-> Versi saat ini: **v2.48.0** — tema admin `/saas` memakai Metronic, dokumentasi publik `/docs` lengkap dengan screenshot asli, dan seluruh artikel mencakup panel `/saas`, POS Retail, aplikasi vertikal, API, serta operasional.
+> Versi saat ini: **v2.49.0** — scope user per cabang/outlet & aplikasi per user, istilah teknis "slug" di UI diganti dengan istilah ramah pengguna (ID Toko/Alamat Toko/Kode/Alamat URL), tema admin `/saas` memakai Metronic, dan dokumentasi publik `/docs` lengkap dengan screenshot asli.
 
 ## Baru-baru ini selesai
 
@@ -20,10 +20,13 @@ Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teru
 - **Provisioning tenant otomatis saat `/daftar`** — `ProductSubscription` trial + `ProductTenant` DB terisolasi + health check.
 - **Domain service vertikal** (`RestoService`, `BengkelService`, `LaundryService`, `ApotekService`) di atas database Product Tenant hasil migrasi.
 
+## Baru-baru ini selesai (v2.49.0)
+
+- [x] **Scope user per toko & aplikasi**: undangan tim (`/app/team/undangan`) dan form pengguna (`/app/team/users`) sekarang memilih cabang/outlet dan aplikasi/produk; undangan menerapkan `user_outlet` + scope aplikasi saat diterima; user yang dibatasi aplikasi mendapat 403 di POS Retail, UI/API vertikal aplikasi lain; owner selalu akses penuh. Test `TenantMemberScopeTest`.
+- [x] **Istilah teknis identifier URL di UI diganti**: tenant menjadi **Alamat Toko (subdomain) / ID Toko**, produk/paket menjadi **Kode Produk / Kode Paket**, halaman/artikel menjadi **Alamat URL**, kategori/merek menjadi **Kode**. Nama field dan API internal dipertahankan agar kompatibel; label, placeholder, tabel, pesan validasi, dan dokumentasi pengguna diperbarui.
+
 ## TODO / pekerjaan yang masih terbuka
 
-- [ ] **Scope user per toko & aplikasi**: form undangan tim (`/app/team/undangan`) belum bisa memilih cabang/outlet dan aplikasi/produk; user yang diterima belum otomatis mendapat `user_outlet`; pembatasan aplikasi per user (mis. Karyawan B hanya aplikasi B) belum di-enforce di UI/API vertikal. Rencana: checkbox outlet + aplikasi di undangan/form user, kolom scope di user/invitation, guard di `/app/workspace/vertical/{produk}`, `/api/v1/vertical/{produk}/...`, dan route POS, plus test E2E lintas toko/aplikasi.
-- [ ] **Ganti istilah teknis "slug" di UI**: kata *slug* membingungkan pengguna non-teknis. Rencana pengganti: **ID Toko / Alamat Toko (subdomain)** untuk tenant, **Kode** atau **Nama Pendek** untuk produk/kategori/halaman/paket, dan **Alamat URL** untuk tautan artikel. Field/API internal tetap `slug`; hanya label, placeholder, pesan validasi, dan teks bantuan yang diganti.
 - [ ] **Uji live payment gateway** — Tripay sandbox/production (butuh `TRIPAY_API_KEY`, `TRIPAY_PRIVATE_KEY`, `TRIPAY_MERCHANT_CODE`, dan URL callback HTTPS publik). Saat ini diuji dengan fake HTTP.
 - [ ] **SMTP live & email verifikasi nyata** — konfigurasi SMTP produksi dan uji pengiriman email transaksional.
 - [ ] **Backup-restore drill MySQL nyata** — uji restore penuh di staging termasuk verifikasi data tenant dan hardening grant database.

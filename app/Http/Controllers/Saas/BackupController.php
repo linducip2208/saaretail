@@ -55,7 +55,7 @@ class BackupController extends Controller
             'confirm_slug' => 'required|string',
         ]);
         if ($data['confirm_slug'] !== $tenant->slug) {
-            return back()->withErrors(['confirm_slug' => 'Konfirmasi slug tidak cocok.']);
+            return back()->withErrors(['confirm_slug' => 'Konfirmasi ID Toko tidak cocok.']);
         }
         $code = Artisan::call('saas:restore-tenant', ['tenant' => $tenant->slug, '--force' => true]);
         $out = trim(Artisan::output());

@@ -8,7 +8,7 @@ Ringkasan; prosedur lengkap ada di `DEPLOYMENT.md` (root repo) bagian 13/15.
 3. `npm ci && npm run build` (wajib bila `resources/css|js` berubah; `public/build` ikut commit).
 4. `php artisan migrate --force` (DB default/single-DB).
 5. `php artisan saas:migrate-central` (central DB).
-6. Backup tenant berisiko, lalu `php artisan saas:tenant-migrate` (semua tenant aktif).
+6. Backup tenant berisiko, lalu `php artisan saas:tenant-migrate` (semua tenant aktif; pre-backup otomatis per tenant; opsi `--tenant=ID-TOKO` untuk satu tenant, `--retry-failed` untuk ulang yang gagal).
 7. `php artisan db:seed --class=Database\\Seeders\\SaasSeeder --force` (idempoten; produk default + plan).
 8. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
 9. Restart PHP-FPM + Supervisor worker; pastikan scheduler jalan.

@@ -63,7 +63,14 @@ class PublicController extends Controller
             'ref' => 'nullable|string|max:40',
             'reseller_code' => 'nullable|string|max:40',
         ], [
-            'slug.regex' => 'Slug hanya huruf kecil/angka/underscore, 3-32 karakter, diawali huruf/angka.',
+            'slug.regex' => 'Alamat Toko hanya huruf kecil/angka/underscore, 3-32 karakter, diawali huruf/angka.',
+        ], [
+            'slug' => 'Alamat Toko (subdomain)',
+            'company_name' => 'Nama perusahaan',
+            'owner_name' => 'Nama pemilik',
+            'owner_email' => 'Email pemilik',
+            'plan_slug' => 'Paket langganan',
+            'product_slug' => 'Aplikasi pertama',
         ]);
 
         $tenant = DB::transaction(function () use ($data, $provisioner) {

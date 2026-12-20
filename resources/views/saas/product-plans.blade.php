@@ -73,7 +73,7 @@
                     @foreach($products as $prod)<option value="{{ $prod->slug }}">{{ $prod->name }} ({{ $prod->slug }})</option>@endforeach
                 </select>
             </div>
-            <div><label>Slug plan</label><input name="slug" placeholder="starter" required></div>
+            <div><label>Kode Paket</label><input name="slug" placeholder="contoh: starter" required></div>
             <div><label>Nama</label><input name="name" placeholder="Retail Starter" required></div>
             <div><label>Harga bulanan</label><input type="number" name="price_monthly" min="0" value="99000" required></div>
             <div><label>Harga 3 bulan</label><input type="number" name="price_quarterly" min="0" placeholder="default 3x bulanan"></div>

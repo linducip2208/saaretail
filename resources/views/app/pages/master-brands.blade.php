@@ -32,7 +32,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Nama</th><th>Slug</th><th>Produk</th><th>Aktif</th><th></th></tr></thead>
+                    <thead><tr><th>Nama</th><th>Kode</th><th>Produk</th><th>Aktif</th><th></th></tr></thead>
                     <tbody>
                         @forelse($rows as $r)
                         <tr>

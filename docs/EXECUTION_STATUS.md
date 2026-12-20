@@ -2,6 +2,16 @@
 
 Tanggal: 2026-12-20 - Mode: continuous execution - Repository resmi: `origin` (`https://github.com/linducip2208/saaretail.git`), branch `main` (tanpa remote terpisah).
 
+## 2026-12-20 - v2.49.0: Scope User per Toko/Aplikasi & Istilah UI Ramah Pengguna
+
+- **Scope user tenant**: undangan `/app/team/undangan` + form `/app/team/users` memilih cabang/outlet & aplikasi/produk; migrasi `users.product_scopes` (tenant) dan `tenant_invitations.outlet_ids`/`product_scopes` (central); `TenantMemberScopeService`, `User::canAccessProduct()`; enforcement di UI/API vertikal, POS Retail web/API, dan workspace.
+- **Istilah UI**: "slug" diganti Alamat Toko (subdomain)/ID Toko, Kode Produk, Kode Paket, Alamat URL, Kode (kategori/merek), Kode Role/Permission; pesan validasi + docs publik diperbarui; field/API internal tetap kompatibel.
+- **Test**: `TenantMemberScopeTest` (2 test / 45 assertion) + `SlugTerminologyTest` (3 test) lulus; regresi Saas/Vertical/Team/WebRoutes/SecurityHardening/DocsPortal/AdminTheme lulus.
+- **Migrasi MySQL lokal (existing) terverifikasi**: `php artisan saas:migrate-central` menerapkan `tenant_invitations.outlet_ids/product_scopes` di central; `php artisan saas:tenant-migrate --no-backup` menerapkan `users.product_scopes` ke 2 tenant aktif (`toko_demo`, `asap_uji`, 79 migrasi tercatat) tanpa error.
+- **Dokumentasi**: `/docs/tenant/tambah-user-dan-scope` diperbarui + screenshot asli terbaru; roadmap/TODO publik & internal diperbarui.
+- **Regresi Saas penuh**: 223 test dijalankan (222 lulus, 3.288 assertion); 1 kegagalan `ProductManagementAuditTest` karena brand panel "SAARetail" dianggap nama produk pada halaman terfilter — brand panel `/saas` dikembalikan ke "SAAS CORE"; test terkait (`ProductManagementAuditTest`, `AdminThemeMetronicTest`, `DocsPortalTest`, `SlugTerminologyTest`) lulus ulang 19 test / 1.462 assertion.
+- **TODO terbuka (blocked/lingkungan)**: MySQL fisik + async queue worker produksi, Lighthouse/axe penuh + field CWV, live Tripay/SMTP + restore drill, pentest/load/CSP strict nonce/fresh migration rollback, E2E UI vertikal MySQL nyata/HP fisik + app standalone `apps/*`.
+
 ## 2026-12-20 - v2.48.0: Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs`
 
 - **Tema admin Metronic `/saas`**: aset `public/metronic/` (styles.css, core.bundle.js, ktui.min.js, keenicons, background auth), layout baru sidebar fixed/header sticky/dropdown akun/collapse/drawer mobile, bridge CSS `saas-bridge.css` untuk komponen legacy seluruh halaman admin, `saas-admin.js` untuk interaksi sidebar/tabs, login/MFA/dashboard dirapikan, `config/saas.php` app_version 2.48.0.

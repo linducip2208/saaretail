@@ -15,11 +15,11 @@ Kelola daftar server database yang dipakai platform dan tenant, termasuk host, p
 
 ## Backup & Restore (`/saas/backups`)
 
-[shot:saas-backups|Halaman Backup & Restore: daftar tenant, status backup, dan aksi restore dengan konfirmasi slug|/saas/backups]
+[shot:saas-backups|Halaman Backup & Restore: daftar tenant, status backup, dan aksi restore dengan konfirmasi ID Toko|/saas/backups]
 
 - Melihat tenant yang memiliki folder backup dan status terakhir.
 - Menjalankan backup database tenant.
-- Restore membutuhkan konfirmasi dengan mengetik ulang slug tenant untuk mencegah kesalahan.
+- Restore membutuhkan konfirmasi dengan mengetik ulang ID Toko untuk mencegah kesalahan.
 
 > **Penting:** Uji restore terjadwal di lingkungan staging secara berkala; jangan hanya mengandalkan keberadaan file backup.
 

@@ -3,6 +3,30 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.49.0] - 2026-12-20
+
+### Scope User per Toko/Aplikasi & Istilah UI Ramah Pengguna
+
+- **Scope cabang/outlet & aplikasi saat mengundang** (`/app/team/undangan`): pilih cabang/outlet dan
+  aplikasi/produk yang boleh diakses; undangan menyimpan `outlet_ids` + `product_scopes` (migrasi central
+  `tenant_invitations`), lalu saat diterima otomatis membuat `user_outlet` dan mengisi `users.product_scopes`
+  di database tenant.
+- **Scope aplikasi/produk per user** (`/app/team/users` + edit): checkbox aplikasi/produk; kolom tenant
+  `users.product_scopes` (JSON nullable; null/array kosong = semua aplikasi aktif tenant; owner selalu akses
+  penuh). Service `TenantMemberScopeService` memvalidasi hanya aplikasi yang entitled untuk tenant.
+- **Enforcement scope aplikasi**: `User::canAccessProduct()`, `accessibleProductSlugs()`, `hasProductRestrictions()`;
+  guard di `TenantVerticalController` (UI workspace vertikal), `VerticalController` (API vertikal),
+  `EnsureTenantSession` (POS Retail `/app`, `/pos`, `/api/pos`), `EnsureCoreTenant` (path vertikal & `X-Product`),
+  middleware `EnsureRetailProductAccess` (API POS Retail), serta tombol "Buka Operasional" di workspace.
+  User yang dibatasi aplikasi lain mendapat 403 (`PRODUCT_FORBIDDEN`).
+- **Istilah UI "slug" diganti**: `/daftar` memakai **Alamat Toko (subdomain)**; tabel admin memakai **ID Toko**;
+  produk **Kode Produk**; paket/add-on **Kode Paket**; halaman/artikel **Alamat URL**; kategori/merek **Kode**;
+  RBAC **Kode Role / Kode Permission**; pesan validasi dan dokumentasi publik diperbarui. Field/API/header
+  internal (`slug`, `X-Tenant-Slug`) tetap kompatibel.
+- **Dokumentasi**: artikel `/docs/tenant/tambah-user-dan-scope` diperbarui (cara mengundang + scope, screenshot
+  asli `/app/team/users` & `/app/team/undangan`), roadmap/TODO publik diperbarui.
+- Test `TenantMemberScopeTest` (2 test) dan `SlugTerminologyTest` (3 test) lulus.
+
 ## [2.48.0] - 2026-12-20
 
 ### Tema Admin Metronic `/saas` & Dokumentasi Publik `/docs`

@@ -95,7 +95,7 @@ class PlanController extends Controller
             'max_storage_mb' => 'nullable|integer|min:0',
             'max_transactions_monthly' => 'nullable|integer|min:1',
             'api_quota_monthly' => 'nullable|integer|min:1',
-        ]);
+        ], [], ['slug' => 'Kode Paket', 'name' => 'Nama Paket']);
         $data['price_quarterly'] = $data['price_quarterly'] ?? (int) floor($data['price_monthly'] * 3);
         Plan::create($data + ['active' => true]);
         return back()->with('success', 'Plan dibuat.');

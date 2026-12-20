@@ -276,7 +276,7 @@ class ProductController extends Controller
             'relation_type' => 'nullable|string|max:40',
             'relation_notes' => 'nullable|string|max:3000',
             'sort_order' => 'nullable|integer|min:0|max:9999',
-        ]);
+        ], [], ['slug' => 'Kode Produk', 'product_code' => 'Kode Produk']);
         if (isset($data['product_code'])) {
             $data['product_code'] = strtoupper(trim($data['product_code'])) ?: null;
         }

@@ -56,7 +56,7 @@
 <h2>Tambah produk</h2>
 <form method="POST" action="{{ route('saas.products.store') }}">@csrf
 <div class="grid">
-    <div><label>Slug</label><input name="slug" required placeholder="pos-kafe"></div>
+    <div><label>Kode Produk</label><input name="slug" required placeholder="contoh: pos-kafe"></div>
     <div><label>Kode produk</label><input name="product_code" placeholder="POSKAFE"></div>
     <div><label>Nama</label><input name="name" required placeholder="POS Kafe"></div>
     <div><label>Kategori</label><input name="category" placeholder="fnb"></div>

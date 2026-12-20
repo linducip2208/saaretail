@@ -28,7 +28,7 @@
                     @error('title')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Slug (kosongkan = otomatis)</label>
+                    <label class="form-label">Alamat URL (kosongkan = otomatis)</label>
                     <input name="slug" class="form-control @error('slug') is-invalid @enderror" value="{{ old('slug', $post->slug) }}" maxlength="255">
                     @error('slug')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>

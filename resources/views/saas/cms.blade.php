@@ -16,7 +16,7 @@
 <form method="POST" action="{{ route('saas.cms.pages.store') }}">@csrf
 <div class="grid">
 <div><label>Judul</label><input name="title" required></div>
-<div><label>Slug (opsional)</label><input name="slug"></div>
+<div><label>Alamat URL (opsional)</label><input name="slug" placeholder="otomatis dari judul"></div>
 <div><label>Template</label><select name="template"><option value="default">default</option><option value="landing">landing</option><option value="faq">faq</option><option value="contact">contact</option><option value="legal">legal</option></select></div>
 <div><label>Status</label><select name="status"><option value="draft">draft</option><option value="published">published</option><option value="scheduled">scheduled</option></select></div>
 <div><label>Tanggal publish (scheduled)</label><input type="datetime-local" name="published_at"></div>
@@ -30,13 +30,13 @@
 <label>Konten HTML (disanitasi otomatis)</label><textarea name="content" rows="3"></textarea>
 <label style="display:inline"><input type="checkbox" name="show_in_menu" value="1"> tampilkan di menu</label>
 <button class="btn" type="submit">Tambah halaman</button></form>
-<table style="margin-top:12px"><tr><th>Judul</th><th>Slug</th><th>Template</th><th>Status</th><th>Ubah</th></tr>
+<table style="margin-top:12px"><tr><th>Judul</th><th>Alamat URL</th><th>Template</th><th>Status</th><th>Ubah</th></tr>
 @forelse($pages as $p)
 <tr><td colspan="5" style="padding:10px 0">
 <form method="POST" action="{{ route('saas.cms.pages.update', $p->getKey()) }}">@csrf @method('PATCH')
 <div class="grid">
 <div><label>Judul</label><input name="title" value="{{ $p->title }}" required></div>
-<div><label>Slug</label><input value="{{ $p->slug }}" disabled></div>
+<div><label>Alamat URL</label><input value="{{ $p->slug }}" disabled></div>
 <div><label>Template</label><select name="template">@foreach(['default','landing','faq','contact','legal'] as $tpl)<option value="{{ $tpl }}" @selected($p->template===$tpl)>{{ $tpl }}</option>@endforeach</select></div>
 <div><label>Status</label><select name="status">@foreach(['draft','published','scheduled'] as $st)<option value="{{ $st }}" @selected($p->status===$st)>{{ $st }}</option>@endforeach</select></div>
 <div><label>Cover image URL</label><input name="cover_image_url" value="{{ $p->cover_image_url }}"></div>
@@ -72,18 +72,18 @@
 <form method="POST" action="{{ route('saas.cms.categories.store') }}">@csrf
 <div class="grid">
 <div><label>Nama</label><input name="name" required></div>
-<div><label>Slug (opsional)</label><input name="slug"></div>
+<div><label>Kode (opsional)</label><input name="slug" placeholder="otomatis dari nama"></div>
 <div><label>Urutan</label><input type="number" name="sort_order" value="0" min="0"></div>
 <div><label>Deskripsi</label><input name="description"></div>
 </div>
 <button class="btn sec" type="submit">Tambah kategori</button></form>
-<table style="margin-top:10px"><tr><th>Nama</th><th>Slug</th><th>Urutan</th><th>Status</th><th>Ubah</th></tr>
+<table style="margin-top:10px"><tr><th>Nama</th><th>Kode</th><th>Urutan</th><th>Status</th><th>Ubah</th></tr>
 @forelse($categories as $c)
 <tr><td colspan="5" style="padding:8px 0">
 <form method="POST" action="{{ route('saas.cms.categories.update', $c->getKey()) }}">@csrf @method('PATCH')
 <div class="grid">
 <div><label>Nama</label><input name="name" value="{{ $c->name }}" required></div>
-<div><label>Slug</label><input value="{{ $c->slug }}" disabled></div>
+<div><label>Kode</label><input value="{{ $c->slug }}" disabled></div>
 <div><label>Urutan</label><input type="number" name="sort_order" value="{{ $c->sort_order }}" min="0"></div>
 <div><label>Deskripsi</label><input name="description" value="{{ $c->description }}"></div>
 </div>
@@ -97,7 +97,7 @@
 <form method="POST" action="{{ route('saas.cms.posts.store') }}">@csrf
 <div class="grid">
 <div><label>Judul</label><input name="title" required></div>
-<div><label>Slug (opsional)</label><input name="slug"></div>
+<div><label>Alamat URL (opsional)</label><input name="slug" placeholder="otomatis dari judul"></div>
 <div><label>Kategori</label><select name="category_id"><option value="">-</option>@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
 <div><label>Status</label><select name="status"><option value="draft">draft</option><option value="published">published</option><option value="scheduled">scheduled</option></select></div>
 <div><label>Tanggal publish (scheduled)</label><input type="datetime-local" name="published_at"></div>
@@ -117,7 +117,7 @@
 <form method="POST" action="{{ route('saas.cms.posts.update', $post->getKey()) }}">@csrf @method('PATCH')
 <div class="grid">
 <div><label>Judul</label><input name="title" value="{{ $post->title }}" required></div>
-<div><label>Slug</label><input value="{{ $post->slug }}" disabled></div>
+<div><label>Alamat URL</label><input value="{{ $post->slug }}" disabled></div>
 <div><label>Kategori</label><select name="category_id"><option value="">-</option>@foreach($categories as $c)<option value="{{ $c->id }}" @selected($post->category_id===$c->id)>{{ $c->name }}</option>@endforeach</select></div>
 <div><label>Status</label><select name="status">@foreach(['draft','published','scheduled'] as $st)<option value="{{ $st }}" @selected($post->status===$st)>{{ $st }}</option>@endforeach</select></div>
 <div><label>Tanggal publish</label><input type="datetime-local" name="published_at" value="{{ $post->published_at?->format('Y-m-d\TH:i') }}"></div>

@@ -342,7 +342,7 @@ class WebsiteController extends Controller
             'seo_description' => 'nullable|string|max:300',
             'og_image' => 'nullable|string|max:255',
             'sort_order' => 'nullable|integer|min:0',
-        ]);
+        ], [], ['slug' => 'Alamat URL']);
         $data['slug'] = empty($data['slug']) ? null : $data['slug'];
 
         return $data;
@@ -366,7 +366,7 @@ class WebsiteController extends Controller
     {
         $this->need('create-website');
 
-        $request->validate(['name' => 'required|string|max:255', 'slug' => 'nullable|string|max:255|unique:cms_categories,slug']);
+        $request->validate(['name' => 'required|string|max:255', 'slug' => 'nullable|string|max:255|unique:cms_categories,slug'], [], ['slug' => 'Kode Kategori']);
         CmsCategory::create([
             'name' => $request->name,
             'slug' => empty($request->slug) ? null : $request->slug,
@@ -445,7 +445,7 @@ class WebsiteController extends Controller
             'seo_title' => 'nullable|string|max:255',
             'seo_description' => 'nullable|string|max:300',
             'sort_order' => 'nullable|integer|min:0',
-        ]);
+        ], [], ['slug' => 'Alamat URL']);
         $data['slug'] = empty($data['slug']) ? null : $data['slug'];
 
         return $data;
@@ -728,7 +728,7 @@ class WebsiteController extends Controller
             'published_at' => 'nullable|date',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:300',
-        ]);
+        ], [], ['slug' => 'Alamat URL']);
 
         $slug = $data['slug'] ?? null;
         unset($data['slug'], $data['featured_image']);

@@ -31,3 +31,5 @@
 
 | `/docs` dokumentasi publik lengkap (8 kategori, 32 artikel, `/docs/{section}`, `/docs/{section}/{slug}`) | VERIFIED (v2.48.0) | `DocsService` + `DocsController` + Markdown `resources/docs/`, pencarian, TOC, lightbox, 47 screenshot asli di `public/docs/screenshots/`, panduan tambah user + TODO scope aplikasi & istilah slug | `DocsPortalTest` (3 test); QA Playwright 32 URL 200, gambar termuat, tanpa overflow/console error |
 | Tema admin `/saas` Metronic | VERIFIED (v2.48.0) | `public/metronic/*`, `saas-bridge.css`, `saas-admin.js`, layout sidebar fixed/header sticky/dropdown/collapse/drawer mobile, login/MFA/dashboard | `AdminThemeMetronicTest` (2 test); QA Playwright 26 halaman desktop/tablet/mobile + `saas-product-qa.js` |
+
+| Scope user tenant per cabang/outlet & aplikasi + istilah UI ramah pengguna | VERIFIED (v2.49.0) | Undangan & form user memilih outlet + aplikasi; `users.product_scopes`/`tenant_invitations.outlet_ids`/`product_scopes`; `TenantMemberScopeService`; guard UI/API vertikal & POS Retail; "slug" UI diganti ID Toko/Alamat Toko/Kode/Alamat URL | `TenantMemberScopeTest` (2 test), `SlugTerminologyTest` (3 test); screenshot docs diperbarui |

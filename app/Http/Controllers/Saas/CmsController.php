@@ -495,7 +495,7 @@ class CmsController extends Controller
             'status' => 'required|in:draft,published,scheduled',
             'published_at' => 'nullable|date',
             'sort_order' => 'nullable|integer|min:0',
-        ]);
+        ], [], ['slug' => 'Alamat URL']);
     }
 
     // ── Categories ───────────────────────────────────────────────────────────
@@ -507,7 +507,7 @@ class CmsController extends Controller
             'slug' => 'nullable|string|max:120',
             'description' => 'nullable|string|max:2000',
             'sort_order' => 'nullable|integer|min:0',
-        ]);
+        ], [], ['slug' => 'Kode Kategori', 'name' => 'Nama Kategori']);
         $slug = $data['slug'] ? Str::slug($data['slug']) : $this->cms->uniqueSlug($data['name'], SaasCmsCategory::class);
         if (SaasCmsCategory::where('slug', $slug)->exists()) {
             $slug = $this->cms->uniqueSlug($slug, SaasCmsCategory::class);
@@ -665,7 +665,7 @@ class CmsController extends Controller
             'meta_description' => 'nullable|string|max:500',
             'status' => 'required|in:draft,published,scheduled',
             'published_at' => 'nullable|date',
-        ]);
+        ], [], ['slug' => 'Alamat URL']);
     }
 
     // ── FAQ ──────────────────────────────────────────────────────────────────
