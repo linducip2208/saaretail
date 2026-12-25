@@ -16,6 +16,7 @@
         <p class="page-subtitle">Tambah, ubah role/outlet/aplikasi, aktif-nonaktif, hapus pengguna.</p>
     </div>
     <div class="page-actions">
+        <a href="/app/team/keamanan" class="btn btn-light"><i class="bi bi-shield-check"></i>Riwayat login saya</a>
         <a href="/app/team/undangan" class="btn btn-light"><i class="bi bi-envelope-plus"></i>Undangan tim</a>
         <a href="/app/team/roles" class="btn btn-light"><i class="bi bi-key"></i>Hak akses role</a>
     </div>

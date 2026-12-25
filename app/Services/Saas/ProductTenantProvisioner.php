@@ -302,6 +302,12 @@ class ProductTenantProvisioner
         }
     }
 
+    /** Jalankan migrasi produk yang belum diterapkan pada Product Tenant aktif. */
+    public function migrateProductTenant(ProductTenant $pt): void
+    {
+        $this->migrateProduct($pt->fresh('product'));
+    }
+
     public function healthCheck(ProductTenant $pt, bool $throw = false): bool
     {
         $product = $pt->product;

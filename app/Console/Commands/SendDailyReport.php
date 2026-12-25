@@ -68,9 +68,13 @@ class SendDailyReport extends Command
         if ($email = $this->option('email')) {
             $brandMail = (string) (\App\Services\BrandService::get('business_name', 'POS Retail') ?: 'POS Retail');
             try {
-                Mail::raw($message, function ($m) use ($email, $file, $date, $brandMail) {
-                    $m->to($email)->subject("Laporan Harian {$date} — {$brandMail}")->attach($file);
-                });
+                Mail::to($email)->send(new \App\Mail\DailyReportMail(
+                    $summary,
+                    $outletName,
+                    $brandMail,
+                    $lines,
+                    $file,
+                ));
                 $this->info("Emailed to {$email}");
             } catch (\Throwable $e) {
                 Log::warning('Daily report email failed: '.$e->getMessage());

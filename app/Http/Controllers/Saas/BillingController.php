@@ -56,6 +56,8 @@ class BillingController extends Controller
             ->filter(fn (SaasPaymentGateway $g) => $gatewayManager->checkoutDriver($g->code) !== null)->values();
 
         return view('saas.billing', [
+            'wallets' => \App\Models\Saas\TenantWallet::with('tenant')->orderByDesc('balance')->get(),
+            'walletTenants' => Tenant::orderBy('company_name')->get(['id', 'company_name', 'slug']),
             'gateways' => $gateways,
             'subscriptions' => Subscription::with(['plan', 'tenant'])->whereIn('status', ['trial', 'active', 'past_due'])->orderBy('id')->get(),
             'invoices' => SubscriptionInvoice::with('subscription.tenant')->latest()->paginate(20),
@@ -220,6 +222,19 @@ class BillingController extends Controller
 
         return back()->with('success', 'Transaksi '.$gateway->name.' berhasil dibuat'.(! empty($result['reference']) ? ' (ref '.$result['reference'].')' : '').'.')
             ->with('payment_url', $payUrl);
+    }
+
+    public function topupWallet(Request $request, \App\Services\Saas\WalletService $wallets)
+    {
+        $data = $request->validate([
+            'tenant_id' => 'required|exists:central.tenants,id',
+            'amount' => 'required|integer|min:1|max:100000000000',
+            'note' => 'nullable|string|max:500',
+        ]);
+        $tenant = Tenant::findOrFail($data['tenant_id']);
+        $wallets->credit($tenant, (int) $data['amount'], 'topup', $data['note'] ?? null, Auth::guard('saas')->id());
+
+        return back()->with('success', 'Saldo wallet '.$tenant->company_name.' ditambah Rp'.number_format((int) $data['amount']).'.');
     }
 
     public function verifyPayment(SubscriptionPayment $payment)

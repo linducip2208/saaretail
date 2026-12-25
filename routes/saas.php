@@ -126,6 +126,9 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     // Server DB & infrastruktur.
     Route::middleware('saas.can:servers.manage')->group(function () {
         Route::get('/servers', [\App\Http\Controllers\Saas\ServerController::class, 'index'])->name('servers');
+        Route::get('/antrian', [\App\Http\Controllers\Saas\QueueController::class, 'index'])->name('queue');
+        Route::post('/antrian/{id}/retry', [\App\Http\Controllers\Saas\QueueController::class, 'retry'])->name('queue.retry');
+        Route::delete('/antrian/{id}', [\App\Http\Controllers\Saas\QueueController::class, 'forget'])->name('queue.forget');
         Route::post('/servers', [\App\Http\Controllers\Saas\ServerController::class, 'store'])->name('servers.store');
         Route::patch('/servers/{server}', [\App\Http\Controllers\Saas\ServerController::class, 'update'])->name('servers.update');
     });
@@ -162,6 +165,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
         Route::post('/billing/payments/{payment}/refund', [BillingController::class, 'refundPayment'])->name('billing.refund');
         Route::post('/billing/coupons', [BillingController::class, 'storeCoupon'])->name('billing.coupons.store');
         Route::post('/billing/coupons/{coupon}/toggle', [BillingController::class, 'toggleCoupon'])->name('billing.coupons.toggle');
+        Route::post('/wallets/topup', [BillingController::class, 'topupWallet'])->name('wallets.topup');
         Route::post('/billing/requests/{subscriptionRequest}/approve', [BillingController::class, 'approveRequest'])->name('billing.requests.approve');
         Route::post('/billing/requests/{subscriptionRequest}/reject', [BillingController::class, 'rejectRequest'])->name('billing.requests.reject');
     });
@@ -203,6 +207,7 @@ Route::prefix('saas')->name('saas.')->middleware(['web', 'auth:saas'])->group(fu
     // CMS & leads marketing.
     Route::middleware('saas.can:cms.manage')->group(function () {
         Route::get('/cms', [CmsController::class, 'index'])->name('cms');
+Route::get('/cms/seo-audit', [CmsController::class, 'seoAudit'])->name('cms.seo-audit');
         Route::get('/cms/landing', [CmsController::class, 'landingEditor'])->name('cms.landing');
         Route::get('/cms/landing/analytics', [CmsController::class, 'landingAnalytics'])->name('cms.landing.analytics');
         Route::post('/cms/landing', [CmsController::class, 'landingUpdate'])->name('cms.landing.update');

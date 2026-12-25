@@ -21,6 +21,10 @@
 <h2>Daftarkan perusahaan Anda</h2>
 <p class="mut">Alamat Toko (subdomain) menjadi alamat toko Anda (<code>toko_maju</code>.{{ config('saas.central_domain') }}). Gunakan huruf kecil, angka, atau garis bawah, 3-32 karakter.</p>
 <form method="POST" action="/daftar">@csrf
+<input type="hidden" name="_form_token" value="{{ \Illuminate\Support\Facades\Crypt::encryptString(now()->timestamp) }}">
+<div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+<label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+</div>
 <label>Nama perusahaan<input name="company_name" required value="{{ old('company_name') }}"></label>
 @if($errors->has('company_name'))<p style="color:#b00">{{ $errors->first('company_name') }}</p>@endif
 <label>Alamat Toko (subdomain)<input name="slug" required value="{{ old('slug') }}" pattern="[a-z0-9][a-z0-9_]{2,31}" title="huruf kecil/angka/underscore, 3-32 karakter" placeholder="contoh: toko_maju"></label>

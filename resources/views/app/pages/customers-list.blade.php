@@ -16,6 +16,7 @@
         <p class="page-subtitle">Your customer directory with spend, visit frequency and loyalty status.</p>
     </div>
     <div class="page-actions">
+        <a class="btn btn-light" href="{{ route('import.index') }}"><i class="bi bi-upload"></i>Import CSV</a>
         <a class="btn btn-light" href="/app/customer-groups"><i class="bi bi-diagram-3"></i>Segments</a>
         <a class="btn btn-primary" href="/app/customer-create"><i class="bi bi-person-plus"></i>Add customer</a>
     </div>

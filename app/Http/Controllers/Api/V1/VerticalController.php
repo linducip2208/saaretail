@@ -491,10 +491,16 @@ class VerticalController extends Controller
         $role = (string) ($user->role ?? '');
         $actor = (string) ($user->name ?? 'user');
 
-        return $this->run($request, 'pos-apotek', fn (PDO $pdo) => [
-            'prescription_id' => $prescription,
-            'status' => (new ApotekService($pdo))->validatePrescription($prescription, $role, $actor),
-        ]);
+        return $this->run($request, 'pos-apotek', function (PDO $pdo) use ($prescription, $role, $actor) {
+            $svc = new ApotekService($pdo);
+            $status = $svc->validatePrescription($prescription, $role, $actor);
+
+            return [
+                'prescription_id' => $prescription,
+                'status' => $status,
+                'interaction_warnings' => $svc->prescriptionWarnings($prescription),
+            ];
+        });
     }
 
     public function apotekPrescriptionDispense(Request $request, int $prescription): JsonResponse

@@ -123,6 +123,24 @@ Route::get('/app/image-progress', function () {
 // Kompatibilitas: URL progres lama di bawah /admin.
 Route::redirect('/admin/image-progress', '/app/image-progress', 302);
 
+// Tautan publik pelanggan vertikal (signed URL, tanpa login).
+Route::middleware(['signed', 'throttle:60,1'])->group(function () {
+    Route::get('/pesan/{productTenant}/{table}', [App\Http\Controllers\VerticalPublicController::class, 'restoMenu'])
+        ->whereNumber('table')->name('vertical.public.resto');
+    Route::post('/pesan/{productTenant}/{table}', [App\Http\Controllers\VerticalPublicController::class, 'restoOrder'])
+        ->whereNumber('table')->name('vertical.public.resto.order');
+    Route::get('/booking/{productTenant}', [App\Http\Controllers\VerticalPublicController::class, 'bengkelBookingForm'])
+        ->name('vertical.public.bengkel.booking');
+    Route::post('/booking/{productTenant}', [App\Http\Controllers\VerticalPublicController::class, 'bengkelBookingStore'])
+        ->name('vertical.public.bengkel.booking.store');
+    Route::get('/approval/{productTenant}/{workOrder}', [App\Http\Controllers\VerticalPublicController::class, 'bengkelApproval'])
+        ->whereNumber('workOrder')->name('vertical.public.bengkel');
+    Route::post('/approval/{productTenant}/{workOrder}', [App\Http\Controllers\VerticalPublicController::class, 'bengkelApprovalRespond'])
+        ->whereNumber('workOrder')->name('vertical.public.bengkel.respond');
+    Route::get('/tracking/{productTenant}/{order}', [App\Http\Controllers\VerticalPublicController::class, 'laundryTrack'])
+        ->whereNumber('order')->name('vertical.public.laundry');
+});
+
 Route::prefix('portal')->name('portal.')->group(function () {
     Route::middleware('guest:customer')->group(function () {
         Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -374,6 +392,7 @@ Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(f
     Route::post('/product-tenants/{product}/provision', [App\Http\Controllers\TenantWorkspaceController::class, 'provisionProductTenant'])->name('product-tenants.provision');
     Route::post('/webhooks', [App\Http\Controllers\TenantWorkspaceController::class, 'storeWebhook'])->name('webhooks.store');
     Route::post('/webhooks/{webhook}/toggle', [App\Http\Controllers\TenantWorkspaceController::class, 'toggleWebhook'])->name('webhooks.toggle');
+    Route::post('/webhooks/{webhook}/rotate', [App\Http\Controllers\TenantWorkspaceController::class, 'rotateWebhook'])->name('webhooks.rotate');
     Route::delete('/webhooks/{webhook}', [App\Http\Controllers\TenantWorkspaceController::class, 'destroyWebhook'])->name('webhooks.destroy');
     Route::post('/api-keys', [App\Http\Controllers\TenantWorkspaceController::class, 'storeApiKey'])->name('api-keys.store');
     Route::post('/api-keys/{apiKey}/revoke', [App\Http\Controllers\TenantWorkspaceController::class, 'revokeApiKey'])->name('api-keys.revoke');
@@ -412,6 +431,9 @@ Route::prefix('/app/workspace/vertical')->middleware('auth')->name('workspace.ve
         Route::post('/work-orders', [App\Http\Controllers\TenantVerticalController::class, 'bengkelWorkOrderStore'])->name('work-order.store');
         Route::post('/work-orders/{workOrder}/items', [App\Http\Controllers\TenantVerticalController::class, 'bengkelAddItem'])->whereNumber('workOrder')->name('work-order.item');
         Route::post('/work-orders/{workOrder}/transition', [App\Http\Controllers\TenantVerticalController::class, 'bengkelTransition'])->whereNumber('workOrder')->name('work-order.transition');
+        Route::post('/bookings/{booking}/confirm', [App\Http\Controllers\TenantVerticalController::class, 'bengkelBookingConfirm'])->whereNumber('booking')->name('booking.confirm');
+        Route::post('/bookings/{booking}/convert', [App\Http\Controllers\TenantVerticalController::class, 'bengkelBookingConvert'])->whereNumber('booking')->name('booking.convert');
+        Route::post('/bookings/{booking}/cancel', [App\Http\Controllers\TenantVerticalController::class, 'bengkelBookingCancel'])->whereNumber('booking')->name('booking.cancel');
     });
     Route::prefix('pos-laundry')->name('laundry.')->group(function () {
         Route::post('/services', [App\Http\Controllers\TenantVerticalController::class, 'laundryServiceStore'])->name('service.store');
@@ -425,6 +447,10 @@ Route::prefix('/app/workspace/vertical')->middleware('auth')->name('workspace.ve
         Route::post('/prescriptions', [App\Http\Controllers\TenantVerticalController::class, 'apotekPrescriptionStore'])->name('prescription.store');
         Route::post('/prescriptions/{prescription}/validate', [App\Http\Controllers\TenantVerticalController::class, 'apotekValidate'])->whereNumber('prescription')->name('prescription.validate');
         Route::post('/prescriptions/{prescription}/dispense', [App\Http\Controllers\TenantVerticalController::class, 'apotekDispense'])->whereNumber('prescription')->name('prescription.dispense');
+        Route::post('/interactions', [App\Http\Controllers\TenantVerticalController::class, 'apotekInteractionStore'])->name('interaction.store');
+        Route::delete('/interactions/{interaction}', [App\Http\Controllers\TenantVerticalController::class, 'apotekInteractionDestroy'])->whereNumber('interaction')->name('interaction.destroy');
+        Route::post('/batches/{batch}/recall', [App\Http\Controllers\TenantVerticalController::class, 'apotekBatchRecall'])->whereNumber('batch')->name('batch.recall');
+        Route::post('/batches/{batch}/unrecall', [App\Http\Controllers\TenantVerticalController::class, 'apotekBatchUnrecall'])->whereNumber('batch')->name('batch.unrecall');
     });
 });
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
@@ -477,6 +503,7 @@ Route::prefix('/app/finance')->middleware('auth')->name('finance.')->group(funct
 
     Route::get('/bank-import/baru', [App\Http\Controllers\FinanceController::class, 'bankImportCreate'])->name('bank-import.create');
     Route::post('/bank-import', [App\Http\Controllers\FinanceController::class, 'bankImportStore'])->name('bank-import.store');
+    Route::post('/bank-statements/{bankStatement}/rekonsiliasi', [App\Http\Controllers\FinanceController::class, 'bankStatementReconcile'])->name('bank-statements.reconcile');
 });
 
 // CRUD Promo/Loyalitas di UI Tillora (diskon, grosir, kupon, bundling).
@@ -658,6 +685,7 @@ Route::prefix('/app/master')->middleware('auth')->name('master.')->group(functio
 // Kelola pengguna & hak akses role dari UI Tillora (gantikan kebingungan
 // bolak-balik /app vs /admin untuk urusan tim).
 Route::prefix('/app/team')->middleware('auth')->name('team.')->group(function () {
+    Route::get('/keamanan', [App\Http\Controllers\TeamController::class, 'security'])->name('security');
     Route::get('/users', [App\Http\Controllers\TeamController::class, 'users'])->name('users');
     Route::post('/users', [App\Http\Controllers\TeamController::class, 'userStore'])->name('users.store');
     Route::get('/users/{user}/ubah', [App\Http\Controllers\TeamController::class, 'userEdit'])->name('users.edit');
@@ -724,6 +752,14 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
 
     Route::get('/license', [App\Http\Controllers\WebsiteController::class, 'license'])->name('license');
     Route::post('/license/nonaktif', [App\Http\Controllers\WebsiteController::class, 'licenseDeactivate'])->name('license.deactivate');
+});
+
+// Data Import Wizard (produk & pelanggan CSV).
+Route::middleware('auth')->group(function () {
+    Route::get('/app/import', [App\Http\Controllers\ImportController::class, 'index'])->name('import.index');
+    Route::get('/app/import/template/{type}', [App\Http\Controllers\ImportController::class, 'template'])->name('import.template');
+    Route::post('/app/import/products', [App\Http\Controllers\ImportController::class, 'importProducts'])->name('import.products');
+    Route::post('/app/import/customers', [App\Http\Controllers\ImportController::class, 'importCustomers'])->name('import.customers');
 });
 
 // Catch-all halaman Tillora: HARUS di bawah semua grup /app/* agar tidak

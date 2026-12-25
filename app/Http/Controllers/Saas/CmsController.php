@@ -263,6 +263,11 @@ class CmsController extends Controller
         ]);
     }
 
+    public function seoAudit(\App\Services\Saas\CmsSeoAuditService $audit)
+    {
+        return view('saas.cms-seo-audit', $audit->audit());
+    }
+
     public function index(Request $request)
     {
         $leadQuery = SaasLead::latest('id');

@@ -16,6 +16,17 @@
 <ul>@foreach($notifications as $n)<li><strong>{{ $n->title }}</strong> <span class="mut">{{ $n->created_at }}</span><br>{{ $n->body }}</li>@endforeach</ul></div>
 @endif
 
+<div class="card"><h2>Saldo Wallet Prabayar</h2>
+<p>Saldo saat ini: <strong>Rp{{ number_format((int) ($wallet->balance ?? 0), 0, ',', '.') }}</strong></p>
+<p class="mut">Saldo dipakai otomatis untuk melunasi invoice langganan. Top-up dilakukan oleh admin platform.</p>
+@if($walletTransactions->isNotEmpty())
+<table><tr><th>Waktu</th><th>Tipe</th><th class="table-num">Nominal</th><th class="table-num">Saldo</th><th>Catatan</th></tr>
+@foreach($walletTransactions as $t)
+<tr><td class="mut">{{ $t->created_at }}</td><td><span class="badge">{{ $t->type }}</span></td><td class="table-num">{{ $t->amount >= 0 ? '+' : '-' }}Rp{{ number_format(abs((int) $t->amount), 0, ',', '.') }}</td><td class="table-num">Rp{{ number_format((int) $t->balance_after, 0, ',', '.') }}</td><td class="mut">{{ $t->note ?? $t->reference ?? '-' }}</td></tr>
+@endforeach</table>
+@else<p class="mut">Belum ada riwayat transaksi wallet.</p>@endif
+</div>
+
 <div class="card"><h2>Pemakaian &amp; batas plan</h2>
 <table><tr><th>Metrik</th><th>Pakai</th><th>Batas</th><th>Status</th></tr>
 @foreach($report as $r)<tr><td>{{ $r['label'] }}</td><td>{{ $r['value'] }}</td><td>{{ $r['limit'] }}</td><td>{{ $r['over'] ? 'Lewat batas' : 'OK' }}</td></tr>@endforeach
@@ -159,17 +170,18 @@
 
 <div class="card"><h2>API Credentials &amp; Webhook</h2>
 @if(session('api_key_plain'))<div class="alert ok">API key baru (hanya tampil sekali): <code>{{ session('api_key_plain') }}</code></div>@endif
+@if(session('webhook_secret_plain'))<div class="alert ok">Secret webhook baru (hanya tampil sekali, dipakai untuk verifikasi header <code>X-Core-Signature</code>): <code>{{ session('webhook_secret_plain') }}</code></div>@endif
 <div class="grid-2">
 <div>
 <h3>API Keys</h3>
 @if($isManager)
 <form method="POST" action="{{ route('workspace.api-keys.store') }}">@csrf
-<div class="grid gap-2"><div><label>Nama key<input name="name" required placeholder="Integrasi ERP"></label></div></div>
+<div class="grid gap-2"><div><label>Nama key<input name="name" required placeholder="Integrasi ERP"></label></div><div><label>Batas request/menit (opsional, default {{ config('saas.core_api_rate_limit_per_minute', 120) }})<input type="number" name="rate_limit_per_minute" min="1" max="10000" placeholder="{{ config('saas.core_api_rate_limit_per_minute', 120) }}"></label></div></div>
 <button class="btn sec" type="submit">Buat API key</button></form>
 @endif
-<table><tr><th>Nama</th><th>Prefix</th><th>Dibuat</th><th>Status</th><th></th></tr>
+<table><tr><th>Nama</th><th>Prefix</th><th>Rate limit</th><th>Dibuat</th><th>Status</th><th></th></tr>
 @forelse($apiKeys as $k)
-<tr><td>{{ $k->name }}</td><td><code>{{ $k->key_prefix }}…</code></td><td class="mut">{{ $k->created_at }}</td>
+<tr><td>{{ $k->name }}</td><td><code>{{ $k->key_prefix }}…</code></td><td class="mut">{{ $k->rate_limit_per_minute ? number_format($k->rate_limit_per_minute).'/menit' : 'default' }}</td><td class="mut">{{ $k->created_at }}</td>
 <td>@if($k->revoked_at)<span class="badge bad">dicabut</span>@else<span class="badge ok">aktif</span>@endif</td>
 <td>@if($isManager && ! $k->revoked_at)<form method="POST" action="{{ route('workspace.api-keys.revoke', $k->getKey()) }}">@csrf<button class="btn sec sm" type="submit">Cabut</button></form>@endif</td></tr>
 @empty<tr><td colspan="5" class="mut">Belum ada API key.</td></tr>@endforelse</table>
@@ -190,6 +202,7 @@
 <td><span class="badge {{ $w->active ? 'ok' : 'muted' }}">{{ $w->active ? 'aktif' : 'nonaktif' }}</span></td>
 <td class="mut">{{ $w->last_status ?? '-' }} {{ $w->last_called_at }}</td>
 <td>@if($isManager)<form class="inline" method="POST" action="{{ route('workspace.webhooks.toggle', $w->getKey()) }}">@csrf<button class="btn sec sm" type="submit">Toggle</button></form>
+<form class="inline" method="POST" action="{{ route('workspace.webhooks.rotate', $w->getKey()) }}">@csrf<button class="btn sec sm" type="submit" title="Buat secret baru; secret lama langsung tidak berlaku">Rotasi secret</button></form>
 <form class="inline" method="POST" action="{{ route('workspace.webhooks.destroy', $w->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form>@endif</td></tr>
 @empty<tr><td colspan="5" class="mut">Belum ada webhook.</td></tr>@endforelse</table>
 <p class="mut">Event dikirim dengan header <code>X-Core-Event</code>, <code>X-Core-Event-Id</code>, dan <code>X-Core-Signature</code> (HMAC-SHA256 raw body dengan secret webhook).</p>

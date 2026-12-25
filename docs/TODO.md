@@ -1,4 +1,33 @@
-﻿## 2026-12-20 - Event Otomatis Host → Event Bus & Sinkronisasi Audit Aplikasi (v2.51.0)
+## 2026-12-25 - Notifikasi Pelanggan Vertikal & Booking Servis Online (v2.54.0)
+
+- [x] **Notifikasi WhatsApp otomatis pelanggan Laundry & Bengkel** via `VerticalCustomerNotifier` + NotificationService (outbox `saas_notifications`; adapter eksternal tetap opsional/tidak hardcode). Laundry menyimpan nama/no. WA pelanggan dan mengirim link tracking tiap perubahan status; Bengkel mengirim update status + link approval saat `estimated` serta notifikasi booking.
+- [x] **Booking Servis Online Bengkel**: migrasi `service_bookings`, halaman publik signed URL `/booking/{productTenant}`, notifikasi WA, panel booking di workspace (Konfirmasi / Batal / Jadikan Work Order), service `createBooking/updateBookingStatus/convertBookingToWorkOrder`; test end-to-end.
+- [x] **Recall batch Apotek lanjutan**: tombol Pulihkan (`unrecall`), audit `apotek.batch_recalled`/`apotek.batch_unrecalled`, test `recalled_at` null.
+- [x] **Verifikasi**: 21 test / 594 assertion lulus (VerticalWorkspaceUi, VerticalPublicLinks, VerticalApi, InternalGapClosure); view cache OK.
+- [ ] Lanjutan backlog: QR image lokal, notifikasi email/push pelanggan vertikal, booking RestO/reservasi meja, multi-tier reseller & payout otomatis, CSP nonce, price per outlet.
+## 2026-12-25 - Fitur Baru Lintas Aplikasi (v2.53.0)
+
+- [x] **Data Import Wizard** /app/import: produk & pelanggan CSV, header fleksibel, laporan error, duplikat dilewati, template unduhan; test `ImportDataTest` (3 test / 35 assertion).
+- [x] **Tautan publik pelanggan vertikal (signed URL)**: RestO self-order meja `/pesan/{pt}/{table}`, Bengkel approval estimasi `/approval/{pt}/{workOrder}`, Laundry tracking `/tracking/{pt}/{order}`; tautan di UI operasional vertikal; test `VerticalPublicLinksTest` (3 test / 57 assertion).
+- [x] **POS Apotek**: interaksi obat + peringatan saat resep dibuat/divalidasi, resep 2 obat di UI, recall batch (FEFO melewati batch recalled), command `saas:product-tenant-migrate`; test `VerticalWorkspaceUiTest` (5 test / 217 assertion).
+- [x] **Prepaid Wallet tenant**: tabel wallet + ledger, top-up admin di `/saas/billing`, saldo & riwayat di Workspace, auto-pay invoice dari saldo (`provider_code=wallet`), audit; test `InternalGapClosureTest`.
+- [x] **Verifikasi targeted**: 49 test / 966 assertion lulus (Vertical API/provisioning/domain/workspace/public links, SubscriptionBilling, CommercialOps, ImportData, InternalGapClosure).
+- [ ] Lanjutan backlog produk: QR kode gambar (bukan hanya link), notifikasi WA otomatis dari link pelanggan, recall batch restore/unrecall, booking bengkel, multi-tier reseller, CSP nonce.
+## 2026-12-25 - Penutupan Gap Internal Host (v2.52.0)
+
+- [x] Anti-spam registrasi `/daftar`: honeypot `website` + time-trap token terenkripsi, test `InternalGapClosureTest`.
+- [x] Riwayat login tenant `/app/team/keamanan` (50 aktivitas terakhir, isolasi per email) + tautan dari Users & tim.
+- [x] Rotasi secret webhook (`POST /app/workspace/webhooks/{webhook}/rotate`), secret tampil sekali, audit, isolasi tenant/role.
+- [x] Rate limit API Core per-key/tenant + kolom `rate_limit_per_minute` + bobot endpoint berat (`ThrottleCoreApiKey`).
+- [x] Grace period lisensi offline (`SAAS_LICENSE_GRACE_DAYS`, default 7 hari, `grace=true`/`grace_until`, token tetap valid lalu `LICENSE_EXPIRED`).
+- [x] Rekonsiliasi bank manual di `/app/bank-statements` (Cocokkan/Batal, tipe & ID transaksi, isolasi outlet) + test.
+- [x] Audit SEO CMS `/saas/cms/seo-audit` (`CmsSeoAuditService`: meta, cover/OG, konten tipis, duplikasi) + test.
+- [x] Email laporan harian HTML brand-aware (`DailyReportMail`) + lampiran XLSX + test.
+- [x] Monitoring antrian `/saas/antrian` (failed jobs, pending, retry, hapus, audit) + test.
+- [x] CI diperluas: lint, composer validate, unit + feature tests, build Vite.
+- [x] Dokumentasi: `docs/SAAS_CORE/TECHNICAL_DEBT.md` status v2.52.0; sisa gap eksternal tetap dicatat dan tidak diklaim lolos.
+- [ ] Gap eksternal/backlog: Tripay/Midtrans/SMTP live, WA/push endpoint, repo mandiri 5 POS & Flutter, server MySQL fisik/off-site/PITR, Supervisor staging/produksi, pentest/load staging, CSP nonce, marketplace multi-tier.
+## 2026-12-20 - Event Otomatis Host → Event Bus & Sinkronisasi Audit Aplikasi (v2.51.0)
 
 - [x] **Event otomatis POS Retail host**: `ProductEventPublisher` + hook model/CheckoutService mengirim `sale.completed`, `payment.received`, `sale.refunded`, `payment.refunded`, `expense.recorded`, `purchase.received` ke inbox/ledger konsolidasi/outbox webhook (idempoten, best-effort, aktif hanya saat tenant context). Test `ProductEventConnectivityTest`.
 - [x] **Event otomatis 4 vertikal host**: `VerticalEventPublisher` dipanggil dari UI & API untuk `resto.order.completed`, `workshop.service.invoiced` (+COGS sparepart), `laundry.order.completed`, `pharmacy.sale.dispensed` (+COGS FEFO). Assertion ditambahkan di `VerticalApiTest` & `VerticalWorkspaceUiTest`.

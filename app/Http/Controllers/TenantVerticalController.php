@@ -209,14 +209,122 @@ class TenantVerticalController extends Controller
     {
         $data = $request->validate(['status' => 'required|in:estimated,approved,rejected,cancelled,in_progress,qc,rework,completed,invoiced,paid']);
 
-        return $this->withProduct($request, 'pos-bengkel', function (PDO $pdo) use ($workOrder, $data, $request) {
+        return $this->withProduct($request, 'pos-bengkel', function (PDO $pdo, $pt = null) use ($workOrder, $data, $request) {
             $next = (new BengkelService($pdo))->transition($workOrder, $data['status'], auth()->user()?->name);
             if ($next === 'invoiced') {
                 app(VerticalEventPublisher::class)->bengkelInvoiced($pdo, $workOrder);
             }
+            if ($pt) {
+                $this->notifyBengkelStatus($pdo, $pt, $workOrder, $next);
+            }
 
             return 'Work order #'.$workOrder.' menjadi '.$next.'.';
         });
+    }
+
+    public function bengkelBookingConfirm(Request $request, int $booking): RedirectResponse
+    {
+        return $this->withProduct($request, 'pos-bengkel', function (PDO $pdo, $pt = null) use ($booking) {
+            $svc = new BengkelService($pdo);
+            $next = $svc->updateBookingStatus($booking, 'confirmed');
+            if ($pt) {
+                $stmt = $pdo->prepare('SELECT number, phone FROM service_bookings WHERE id = ?');
+                $stmt->execute([$booking]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+                app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
+                    $pt, (string) ($row['phone'] ?? ''), 'vertical.bengkel.booking_confirmed',
+                    'Booking servis dikonfirmasi',
+                    'Booking servis '.($row['number'] ?? '#'.$booking).' sudah dikonfirmasi. Silakan datang sesuai jadwal yang disepakati.',
+                    ['booking_id' => $booking]
+                );
+            }
+
+            return 'Booking #'.$booking.' menjadi '.$next.'.';
+        });
+    }
+
+    public function bengkelBookingCancel(Request $request, int $booking): RedirectResponse
+    {
+        $data = $request->validate(['reason' => 'nullable|string|max:500']);
+
+        return $this->withProduct($request, 'pos-bengkel', function (PDO $pdo, $pt = null) use ($booking, $data) {
+            $svc = new BengkelService($pdo);
+            $next = $svc->updateBookingStatus($booking, 'cancelled', $data['reason'] ?? null);
+            if ($pt) {
+                $stmt = $pdo->prepare('SELECT number, phone FROM service_bookings WHERE id = ?');
+                $stmt->execute([$booking]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+                app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
+                    $pt, (string) ($row['phone'] ?? ''), 'vertical.bengkel.booking_cancelled',
+                    'Booking servis dibatalkan',
+                    'Booking servis '.($row['number'] ?? '#'.$booking).' dibatalkan.'.(! empty($data['reason']) ? ' Alasan: '.$data['reason'] : ''),
+                    ['booking_id' => $booking]
+                );
+            }
+
+            return 'Booking #'.$booking.' dibatalkan.';
+        });
+    }
+
+    public function bengkelBookingConvert(Request $request, int $booking): RedirectResponse
+    {
+        $data = $request->validate([
+            'labor_name' => 'nullable|string|max:190',
+            'labor_price' => 'nullable|integer|min:0',
+        ]);
+
+        return $this->withProduct($request, 'pos-bengkel', function (PDO $pdo, $pt = null) use ($booking, $data) {
+            $items = [[
+                'type' => 'labor',
+                'name' => trim((string) ($data['labor_name'] ?? '')) ?: 'Jasa servis',
+                'price' => (int) ($data['labor_price'] ?? 0),
+                'qty' => 1,
+            ]];
+            $res = (new BengkelService($pdo))->convertBookingToWorkOrder($booking, $items);
+            if ($pt) {
+                $stmt = $pdo->prepare('SELECT number, phone FROM service_bookings WHERE id = ?');
+                $stmt->execute([$booking]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+                app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
+                    $pt, (string) ($row['phone'] ?? ''), 'vertical.bengkel.booking_converted',
+                    'Work order servis dibuat',
+                    'Booking '.($row['number'] ?? '#'.$booking).' sudah menjadi work order '.$res['number'].'. Kami akan mengirim estimasi untuk persetujuan Anda.',
+                    ['booking_id' => $booking, 'work_order_id' => $res['work_order_id']]
+                );
+            }
+
+            return 'Booking #'.$booking.' dikonversi menjadi work order '.$res['number'].'.';
+        });
+    }
+
+    private function notifyBengkelStatus(PDO $pdo, \App\Models\Saas\ProductTenant $pt, int $workOrderId, string $status): void
+    {
+        $stmt = $pdo->prepare('SELECT wo.number, wo.estimated_total, c.phone FROM work_orders wo JOIN customers c ON c.id = wo.customer_id WHERE wo.id = ?');
+        $stmt->execute([$workOrderId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (! $row || empty($row['phone'])) {
+            return;
+        }
+        $labels = [
+            'draft' => 'draft', 'estimated' => 'estimasi menunggu persetujuan', 'approved' => 'disetujui',
+            'rejected' => 'ditolak', 'in_progress' => 'sedang dikerjakan', 'qc' => 'quality check',
+            'rework' => 'perlu perbaikan ulang', 'completed' => 'selesai', 'invoiced' => 'siap dibayar',
+            'paid' => 'lunas', 'cancelled' => 'dibatalkan',
+        ];
+        $label = $labels[$status] ?? $status;
+        $number = (string) $row['number'];
+        $body = "Halo, work order {$number} statusnya: {$label}.";
+        $payload = ['work_order_id' => $workOrderId, 'number' => $number, 'status' => $status, 'estimated_total' => (int) $row['estimated_total']];
+        $title = 'Update servis '.$number;
+        if ($status === 'estimated') {
+            $approvalUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel', now()->addDays(7), [
+                'productTenant' => $pt->slug, 'workOrder' => $workOrderId,
+            ]);
+            $body .= ' Estimasi Rp'.number_format((int) $row['estimated_total']).".\nSetujui/tolak: {$approvalUrl}";
+            $payload['approval_url'] = $approvalUrl;
+            $title = 'Persetujuan estimasi servis '.$number;
+        }
+        app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify($pt, (string) $row['phone'], 'vertical.bengkel.status_changed', $title, $body, $payload);
     }
 
     // ── POS Laundry ──────────────────────────────────────────────────────────
@@ -245,9 +353,10 @@ class TenantVerticalController extends Controller
             'laundry_service_id' => 'required|integer|min:1', 'qty' => 'required|numeric|min:0.01|max:1000',
             'express' => 'nullable|boolean', 'deposit' => 'nullable|integer|min:0',
             'pickup_delivery' => 'nullable|boolean', 'address' => 'nullable|string|max:500',
+            'customer_name' => 'nullable|string|max:190', 'customer_phone' => 'nullable|string|max:40',
         ]);
 
-        return $this->withProduct($request, 'pos-laundry', function (PDO $pdo) use ($data) {
+        return $this->withProduct($request, 'pos-laundry', function (PDO $pdo, $pt = null) use ($data) {
             $outletId = $this->outletId($pdo, 'pos-laundry');
             $stmt = $pdo->prepare('SELECT id, name, type, price FROM laundry_services WHERE id = ? AND outlet_id = ? AND active = 1');
             $stmt->execute([$data['laundry_service_id'], $outletId]);
@@ -255,12 +364,30 @@ class TenantVerticalController extends Controller
             if (! $svc) {
                 throw new \RuntimeException('SERVICE_NOT_FOUND');
             }
+            $customerId = null;
+            $phone = trim((string) ($data['customer_phone'] ?? ''));
+            if ($phone !== '') {
+                $name = trim((string) ($data['customer_name'] ?? '')) ?: 'Pelanggan';
+                $find = $pdo->prepare('SELECT id FROM customers WHERE outlet_id = ? AND phone = ? LIMIT 1');
+                $find->execute([$outletId, $phone]);
+                $customerId = $find->fetchColumn();
+                if (! $customerId) {
+                    $now = gmdate('Y-m-d H:i:s');
+                    $pdo->prepare('INSERT INTO customers (outlet_id, name, phone, address, created_at, updated_at) VALUES (?,?,?,?,?,?)')
+                        ->execute([$outletId, $name, $phone, $data['address'] ?? null, $now, $now]);
+                    $customerId = (int) $pdo->lastInsertId();
+                }
+                $customerId = (int) $customerId;
+            }
             $order = (new LaundryService($pdo))->createOrder(
-                $outletId, null,
+                $outletId, $customerId,
                 [['laundry_service_id' => (int) $svc['id'], 'name' => (string) $svc['name'], 'type' => (string) $svc['type'], 'price' => (int) $svc['price'], 'qty' => (float) $data['qty']]],
                 (bool) ($data['express'] ?? false), (int) ($data['deposit'] ?? 0),
                 (bool) ($data['pickup_delivery'] ?? false), $data['address'] ?? null
             );
+            if ($customerId && $pt) {
+                $this->notifyLaundryStatus($pdo, $order['order_id'], (string) $order['number'], 'received', $customerId, $pt);
+            }
 
             return 'Order laundry '.$order['number'].' dibuat. Total Rp'.number_format($order['total']).'.';
         });
@@ -270,14 +397,44 @@ class TenantVerticalController extends Controller
     {
         $data = $request->validate(['status' => 'required|in:washing,drying,ironing,packing,qc,rewash,ready,delivered,picked_up,paid,cancelled']);
 
-        return $this->withProduct($request, 'pos-laundry', function (PDO $pdo) use ($order, $data) {
+        return $this->withProduct($request, 'pos-laundry', function (PDO $pdo, $pt = null) use ($order, $data) {
             $next = (new LaundryService($pdo))->transition($order, $data['status'], auth()->user()?->name);
             if (in_array($next, ['delivered', 'picked_up', 'paid'], true)) {
                 app(VerticalEventPublisher::class)->laundryCompleted($pdo, $order);
             }
+            $stmt = $pdo->prepare('SELECT customer_id, number FROM laundry_orders WHERE id = ?');
+            $stmt->execute([$order]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row && ! empty($row['customer_id']) && $pt) {
+                $this->notifyLaundryStatus($pdo, $order, (string) $row['number'], $next, (int) $row['customer_id'], $pt);
+            }
 
             return 'Order laundry #'.$order.' menjadi '.$next.'.';
         });
+    }
+
+    private function notifyLaundryStatus(PDO $pdo, int $orderId, string $number, string $status, int $customerId, ?\App\Models\Saas\ProductTenant $pt = null): void
+    {
+        $stmt = $pdo->prepare('SELECT phone FROM customers WHERE id = ?');
+        $stmt->execute([$customerId]);
+        $phone = $stmt->fetchColumn();
+        if (! $phone || ! $pt) {
+            return;
+        }
+        $trackUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.laundry', now()->addDays(30), [
+            'productTenant' => $pt->slug, 'order' => $orderId,
+        ]);
+        $labels = [
+            'received' => 'diterima', 'washing' => 'sedang dicuci', 'drying' => 'sedang dikeringkan',
+            'ironing' => 'sedang disetrika', 'packing' => 'sedang dikemas', 'qc' => 'quality check',
+            'rewash' => 'dicuci ulang', 'ready' => 'siap diambil', 'delivered' => 'dalam pengiriman',
+            'picked_up' => 'sudah diambil', 'paid' => 'lunas', 'cancelled' => 'dibatalkan',
+        ];
+        $label = $labels[$status] ?? $status;
+        $body = "Halo, order laundry {$number} statusnya: {$label}.\nPantau status lengkap: {$trackUrl}";
+        app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify($pt, (string) $phone, 'vertical.laundry.status_changed', 'Update order laundry '.$number, $body, [
+            'order_id' => $orderId, 'number' => $number, 'status' => $status, 'tracking_url' => $trackUrl,
+        ]);
     }
 
     public function laundryPickupStore(Request $request, int $order): RedirectResponse
@@ -341,23 +498,38 @@ class TenantVerticalController extends Controller
             'patient_name' => 'required|string|max:190', 'patient_phone' => 'nullable|string|max:40',
             'doctor_name' => 'nullable|string|max:150', 'medicine_id' => 'required|integer|min:1',
             'quantity' => 'required|numeric|min:0.01|max:10000', 'dosage' => 'nullable|string|max:120',
+            'medicine_id_2' => 'nullable|integer|min:1|different:medicine_id',
+            'quantity_2' => 'nullable|numeric|min:0.01|max:10000', 'dosage_2' => 'nullable|string|max:120',
         ]);
 
         return $this->withProduct($request, 'pos-apotek', function (PDO $pdo) use ($data) {
             $outletId = $this->outletId($pdo, 'pos-apotek');
-            $stmt = $pdo->prepare('SELECT id, name, price FROM medicines WHERE id = ? AND outlet_id = ? AND active = 1');
-            $stmt->execute([$data['medicine_id'], $outletId]);
-            $med = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (! $med) {
-                throw new \RuntimeException('MEDICINE_NOT_FOUND');
+            $wanted = [[$data['medicine_id'], $data['quantity'], $data['dosage'] ?? null]];
+            if (! empty($data['medicine_id_2']) && ! empty($data['quantity_2'])) {
+                $wanted[] = [$data['medicine_id_2'], $data['quantity_2'], $data['dosage_2'] ?? null];
+            }
+            $items = [];
+            foreach ($wanted as [$medId, $qty, $dosage]) {
+                $stmt = $pdo->prepare('SELECT id, name, price FROM medicines WHERE id = ? AND outlet_id = ? AND active = 1');
+                $stmt->execute([$medId, $outletId]);
+                $med = $stmt->fetch(PDO::FETCH_ASSOC);
+                if (! $med) {
+                    throw new \RuntimeException('MEDICINE_NOT_FOUND');
+                }
+                $items[] = [
+                    'medicine_id' => (int) $med['id'], 'medicine_name' => (string) $med['name'],
+                    'dosage' => $dosage, 'quantity' => (float) $qty, 'unit_price' => (int) $med['price'],
+                ];
             }
             $rx = (new ApotekService($pdo))->createPrescription(
-                $outletId, $data['patient_name'], $data['doctor_name'] ?? null,
-                [['medicine_id' => (int) $med['id'], 'medicine_name' => (string) $med['name'], 'dosage' => $data['dosage'] ?? null, 'quantity' => (float) $data['quantity'], 'unit_price' => (int) $med['price']]],
-                $data['patient_phone'] ?? null
+                $outletId, $data['patient_name'], $data['doctor_name'] ?? null, $items, $data['patient_phone'] ?? null
             );
+            $message = 'Resep '.$rx['number'].' dibuat. Total Rp'.number_format($rx['total']).'.';
+            if (! empty($rx['interaction_warnings'])) {
+                $message .= ' Peringatan interaksi: '.$this->formatInteractionWarnings($rx['interaction_warnings']);
+            }
 
-            return 'Resep '.$rx['number'].' dibuat. Total Rp'.number_format($rx['total']).'.';
+            return $message;
         });
     }
 
@@ -365,10 +537,87 @@ class TenantVerticalController extends Controller
     {
         return $this->withProduct($request, 'pos-apotek', function (PDO $pdo) use ($prescription) {
             $user = auth()->user();
-            $next = (new ApotekService($pdo))->validatePrescription($prescription, (string) ($user?->role ?? ''), (string) ($user?->name ?? 'user'));
+            $svc = new ApotekService($pdo);
+            $next = $svc->validatePrescription($prescription, (string) ($user?->role ?? ''), (string) ($user?->name ?? 'user'));
+            $message = 'Resep #'.$prescription.' tervalidasi ('.$next.').';
+            $warnings = $svc->prescriptionWarnings($prescription);
+            if ($warnings !== []) {
+                $message .= ' Peringatan interaksi: '.$this->formatInteractionWarnings($warnings);
+            }
 
-            return 'Resep #'.$prescription.' tervalidasi ('.$next.').';
+            return $message;
         });
+    }
+
+    public function apotekInteractionStore(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'medicine_a_id' => 'required|integer|min:1',
+            'medicine_b_id' => 'required|integer|min:1|different:medicine_a_id',
+            'severity' => 'required|in:minor,moderate,major',
+            'note' => 'nullable|string|max:255',
+        ]);
+
+        return $this->withProduct($request, 'pos-apotek', function (PDO $pdo) use ($data) {
+            $outletId = $this->outletId($pdo, 'pos-apotek');
+            (new ApotekService($pdo))->addInteraction($outletId, (int) $data['medicine_a_id'], (int) $data['medicine_b_id'], $data['severity'], $data['note'] ?? null);
+
+            return 'Interaksi obat disimpan.';
+        });
+    }
+
+    public function apotekInteractionDestroy(Request $request, int $interaction): RedirectResponse
+    {
+        return $this->withProduct($request, 'pos-apotek', function (PDO $pdo) use ($interaction) {
+            (new ApotekService($pdo))->deleteInteraction($interaction);
+
+            return 'Interaksi obat dihapus.';
+        });
+    }
+
+    public function apotekBatchRecall(Request $request, int $batch): RedirectResponse
+    {
+        $data = $request->validate(['reason' => 'required|string|max:255']);
+
+        return $this->withProduct($request, 'pos-apotek', function (PDO $pdo, $pt = null) use ($batch, $data, $request) {
+            (new ApotekService($pdo))->recallBatch($batch, $data['reason']);
+            if ($pt) {
+                \App\Models\Saas\SaasAuditLog::create([
+                    'tenant_id' => $pt->tenant_id,
+                    'action' => 'apotek.batch_recalled',
+                    'detail' => 'Batch obat #'.$batch.' di-recall: '.$data['reason'],
+                    'ip' => $request->ip(),
+                ]);
+            }
+
+            return 'Batch #'.$batch.' ditandai recall dan tidak akan dipakai FEFO.';
+        });
+    }
+
+    public function apotekBatchUnrecall(Request $request, int $batch): RedirectResponse
+    {
+        return $this->withProduct($request, 'pos-apotek', function (PDO $pdo, $pt = null) use ($batch, $request) {
+            (new ApotekService($pdo))->unrecallBatch($batch);
+            if ($pt) {
+                \App\Models\Saas\SaasAuditLog::create([
+                    'tenant_id' => $pt->tenant_id,
+                    'action' => 'apotek.batch_unrecalled',
+                    'detail' => 'Recall batch obat #'.$batch.' dipulihkan.',
+                    'ip' => $request->ip(),
+                ]);
+            }
+
+            return 'Batch #'.$batch.' dipulihkan dari recall.';
+        });
+    }
+
+    /** @param array<int,array<string,mixed>> $warnings */
+    private function formatInteractionWarnings(array $warnings): string
+    {
+        return implode('; ', array_map(
+            fn ($w) => $w['medicine_a'].' + '.$w['medicine_b'].' ('.strtoupper((string) $w['severity']).')'.($w['note'] ? ' - '.$w['note'] : ''),
+            $warnings
+        ));
     }
 
     public function apotekDispense(Request $request, int $prescription): RedirectResponse
@@ -447,8 +696,16 @@ class TenantVerticalController extends Controller
             ];
         }
         if ($product === 'pos-bengkel') {
+            $bookings = [];
+            try {
+                $bookings = $all('SELECT * FROM service_bookings ORDER BY id DESC LIMIT 30');
+            } catch (\Throwable) {
+                $bookings = [];
+            }
+
             return [
                 'workOrders' => $all('SELECT wo.*, c.name AS customer_name, c.phone, v.plate_number, v.brand FROM work_orders wo JOIN customers c ON c.id = wo.customer_id JOIN vehicles v ON v.id = wo.vehicle_id ORDER BY wo.id DESC LIMIT 20'),
+                'bookings' => $bookings,
             ];
         }
         if ($product === 'pos-laundry') {
@@ -459,11 +716,19 @@ class TenantVerticalController extends Controller
             ];
         }
 
+        $interactions = [];
+        try {
+            $interactions = $all('SELECT di.*, ma.name AS medicine_a, mb.name AS medicine_b FROM drug_interactions di JOIN medicines ma ON ma.id = di.medicine_a_id JOIN medicines mb ON mb.id = di.medicine_b_id WHERE di.outlet_id = '.$outletId.' ORDER BY di.severity DESC, di.id DESC LIMIT 100');
+        } catch (\Throwable) {
+            $interactions = [];
+        }
+
         return [
             'medicines' => $all('SELECT * FROM medicines WHERE outlet_id = '.$outletId.' ORDER BY id DESC LIMIT 100'),
             'batches' => $all('SELECT b.*, m.name AS medicine_name, m.sku FROM medicine_batches b JOIN medicines m ON m.id = b.medicine_id WHERE m.outlet_id = '.$outletId.' ORDER BY b.expired_date ASC, b.id ASC LIMIT 100'),
             'prescriptions' => $all('SELECT * FROM prescriptions WHERE outlet_id = '.$outletId.' ORDER BY id DESC LIMIT 20'),
             'expiring' => (new ApotekService($pdo))->expiringSoon($outletId, gmdate('Y-m-d'), 30),
+            'interactions' => $interactions,
         ];
     }
 

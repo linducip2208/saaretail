@@ -162,6 +162,101 @@ final class BengkelService
         });
     }
 
+    /**
+     * Buat booking servis online (belum menjadi work order).
+     *
+     * @return array{booking_id:int,number:string,status:string}
+     */
+    public function createBooking(
+        int $branchId,
+        string $customerName,
+        string $phone,
+        string $plateNumber,
+        ?string $brand = null,
+        ?string $complaint = null,
+        ?string $preferredDate = null,
+        ?string $preferredTime = null
+    ): array {
+        if (trim($customerName) === '' || trim($phone) === '' || trim($plateNumber) === '') {
+            throw new InvalidArgumentException('Nama, telepon, dan nomor polisi wajib diisi.');
+        }
+        if ($preferredDate !== null && $preferredDate !== '' && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $preferredDate)) {
+            throw new InvalidArgumentException('Tanggal booking harus YYYY-MM-DD.');
+        }
+        $number = 'BK-'.gmdate('YmdHis').'-'.random_int(100, 999);
+        $now = gmdate('Y-m-d H:i:s');
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO service_bookings (branch_id, number, customer_name, phone, plate_number, brand, complaint, preferred_date, preferred_time, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
+        );
+        $stmt->execute([
+            $branchId, $number, trim($customerName), trim($phone), strtoupper(trim($plateNumber)),
+            $brand !== null && trim($brand) !== '' ? trim($brand) : null,
+            $complaint !== null && trim($complaint) !== '' ? trim($complaint) : null,
+            $preferredDate !== null && $preferredDate !== '' ? $preferredDate : null,
+            $preferredTime !== null && trim($preferredTime) !== '' ? trim($preferredTime) : null,
+            'pending', $now, $now,
+        ]);
+
+        return ['booking_id' => (int) $this->pdo->lastInsertId(), 'number' => $number, 'status' => 'pending'];
+    }
+
+    public function updateBookingStatus(int $bookingId, string $to, ?string $notes = null): string
+    {
+        $row = $this->row('SELECT status FROM service_bookings WHERE id = ?', [$bookingId]);
+        $from = (string) $row['status'];
+        $allowed = [
+            'pending' => ['confirmed', 'cancelled'],
+            'confirmed' => ['cancelled', 'converted'],
+            'converted' => [],
+            'cancelled' => [],
+        ];
+        if (! in_array($to, $allowed[$from] ?? [], true)) {
+            throw new RuntimeException('INVALID_BOOKING_TRANSITION');
+        }
+        $now = gmdate('Y-m-d H:i:s');
+        $this->pdo->prepare('UPDATE service_bookings SET status = ?, notes = COALESCE(?, notes), updated_at = ? WHERE id = ?')
+            ->execute([$to, $notes, $now, $bookingId]);
+
+        return $to;
+    }
+
+    /**
+     * Konversi booking menjadi work order (customer/vehicle dibuat otomatis).
+     *
+     * @param  array<int,array{type?:string,name:string,price:int,qty:int,spare_part_id?:?int}>  $items
+     * @return array{work_order_id:int,booking_id:int,number:string,status:string,total:int}
+     */
+    public function convertBookingToWorkOrder(int $bookingId, array $items): array
+    {
+        return $this->atomic(function () use ($bookingId, $items) {
+            $booking = $this->row('SELECT * FROM service_bookings WHERE id = ?', [$bookingId]);
+            if ($booking['status'] !== 'confirmed') {
+                throw new RuntimeException('BOOKING_NOT_CONFIRMED');
+            }
+            if (empty($items)) {
+                $items = [['type' => 'labor', 'name' => 'Jasa servis', 'price' => 0, 'qty' => 1]];
+            }
+            $wo = $this->openWorkOrder(
+                (int) $booking['branch_id'], (string) $booking['customer_name'], (string) $booking['phone'],
+                (string) $booking['plate_number'], (string) ($booking['brand'] ?: '-'), $items
+            );
+            $now = gmdate('Y-m-d H:i:s');
+            $complaint = $booking['complaint'] ?? null;
+            $preferred = trim((string) ($booking['preferred_date'] ?? '').' '.($booking['preferred_time'] ?? ''));
+            if ($complaint || $preferred !== '') {
+                $this->pdo->prepare('UPDATE work_orders SET complaint = COALESCE(?, complaint), promised_at = CASE WHEN ? <> \'\' THEN ? ELSE promised_at END, updated_at = ? WHERE id = ?')
+                    ->execute([$complaint, $preferred, $preferred ?: null, $now, $wo['work_order_id']]);
+            }
+            $this->pdo->prepare('UPDATE service_bookings SET status = ?, work_order_id = ?, updated_at = ? WHERE id = ?')
+                ->execute(['converted', $wo['work_order_id'], $now, $bookingId]);
+
+            return [
+                'work_order_id' => (int) $wo['work_order_id'], 'booking_id' => $bookingId,
+                'number' => (string) $wo['number'], 'status' => 'converted', 'total' => (int) $wo['total'],
+            ];
+        });
+    }
+
     /** @param array<int,mixed> $params */
     private function find(string $sql, array $params): ?array
     {

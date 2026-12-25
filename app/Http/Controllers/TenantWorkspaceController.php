@@ -145,6 +145,8 @@ class TenantWorkspaceController extends Controller
             'membershipRole' => $this->membershipRole($tenant),
             'requests' => SubscriptionRequest::with('plan')->where('tenant_id', $tenant->getKey())->latest('id')->limit(10)->get(),
             'notifications' => SaasNotification::where('tenant_id', $tenant->getKey())->where('channel', 'in_app')->latest('id')->limit(10)->get(),
+            'wallet' => app(\App\Services\Saas\WalletService::class)->wallet($tenant),
+            'walletTransactions' => \App\Models\Saas\TenantWalletTransaction::where('tenant_id', $tenant->getKey())->latest('id')->limit(10)->get(),
             'globalUser' => $globalUser,
             'prefEvents' => $prefEvents,
             'prefChannels' => $prefChannels,
@@ -307,16 +309,38 @@ class TenantWorkspaceController extends Controller
         $events = isset($data['events']) && trim((string) $data['events']) !== ''
             ? array_values(array_filter(array_map('trim', explode(',', $data['events']))))
             : null;
+        $secret = 'whsec_'.\Illuminate\Support\Str::random(48);
         $webhook = CompanyWebhook::create([
             'tenant_id' => $tenant->getKey(),
             'url' => $data['url'],
-            'secret_enc' => \Illuminate\Support\Facades\Crypt::encryptString(\Illuminate\Support\Str::random(40)),
+            'secret_enc' => \Illuminate\Support\Facades\Crypt::encryptString($secret),
             'events' => $events,
             'active' => true,
         ]);
         app(CentralAuthService::class)->audit(auth()->id(), 'company.webhook_created', 'Webhook #'.$webhook->getKey().' dibuat.', $request->ip(), $tenant->getKey());
 
-        return back()->with('success', 'Webhook ditambahkan.');
+        return back()->with('success', 'Webhook ditambahkan. Simpan secret berikut sekarang, hanya ditampilkan sekali.')
+            ->with('webhook_secret_plain', $secret);
+    }
+
+    public function rotateWebhook(Request $request, CompanyWebhook $webhook)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($webhook->tenant_id === $tenant->getKey(), 404);
+        abort_unless($this->isManager($tenant), 403);
+
+        $secret = 'whsec_'.\Illuminate\Support\Str::random(48);
+        $webhook->update(['secret_enc' => \Illuminate\Support\Facades\Crypt::encryptString($secret)]);
+        app(CentralAuthService::class)->audit(
+            auth()->id(), 'company.webhook_secret_rotated',
+            'Secret webhook #'.$webhook->getKey().' dirotasi.', $request->ip(), $tenant->getKey()
+        );
+
+        return back()->with('success', 'Secret webhook dirotasi. Simpan secret berikut sekarang, hanya ditampilkan sekali.')
+            ->with('webhook_secret_plain', $secret);
     }
 
     public function toggleWebhook(CompanyWebhook $webhook)
@@ -352,7 +376,10 @@ class TenantWorkspaceController extends Controller
             return $tenant;
         }
         abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat membuat API key.');
-        $data = $request->validate(['name' => 'required|string|max:100']);
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'rate_limit_per_minute' => 'nullable|integer|min:1|max:10000',
+        ]);
         $plain = 'sk_live_'.bin2hex(random_bytes(24));
         $key = CompanyApiKey::create([
             'tenant_id' => $tenant->getKey(),
@@ -360,6 +387,7 @@ class TenantWorkspaceController extends Controller
             'key_prefix' => substr($plain, 0, 14),
             'key_hash' => hash('sha256', $plain),
             'abilities' => ['*'],
+            'rate_limit_per_minute' => $data['rate_limit_per_minute'] ?? null,
         ]);
         app(CentralAuthService::class)->audit(auth()->id(), 'company.api_key_created', 'API key #'.$key->getKey().' ('.$key->key_prefix.'…) dibuat.', $request->ip(), $tenant->getKey());
 

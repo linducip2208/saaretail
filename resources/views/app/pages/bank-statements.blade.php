@@ -55,7 +55,7 @@
     </div>
     <div class="table-responsive" style="max-height:560px;overflow:auto;">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Tanggal</th><th>Bank</th><th>Keterangan</th><th>Referensi</th><th class="table-num">Keluar (debit)</th><th class="table-num">Masuk (kredit)</th><th class="table-num">Saldo</th><th>Status</th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Bank</th><th>Keterangan</th><th>Referensi</th><th class="table-num">Keluar (debit)</th><th class="table-num">Masuk (kredit)</th><th class="table-num">Saldo</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>
                 @forelse($rows as $s)
                 <tr>
@@ -73,9 +73,23 @@
                         <span class="badge bg-secondary">Belum</span>
                         @endif
                     </td>
+                    <td>
+                        @if(auth()->user()?->hasPermission('edit-finance'))
+                        <form method="POST" action="{{ route('finance.bank-statements.reconcile', $s->getKey()) }}" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="matched" value="{{ $s->is_matched ? '0' : '1' }}">
+                            <button class="btn btn-light btn-sm" type="submit" title="{{ $s->is_matched ? 'Batalkan rekonsiliasi' : 'Tandai sudah direkonsiliasi' }}">
+                                <i class="bi bi-{{ $s->is_matched ? 'arrow-counterclockwise' : 'check2-circle' }}"></i>
+                                {{ $s->is_matched ? 'Batal' : 'Cocokkan' }}
+                            </button>
+                        </form>
+                        @else
+                        <span class="text-muted">-</span>
+                        @endif
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada mutasi bank yang cocok dengan pencarian.</td></tr>
+                <tr><td colspan="9" class="text-center text-muted py-4">Belum ada mutasi bank yang cocok dengan pencarian.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -164,6 +164,12 @@
                             <span class="{{ $menuTitle }}">Backup &amp; Restore</span>
                         </a>
                     </div>
+                    <div class="{{ $menuItem($is('saas.queue*')) }}">
+                        <a class="{{ $menuLink }}" href="{{ route('saas.queue') }}" tabindex="0">
+                            <span class="{{ $menuIcon }}"><i class="ki-filled ki-time text-lg"></i></span>
+                            <span class="{{ $menuTitle }}">Antrian &amp; Job</span>
+                        </a>
+                    </div>
                     @endif
 
                     <div class="kt-menu-item pt-2.25 pb-px">

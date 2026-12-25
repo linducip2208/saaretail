@@ -90,6 +90,14 @@ class BillingService
             return $invoice;
         });
 
+        // Prepaid wallet: bila saldo tenant cukup, invoice langsung lunas.
+        if ($invoice->status === 'pending') {
+            $paidByWallet = app(\App\Services\Saas\WalletService::class)->tryPayInvoice($invoice, $actorId);
+            if ($paidByWallet) {
+                $invoice = $invoice->fresh();
+            }
+        }
+
         $this->notifications->dispatch('invoice.created', [
             'tenant' => Tenant::find($sub->tenant_id),
             'title' => 'Invoice baru '.$invoice->number,

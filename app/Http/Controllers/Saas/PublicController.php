@@ -47,6 +47,22 @@ class PublicController extends Controller
 
     public function register(Request $request, TenantProvisioner $provisioner)
     {
+        // Anti-spam ringan tanpa layanan eksternal: honeypot field + time-trap.
+        if ($request->filled('website')) {
+            throw ValidationException::withMessages(['company_name' => 'Registrasi ditolak.']);
+        }
+        $formToken = (string) $request->input('_form_token', '');
+        if ($formToken !== '') {
+            try {
+                $startedAt = (int) \Illuminate\Support\Facades\Crypt::decryptString($formToken);
+            } catch (\Throwable) {
+                $startedAt = 0;
+            }
+            if ($startedAt <= 0 || now()->timestamp - $startedAt < 2) {
+                throw ValidationException::withMessages(['company_name' => 'Formulir terlalu cepat dikirim. Muat ulang halaman lalu coba lagi.']);
+            }
+        }
+
         $request->merge(['slug' => strtolower(trim((string) $request->input('slug', '')))]);
         $data = $request->validate([
             'company_name' => 'required|string|max:150',

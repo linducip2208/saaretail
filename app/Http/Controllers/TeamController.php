@@ -231,6 +231,27 @@ class TeamController extends Controller
         return redirect()->route('team.users')->with('success', 'Pengguna "'.$name.'" dihapus.');
     }
 
+    public function security(Request $request)
+    {
+        $user = auth()->user();
+        abort_unless($user, 403);
+
+        $histories = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::connection('central')->hasTable('login_histories')) {
+                $histories = \App\Models\Saas\LoginHistory::where('email', strtolower((string) $user->email))
+                    ->orderByDesc('id')->limit(50)->get();
+            }
+        } catch (\Throwable) {
+            $histories = collect();
+        }
+
+        return view('app.pages.team-security', [
+            'histories' => $histories,
+            'user' => $user,
+        ]);
+    }
+
     public function rolePermissions(Request $request)
     {
         $this->need('edit-sistem');

@@ -6,6 +6,7 @@
         <h1 style="margin:0">CMS &amp; Marketing Center</h1>
         <p class="mut" style="margin:2px 0 0">Halaman, artikel/blog, kategori, banner, FAQ, testimonial, menu builder, media library, pengaturan, dan pipeline leads. Semua konten publik tersedia via API Core v1.</p>
     </div>
+    <a class="btn sec" href="{{ route('saas.cms.seo-audit') }}">Audit SEO</a>
     <a class="btn sec" href="{{ route('saas.cms.landing') }}">Landing Page Builder</a>
     <a class="btn sec" href="{{ route('saas.cms.landing.analytics') }}">Analitik Landing</a>
     <a class="btn sec" href="{{ route('saas.cms.leads.export') }}">Export Leads CSV</a>

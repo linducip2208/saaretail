@@ -1,15 +1,39 @@
 name: monorepo-foundation-ci
 on: [push, pull_request]
 jobs:
-  php-lint-and-unit:
+  php-lint-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.3' }
-      - name: PHP syntax check (packages + infrastructure)
-        run: find packages infrastructure -name '*.php' -print0 | xargs -0 -n1 php -l
-      - name: Unit tests foundation
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, bcmath, pdo_sqlite, sqlite3, gd, zip, openssl
+          coverage: none
+      - name: PHP syntax check
+        run: find app routes database packages infrastructure -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Composer validate
+        run: composer validate --no-check-publish
+      - name: Prepare environment
         run: |
           composer install --no-interaction --prefer-dist --no-progress
-          php artisan test --compact tests/Unit
+          cp .env.example .env
+          php artisan key:generate --force
+      - name: Unit tests foundation
+        run: php artisan test --compact tests/Unit
+      - name: Feature tests
+        run: php artisan test --compact tests/Feature
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build assets
+        run: npm run build

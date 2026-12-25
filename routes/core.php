@@ -24,12 +24,12 @@ Route::prefix('api/core/v1')->middleware(['api', 'throttle:120,1'])->group(funct
 });
 
 // Autentikasi API key company (server-to-server) untuk integrasi produk.
-Route::prefix('api/core/v1/integration')->middleware(['api', 'throttle:120,1', \App\Http\Middleware\Saas\AuthenticateCompanyApiKey::class])->group(function () {
+Route::prefix('api/core/v1/integration')->middleware(['api', \App\Http\Middleware\Saas\AuthenticateCompanyApiKey::class, 'throttle.core_api'])->group(function () {
     Route::get('/context', [CoreApiController::class, 'integrationContext']);
 });
 
 // API Core v1: kontrak integrasi produk di bawah satu domain tetap.
-Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::class, 'throttle:120,1'])->group(function () {
+Route::prefix('api/core/v1')->middleware(['api', 'auth:api', EnsureCoreTenant::class, 'throttle.core_api'])->group(function () {
     Route::get('/contract', [CoreApiController::class, 'contract']);
     Route::get('/context', [CoreApiController::class, 'context']);
     Route::get('/subscription', [CoreApiController::class, 'subscription']);

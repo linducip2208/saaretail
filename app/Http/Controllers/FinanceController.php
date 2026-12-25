@@ -725,4 +725,28 @@ class FinanceController extends Controller
             "Impor selesai: {$imported} masuk, {$skipped} duplikat dilewati, {$failed} baris gagal."
         );
     }
+
+    /** Tandai/batalkan kecocokan satu mutasi bank (rekonsiliasi manual). */
+    public function bankStatementReconcile(Request $request, BankStatement $bankStatement)
+    {
+        $this->need('edit-finance');
+        $this->authorizeOutlet($bankStatement->outlet_id);
+
+        $data = $request->validate([
+            'matched' => 'nullable|boolean',
+            'matched_transaction_type' => 'nullable|string|max:50',
+            'matched_transaction_id' => 'nullable|integer|min:1',
+        ]);
+
+        $matched = $request->has('matched') ? $request->boolean('matched') : ! $bankStatement->is_matched;
+        $bankStatement->update([
+            'is_matched' => $matched,
+            'matched_transaction_type' => $matched ? ($data['matched_transaction_type'] ?? 'manual') : null,
+            'matched_transaction_id' => $matched ? ($data['matched_transaction_id'] ?? null) : null,
+        ]);
+
+        return back()->with('success', $matched
+            ? 'Mutasi bank ditandai sudah direkonsiliasi.'
+            : 'Status rekonsiliasi mutasi bank dibatalkan.');
+    }
 }

@@ -69,7 +69,21 @@ return [
 
     // Versi kontrak API Core (dikirim ke produk untuk validasi kompatibilitas).
     'core_api_version' => env('SAAS_CORE_API_VERSION', '1.0.0'),
-    'app_version' => env('SAAS_APP_VERSION', '2.51.0'),
+    'app_version' => env('SAAS_APP_VERSION', '2.54.0'),
+
+    // Rate limit default per API key / tenant untuk API Core v1 (request/menit).
+    'core_api_rate_limit_per_minute' => (int) env('SAAS_CORE_API_RATE_LIMIT', 120),
+    // Bobot biaya per endpoint (path => unit) agar endpoint berat lebih hemat kuota.
+    'core_api_route_weights' => [
+        'api/core/v1/financial/summary' => 5,
+        'api/core/v1/reports/catalog' => 2,
+        'api/core/v1/reports/metadata' => 2,
+        'api/core/v1/inventory/balances' => 2,
+        'api/core/v1/inventory/transfers' => 2,
+    ],
+
+    // Masa tenggang lisensi setelah expires_at sebelum dianggap tidak berlaku.
+    'license_grace_days' => (int) env('SAAS_LICENSE_GRACE_DAYS', 7),
 
     // Adapter notifikasi eksternal (kosong = channel skipped, tidak pernah hardcode).
     'notification_webhook_url' => env('SAAS_NOTIFICATION_WEBHOOK_URL', ''),

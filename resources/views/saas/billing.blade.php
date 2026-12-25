@@ -113,4 +113,19 @@
 <tr><td><code>{{ $cn->number }}</code></td><td>{{ $cn->tenant?->slug }}</td><td>Rp{{ number_format($cn->amount) }}</td><td class="mut">{{ \Illuminate\Support\Str::limit($cn->reason, 50) }}</td><td>{{ $cn->status }}</td></tr>
 @empty<tr><td colspan="5" class="mut">Belum ada credit note.</td></tr>@endforelse</table></div>
 </div>
+
+<div class="card"><h2>Wallet Prabayar Tenant</h2>
+<p class="mut">Saldo prabayar dipakai otomatis untuk melunasi invoice langganan tenant (pembayaran provider <code>wallet</code>). Top-up dilakukan manual di sini.</p>
+<form method="POST" action="{{ route('saas.wallets.topup') }}">@csrf
+<div class="grid">
+    <div><label>Tenant<select name="tenant_id" required>@foreach($walletTenants as $t)<option value="{{ $t->id }}">{{ $t->company_name }} ({{ $t->slug }})</option>@endforeach</select></label></div>
+    <div><label>Nominal top-up (Rp)<input type="number" name="amount" min="1" required placeholder="100000"></label></div>
+    <div><label>Catatan<input name="note" maxlength="500" placeholder="Top-up manual"></label></div>
+</div>
+<button class="btn" type="submit">Top-up Wallet</button></form>
+<table style="margin-top:10px"><tr><th>Tenant</th><th class="table-num">Saldo</th></tr>
+@forelse($wallets as $w)
+<tr><td>{{ $w->tenant?->company_name ?? '-' }} <span class="mut">{{ $w->tenant?->slug }}</span></td><td class="table-num">Rp{{ number_format((int) $w->balance, 0, ',', '.') }}</td></tr>
+@empty<tr><td colspan="2" class="mut">Belum ada wallet.</td></tr>@endforelse</table>
+</div>
 @endsection

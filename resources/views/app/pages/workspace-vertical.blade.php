@@ -83,8 +83,9 @@
         @empty<tr><td colspan="5" class="mut">Belum ada tiket dapur.</td></tr>@endforelse</table>
     </div>
     <div class="card"><h3 style="margin-top:0">Meja</h3>
-        <table><tr><th>Kode</th><th>Nama</th><th>Area</th><th>Status</th></tr>
-        @forelse($tables as $t)<tr><td>{{ $t['code'] }}</td><td>{{ $t['name'] }}</td><td class="mut">{{ $t['area'] ?? '-' }}</td><td><span class="badge">{{ $t['status'] }}</span></td></tr>@empty<tr><td colspan="4" class="mut">Belum ada meja.</td></tr>@endforelse</table>
+        <table><tr><th>Kode</th><th>Nama</th><th>Area</th><th>Status</th><th>Link Pelanggan</th></tr>
+        @forelse($tables as $t)<tr><td>{{ $t['code'] }}</td><td>{{ $t['name'] }}</td><td class="mut">{{ $t['area'] ?? '-' }}</td><td><span class="badge">{{ $t['status'] }}</span></td>
+        <td><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.resto', now()->addDays(7), ['productTenant' => $productTenant->slug, 'table' => $t['id']]) }}">QR / Link Pesan</a></td></tr>@empty<tr><td colspan="5" class="mut">Belum ada meja.</td></tr>@endforelse</table>
     </div>
 </div>
 <div class="card"><h3 style="margin-top:0">Menu</h3>
@@ -94,6 +95,10 @@
 @endif
 
 @if($product === 'pos-bengkel')
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div><h3 style="margin:0">Booking Servis Online</h3><p class="mut" style="margin:4px 0 0">Bagikan link booking ke pelanggan; booking masuk sebagai <code>pending</code> lalu konfirmasi &amp; jadikan work order.</p></div>
+    <a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel.booking', now()->addDays(30), ['productTenant' => $productTenant->slug]) }}">Link Booking Online</a>
+</div>
 <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
     <div class="card">
         <h3 style="margin-top:0">Work Order Baru</h3>
@@ -131,7 +136,7 @@
 </div>
 <div class="card"><h3 style="margin-top:0">Work Order Bengkel</h3>
 <div class="table-responsive"><table>
-    <tr><th>#</th><th>Nomor</th><th>Pelanggan</th><th>Kendaraan</th><th>Status</th><th>Estimasi</th><th>Aksi</th></tr>
+    <tr><th>#</th><th>Nomor</th><th>Pelanggan</th><th>Kendaraan</th><th>Status</th><th>Estimasi</th><th>Aksi</th><th>Link Pelanggan</th></tr>
     @forelse($workOrders as $w)
     <tr>
         <td>{{ $w['id'] }}</td><td><code>{{ $w['number'] }}</code></td>
@@ -142,8 +147,41 @@
         <td><form class="inline" method="POST" action="{{ route('workspace.vertical.bengkel.work-order.transition', $w['id']) }}">@csrf
             <select name="status" style="font-size:11px"><option value="estimated">estimated</option><option value="approved">approved</option><option value="in_progress">in_progress</option><option value="qc">qc</option><option value="rework">rework</option><option value="completed">completed</option><option value="invoiced">invoiced</option><option value="paid">paid</option><option value="cancelled">cancelled</option></select>
             <button class="btn sec sm" type="submit">Transisi</button></form></td>
+        <td><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel', now()->addDays(7), ['productTenant' => $productTenant->slug, 'workOrder' => $w['id']]) }}">Link Approval</a></td>
     </tr>
-    @empty<tr><td colspan="7" class="mut">Belum ada work order.</td></tr>@endforelse
+    @empty<tr><td colspan="8" class="mut">Belum ada work order.</td></tr>@endforelse
+</table></div></div>
+<div class="card"><h3 style="margin-top:0">Booking Servis Online</h3>
+<div class="table-responsive"><table>
+    <tr><th>#</th><th>Nomor</th><th>Pelanggan</th><th>Kendaraan</th><th>Jadwal</th><th>Keluhan</th><th>Status</th><th>Aksi</th></tr>
+    @forelse($bookings as $b)
+    <tr>
+        <td>{{ $b['id'] }}</td><td><code>{{ $b['number'] }}</code></td>
+        <td>{{ $b['customer_name'] }}<br><span class="mut">{{ $b['phone'] }}</span></td>
+        <td>{{ $b['plate_number'] }}<br><span class="mut">{{ $b['brand'] ?? '-' }}</span></td>
+        <td class="mut">{{ $b['preferred_date'] ?? '-' }} {{ $b['preferred_time'] ?? '' }}</td>
+        <td class="mut">{{ \Illuminate\Support\Str::limit((string) ($b['complaint'] ?? '-'), 60) }}</td>
+        <td><span class="badge">{{ $b['status'] }}</span></td>
+        <td>
+            @if($b['status'] === 'pending')
+            <form class="inline" method="POST" action="{{ route('workspace.vertical.bengkel.booking.confirm', $b['id']) }}">@csrf<button class="btn sec sm" type="submit">Konfirmasi</button></form>
+            @endif
+            @if($b['status'] === 'confirmed')
+            <form class="inline" method="POST" action="{{ route('workspace.vertical.bengkel.booking.convert', $b['id']) }}">@csrf
+                <input name="labor_name" value="Jasa servis" style="width:100px;font-size:11px">
+                <input type="number" name="labor_price" min="0" value="0" style="width:90px;font-size:11px">
+                <button class="btn sm" type="submit">Jadikan Work Order</button>
+            </form>
+            @endif
+            @if(in_array($b['status'], ['pending', 'confirmed'], true))
+            <form class="inline" method="POST" action="{{ route('workspace.vertical.bengkel.booking.cancel', $b['id']) }}">@csrf<button class="btn danger sm" type="submit">Batal</button></form>
+            @endif
+            @if($b['work_order_id'])
+            <span class="mut">WO #{{ $b['work_order_id'] }}</span>
+            @endif
+        </td>
+    </tr>
+    @empty<tr><td colspan="8" class="mut">Belum ada booking online.</td></tr>@endforelse
 </table></div></div>
 @endif
 
@@ -167,6 +205,8 @@
                 <div><label>Layanan<select name="laundry_service_id" required>@forelse($services as $s)<option value="{{ $s['id'] }}">{{ $s['name'] }} ({{ $s['type'] }}) — Rp{{ number_format((int) $s['price']) }}</option>@empty<option value="">Belum ada layanan</option>@endforelse</select></label></div>
                 <div><label>Jumlah / berat (kg)<input type="number" step="0.01" name="qty" required min="0.01" value="3.5"></label></div>
                 <div><label>Deposit<input type="number" name="deposit" min="0" value="0"></label></div>
+                <div><label>Nama pelanggan (opsional, untuk notifikasi)<input name="customer_name" maxlength="190" placeholder="Budi"></label></div>
+                <div><label>No. WA pelanggan (opsional)<input name="customer_phone" maxlength="40" placeholder="0812..."></label></div>
                 <div><label><input type="checkbox" name="express" value="1" style="width:auto"> Express (+50%)</label></div>
                 <div><label><input type="checkbox" name="pickup_delivery" value="1" style="width:auto"> Pickup / delivery</label></div>
                 <div><label>Alamat<input name="address" maxlength="500"></label></div>
@@ -192,14 +232,15 @@
 </div>
 <div class="card"><h3 style="margin-top:0">Order Laundry</h3>
 <div class="table-responsive"><table>
-    <tr><th>#</th><th>Nomor</th><th>Status</th><th>Total</th><th>Sisa</th><th>Express</th><th>Aksi</th></tr>
+    <tr><th>#</th><th>Nomor</th><th>Status</th><th>Total</th><th>Sisa</th><th>Express</th><th>Aksi</th><th>Link Pelanggan</th></tr>
     @forelse($orders as $o)
     <tr><td>{{ $o['id'] }}</td><td><code>{{ $o['number'] }}</code></td><td><span class="badge">{{ $o['status'] }}</span></td>
     <td>Rp{{ number_format((int) $o['total']) }}</td><td>Rp{{ number_format((int) $o['remaining']) }}</td><td>{{ $o['is_express'] ? 'Ya' : '-' }}</td>
     <td><form class="inline" method="POST" action="{{ route('workspace.vertical.laundry.order.transition', $o['id']) }}">@csrf
         <select name="status" style="font-size:11px"><option value="washing">washing</option><option value="drying">drying</option><option value="ironing">ironing</option><option value="packing">packing</option><option value="qc">qc</option><option value="rewash">rewash</option><option value="ready">ready</option><option value="delivered">delivered</option><option value="picked_up">picked_up</option><option value="paid">paid</option><option value="cancelled">cancelled</option></select>
-        <button class="btn sec sm" type="submit">Transisi</button></form></td></tr>
-    @empty<tr><td colspan="7" class="mut">Belum ada order laundry.</td></tr>@endforelse
+        <button class="btn sec sm" type="submit">Transisi</button></form></td>
+    <td><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.laundry', now()->addDays(30), ['productTenant' => $productTenant->slug, 'order' => $o['id']]) }}">Link Tracking</a></td></tr>
+    @empty<tr><td colspan="8" class="mut">Belum ada order laundry.</td></tr>@endforelse
 </table></div></div>
 <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
     <div class="card"><h3 style="margin-top:0">Layanan</h3>
@@ -251,10 +292,13 @@
                 <div><label>Obat<select name="medicine_id" required>@forelse($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} — Rp{{ number_format((int) $m['price']) }}</option>@empty<option value="">Belum ada obat</option>@endforelse</select></label></div>
                 <div><label>Jumlah<input type="number" step="0.01" name="quantity" required min="0.01" value="10"></label></div>
                 <div><label>Dosis / aturan pakai<input name="dosage" maxlength="120" placeholder="3x1 setelah makan"></label></div>
+                <div><label>Obat tambahan (opsional)<select name="medicine_id_2"><option value="">-</option>@foreach($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }} — Rp{{ number_format((int) $m['price']) }}</option>@endforeach</select></label></div>
+                <div><label>Jumlah obat tambahan<input type="number" step="0.01" name="quantity_2" min="0.01" value="1"></label></div>
+                <div><label>Dosis obat tambahan<input name="dosage_2" maxlength="120"></label></div>
             </div>
             <button class="btn sm" type="submit" style="margin-top:8px">Buat Resep</button>
         </form>
-        <p class="mut" style="font-size:11px;margin:8px 0 0">Validasi &amp; dispensing resep hanya dapat dilakukan user tenant dengan role <code>apoteker</code>/<code>pharmacist</code>.</p>
+        <p class="mut" style="font-size:11px;margin:8px 0 0">Validasi &amp; dispensing resep hanya dapat dilakukan user tenant dengan role <code>apoteker</code>/<code>pharmacist</code>. Peringatan interaksi obat tampil saat resep dibuat/direview.</p>
     </div>
 </div>
 <div class="card"><h3 style="margin-top:0">Resep</h3>
@@ -270,8 +314,17 @@
 </table></div></div>
 <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
     <div class="card"><h3 style="margin-top:0">Batch &amp; Stok</h3>
-        <div class="table-responsive"><table><tr><th>Obat</th><th>Batch</th><th>Expired</th><th>Qty</th></tr>
-        @forelse($batches as $b)<tr><td>{{ $b['medicine_name'] }}</td><td>{{ $b['batch_number'] }}</td><td class="mut">{{ $b['expired_date'] }}</td><td>{{ rtrim(rtrim(number_format((float) $b['quantity'], 3, '.', ''), '0'), '.') ?: '0' }}</td></tr>@empty<tr><td colspan="4" class="mut">Belum ada batch.</td></tr>@endforelse</table></div>
+        <div class="table-responsive"><table><tr><th>Obat</th><th>Batch</th><th>Expired</th><th>Qty</th><th>Recall</th></tr>
+        @forelse($batches as $b)<tr><td>{{ $b['medicine_name'] }}</td><td>{{ $b['batch_number'] }} @if(! empty($b['recalled_at']))<span class="badge bad" title="{{ $b['recall_reason'] }}">RECALLED</span>@endif</td><td class="mut">{{ $b['expired_date'] }}</td><td>{{ rtrim(rtrim(number_format((float) $b['quantity'], 3, '.', ''), '0'), '.') ?: '0' }}</td>
+        <td>
+            @if(empty($b['recalled_at']))
+            <form class="inline" method="POST" action="{{ route('workspace.vertical.apotek.batch.recall', $b['id']) }}">@csrf
+                <input name="reason" required maxlength="255" placeholder="Alasan recall" style="width:110px;font-size:11px">
+                <button class="btn danger sm" type="submit" onclick="return confirm('Tandai batch ini recall? Batch tidak akan dipakai FEFO.')">Recall</button>
+            </form>
+            @else<span class="mut">{{ $b['recall_reason'] ?? 'recalled' }}</span>
+            <form class="inline" method="POST" action="{{ route('workspace.vertical.apotek.batch.unrecall', $b['id']) }}">@csrf<button class="btn sec sm" type="submit">Pulihkan</button></form>@endif
+        </td></tr>@empty<tr><td colspan="5" class="mut">Belum ada batch.</td></tr>@endforelse</table></div>
     </div>
     <div class="card"><h3 style="margin-top:0">Kedaluwarsa &le; 30 hari</h3>
         <table><tr><th>Obat</th><th>Batch</th><th>Expired</th><th>Qty</th></tr>
@@ -280,6 +333,20 @@
     <div class="card"><h3 style="margin-top:0">Master Obat</h3>
         <table><tr><th>SKU</th><th>Nama</th><th>Harga</th></tr>
         @forelse($medicines as $m)<tr><td>{{ $m['sku'] }}</td><td>{{ $m['name'] }} @if($m['is_controlled'])<span class="badge bad">terkontrol</span>@endif</td><td>Rp{{ number_format((int) $m['price']) }}</td></tr>@empty<tr><td colspan="3" class="mut">Belum ada obat.</td></tr>@endforelse</table>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Peringatan Interaksi Obat</h3>
+        <form method="POST" action="{{ route('workspace.vertical.apotek.interaction.store') }}" style="margin-bottom:10px">@csrf
+            <div class="grid gap-2">
+                <div><label>Obat A<select name="medicine_a_id" required>@forelse($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }}</option>@empty<option value="">Belum ada</option>@endforelse</select></label></div>
+                <div><label>Obat B<select name="medicine_b_id" required>@forelse($medicines as $m)<option value="{{ $m['id'] }}">{{ $m['name'] }}</option>@empty<option value="">Belum ada</option>@endforelse</select></label></div>
+                <div><label>Tingkat<select name="severity"><option value="minor">minor</option><option value="moderate" selected>moderate</option><option value="major">major</option></select></label></div>
+                <div><label>Catatan<input name="note" maxlength="255" placeholder="mis. risiko perdarahan"></label></div>
+            </div>
+            <button class="btn sec sm" type="submit" style="margin-top:8px">Simpan Interaksi</button>
+        </form>
+        <table><tr><th>Pasangan</th><th>Tingkat</th><th>Catatan</th><th></th></tr>
+        @forelse($interactions as $i)<tr><td>{{ $i['medicine_a'] }} + {{ $i['medicine_b'] }}</td><td><span class="badge {{ $i['severity'] === 'major' ? 'bad' : 'warn' }}">{{ strtoupper($i['severity']) }}</span></td><td class="mut">{{ $i['note'] ?? '-' }}</td>
+        <td><form class="inline" method="POST" action="{{ route('workspace.vertical.apotek.interaction.destroy', $i['id']) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit">Hapus</button></form></td></tr>@empty<tr><td colspan="4" class="mut">Belum ada pasangan interaksi.</td></tr>@endforelse</table>
     </div>
 </div>
 @endif

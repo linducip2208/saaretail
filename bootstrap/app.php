@@ -38,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'saas.can' => \App\Http\Middleware\Saas\EnsureSaasPermission::class,
             'saas.reseller' => \App\Http\Middleware\Saas\EnsureReseller::class,
             'saas.subscription' => \App\Http\Middleware\Saas\CheckSubscription::class,
+            'throttle.core_api' => \App\Http\Middleware\Saas\ThrottleCoreApiKey::class,
         ]);
 
         // Penegakan tenant: hanya berpengaruh saat konteks tenant aktif

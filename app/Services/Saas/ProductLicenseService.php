@@ -74,7 +74,7 @@ class ProductLicenseService
         if ($deviceId === '') {
             throw ValidationException::withMessages(['device_id' => 'device_id wajib diisi.']);
         }
-        if (! $license->isUsable()) {
+        if (! $license->isUsableOrInGrace()) {
             throw ValidationException::withMessages(['license' => 'Lisensi tidak aktif atau kedaluwarsa.']);
         }
         $existing = LicenseDevice::where('product_license_id', $license->getKey())
@@ -126,8 +126,17 @@ class ProductLicenseService
         if (! $license) {
             return ['valid' => false, 'reason' => 'LICENSE_NOT_FOUND'];
         }
-        if (! $license->isUsable()) {
-            return ['valid' => false, 'reason' => 'LICENSE_INACTIVE', 'status' => $license->status];
+        if (! $license->isUsable() && ! $license->isWithinGrace()) {
+            $expired = $license->status === 'active'
+                && $license->revoked_at === null
+                && $license->expires_at !== null
+                && $license->expires_at->isPast();
+
+            return [
+                'valid' => false,
+                'reason' => $expired ? 'LICENSE_EXPIRED' : 'LICENSE_INACTIVE',
+                'status' => $license->status,
+            ];
         }
         if (! app(EntitlementService::class)->hasProduct($tenant, $product->slug)) {
             return ['valid' => false, 'reason' => 'PRODUCT_NOT_ENTITLED'];
@@ -138,6 +147,8 @@ class ProductLicenseService
             'license_id' => $license->getKey(),
             'status' => $license->status,
             'expires_at' => $license->expires_at?->toIso8601String(),
+            'grace' => $license->isWithinGrace(),
+            'grace_until' => $license->graceUntil()?->toIso8601String(),
             'device_limit' => $license->device_limit,
             'token' => $this->signedToken($license),
             'token_expires_at' => now()->addSeconds(self::TOKEN_TTL)->toIso8601String(),
@@ -152,6 +163,7 @@ class ProductLicenseService
             'tid' => $license->tenant_id,
             'pid' => $license->product_id,
             'exp' => now()->addSeconds($ttl)->getTimestamp(),
+            'grace' => $license->isWithinGrace(),
         ];
         $body = rtrim(strtr(base64_encode(json_encode($payload)), '+/', '-_'), '=');
         $sig = hash_hmac('sha256', $body, (string) config('app.key'));
@@ -176,7 +188,7 @@ class ProductLicenseService
             return null;
         }
         $license = ProductLicense::find($payload['lid'] ?? null);
-        if (! $license || ! $license->isUsable()) {
+        if (! $license || ! $license->isUsableOrInGrace()) {
             return null;
         }
 

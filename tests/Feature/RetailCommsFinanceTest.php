@@ -75,6 +75,29 @@ class RetailCommsFinanceTest extends TestCase
         });
     }
 
+    public function test_daily_report_email_uses_branded_html_template_with_attachment(): void
+    {
+        Mail::fake();
+        $tmp = tempnam(sys_get_temp_dir(), 'daily_');
+        file_put_contents($tmp, 'xlsx-dummy');
+        $mail = new \App\Mail\DailyReportMail(
+            ['date' => '2026-12-20', 'trx' => 12, 'omzet' => 1500000, 'diskon' => 50000, 'overduePayables' => 2, 'lowStock' => 4],
+            'Semua Outlet', 'Toko Maju', ['Top 3: Kopi (10)'], $tmp,
+        );
+        Mail::to('owner@toko.test')->send($mail);
+
+        Mail::assertSent(\App\Mail\DailyReportMail::class, function ($sent) {
+            $html = $sent->render();
+            $files = $sent->attachments();
+            return $sent->hasTo('owner@toko.test')
+                && str_contains($html, 'Laporan Harian 2026-12-20')
+                && str_contains($html, 'Toko Maju')
+                && str_contains($html, 'Rp 1.500.000')
+                && count($files) === 1;
+        });
+        @unlink($tmp);
+    }
+
     public function test_email_receipt_forbidden_for_foreign_outlet(): void
     {
         Mail::fake();

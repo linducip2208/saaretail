@@ -17,6 +17,7 @@
                         <p class="page-subtitle">Your full catalog with pricing, stock health and suppliers.</p>
                     </div>
                     <div class="page-actions">
+                        <a class="btn btn-light" href="{{ route('import.index') }}"><i class="bi bi-upload"></i>Import CSV</a>
                         <a class="btn btn-primary" href="/app/product-create"><i class="bi bi-plus-lg"></i>Add product</a>
                     </div>
                 </div>

@@ -3,6 +3,61 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.54.0] - 2026-12-25
+
+### Notifikasi Pelanggan Vertikal, Booking Servis Online & Recall Batch Lanjutan
+
+- **Notifikasi WhatsApp otomatis pelanggan vertikal** (`VerticalCustomerNotifier`): memakai NotificationService pusat (channel `whatsapp`, outbox `saas_notifications`, adapter eksternal tetap opsional).
+  - Laundry: form order menambah Nama + No. WA pelanggan (opsional), tersimpan di `customers` isolasi produk; notifikasi dikirim saat order dibuat & setiap transisi status (washing/ready/paid/dll) berisi link tracking bertanda tangan.
+  - Bengkel: transisi work order mengirim update status; status `estimated` mengirim link persetujuan estimasi; konfirmasi booking, pembatalan, dan konversi ke work order juga mengirim WhatsApp.
+  - Test `VerticalWorkspaceUiTest` (Http fake + outbox `saas_notifications` status `sent`).
+- **Booking Servis Online Bengkel**:
+  - Migrasi produk `2026_12_25_000001_create_service_bookings.php` (tabel `service_bookings`: nomor `BK-…`, pelanggan, telepon, plat, merek, keluhan, tanggal/jam preferred, status `pending|confirmed|converted|cancelled`, relasi `work_order_id`).
+  - Halaman publik bertanda tangan `/booking/{productTenant}` (tanpa login): form booking pelanggan → tersimpan `pending` + notifikasi WhatsApp konfirmasi.
+  - UI panel bengkel: tombol **Link Booking Online**, tabel booking, aksi Konfirmasi / Batal / **Jadikan Work Order** (input jasa & harga; membuat customer/vehicle/work order draft + complaint + promised_at). `BengkelService::createBooking/updateBookingStatus/convertBookingToWorkOrder`.
+  - Test `VerticalWorkspaceUiTest`: booking signed URL, validasi tanpa signature 403, konfirmasi, konversi WO (total 111.000), status converted & penolakan aksi lanjutan.
+- **Recall batch lanjutan Apotek**: tombol **Pulihkan** (`POST /app/workspace/vertical/pos-apotek/batches/{batch}/unrecall`), `ApotekService::unrecallBatch`, audit central `apotek.batch_recalled` / `apotek.batch_unrecalled`; test memverifikasi `recalled_at` kembali null.
+- **Test**: targeted suite vertikal + public links + API + gap internal **21 test / 594 assertion lulus**; `view:cache` sukses.
+- **Versi**: `VERSION` & `config/saas.php` → 2.54.0.
+
+## [2.53.0] - 2026-12-25
+
+### Fitur Baru Lintas Aplikasi (Ekspansi Pasca-Hardening)
+
+- **Data Import Wizard (`/app/import`)**: impor massal produk & pelanggan dari CSV dengan pemetaan header fleksibel (Indonesia/Inggris), deteksi delimiter koma/titik koma, parsing angka format Indonesia, laporan baris dilewati + alasan (maks 30), duplikat SKU/barcode/email/telepon dilewati, batas 2.000 baris/transaksi, template CSV unduhan (`/app/import/template/{products|customers}`). Tautan dari halaman Products & Customers. Test `ImportDataTest` (3 test / 35 assertion).
+- **Tautan publik pelanggan vertikal via signed URL** (tanpa login, terisolasi per Product Tenant):
+  - **RestO self-order meja** `/pesan/{productTenant}/{table}`: halaman menu mobile + form qty/guests, membuat order `open` + kitchen ticket + meja `occupied`; hanya URL bertanda tangan (tanpa signature 403).
+  - **Bengkel approval estimasi** `/approval/{productTenant}/{workOrder}`: pelanggan melihat rincian & total estimasi lalu Setujui/Tolak; mengubah status WO (`approved`/`rejected`) lewat `BengkelService`, hanya saat status `estimated`.
+  - **Laundry tracking** `/tracking/{productTenant}/{order}`: status terkini, rincian layanan, tahapan proses visual, riwayat status & sisa pembayaran.
+  - Tautan (`QR / Link Pesan`, `Link Approval`, `Link Tracking`) muncul di UI operasional `/app/workspace/vertical/*` dengan masa berlaku 7/30 hari. Test `VerticalPublicLinksTest` (3 test / 57 assertion).
+- **POS Apotek — peringatan interaksi obat & recall batch**:
+  - Migrasi produk `drug_interactions` + kolom `medicine_batches.recalled_at/recall_reason`; `ApotekService::addInteraction/deleteInteraction/interactionWarnings/prescriptionWarnings/recallBatch`; `dispense` & `expiringSoon` melewati batch recall.
+  - UI `/app/workspace/vertical/pos-apotek`: kelola pasangan interaksi (minor/moderate/major + catatan), resep dapat berisi 2 obat (field obat tambahan), peringatan interaksi tampil saat resep dibuat & divalidasi; tombol Recall batch beserta alasan; badge `RECALLED`. API `POST /api/v1/vertical/pos-apotek/prescriptions/{id}/validate` mengembalikan `interaction_warnings`.
+  - Command `saas:product-tenant-migrate [--slug=]` untuk menerapkan migrasi produk pending pada Product Tenant aktif yang sudah ada. Test `VerticalWorkspaceUiTest` (5 test / 217 assertion).
+- **Prepaid Wallet tenant (SaaS Core)**:
+  - Migrasi central `tenant_wallets` + `tenant_wallet_transactions`; model `TenantWallet`, `TenantWalletTransaction`; `WalletService` (`credit`, `debit`, `tryPayInvoice`) dengan lock saldo & audit `wallet.credited/debited`.
+  - Admin `/saas/billing` → kartu **Wallet Prabayar Tenant** (top-up manual via `POST /saas/wallets/topup` + daftar saldo); Workspace tenant menampilkan saldo & riwayat 10 transaksi terakhir.
+  - `BillingService::createInvoice` otomatis melunasi invoice jika saldo cukup: membuat `SubscriptionPayment` provider `wallet` verified, invoice `paid`, saldo terpotong, langganan aktif, komisi reseller & event berjalan normal. Test `InternalGapClosureTest` (+21 assertion).
+- **Test**: targeted suite vertikal + billing + import + gap internal **49 test / 966 assertion lulus**, suite gap internal/audit setelah perubahan wallet lulus.
+- **Versi**: `VERSION` & `config/saas.php` → 2.53.0.
+
+## [2.52.0] - 2026-12-25
+
+### Penutupan Gap Internal (Hardening Fitur Host)
+
+- **Anti-spam registrasi `/daftar`**: honeypot field `website` + time-trap token terenkripsi; formulir terlalu cepat/diisi bot ditolak sebelum provisioning. Test `InternalGapClosureTest`.
+- **Riwayat login tenant**: halaman `/app/team/keamanan` menampilkan 50 aktivitas login terakhir milik user (event, perangkat, IP, status) dari `login_histories`; tautan dari halaman Users & tim. Test isolasi antar-user.
+- **Rotasi secret webhook**: secret webhook dibuat acak `whsec_…`, ditampilkan sekali saat create/rotate, tombol "Rotasi secret" (`POST /app/workspace/webhooks/{webhook}/rotate`) dengan audit `company.webhook_secret_rotated`; secret lama langsung tidak berlaku. Test tenant isolation + non-manager.
+- **Rate limit API Core per-key/endpoint**: middleware `ThrottleCoreApiKey` dengan bucket per API key/tenant, kolom `company_api_keys.rate_limit_per_minute` (migrasi central), input di workspace, bobot endpoint berat (`financial/summary` 5, laporan & inventory 2), header `X-RateLimit-*`, respons 429 `RATE_LIMITED`. Test bucket terpisah & limit kustom.
+- **Grace period lisensi offline**: `ProductLicense::isWithinGrace()` / `isUsableOrInGrace()` / `graceUntil()`; validasi API mengembalikan `grace=true` + `grace_until`, token tetap berlaku selama masa tenggang (`SAAS_LICENSE_GRACE_DAYS`, default 7 hari), lalu `LICENSE_EXPIRED`. Test batas grace.
+- **Rekonsiliasi bank manual**: tombol Cocokkan/Batal pada `/app/bank-statements` (`POST /app/finance/bank-statements/{id}/rekonsiliasi`) mengisi `is_matched`, tipe & ID transaksi, ter-scope outlet; test isolasi outlet.
+- **Audit SEO CMS**: `CmsSeoAuditService` + halaman `/saas/cms/seo-audit` memeriksa meta title/description, cover/OG, konten tipis, duplikasi judul SEO; skor per konten + ringkasan. Test konten optimal vs belum.
+- **Email laporan harian HTML brand-aware**: `DailyReportMail` + template `email/daily-report.blade.php` (brand header, tabel metrik, ringkasan, lampiran XLSX); `pos:send-daily-report --email=` memakai mailable. Test render + attachment.
+- **Monitoring antrian `/saas/antrian`**: daftar failed jobs, jumlah pending, cari, retry (`queue:retry`), hapus, audit `queue.retried`/`queue.forgotten`; menu sidebar Operasional. Test halaman + hapus.
+- **CI diperluas**: workflow menjalankan lint PHP, `composer validate`, unit test, feature test penuh, dan build aset Vite di GitHub Actions.
+- **Dokumentasi debt**: `docs/SAAS_CORE/TECHNICAL_DEBT.md` diperbarui dengan status penutupan gap internal v2.52.0; blocker eksternal tetap dicatat terpisah.
+- **Versi**: `VERSION` & `config/saas.php` → 2.52.0.
+
 ## [2.51.0] - 2026-12-20
 
 ### Event Otomatis Transaksi Host ke Event Bus & Sinkronisasi Audit Standar Aplikasi
