@@ -394,6 +394,7 @@ Route::prefix('/app/workspace')->middleware('auth')->name('workspace.')->group(f
     Route::post('/branches', [App\Http\Controllers\TenantWorkspaceController::class, 'storeBranch'])->name('branches.store');
     Route::post('/branches/{outlet}/products', [App\Http\Controllers\TenantWorkspaceController::class, 'updateBranchProducts'])->name('branches.products');
     Route::post('/subscription-request', [App\Http\Controllers\TenantWorkspaceController::class, 'requestPlan'])->name('subscription.request');
+    Route::post('/addons/purchase', [App\Http\Controllers\TenantWorkspaceController::class, 'purchaseAddon'])->name('addons.purchase');
     Route::post('/checkout', [App\Http\Controllers\TenantWorkspaceController::class, 'checkout'])->name('checkout');
     Route::post('/product-tenants/{product}/provision', [App\Http\Controllers\TenantWorkspaceController::class, 'provisionProductTenant'])->name('product-tenants.provision');
     Route::post('/webhooks', [App\Http\Controllers\TenantWorkspaceController::class, 'storeWebhook'])->name('webhooks.store');

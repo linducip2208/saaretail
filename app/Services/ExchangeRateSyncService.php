@@ -51,13 +51,25 @@ class ExchangeRateSyncService
     {
         $rows = [];
         $primary = (array) config('saas.exchange_rate_sync', []);
-        foreach (['primary' => $primary, 'fallback' => (array) config('saas.exchange_rate_sync.fallback', [])] as $name => $cfg) {
+        $candidates = [
+            'primary' => $primary,
+            'fallback' => (array) config('saas.exchange_rate_sync.fallback', []),
+        ];
+        $extra = config('saas.exchange_rate_sync.extra_providers', []);
+        if (is_array($extra)) {
+            foreach (array_values($extra) as $i => $cfg) {
+                if (is_array($cfg)) {
+                    $candidates['provider-'.($i + 3)] = $cfg;
+                }
+            }
+        }
+        foreach ($candidates as $name => $cfg) {
             $url = trim((string) ($cfg['url'] ?? ''));
             if ($url === '') {
                 continue;
             }
             $rows[] = [
-                'name' => $name,
+                'name' => trim((string) ($cfg['name'] ?? $name)) ?: $name,
                 'url' => $url,
                 'api_key' => trim((string) ($cfg['api_key'] ?? '')),
                 'key_param' => trim((string) ($cfg['key_param'] ?? 'apikey')),

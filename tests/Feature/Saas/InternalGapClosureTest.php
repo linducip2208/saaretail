@@ -311,6 +311,33 @@ class InternalGapClosureTest extends SaasTestCase
             ->assertSee('Parent reseller', false)->assertSee('Auto payout komisi approved', false);
     }
 
+    public function test_reseller_tenant_quota_pool_blocks_attribution_beyond_quota(): void
+    {
+        $reseller = \App\Models\Saas\Reseller::create([
+            'name' => 'Reseller Kuota', 'code' => 'KUOTA', 'commission_percent' => 10,
+            'tenant_quota' => 1, 'active' => true,
+        ]);
+        $t1 = $this->makeTenant('toko_kuota_1');
+        $t2 = $this->makeTenant('toko_kuota_2');
+        $svc = app(\App\Services\Saas\ResellerService::class);
+
+        $first = $svc->attribute($t1, 'KUOTA');
+        $this->assertSame($reseller->getKey(), $first?->getKey());
+        $this->assertSame(0, $svc->remainingTenantQuota($reseller->fresh()));
+        $this->assertFalse($svc->canAcceptTenant($reseller));
+        // Tenant kedua ditolak diatribusikan (tidak error, tetap tanpa reseller).
+        $this->assertNull($svc->attribute($t2, 'KUOTA'));
+        $this->assertNull($t2->fresh()->reseller_id);
+        $this->assertSame(1, \App\Models\Saas\Tenant::where('reseller_id', $reseller->getKey())->count());
+        // Quota sama untuk tenant yang sudah teratribusi = tetap boleh.
+        $this->assertTrue($svc->canAcceptTenant($reseller, $t1->fresh()));
+
+        // Reseller tanpa kuota = tanpa batas.
+        $reseller->update(['tenant_quota' => null]);
+        $this->assertNull($svc->remainingTenantQuota($reseller->fresh()));
+        $this->assertSame($reseller->getKey(), $svc->attribute($t2, 'KUOTA')?->getKey());
+    }
+
     public function test_license_grace_period_allows_offline_continuation_until_grace_ends(): void
     {
         $tenant = $this->makeTenant('toko_grace');

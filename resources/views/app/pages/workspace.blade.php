@@ -120,6 +120,16 @@
 <table><tr><th>Periode usage</th><th>Metrik</th><th>Nilai</th></tr>
 @foreach($usageMetrics as $um)<tr><td class="mut">{{ $um->period?->toDateString() }}</td><td>{{ $um->metric_key }}</td><td>{{ number_format($um->value) }}</td></tr>@endforeach</table>
 @endif
+@if($isManager)
+<form method="POST" action="{{ route('workspace.addons.purchase') }}" style="margin-top:10px">@csrf
+<div class="grid gap-2">
+<div><label>Top-up kuota / add-on<select name="addon_code">@forelse($addons as $ad)<option value="{{ $ad->code }}">{{ $ad->name }} ({{ $ad->feature_key }} {{ $ad->limit_value }}) — Rp{{ number_format($ad->price_monthly) }}/bln</option>@empty<option value="">Belum ada add-on tersedia</option>@endforelse</select></label></div>
+<div><label>Siklus<select name="billing_cycle"><option value="monthly">Bulanan</option><option value="quarterly">Kuartalan</option><option value="yearly">Tahunan</option></select></label></div>
+</div>
+<p class="mut">Saldo wallet saat ini: <strong>Rp{{ number_format((int) ($wallet->balance ?? 0)) }}</strong> — pembelian add-on otomatis memakai saldo wallet.</p>
+<button class="btn sm" type="submit">Beli / Aktifkan Add-on</button>
+</form>
+@endif
 </div>
 
 <div class="card"><h2>Cabang</h2>

@@ -68,6 +68,7 @@ class ReportCenterService
         'purchase_summary' => 'Purchase Summary',
         'cash_flow' => 'Cash Flow Report',
         'tax_summary' => 'Tax Summary',
+        'tax_detail' => 'Tax Detail (Per Event)',
         'payment_report' => 'Payment Collection Report',
         'reconciliation' => 'Financial Reconciliation Report',
         'stock_balance' => 'Stock Balance Report',
@@ -231,6 +232,49 @@ class ReportCenterService
             'purchase_summary' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Purchase Cost', 'Cash Collected', 'Receivables', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['purchase_costs'], $r['cash_collected'], $r['receivables'], $r['currency']], $rows), [2, 3, 4], $meta),
             'cash_flow' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Cash Collected', 'Operating Expense', 'Net Cash', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['cash_collected'], $r['operating_expenses'], ($r['cash_collected'] !== null && $r['operating_expenses'] !== null) ? round((float) $r['cash_collected'] - (float) $r['operating_expenses'], 2) : null, $r['currency']], $rows), [2, 3, 4], $meta),
             'tax_summary' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Tax', 'Net Sales', 'Gross Sales', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['tax'], $r['net_sales'], $r['gross_sales'], $r['currency']], $rows), [2, 3, 4], $meta),
+            'tax_detail' => (function () use ($key, $company, $from, $to, $currency, $productId, $outletId, $allowedOutletIds, $meta) {
+                $q = FinancialEntry::where('company_tenant_id', $company->getKey())
+                    ->whereBetween('occurred_on', [$from, $to])
+                    ->where('entry_type', 'tax')
+                    ->when($productId, fn ($qq) => $qq->where('product_id', $productId))
+                    ->when($outletId, fn ($qq) => $qq->where('outlet_id', $outletId));
+                if ($allowedOutletIds !== null) {
+                    $allowed = array_values(array_map('strval', $allowedOutletIds));
+                    if ($allowed === []) {
+                        $q->whereRaw('1 = 0');
+                    } else {
+                        $q->whereIn('outlet_id', $allowed);
+                    }
+                }
+                $entries = $q->orderBy('occurred_on')->orderBy('id')->get();
+                $products = Product::whereIn('id', $entries->pluck('product_id')->filter()->unique())->pluck('name', 'id');
+                $fx = app(\App\Services\CurrencyService::class);
+                $detailRows = [];
+                $excluded = [];
+                foreach ($entries as $e) {
+                    $srcCur = strtoupper((string) $e->currency ?: 'IDR');
+                    $amount = (float) $e->amount;
+                    if ($srcCur !== $currency) {
+                        $rate = $fx->rate($srcCur, $e->occurred_on?->toDateString());
+                        if ($rate === null) {
+                            $excluded[$srcCur] = true;
+                            continue;
+                        }
+                        $amount = round($amount * $rate, 2);
+                    }
+                    $detailRows[] = [
+                        $e->occurred_on?->toDateString(), $products[$e->product_id] ?? '-',
+                        $e->outlet_id ?? 'all', (string) $e->source_event_type,
+                        (string) $e->source_event_id, $amount, $currency,
+                    ];
+                }
+                $res = $this->make($key, self::COMPANY_REPORTS[$key],
+                    ['Tanggal', 'Produk', 'Outlet', 'Event', 'Sumber Event', 'Pajak', 'Currency'],
+                    $detailRows, [5], array_merge($meta, ['excluded_currencies' => array_keys($excluded)]));
+                $res['totals'] = ['tax' => round((float) collect($detailRows)->sum(5), 2)];
+
+                return $res;
+            })(),
             'payment_report' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Cash Collected', 'Receivables', 'Refunds', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['cash_collected'], $r['receivables'], $r['refunds'], $r['currency']], $rows), [2, 3, 4], $meta),
             'reconciliation' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Entries', 'Complete', 'Missing', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['entries'], $r['complete'] ? 'ya' : 'tidak', implode(',', $r['missing']) ?: '-', $r['currency']], $rows), [2], $meta),
             'data_completeness' => $this->make($key, self::COMPANY_REPORTS[$key], ['Produk', 'Outlet', 'Entries', 'Complete', 'Missing', 'Currency'], array_map(fn ($r) => [$r['product'], $r['outlet'], $r['entries'], $r['complete'] ? 'ya' : 'tidak', implode(',', $r['missing']) ?: '-', $r['currency']], $rows), [2], $meta),
@@ -363,7 +407,8 @@ class ReportCenterService
         $filename = 'report-'.$report['key'].'-'.now()->format('Ymd-His').'.pdf';
         $brand = $brand ?: \App\Services\Saas\WhiteLabelService::DEFAULT_BRAND;
 
-        return \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.pdf', ['report' => $report, 'brand' => $brand])
+        return \Barryvdh\DomPDF\Facade\Pdf::setOption('isPhpEnabled', true)
+            ->loadView('reports.pdf', ['report' => $report, 'brand' => $brand])
             ->setPaper('a4', $report['orientation'] ?? 'portrait')
             ->download($filename);
     }

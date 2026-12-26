@@ -139,7 +139,7 @@ class EventReportingTest extends SaasTestCase
         // Entri IDR lengkap.
         $service->ingest('sale.completed', [
             'outlet_id' => '1', 'currency' => 'IDR', 'gross_sales' => 100000, 'discounts' => 0,
-            'tax' => 0, 'cogs' => 60000, 'cash_collected' => 100000,
+            'tax' => 11000, 'cogs' => 60000, 'cash_collected' => 100000,
             'occurred_at' => $today,
         ], ['company_tenant_id' => $tenant->getKey(), 'product_id' => $productId]);
         $service->ingest('expense.recorded', [
@@ -148,7 +148,7 @@ class EventReportingTest extends SaasTestCase
         // Entri USD dikonversi memakai kurs 16.000 (historis <= tanggal transaksi).
         $service->ingest('sale.completed', [
             'outlet_id' => '1', 'currency' => 'USD', 'gross_sales' => 10, 'discounts' => 0,
-            'tax' => 0, 'cogs' => 4, 'cash_collected' => 10,
+            'tax' => 1, 'cogs' => 4, 'cash_collected' => 10,
             'occurred_at' => $today,
         ], ['company_tenant_id' => $tenant->getKey(), 'product_id' => $productId]);
         $service->ingest('expense.recorded', [
@@ -165,6 +165,17 @@ class EventReportingTest extends SaasTestCase
         $this->assertContains('USD', $report['meta']['converted_currencies']);
         $this->assertSame([], $report['meta']['excluded_currencies']);
         $this->assertSame(16000.0, $report['meta']['fx_rates']['USD']);
+
+        // Laporan tax_detail menampilkan pajak per event (termasuk konversi kurs).
+        $taxReport = app(\App\Services\Saas\ReportCenterService::class)->companyReport(
+            $tenant->fresh(), 'tax_detail',
+            \Illuminate\Http\Request::create('/app/workspace/reports/tax_detail', 'GET', [
+                'from' => now()->startOfMonth()->toDateString(), 'to' => $today, 'currency' => 'IDR',
+            ])
+        );
+        $this->assertSame(2, count($taxReport['rows']));
+        $this->assertEquals(27000.0, $taxReport['totals']['tax']); // 11.000 + 1 USD x 16.000
+        $this->assertSame('tax_detail', $taxReport['key']);
     }
 
     public function test_consolidated_report_marks_missing_product_as_incomplete_not_zero(): void

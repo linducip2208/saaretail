@@ -176,7 +176,7 @@ class ReportEngineService
             $disk = Storage::disk('local');
             $dir = 'report-exports/'.($export->tenant_id ?: 'platform');
             if ($export->format === 'pdf') {
-                $bytes = Pdf::loadView('reports.pdf', [
+                $bytes = Pdf::setOption('isPhpEnabled', true)->loadView('reports.pdf', [
                     'report' => $data,
                     'brand' => $tenant ? app(WhiteLabelService::class)->brandForTenant($tenant) : WhiteLabelService::DEFAULT_BRAND,
                 ])->setPaper('a4', $data['orientation'] ?? 'portrait')->output();

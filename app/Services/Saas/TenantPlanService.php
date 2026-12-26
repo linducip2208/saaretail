@@ -3,6 +3,7 @@
 namespace App\Services\Saas;
 
 use App\Models\Saas\BillingCreditNote;
+use App\Models\Saas\PlanAddon;
 use App\Models\Saas\Product;
 use App\Models\Saas\ProductBranchSeat;
 use App\Models\Saas\ProductInvoiceItem;
@@ -12,6 +13,7 @@ use App\Models\Saas\SaasAuditLog;
 use App\Models\Saas\Subscription;
 use App\Models\Saas\SubscriptionInvoice;
 use App\Models\Saas\Tenant;
+use App\Models\Saas\TenantAddon;
 use App\Models\Saas\TenantProductEntitlement;
 use App\Models\Saas\TenantUsageRecord;
 use App\Support\Saas\TenantContext;
@@ -982,7 +984,9 @@ class TenantPlanService
             $extra = max(0, $seats->count() - (int) $plan->included_outlets);
             $base = $this->priceFor($plan, $sub->billing_cycle);
             $extraUnit = $this->extraOutletPriceFor($plan, $sub->billing_cycle);
-            $total = $base + $extra * $extraUnit;
+            $tenant = Tenant::find($sub->tenant_id);
+            $overage = $tenant ? $this->overageForInvoice($tenant, $sub, $plan) : ['units' => 0, 'price' => 0, 'amount' => 0, 'period' => now()->format('Y-m'), 'raw_estimate' => 0, 'spend_cap' => null];
+            $total = $base + $extra * $extraUnit + (int) $overage['amount'];
             if ($total <= 0) {
                 continue;
             }
@@ -1007,11 +1011,143 @@ class TenantPlanService
                     'metadata' => ['product_subscription_id' => $sub->getKey()],
                 ]);
             }
+            if ((int) $overage['amount'] > 0) {
+                ProductInvoiceItem::create([
+                    'subscription_invoice_id' => $invoice->getKey(), 'tenant_id' => $sub->tenant_id,
+                    'product_slug' => $sub->product_slug, 'item_type' => 'overage',
+                    'description' => 'Overage transaksi '.$sub->product_slug.' periode '.$overage['period'].' x'.$overage['units'],
+                    'quantity' => (int) $overage['units'], 'unit_price' => (int) $overage['price'], 'amount' => (int) $overage['amount'],
+                    'metadata' => ['product_subscription_id' => $sub->getKey()] + $overage,
+                ]);
+            }
             $sub->update(['last_invoice_at' => now()]);
             $stats['product_recurring_invoices']++;
         }
 
         return $stats;
+    }
+
+    /**
+     * Hitung tagihan overage transaksi bulan berjalan yang akan masuk ke
+     * invoice perpanjangan (dibatasi spend cap bila dikonfigurasi).
+     *
+     * @return array{units:int,price:int,amount:int,period:string,raw_estimate:int,spend_cap:?int}
+     */
+    public function overageForInvoice(Tenant $tenant, ProductSubscription $sub, ?ProductPlan $plan = null): array
+    {
+        $plan ??= $sub->plan;
+        $units = 0;
+        $price = (int) ($plan?->overage_transaction_price ?? 0);
+        $spendCap = $plan?->max_overage_amount !== null ? (int) $plan->max_overage_amount : null;
+        $period = now()->format('Y-m');
+        if ($plan && $price > 0) {
+            try {
+                $summary = $this->quotaSummary($tenant, $sub->product_slug);
+                $metric = collect($summary['metrics'] ?? [])->firstWhere('metric_key', 'transactions');
+                $units = (int) ($metric['overage_units'] ?? 0);
+                $price = (int) ($metric['overage_price'] ?? $price);
+                if ($units > 0 && $price > 0) {
+                    $raw = $units * $price;
+                    $amount = ($spendCap !== null && $spendCap > 0) ? min($raw, $spendCap) : $raw;
+
+                    return [
+                        'units' => $units, 'price' => $price, 'amount' => $amount,
+                        'period' => (string) ($summary['period'] ?? $period),
+                        'raw_estimate' => $raw, 'spend_cap' => $spendCap,
+                    ];
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return ['units' => 0, 'price' => $price, 'amount' => 0, 'period' => $period, 'raw_estimate' => 0, 'spend_cap' => $spendCap];
+    }
+
+    /**
+     * Pembelian add-on / top-up kuota mandiri oleh tenant (dibayar dari saldo
+     * prepaid wallet; saldo kurang = ditolak sebelum invoice dibuat).
+     *
+     * @return array{addon:TenantAddon,invoice:?SubscriptionInvoice,price:int,expires_at:Carbon}
+     */
+    public function purchaseAddon(Tenant $tenant, string $addonCode, string $cycle = 'monthly', ?int $actorId = null): array
+    {
+        $addon = PlanAddon::where('code', trim($addonCode))->where('active', true)->first();
+        if (! $addon) {
+            throw ValidationException::withMessages(['addon_code' => 'Add-on tidak ditemukan/nonaktif.']);
+        }
+        $cycle = in_array($cycle, self::CYCLES, true) ? $cycle : 'monthly';
+        if ($addon->product_slug) {
+            $product = Product::where('slug', $addon->product_slug)->first();
+            $entitled = $product && TenantProductEntitlement::where('tenant_id', $tenant->getKey())
+                ->where('product_id', $product->getKey())->where('status', 'enabled')->exists();
+            if (! $entitled) {
+                throw ValidationException::withMessages(['addon_code' => 'Aplikasi '.$addon->product_slug.' belum aktif untuk tenant ini.']);
+            }
+        }
+        $price = (int) match ($cycle) {
+            'yearly' => $addon->price_yearly,
+            'quarterly' => $addon->price_quarterly,
+            default => $addon->price_monthly,
+        };
+        if ($price > 0) {
+            $balance = app(WalletService::class)->balance($tenant);
+            if ($balance < $price) {
+                throw ValidationException::withMessages([
+                    'addon_code' => 'Saldo wallet tidak cukup (Rp'.number_format($balance).'). Top-up wallet minimal Rp'.number_format($price).' untuk membeli add-on ini.',
+                ]);
+            }
+        }
+        $existing = TenantAddon::where('tenant_id', $tenant->getKey())->where('addon_id', $addon->getKey())->first();
+        $baseDate = ($existing && $existing->isActive() && $existing->expires_at && $existing->expires_at->isFuture())
+            ? $existing->expires_at->copy() : now();
+        $expiresAt = match ($cycle) {
+            'yearly' => $baseDate->copy()->addYear(),
+            'quarterly' => $baseDate->copy()->addMonths(3),
+            default => $baseDate->copy()->addMonth(),
+        };
+
+        $invoice = null;
+        if ($price > 0) {
+            $anchor = $this->anchorSubscription($tenant);
+            if (! $anchor) {
+                throw ValidationException::withMessages(['addon_code' => 'Belum ada langganan aktif untuk menagih add-on.']);
+            }
+            $invoice = $this->billing->createInvoice(
+                $anchor, $price, 7, null, 0,
+                'Add-on '.$addon->name.' ('.$cycle.')', 'manual', $actorId, null, 'addon_purchase'
+            );
+            ProductInvoiceItem::create([
+                'subscription_invoice_id' => $invoice->getKey(), 'tenant_id' => $tenant->getKey(),
+                'product_slug' => $addon->product_slug ?: 'saas-core', 'item_type' => 'addon',
+                'description' => 'Add-on/Top-up '.$addon->name.' ('.$cycle.')',
+                'quantity' => 1, 'unit_price' => $price, 'amount' => $price,
+                'metadata' => [
+                    'addon_code' => $addon->code, 'feature_key' => $addon->feature_key,
+                    'limit_value' => $addon->limit_value, 'billing_cycle' => $cycle,
+                    'expires_at' => $expiresAt->toIso8601String(),
+                ],
+            ]);
+            $invoice = $invoice->fresh();
+            if ($invoice && $invoice->status !== 'paid') {
+                // Saldo dicek di atas; bila gagal auto-pay jangan aktifkan add-on.
+                throw ValidationException::withMessages(['addon_code' => 'Invoice '.$invoice->number.' belum lunas. Selesaikan pembayaran lalu hubungi admin.']);
+            }
+        }
+        $tenantAddon = TenantAddon::updateOrCreate(
+            ['tenant_id' => $tenant->getKey(), 'addon_id' => $addon->getKey()],
+            [
+                'status' => 'active', 'price' => $price ?: (int) $addon->price_monthly,
+                'activated_at' => $existing?->activated_at ?: now(), 'expires_at' => $expiresAt,
+            ]
+        );
+        SaasAuditLog::create([
+            'tenant_id' => $tenant->getKey(), 'saas_user_id' => $actorId,
+            'action' => 'tenant.addon_purchased',
+            'detail' => 'Add-on '.$addon->name.' ('.$cycle.') aktif sampai '.$expiresAt->toDateString()
+                .($invoice ? ', invoice '.$invoice->number.' lunas dari wallet.' : '.'),
+        ]);
+
+        return ['addon' => $tenantAddon->load('addon'), 'invoice' => $invoice, 'price' => $price, 'expires_at' => $expiresAt];
     }
 
     private function disableEntitlement(ProductSubscription $sub): void

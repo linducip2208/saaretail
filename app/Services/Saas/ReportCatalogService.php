@@ -40,7 +40,7 @@ class ReportCatalogService
         foreach (ReportCenterService::COMPANY_REPORTS as $key => $name) {
             $category = str_starts_with($key, 'stock_') || in_array($key, ['low_stock', 'expired_stock', 'batch_report', 'warehouse_report', 'branch_stock_comparison'], true)
                 ? 'inventory'
-                : (str_contains($key, 'profit') || str_contains($key, 'cash_flow') || in_array($key, ['consolidated_sales', 'consolidated_expense', 'consolidated_profit_loss', 'tax_summary', 'payment_report', 'reconciliation', 'purchase_summary'], true)
+                : (str_contains($key, 'profit') || str_contains($key, 'cash_flow') || in_array($key, ['consolidated_sales', 'consolidated_expense', 'consolidated_profit_loss', 'tax_summary', 'tax_detail', 'payment_report', 'reconciliation', 'purchase_summary'], true)
                     ? 'financial' : (str_contains($key, 'outlet') || str_contains($key, 'branch') ? 'branch' : 'sales_expense'));
             $isInventory = $category === 'inventory';
             $defs[] = [

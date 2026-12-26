@@ -1,3 +1,13 @@
+## 2026-12-26 - Tagihan Overage Otomatis, Top-Up Kuota Mandiri & Multi-Provider Kurs (v2.60.0)
+
+- [x] **Tagihan overage otomatis**: overage transaksi (dibatasi spend cap) masuk sebagai line item `overage` di invoice perpanjangan produk (`processLifecycle`), idempoten per `period_key`; test `MeteredBillingTest`.
+- [x] **Top-up kuota/add-on mandiri**: `TenantPlanService::purchaseAddon` + route `workspace.addons.purchase` + form `/app/workspace`; bayar dari saldo prepaid wallet (auto-pay invoice), add-on aktif dengan masa berlaku siklus & perpanjangan, kuota langsung bertambah; test `MeteredBillingTest`.
+- [x] **Provider kurs >2**: `SAAS_EXCHANGE_RATE_PROVIDERS` JSON array provider tambahan setelah primary & fallback; test `MultiCurrencyTest`.
+- [x] **Kuota pool reseller**: `resellers.tenant_quota`, field & tampilan pemakaian di `/saas/resellers`, `ResellerService::canAcceptTenant/remainingTenantQuota`, atribusi ditolak aman saat kuota penuh; test `InternalGapClosureTest`.
+- [x] **Laporan pajak detail**: report company `tax_detail` per event (tanggal/produk/outlet/event/sumber/pajak/kurs/currency) + kategori financial katalog; test `EventReportingTest`.
+- [x] **Nomor halaman PDF laporan**: footer `Halaman X dari Y` via DomPDF page_text pada `reports/pdf` (pdfResponse + export async); test render PDF lulus.
+- [ ] Lanjutan backlog: chunk query jutaan baris untuk ekspor besar, SSO/OIDC, template fitur industri detail, customer portal pembayaran, aplikasi standalone `apps/*`, eksternal live payment/SMTP/device/MySQL PITR.
+
 ## 2026-12-26 - CSP Strict Penuh, Web Push VAPID & Event Alert Plan (v2.59.0)
 
 - [x] **CSP strict penuh**: 162 handler inline direfaktor ke delegasi `safe-ui.js` (`data-confirm/call/action/...`) + event delegation POS; `SecurityHeaders` kini `script-src-attr 'none'`; tidak ada atribut `onclick/onsubmit/onchange/onerror` tersisa di view; test `SecurityHardeningTest` + `TilloraPageAuditTest` (skip route workspace vertikal yang butuh entitlement).

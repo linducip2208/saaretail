@@ -60,5 +60,11 @@ tr { page-break-inside: avoid; }
 <table class="signature">
     <tr><td>Disusun oleh:<br><br><br>____________________</td><td>Disetujui oleh:<br><br><br>____________________</td></tr>
 </table>
+<script type="text/php">
+if (isset($pdf)) {
+    $font = $fontMetrics->get_font('DejaVu Sans', 'normal');
+    $pdf->page_text($pdf->get_width() - 120, $pdf->get_height() - 20, 'Halaman {PAGE_NUM} dari {PAGE_COUNT}', $font, 8, [0.42, 0.45, 0.50]);
+}
+</script>
 </body>
 </html>

@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Services\Saas\CentralAuthService;
 use App\Services\Saas\EntitlementService;
 use App\Services\Saas\ProductRegistryService;
+use App\Services\Saas\TenantPlanService;
 use App\Services\Saas\WhiteLabelService;
 use App\Support\Saas\TenantContext;
 use Illuminate\Http\Request;
@@ -490,6 +491,33 @@ class TenantWorkspaceController extends Controller
         );
 
         return back()->with('success', 'Permintaan langganan dikirim ke admin.');
+    }
+
+    public function purchaseAddon(Request $request, TenantPlanService $plans)
+    {
+        $tenant = $this->guardTenant();
+        if ($tenant instanceof \Illuminate\Http\RedirectResponse) {
+            return $tenant;
+        }
+        abort_unless($this->isManager($tenant), 403, 'Hanya owner/admin yang dapat membeli add-on.');
+        $data = $request->validate([
+            'addon_code' => 'required|string|exists:central.plan_addons,code',
+            'billing_cycle' => 'nullable|in:monthly,quarterly,yearly',
+        ]);
+        try {
+            $result = $plans->purchaseAddon($tenant, $data['addon_code'], $data['billing_cycle'] ?? 'monthly', auth()->id());
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        }
+        app(CentralAuthService::class)->audit(
+            auth()->id(), 'tenant.addon_purchased',
+            'Add-on '.$result['addon']->addon?->name.' aktif sampai '.$result['expires_at']->toDateString()
+                .($result['invoice'] ? ' (invoice '.$result['invoice']->number.' lunas wallet).' : '.'),
+            $request->ip(), $tenant->getKey()
+        );
+
+        return back()->with('success', 'Add-on '.$result['addon']->addon?->name.' aktif sampai '.$result['expires_at']->toDateString()
+            .($result['invoice'] ? ' — invoice '.$result['invoice']->number.' lunas dari saldo wallet.' : '.').'.');
     }
 
     public function updateNotificationPreferences(Request $request)

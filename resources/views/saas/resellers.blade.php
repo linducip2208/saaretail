@@ -15,6 +15,7 @@
 <div><label>Email<input type="email" name="email"></label></div>
 <div><label>Telepon<input name="phone"></label></div>
 <div><label>Komisi (%)<input type="number" name="commission_percent" value="10" min="0" max="100" step="0.01" required></label></div>
+<div><label>Kuota tenant (kosong = tanpa batas)<input type="number" name="tenant_quota" min="0" placeholder="∞"></label></div>
 <div><label>Parent reseller (upliner, opsional)<select name="parent_reseller_id"><option value="">-</option>@foreach($resellers as $pr)<option value="{{ $pr->id }}">{{ $pr->name }} ({{ $pr->code }})</option>@endforeach</select></label></div>
 <div><label>Komisi parent (%)<input type="number" name="parent_commission_percent" value="0" min="0" max="100" step="0.01"></label></div>
 <div><label>User login (opsional)<select name="user_id"><option value="">-</option>@foreach($resellerUsers as $u)<option value="{{ $u->id }}">{{ $u->name }} ({{ $u->email }})</option>@endforeach</select></label></div>
@@ -45,7 +46,7 @@
 @forelse($resellers as $r)
 <div style="border-top:1px solid var(--line);padding:12px 0">
 <div class="top" style="margin-bottom:8px">
-    <div style="flex:1"><strong>{{ $r->name }}</strong> <code>{{ $r->code }}</code> · komisi {{ $r->commission_percent }}% · {{ $r->tenants_count }} tenant
+    <div style="flex:1"><strong>{{ $r->name }}</strong> <code>{{ $r->code }}</code> · komisi {{ $r->commission_percent }}% · {{ $r->tenants_count }} tenant{{ $r->tenant_quota !== null ? ' / kuota '.$r->tenant_quota : '' }}
     <span class="badge {{ $r->active ? 'ok' : 'muted' }}">{{ $r->active ? 'aktif' : 'nonaktif' }}</span>
     <span class="badge {{ $r->white_label_enabled ? 'ok' : 'muted' }}">{{ $r->white_label_enabled ? 'white-label' : 'standar' }}</span>
     </div>
@@ -57,6 +58,7 @@
 <div><label>Email<input name="email" value="{{ $r->email }}"></label></div>
 <div><label>Telepon<input name="phone" value="{{ $r->phone }}"></label></div>
 <div><label>Komisi (%)<input type="number" name="commission_percent" value="{{ $r->commission_percent }}" min="0" max="100" step="0.01"></label></div>
+<div><label>Kuota tenant (kosong = tanpa batas)<input type="number" name="tenant_quota" value="{{ $r->tenant_quota }}" min="0"></label></div>
 <div><label>Parent reseller<select name="parent_reseller_id"><option value="">-</option>
 @foreach($resellers as $pr)
 @if($pr->id !== $r->id)

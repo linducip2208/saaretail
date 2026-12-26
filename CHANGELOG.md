@@ -3,6 +3,19 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.60.0] - 2026-12-26
+
+### Tagihan Overage Otomatis, Top-Up Kuota Mandiri & Multi-Provider Kurs
+
+- **Tagihan overage otomatis ke invoice perpanjangan**: `TenantPlanService::overageForInvoice` menghitung overage transaksi bulan berjalan (dibatasi spend cap `max_overage_amount`), `processLifecycle` menambahkan line item `product_invoice_items.item_type=overage` ke invoice recurring aplikasi sehingga total invoice = base + outlet tambahan + overage; tetap idempoten per `period_key`; test `MeteredBillingTest::test_recurring_product_invoice_bills_capped_overage_and_is_idempotent`.
+- **Top-up kuota/add-on mandiri tenant**: `TenantPlanService::purchaseAddon` membeli add-on aktif memakai saldo prepaid wallet (saldo dicek sebelum invoice; invoice otomatis lunas lewat auto-pay wallet; add-on langsung aktif dengan masa berlaku sesuai siklus + perpanjangan bila masih aktif; gagal aman bila saldo kurang), route `POST /app/workspace/addons/purchase` (`workspace.addons.purchase`, permission owner/admin) + form di `/app/workspace` bagian Add-on & Pemakaian, audit `tenant.addon_purchased`, line item `addon`; kuota transaksi/API otomatis bertambah lewat `EntitlementService`; test `MeteredBillingTest::test_self_service_addon_topup_purchase_from_wallet_extends_quota`.
+- **Provider kurs berlapis >2**: `SAAS_EXCHANGE_RATE_PROVIDERS` (JSON array) menambah provider bernama setelah primary & fallback; `ExchangeRateSyncService` mencoba berurutan sampai berhasil dan melaporkan `provider`, `attempts`, `failed_providers`; test `MultiCurrencyTest::test_exchange_rate_sync_supports_extra_named_providers`.
+- **Kuota pool reseller**: migrasi central `resellers.tenant_quota`, field kuota tenant di form admin `/saas/resellers` (kosong = tanpa batas), `ResellerService::canAcceptTenant`/`remainingTenantQuota` mencegah atribusi tenant melebihi kuota tanpa menggagalkan registrasi; tampilan jumlah tenant/kuota; test `InternalGapClosureTest::test_reseller_tenant_quota_pool_blocks_attribution_beyond_quota`.
+- **Laporan pajak detail per event**: laporan company `tax_detail` (`Tax Detail (Per Event)`) di Report Center — tanggal, produk, outlet, tipe event, sumber event, nominal pajak terkonversi kurs, currency; kategori financial di katalog; test `EventReportingTest`.
+- **Nomor halaman PDF eksplisit**: footer `Halaman {PAGE_NUM} dari {PAGE_COUNT}` pada semua PDF laporan (`reports/pdf`), opsi DomPDF `isPhpEnabled` diaktifkan hanya untuk view laporan tepercaya (pdfResponse & export async); test `EventReportingTest`/`ReportEngineTest`.
+- **Verifikasi**: full suite **734 test / 7.463 assertion lulus**; `view:cache` OK.
+- **Versi**: `VERSION` & `config/saas.php` → 2.60.0.
+
 ## [2.59.0] - 2026-12-26
 
 ### CSP Strict Penuh, Web Push VAPID, Event Alert Plan & Sinkronisasi Dokumentasi

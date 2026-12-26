@@ -128,6 +128,29 @@ class MultiCurrencyTest extends TestCase
         app(\App\Services\ExchangeRateSyncService::class)->sync(now()->toDateString());
     }
 
+    public function test_exchange_rate_sync_supports_extra_named_providers(): void
+    {
+        config([
+            'saas.exchange_rate_sync.url' => 'https://p1.contoh.id/latest',
+            'saas.exchange_rate_sync.fallback.url' => 'https://p2.contoh.id/latest',
+            'saas.exchange_rate_sync.extra_providers' => [
+                ['name' => 'provider-cadangan', 'url' => 'https://p3.contoh.id/latest', 'base' => 'USD'],
+            ],
+        ]);
+        \Illuminate\Support\Facades\Http::fake([
+            'p1.contoh.id/*' => \Illuminate\Support\Facades\Http::response('down', 500),
+            'p2.contoh.id/*' => \Illuminate\Support\Facades\Http::response('down', 502),
+            'p3.contoh.id/*' => \Illuminate\Support\Facades\Http::response([
+                'base' => 'USD', 'rates' => ['USD' => 1, 'IDR' => 15000, 'EUR' => 0.9],
+            ], 200),
+        ]);
+        $result = app(\App\Services\ExchangeRateSyncService::class)->sync(now()->toDateString());
+        $this->assertSame('provider-cadangan', $result['provider']);
+        $this->assertSame(3, $result['attempts']);
+        $this->assertCount(2, $result['failed_providers']);
+        $this->assertEquals(15000, (float) ExchangeRate::where('currency', 'USD')->firstOrFail()->rate);
+    }
+
     public function test_pos_checkout_foreign_currency_uses_server_rate_and_stores_conversion(): void
     {
         ExchangeRate::create(['currency' => 'USD', 'rate' => 16000, 'effective_date' => now()->toDateString()]);

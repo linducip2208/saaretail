@@ -26,11 +26,43 @@ class ResellerService
     public function attribute(Tenant $tenant, ?string $code): ?Reseller
     {
         $reseller = $this->findByCode($code);
-        if ($reseller) {
-            $tenant->update(['reseller_id' => $reseller->getKey()]);
+        if (! $reseller) {
+            return null;
         }
+        if (! $this->canAcceptTenant($reseller, $tenant)) {
+            return null;
+        }
+        $tenant->update(['reseller_id' => $reseller->getKey()]);
 
         return $reseller;
+    }
+
+    /** Sisa kuota tenant reseller (null = tanpa batas). */
+    public function remainingTenantQuota(Reseller $reseller): ?int
+    {
+        $quota = $reseller->tenant_quota;
+        if ($quota === null) {
+            return null;
+        }
+        $used = Tenant::where('reseller_id', $reseller->getKey())->count();
+        if ($reseller->getKey() && $used === 0) {
+            $used = $reseller->tenants()->count();
+        }
+
+        return max(0, (int) $quota - $used);
+    }
+
+    public function canAcceptTenant(Reseller $reseller, ?Tenant $existingTenant = null): bool
+    {
+        if ($reseller->tenant_quota === null) {
+            return true;
+        }
+        if ($existingTenant && (int) $existingTenant->reseller_id === (int) $reseller->getKey()) {
+            return true;
+        }
+        $used = Tenant::where('reseller_id', $reseller->getKey())->count();
+
+        return $used < (int) $reseller->tenant_quota;
     }
 
     public function commissionForInvoice(SubscriptionInvoice $invoice): ?ResellerCommission
