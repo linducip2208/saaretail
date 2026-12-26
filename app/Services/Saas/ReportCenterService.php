@@ -246,12 +246,11 @@ class ReportCenterService
                         $q->whereIn('outlet_id', $allowed);
                     }
                 }
-                $entries = $q->orderBy('occurred_on')->orderBy('id')->get();
-                $products = Product::whereIn('id', $entries->pluck('product_id')->filter()->unique())->pluck('name', 'id');
+                $products = Product::pluck('name', 'id');
                 $fx = app(\App\Services\CurrencyService::class);
                 $detailRows = [];
                 $excluded = [];
-                foreach ($entries as $e) {
+                foreach ($q->orderBy('id')->lazyById(500) as $e) {
                     $srcCur = strtoupper((string) $e->currency ?: 'IDR');
                     $amount = (float) $e->amount;
                     if ($srcCur !== $currency) {
@@ -268,6 +267,7 @@ class ReportCenterService
                         (string) $e->source_event_id, $amount, $currency,
                     ];
                 }
+                usort($detailRows, fn ($a, $b) => strcmp((string) $a[0], (string) $b[0]));
                 $res = $this->make($key, self::COMPANY_REPORTS[$key],
                     ['Tanggal', 'Produk', 'Outlet', 'Event', 'Sumber Event', 'Pajak', 'Currency'],
                     $detailRows, [5], array_merge($meta, ['excluded_currencies' => array_keys($excluded)]));

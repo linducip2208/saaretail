@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.61.0] - 2026-12-26
+
+### Verifikasi Bukti Pembayaran Portal & Query Laporan Chunked
+
+- **Verifikasi bukti pembayaran pelanggan (portal → admin/tenant)**: form upload bukti di `/portal/order/{id}` (metode pembayaran, nominal default sisa tagihan, file, catatan) + riwayat bukti dengan status; halaman `/app/payment-proofs` untuk melihat antrean bukti (filter outlet sesuai akses user, permission `view-transaksi`), tombol Verifikasi/Tolak (`edit-transaksi`); verifikasi membuat record `payments` (metode dari bukti/default aktif, referensi `PROOF-{id}`), menghitung ulang `remaining_amount`/`payment_status`/`order_status`, menandai bukti verified + `payment_id`/`verified_at`/`verified_by`/`review_notes`, menolak bukti tidak membuat payment, anti verifikasi ganda; migrasi tenant `payment_proofs` menambah kolom `payment_method_id`, `payment_id`, `verified_at`, `verified_by`, `review_notes`; test `PaymentProofVerificationTest`.
+- **Query laporan chunked untuk dataset besar**: `FinancialReportService::consolidated` memproses entri keuangan via `orderBy('id')->lazyById(1000)` dan mengakumulasi grup/metrik on-the-fly (tidak memuat seluruh entri ke memori); laporan `tax_detail` memakai `lazyById(500)`; perilaku konversi kurs, kelengkapan, dan total tetap sama (seluruh test laporan/event lulus).
+- **Template fitur industri per paket**: `TenantPlanService::defaultPlans` kini memakai template fitur spesifik produk — RestO (`meja`, `kitchen-display`, `reservasi-meja`, `menu-resep`, `self-order-qr`), Bengkel (`work-order`, `estimasi-approval`, `booking-servis`, `mekanik`, `sparepart`), Laundry (`tahap-proses`, `pickup-delivery`, `tracking-pelanggan`, `timbangan`), Apotek (`batch-fefo`, `resep`, `interaksi-obat`, `recall-batch`, `expiry-alert`), Retail (`kasir`, `inventory-dasar`, `barcode`, `pelanggan`) + fitur tier Pro/Business; method `featureTemplates()`; test `PlanTemplateTest`.
+- **SSO OIDC generik**: `OidcService` (authorization code flow, discovery `.well-known/openid-configuration` atau endpoint eksplisit, state+nonce session, penukaran code server-side, userinfo/id_token claims, auto-provision opsional), `OidcAuthController` route `/auth/oidc` + `/auth/oidc/callback`, tombol "Masuk dengan SSO (OIDC)" di halaman login saat aktif, config `saas.oidc` (`SAAS_OIDC_*`), login masuk ke guard `central` dan melanjutkan alur `/lanjut` (MFA/pilih toko/tenant); test `OidcSsoTest` (3 test / 31 assertion).
+- **Verifikasi**: full suite **740 test / 7.556 assertion lulus**; `view:cache` OK.
+- **Versi**: `VERSION` & `config/saas.php` → 2.61.0.
+
 ## [2.60.0] - 2026-12-26
 
 ### Tagihan Overage Otomatis, Top-Up Kuota Mandiri & Multi-Provider Kurs

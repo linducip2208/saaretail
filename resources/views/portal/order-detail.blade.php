@@ -210,6 +210,56 @@
         </div>
     </div>
 
+    @if ($order->payment_status !== 'paid' && $order->remaining_amount > 0)
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6 card no-print">
+            <h2 class="text-sm font-semibold text-gray-900 mb-1">Upload Bukti Pembayaran</h2>
+            <p class="text-xs text-gray-400 mb-4">Sisa tagihan: <strong>Rp {{ number_format($order->remaining_amount, 0, ',', '.') }}</strong>. Admin akan memverifikasi bukti Anda.</p>
+            <form method="POST" action="{{ route('portal.order.upload-proof', $order->id) }}" enctype="multipart/form-data">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <label class="block text-xs font-semibold text-gray-600">Metode pembayaran
+                        <select name="payment_method_id" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            <option value="">-</option>
+                            @foreach(($paymentMethods ?? []) as $pm)
+                            <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="block text-xs font-semibold text-gray-600">Nominal dibayar
+                        <input type="number" name="amount" min="0" value="{{ old('amount', (int) $order->remaining_amount) }}" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    </label>
+                </div>
+                <label class="block text-xs font-semibold text-gray-600 mb-3">File bukti (jpg/png/pdf, maks 5 MB)
+                    <input type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf" required class="mt-1 block w-full text-sm">
+                </label>
+                <label class="block text-xs font-semibold text-gray-600 mb-3">Catatan
+                    <input name="notes" maxlength="500" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Opsional">
+                </label>
+                <button type="submit" class="bg-[#206bc4] text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-[#1a569d]">Kirim Bukti</button>
+            </form>
+        </div>
+    @endif
+
+    @if ($order->paymentProofs->isNotEmpty())
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6 card">
+            <h2 class="text-sm font-semibold text-gray-900 mb-3">Riwayat Bukti Pembayaran</h2>
+            <div class="space-y-2">
+                @foreach ($order->paymentProofs as $proof)
+                <div class="flex items-center justify-between text-sm border-b border-gray-100 pb-2">
+                    <div>
+                        <a href="{{ asset('storage/'.$proof->file_path) }}" target="_blank" rel="noopener" class="font-medium text-[#206bc4] hover:underline">{{ $proof->file_name }}</a>
+                        <p class="text-xs text-gray-400">{{ $proof->paymentMethod?->name ?? '-' }} &middot; Rp {{ number_format((float) $proof->amount, 0, ',', '.') }}</p>
+                        @if($proof->review_notes)<p class="text-xs text-gray-500">{{ $proof->review_notes }}</p>@endif
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $proof->status === 'verified' ? 'payment-paid' : ($proof->status === 'rejected' ? 'payment-unpaid' : 'payment-partial') }}">
+                        {{ $proof->status === 'verified' ? 'Terverifikasi' : ($proof->status === 'rejected' ? 'Ditolak' : 'Menunggu') }}
+                    </span>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     @if ($order->is_installment)
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6 card">
             <h2 class="text-sm font-semibold text-gray-900 mb-3">Cicilan</h2>

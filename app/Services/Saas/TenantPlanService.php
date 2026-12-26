@@ -49,8 +49,16 @@ class TenantPlanService
             'pos-laundry' => ['Laundry', 119000, 52000],
             'pos-apotek' => ['Apotek', 139000, 57000],
         ];
+        $industryFeatures = [
+            'pos-retail' => ['kasir', 'inventory-dasar', 'barcode', 'pelanggan', 'laporan-dasar'],
+            'pos-resto' => ['meja', 'kitchen-display', 'reservasi-meja', 'menu-resep', 'self-order-qr', 'laporan-dasar'],
+            'pos-bengkel' => ['work-order', 'estimasi-approval', 'booking-servis', 'mekanik', 'sparepart', 'laporan-dasar'],
+            'pos-laundry' => ['tahap-proses', 'pickup-delivery', 'tracking-pelanggan', 'timbangan', 'notifikasi-pelanggan', 'laporan-dasar'],
+            'pos-apotek' => ['batch-fefo', 'resep', 'interaksi-obat', 'recall-batch', 'expiry-alert', 'laporan-dasar'],
+        ];
         $rows = [];
         foreach ($products as $slug => [$label, $base, $extra]) {
+            $baseFeatures = $industryFeatures[$slug] ?? ['laporan-dasar'];
             $rows[] = [
                 'product_slug' => $slug, 'slug' => 'starter', 'name' => $label.' Starter',
                 'description' => 'Paket '.$label.' untuk 1 toko: aplikasi + 1 outlet + kasir dasar.',
@@ -60,7 +68,8 @@ class TenantPlanService
                 'included_outlets' => 1, 'max_users_per_outlet' => 3, 'max_devices_per_outlet' => 2,
                 'max_transactions_monthly' => 3000, 'max_storage_mb' => 1024, 'api_quota_monthly' => 10000,
                 'overage_transaction_price' => $base >= 140000 ? 700 : 500, 'soft_limit_percent' => 80,
-                'trial_days' => 14, 'grace_days' => 7, 'features' => ['laporan-dasar', 'kasir', 'inventory-dasar'],
+                'trial_days' => 14, 'grace_days' => 7,
+                'features' => array_values(array_unique(array_merge($baseFeatures, ['inventory-dasar']))),
                 'active' => true, 'sort_order' => 1,
             ];
             $rows[] = [
@@ -73,7 +82,8 @@ class TenantPlanService
                 'included_outlets' => 3, 'max_users_per_outlet' => 10, 'max_devices_per_outlet' => 5,
                 'max_transactions_monthly' => 15000, 'max_storage_mb' => 5120, 'api_quota_monthly' => 50000,
                 'overage_transaction_price' => $base >= 140000 ? 500 : 350, 'soft_limit_percent' => 80,
-                'trial_days' => 14, 'grace_days' => 7, 'features' => ['laporan-dasar', 'kasir', 'inventory-lengkap', 'multi-cabang', 'api'],
+                'trial_days' => 14, 'grace_days' => 7,
+                'features' => array_values(array_unique(array_merge($baseFeatures, ['inventory-lengkap', 'multi-cabang', 'api']))),
                 'active' => true, 'sort_order' => 2,
             ];
             $rows[] = [
@@ -86,12 +96,28 @@ class TenantPlanService
                 'included_outlets' => 10, 'max_users_per_outlet' => 25, 'max_devices_per_outlet' => 10,
                 'max_transactions_monthly' => null, 'max_storage_mb' => 20480, 'api_quota_monthly' => null,
                 'overage_transaction_price' => 0, 'soft_limit_percent' => 80,
-                'trial_days' => 14, 'grace_days' => 7, 'features' => ['laporan-dasar', 'kasir', 'inventory-lengkap', 'multi-cabang', 'api', 'white-label', 'priority-support'],
+                'trial_days' => 14, 'grace_days' => 7,
+                'features' => array_values(array_unique(array_merge($baseFeatures, ['inventory-lengkap', 'multi-cabang', 'api', 'white-label', 'priority-support']))),
                 'active' => true, 'sort_order' => 3,
             ];
         }
 
         return $rows;
+    }
+
+    /**
+     * Template fitur per industri/aplikasi untuk katalog paket.
+     * @return array<string,list<string>>
+     */
+    public function featureTemplates(): array
+    {
+        return [
+            'pos-retail' => ['kasir', 'inventory-dasar', 'barcode', 'pelanggan', 'laporan-dasar', 'multi-cabang', 'api', 'white-label', 'priority-support'],
+            'pos-resto' => ['meja', 'kitchen-display', 'reservasi-meja', 'menu-resep', 'self-order-qr', 'laporan-dasar', 'multi-cabang', 'api', 'white-label', 'priority-support'],
+            'pos-bengkel' => ['work-order', 'estimasi-approval', 'booking-servis', 'mekanik', 'sparepart', 'laporan-dasar', 'multi-cabang', 'api', 'white-label', 'priority-support'],
+            'pos-laundry' => ['tahap-proses', 'pickup-delivery', 'tracking-pelanggan', 'timbangan', 'notifikasi-pelanggan', 'laporan-dasar', 'multi-cabang', 'api', 'white-label', 'priority-support'],
+            'pos-apotek' => ['batch-fefo', 'resep', 'interaksi-obat', 'recall-batch', 'expiry-alert', 'laporan-dasar', 'multi-cabang', 'api', 'white-label', 'priority-support'],
+        ];
     }
 
     public function ensureDefaults(): void

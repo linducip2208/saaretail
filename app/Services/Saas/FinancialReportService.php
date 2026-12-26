@@ -170,49 +170,61 @@ class FinancialReportService
             }
         }
         // Konversi entri mata uang lain ke mata uang laporan memakai kurs
-        // historis (effective_date <= tanggal transaksi). Tanpa kurs, entri
-        // tetap dikecualikan dan dicatat di excluded_currencies (bukan nol).
-        $entriesAll = (clone $query)->get();
+        // historis (effective_date <= tanggal transaksi). Query diproses
+        // chunk lazyById(1000) agar aman untuk jutaan baris (tidak load semua
+        // entri ke memori). Tanpa kurs, entri dikecualikan & dicatat di
+        // excluded_currencies (bukan nol).
         $currencyService = app(\App\Services\CurrencyService::class);
-        $entries = collect();
+        $metricTypes = ['gross_sales', 'discounts', 'refunds', 'tax', 'net_sales', 'cogs', 'cash_collected', 'payment_received', 'cash_refunded', 'receivable', 'purchase_cost', 'operating_expense', 'inventory_value'];
+        $metricLookup = array_flip($metricTypes);
+        $groups = [];
+        $entriesCount = 0;
         $convertedCurrencies = [];
         $excludedCurrencies = [];
-        foreach ($entriesAll as $entry) {
+        foreach ((clone $query)->orderBy('id')->lazyById(1000) as $entry) {
             $entryCurrency = strtoupper((string) $entry->currency) ?: 'IDR';
             if ($entryCurrency === $currency) {
-                $entries->push($entry);
-                continue;
+                $amount = (float) $entry->amount;
+            } else {
+                $entryDate = $entry->occurred_on ? $entry->occurred_on->toDateString() : $toDate;
+                $rate = $currencyService->rate($entryCurrency, $entryDate);
+                if ($rate === null) {
+                    $excludedCurrencies[$entryCurrency] = true;
+                    continue;
+                }
+                $amount = round((float) $entry->amount * $rate, 2);
+                $convertedCurrencies[$entryCurrency] = $rate;
             }
-            $entryDate = $entry->occurred_on ? $entry->occurred_on->toDateString() : $toDate;
-            $rate = $currencyService->rate($entryCurrency, $entryDate);
-            if ($rate === null) {
-                $excludedCurrencies[$entryCurrency] = true;
-                continue;
+            $entriesCount++;
+            $pid = $entry->product_id ?? '0';
+            $oid = $entry->outlet_id ?? 'all';
+            $gkey = $pid.'|'.$oid;
+            if (! isset($groups[$gkey])) {
+                $groups[$gkey] = ['pid' => $pid, 'oid' => (string) $oid, 'count' => 0, 'sums' => [], 'types' => []];
             }
-            $converted = clone $entry;
-            $converted->setAttribute('amount', round((float) $entry->amount * $rate, 2));
-            $entries->push($converted);
-            $convertedCurrencies[$entryCurrency] = $rate;
+            $groups[$gkey]['count']++;
+            $type = (string) $entry->entry_type;
+            if (isset($metricLookup[$type])) {
+                $groups[$gkey]['sums'][$type] = ($groups[$gkey]['sums'][$type] ?? 0.0) + $amount;
+                $groups[$gkey]['types'][$type] = true;
+            }
         }
         $otherCurrencies = array_keys($excludedCurrencies);
 
         $productTenants = ProductTenant::with('product')->where('tenant_id', $company->getKey())
             ->when($productId, fn ($q) => $q->where('product_id', $productId))->get();
         $productIds = $productTenants->pluck('product_id')
-            ->merge($entries->pluck('product_id'))->filter()->unique()->values();
+            ->merge(collect($groups)->pluck('pid'))->filter()->unique()->values();
         $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
-
-        $metricTypes = ['gross_sales', 'discounts', 'refunds', 'tax', 'net_sales', 'cogs', 'cash_collected', 'payment_received', 'cash_refunded', 'receivable', 'purchase_cost', 'operating_expense', 'inventory_value'];
-        $grouped = $entries->groupBy(fn ($e) => ($e->product_id ?? '0').'|'.($e->outlet_id ?? 'all'));
 
         $rows = [];
         $includedOutlets = [];
-        foreach ($grouped as $key => $group) {
-            [$pid, $oid] = explode('|', $key, 2);
+        foreach ($groups as $group) {
+            $pid = $group['pid'];
+            $oid = (string) $group['oid'];
             $sums = [];
             foreach ($metricTypes as $t) {
-                $vals = $group->where('entry_type', $t)->pluck('amount')->map(fn ($v) => (float) $v);
-                $sums[$t] = $vals->count() > 0 ? $vals->sum() : null;
+                $sums[$t] = isset($group['types'][$t]) ? (float) $group['sums'][$t] : null;
             }
             $hasSales = ($sums['gross_sales'] !== null) || ($sums['net_sales'] !== null);
             $netSales = $sums['net_sales'];
@@ -259,7 +271,7 @@ class FinancialReportService
                 'net_profit' => $netProfit,
                 'inventory_value' => $sums['inventory_value'],
                 'currency' => $currency,
-                'entries' => $group->count(),
+                'entries' => (int) $group['count'],
                 'complete' => $hasSales && $cogs !== null && $opex !== null && $cash !== null,
                 'missing' => $missing,
             ];
@@ -292,7 +304,7 @@ class FinancialReportService
             $totalsComplete[$m] = $allNumeric;
         }
         $lastSync = FinancialSourceStatus::where('company_tenant_id', $company->getKey())->max('last_event_at');
-        $anyEntries = $entries->isNotEmpty();
+        $anyEntries = $entriesCount > 0;
         $allComplete = $rows !== [] && collect($rows)->every(fn ($r) => $r['complete']);
         $status = ! $anyEntries ? 'no_data' : ($allComplete ? 'complete' : 'partial');
 
@@ -319,7 +331,7 @@ class FinancialReportService
             'rows' => $rows,
             'totals' => $totals,
             'totals_complete' => $totalsComplete,
-            'entries' => $entries->count(),
+            'entries' => $entriesCount,
         ];
     }
 }

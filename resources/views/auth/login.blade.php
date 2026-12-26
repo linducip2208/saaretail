@@ -122,6 +122,11 @@
                         Masuk &rarr;
                     </button>
                 </form>
+                @if(app(\App\Services\Saas\OidcService::class)->enabled())
+                <a href="{{ route('auth.oidc.redirect') }}" class="mt-4 block w-full text-center py-3 px-4 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                    Masuk dengan SSO (OIDC)
+                </a>
+                @endif
 
                 @if(count($demoAccounts) > 0)
                 <div class="my-8 flex items-center gap-3">

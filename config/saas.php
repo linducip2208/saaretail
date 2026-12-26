@@ -69,7 +69,7 @@ return [
 
     // Versi kontrak API Core (dikirim ke produk untuk validasi kompatibilitas).
     'core_api_version' => env('SAAS_CORE_API_VERSION', '1.0.0'),
-    'app_version' => env('SAAS_APP_VERSION', '2.60.0'),
+    'app_version' => env('SAAS_APP_VERSION', '2.61.0'),
 
     // Rate limit default per API key / tenant untuk API Core v1 (request/menit).
     'core_api_rate_limit_per_minute' => (int) env('SAAS_CORE_API_RATE_LIMIT', 120),
@@ -101,6 +101,20 @@ return [
         ],
         // Provider tambahan (JSON array): [{"name":"...","url":"...","api_key":"...","key_param":"apikey","rates_path":"rates","base":"IDR"}]
         'extra_providers' => json_decode((string) env('SAAS_EXCHANGE_RATE_PROVIDERS', '[]'), true) ?: [],
+    ],
+
+    // SSO OIDC (opsional; enabled=false default). Endpoint boleh diisi eksplisit atau via discovery issuer.
+    'oidc' => [
+        'enabled' => (bool) env('SAAS_OIDC_ENABLED', false),
+        'issuer' => env('SAAS_OIDC_ISSUER', ''),
+        'client_id' => env('SAAS_OIDC_CLIENT_ID', ''),
+        'client_secret' => env('SAAS_OIDC_CLIENT_SECRET', ''),
+        'redirect_uri' => env('SAAS_OIDC_REDIRECT_URI', ''),
+        'scopes' => env('SAAS_OIDC_SCOPES', 'openid email profile'),
+        'authorize_endpoint' => env('SAAS_OIDC_AUTHORIZE_ENDPOINT', ''),
+        'token_endpoint' => env('SAAS_OIDC_TOKEN_ENDPOINT', ''),
+        'userinfo_endpoint' => env('SAAS_OIDC_USERINFO_ENDPOINT', ''),
+        'auto_provision' => (bool) env('SAAS_OIDC_AUTO_PROVISION', false),
     ],
 
     // Adapter notifikasi eksternal (kosong = channel skipped, tidak pernah hardcode).

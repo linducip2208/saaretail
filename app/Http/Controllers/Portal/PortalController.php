@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\PaymentProof;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -63,13 +64,15 @@ class PortalController extends Controller
                 'orderItems.product',
                 'orderItems.productVariant',
                 'payments.paymentMethod',
-                'paymentProofs',
+                'paymentProofs.paymentMethod',
                 'outlet',
             ])
             ->excludeCancelled()
             ->findOrFail($id);
 
-        return view('portal.order-detail', compact('order'));
+        $paymentMethods = PaymentMethod::where('active', true)->orderBy('name')->get();
+
+        return view('portal.order-detail', compact('order', 'paymentMethods'));
     }
 
     public function downloadInvoice($id)
@@ -96,6 +99,8 @@ class PortalController extends Controller
         $request->validate([
             'proof_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'amount' => 'nullable|numeric|min:0',
+            'payment_method_id' => 'nullable|integer|exists:payment_methods,id',
+            'notes' => 'nullable|string|max:500',
         ]);
 
         $file = $request->file('proof_file');
@@ -103,6 +108,7 @@ class PortalController extends Controller
 
         PaymentProof::create([
             'order_id' => $order->id,
+            'payment_method_id' => $request->payment_method_id ?: null,
             'file_path' => $path,
             'file_name' => $file->getClientOriginalName(),
             'amount' => $request->amount,

@@ -1,3 +1,11 @@
+## 2026-12-26 - Verifikasi Bukti Pembayaran Portal & Laporan Chunked (v2.61.0)
+
+- [x] **Portal pembayaran pelanggan**: upload bukti transfer (metode/nominal/catatan/file) + riwayat status di `/portal/order/{id}`; halaman tenant `/app/payment-proofs` verifikasi/tolak bukti (permission `view-transaksi`/`edit-transaksi`, scope outlet), verifikasi membuat `Payment`, update `remaining_amount`/`payment_status`/`order_status`, anti dobel; migrasi kolom verifikasi `payment_proofs`; test `PaymentProofVerificationTest`.
+- [x] **Query laporan chunked**: `FinancialReportService::consolidated` streaming `lazyById(1000)` + akumulasi grup; `tax_detail` `lazyById(500)`.
+- [x] **Template fitur industri per paket**: fitur default plan per produk (RestO meja/kitchen/reservasi, Bengkel work-order/estimasi/booking, Laundry tahap/pickup/tracking, Apotek batch-fefo/resep/interaksi, Retail kasir/inventory/barcode) + tier Pro/Business; `featureTemplates()`; test `PlanTemplateTest`.
+- [x] **SSO OIDC generik**: `OidcService` (discovery/endpoint eksplisit, state+nonce, exchange code, userinfo/id_token, auto-provision opsional), route `/auth/oidc` + callback, tombol login SSO, config `SAAS_OIDC_*`; test `OidcSsoTest`.
+- [ ] Lanjutan backlog: aplikasi standalone `apps/*`, menyambungkan link menu halaman bukti pembayaran (jika perlu), eksternal live payment/SMTP/device/MySQL PITR.
+
 ## 2026-12-26 - Tagihan Overage Otomatis, Top-Up Kuota Mandiri & Multi-Provider Kurs (v2.60.0)
 
 - [x] **Tagihan overage otomatis**: overage transaksi (dibatasi spend cap) masuk sebagai line item `overage` di invoice perpanjangan produk (`processLifecycle`), idempoten per `period_key`; test `MeteredBillingTest`.

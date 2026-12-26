@@ -1,6 +1,6 @@
 ---
 title: Roadmap Rilis & TODO Pengembangan
-description: Status rilis terkini SAARetail v2.60.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
+description: Status rilis terkini SAARetail v2.61.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
 order: 2
 updated: 2026-12-26
 ---
@@ -8,6 +8,13 @@ updated: 2026-12-26
 Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teruji, serta apa yang masih menjadi TODO.
 
 > Versi saat ini: **v2.60.0** — tagihan overage otomatis ke invoice perpanjangan, top-up kuota/add-on mandiri dari saldo wallet, provider kurs berlapis >2, plus CSP strict penuh, Web Push VAPID, event alert plan, dan seluruh fitur v2.52.0–v2.58.0.
+
+## Baru-baru ini selesai (v2.61.0)
+
+- [x] **Verifikasi bukti pembayaran portal**: form upload bukti di portal pelanggan + halaman `/app/payment-proofs` untuk verifikasi/tolak (membuat Payment, update sisa/status order, anti dobel).
+- [x] **Query laporan chunked**: konsolidasi keuangan & `tax_detail` memakai `lazyById` agar aman untuk dataset besar.
+- [x] **Template fitur industri per paket**: fitur default paket per aplikasi (RestO/Bengkel/Laundry/Apotek/Retail) + tier Pro/Business.
+- [x] **SSO OIDC generik**: login `/auth/oidc` + callback, discovery/endpoint eksplisit, `SAAS_OIDC_*`, auto-provision opsional.
 
 ## Baru-baru ini selesai (v2.60.0)
 
@@ -79,9 +86,8 @@ Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teru
 - [ ] **Core Web Vitals lapangan** — Lighthouse lokal sudah ada; data lapangan (CrUX/RUM) butuh trafik produksi.
 - [ ] **Pentest & load test menyeluruh** — pengujian beban dan keamanan independen di staging.
 - [ ] **Kurs real-time/webhook** — sinkronisasi berlapis (primary/fallback/provider tambahan) sudah berjalan; webhook kurs real-time belum.
-- [ ] **Metered billing lanjutan** — top-up kuota memakai wallet & kuota pool reseller sudah berjalan; bundle/shared-branch discount, template fitur industri detail, analitik MRR/churn, eksperimen pricing per region belum.
-- [ ] **Fitur enterprise lanjutan** — SSO/OIDC penuh, customer portal pembayaran, SLA/monitoring eksternal, export/migrasi data.
-- [ ] **Laporan lanjutan** — chunk query jutaan baris untuk ekspor dataset sangat besar.
+- [ ] **Metered billing lanjutan** — top-up kuota memakai wallet, kuota pool reseller & template fitur industri sudah berjalan; bundle/shared-branch discount, analitik MRR/churn, eksperimen pricing per region belum.
+- [ ] **Fitur enterprise lanjutan** — SSO OIDC dasar sudah tersedia; SLA/monitoring eksternal, export/migrasi data, SCIM/user provisioning lanjutan belum.
 - [ ] **Pengayaan fitur vertikal lanjutan** — modul akuntansi/laporan khusus industri, fitur lanjutan RestO/Bengkel/Laundry/Apotek, dan aplikasi standalone di `apps/*`.
 - [ ] **Uji perangkat fisik** — HP, printer thermal, scanner kamera/BLE, offline sync nyata.
 

@@ -320,6 +320,10 @@ Route::get('/login', [App\Http\Controllers\CentralAuthController::class, 'showLo
 
 Route::post('/login', [App\Http\Controllers\CentralAuthController::class, 'login'])->middleware('throttle:10,1');
 
+// SSO OIDC (opsional; aktif hanya bila SAAS_OIDC_ENABLED=true).
+Route::get('/auth/oidc', [App\Http\Controllers\OidcAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.oidc.redirect');
+Route::get('/auth/oidc/callback', [App\Http\Controllers\OidcAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.oidc.callback');
+
 // Pemilihan toko pasca-login (multi-membership).
 Route::get('/pilih-toko', [App\Http\Controllers\CentralAuthController::class, 'showPicker'])->middleware('throttle:30,1')->name('tenant.pick');
 Route::post('/pilih-toko', [App\Http\Controllers\CentralAuthController::class, 'pick'])->middleware('throttle:10,1')->name('tenant.pick.store');
@@ -775,6 +779,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/app/product-outlet-prices', [App\Http\Controllers\RetailStoreController::class, 'storeOutletPrice'])->name('tillora.outlet-price.store');
     Route::delete('/app/product-outlet-prices/{outletPrice}', [App\Http\Controllers\RetailStoreController::class, 'destroyOutletPrice'])->name('tillora.outlet-price.destroy');
     Route::post('/app/import/customers', [App\Http\Controllers\ImportController::class, 'importCustomers'])->name('import.customers');
+    Route::get('/app/payment-proofs', [App\Http\Controllers\PaymentProofController::class, 'index'])->name('payment-proofs.index');
+    Route::post('/app/payment-proofs/{proof}/verify', [App\Http\Controllers\PaymentProofController::class, 'verify'])->whereNumber('proof')->name('payment-proofs.verify');
+    Route::post('/app/payment-proofs/{proof}/reject', [App\Http\Controllers\PaymentProofController::class, 'reject'])->whereNumber('proof')->name('payment-proofs.reject');
 });
 
 // Catch-all halaman Tillora: HARUS di bawah semua grup /app/* agar tidak
