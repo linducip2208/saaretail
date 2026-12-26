@@ -68,7 +68,7 @@
     </div>
 </template>
 
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function () {
   var wrap = document.getElementById('sectionRows');
   var tpl = document.getElementById('sectionRowTpl');
@@ -200,7 +200,7 @@
     </div>
 </template>
 
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function () {
   var wrap = document.getElementById('contactFieldRows');
   var tpl = document.getElementById('contactFieldRowTpl');
@@ -261,7 +261,7 @@
 </div>
 </form>
 
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function () {
   var wrap = document.getElementById('layoutRows');
   if (!wrap) return;

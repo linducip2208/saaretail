@@ -140,7 +140,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   if (!window.Chart) return;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';

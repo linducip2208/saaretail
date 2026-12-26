@@ -73,7 +73,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var sel = document.getElementById('woProduct');
   function sync(){

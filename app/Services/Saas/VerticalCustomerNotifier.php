@@ -21,11 +21,23 @@ class VerticalCustomerNotifier
         string $event,
         string $title,
         string $body,
-        array $payload = []
+        array $payload = [],
+        ?string $email = null
     ): ?SaasNotification {
         $phone = trim((string) $phone);
-        if ($phone === '') {
+        $email = trim((string) $email);
+        $channels = [];
+        if ($phone !== '') {
+            $channels[] = 'whatsapp';
+        }
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $channels[] = 'email';
+        }
+        if ($channels === []) {
             return null;
+        }
+        if ((string) config('saas.push_endpoint', '') !== '') {
+            $channels[] = 'push';
         }
         $tenant = $pt->tenant ?? Tenant::find($pt->tenant_id);
         if (! $tenant) {
@@ -34,8 +46,9 @@ class VerticalCustomerNotifier
         try {
             $results = $this->notifications->dispatch($event, [
                 'tenant' => $tenant,
-                'channels' => ['whatsapp'],
-                'phone' => $phone,
+                'channels' => $channels,
+                'phone' => $phone !== '' ? $phone : null,
+                'email' => $email !== '' ? $email : null,
                 'title' => $title,
                 'body' => $body,
                 'payload' => $payload + [

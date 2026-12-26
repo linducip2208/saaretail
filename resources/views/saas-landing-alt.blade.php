@@ -43,7 +43,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
-<script type="application/ld+json">{!! $organizationSchema !!}</script>
+<script nonce="{{ csp_nonce() }}" type="application/ld+json">{!! $organizationSchema !!}</script>
 <style>
 :root{--bg:#ffffff;--surface:#f6f9ff;--ink:#0c234f;--mut:#5d7190;--line:#dde8f6;--blue:#1668e8;--blue2:#3b8cf6;--sky:#eaf3ff;--ok:#10a56b;--dark:#071b44}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;overflow-x:hidden}a{color:inherit;text-decoration:none}img{max-width:100%;height:auto}.wrap{max-width:1220px;margin:0 auto;padding:0 22px}
@@ -478,14 +478,14 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
   </div>
 </footer>
 <a class="wa" href="{{ $whatsappHref }}" @if($whatsappDigits !== '') target="_blank" rel="noopener" @endif aria-label="Hubungi {{ $siteName }}"><i class="bi bi-chat-dots-fill"></i></a>
-<script>
+<script nonce="{{ csp_nonce() }}">
 function setCycle(mode){var monthly=mode==='monthly';var bm=document.getElementById('btnMonthly');var by=document.getElementById('btnYearly');if(bm)bm.classList.toggle('active',monthly);if(by)by.classList.toggle('active',!monthly);document.querySelectorAll('.price-value').forEach(function(el){el.textContent=el.getAttribute(monthly?'data-monthly':'data-yearly');});document.querySelectorAll('.cycle-label').forEach(function(el){el.textContent=monthly?'bulan':'tahun';});document.querySelectorAll('.plan-cta').forEach(function(el){el.setAttribute('href',el.getAttribute(monthly?'data-monthly-href':'data-yearly-href'));});}
 (function(){var t=document.getElementById('navToggle'),l=document.getElementById('navLinks');if(t&&l){t.addEventListener('click',function(){var o=l.classList.toggle('open');t.setAttribute('aria-expanded',o?'true':'false');});}})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 (function(){var KEY='saas_attr_v1';function cookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}function newId(){if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();return 'v-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);}function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};}}function write(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}var vid=cookie('saas_vid')||'';try{vid=vid||localStorage.getItem('saas_vid')||'';}catch(e){}if(!vid){vid=newId();}try{localStorage.setItem('saas_vid',vid);}catch(e){}var params=new URLSearchParams(location.search);var utmKeys=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];var attr=read();var hasUtm=utmKeys.some(function(k){return params.get(k);});if(hasUtm){utmKeys.forEach(function(k){attr[k]=params.get(k)||'';});attr.referrer=document.referrer||'';attr.landing_page=location.pathname;write(attr);}else if(!attr.landing_page){attr.referrer=document.referrer||'';attr.landing_page=location.pathname;}attr.visitor_id=vid;function apply(){document.querySelectorAll('form[data-track]').forEach(function(form){Object.keys(attr).forEach(function(k){if((attr[k]===''||attr[k]===null)&&k!=='visitor_id')return;var input=form.querySelector('input[type="hidden"][name="'+k+'"]');if(!input){input=document.createElement('input');input.type='hidden';input.name=k;form.appendChild(input);}input.value=attr[k];});});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();})();
 </script>
 @if(!empty($landingSectionLayout))
-<script id="landing-section-layout-script">
+<script nonce="{{ csp_nonce() }}" id="landing-section-layout-script">
 (function () {
   var layout = @json($landingSectionLayout);
   if (!Array.isArray(layout) || !layout.length) return;
@@ -502,6 +502,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 })();
 </script>
 @endif
-@if(!empty($landingJsEnabled) && !empty($landingJs))<script id="landing-custom-js">{!! $landingJs !!}</script>@endif
+@if(!empty($landingJsEnabled) && !empty($landingJs))<script nonce="{{ csp_nonce() }}" id="landing-custom-js">{!! $landingJs !!}</script>@endif
 </body>
 </html>

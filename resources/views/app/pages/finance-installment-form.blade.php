@@ -77,7 +77,7 @@
 
 @push('scripts')
 @php($__schOld = old('schedules', [['due_date' => '', 'amount' => '']]))
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var old = @json($__schOld);
   var tbody = document.getElementById('schRows');

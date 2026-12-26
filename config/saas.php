@@ -69,7 +69,7 @@ return [
 
     // Versi kontrak API Core (dikirim ke produk untuk validasi kompatibilitas).
     'core_api_version' => env('SAAS_CORE_API_VERSION', '1.0.0'),
-    'app_version' => env('SAAS_APP_VERSION', '2.54.0'),
+    'app_version' => env('SAAS_APP_VERSION', '2.57.0'),
 
     // Rate limit default per API key / tenant untuk API Core v1 (request/menit).
     'core_api_rate_limit_per_minute' => (int) env('SAAS_CORE_API_RATE_LIMIT', 120),

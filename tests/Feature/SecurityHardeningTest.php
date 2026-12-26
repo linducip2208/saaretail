@@ -76,6 +76,38 @@ class SecurityHardeningTest extends TestCase
         $this->assertFalse((bool) $user->fresh()->active);
     }
 
+    public function test_html_responses_send_nonce_based_content_security_policy(): void
+    {
+        $res = $this->get('/');
+        $res->assertOk();
+        $csp = (string) $res->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("default-src 'self'", $csp);
+        $this->assertStringContainsString("script-src-elem 'self' 'nonce-", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertMatchesRegularExpression("/'nonce-([A-Za-z0-9+\/=]+)'/", $csp);
+        preg_match("/'nonce-([A-Za-z0-9+\/=]+)'/", $csp, $m);
+        $nonce = $m[1];
+        $html = $res->getContent();
+        $this->assertStringContainsString('nonce="'.$nonce.'"', $html);
+        // Semua script inline wajib memakai nonce yang sama; script eksternal same-origin boleh 'self'.
+        preg_match_all('/<script\b([^>]*)>/i', $html, $scripts);
+        $this->assertNotEmpty($scripts[0]);
+        $inlineChecked = 0;
+        foreach ($scripts[1] as $attrs) {
+            if (preg_match('/\bsrc\s*=/i', $attrs)) {
+                continue;
+            }
+            $inlineChecked++;
+            $this->assertStringContainsString('nonce="'.$nonce.'"', $attrs);
+        }
+        $this->assertGreaterThan(0, $inlineChecked);
+
+        // Respons JSON/API tidak diberi CSP HTML dan tidak membocorkan nonce.
+        $json = $this->getJson('/api/v1/health');
+        $json->headers->get('Content-Security-Policy') === null
+            || $this->assertStringNotContainsString("'nonce-", (string) $json->headers->get('Content-Security-Policy'));
+    }
+
     // ------------------------------------------------------------------
     // Endpoint AJAX POS wajib login + display ter-scope outlet
     // ------------------------------------------------------------------

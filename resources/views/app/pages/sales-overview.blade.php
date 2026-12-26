@@ -155,7 +155,7 @@ $fmtDelta = fn($v, $suffix='') => ($v >= 0 ? '+' : '').number_format($v,1).'%'.$
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   if (!window.Chart) return;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';

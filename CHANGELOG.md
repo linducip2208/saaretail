@@ -3,6 +3,45 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.57.0] - 2026-12-26
+
+### QR Lokal, Notifikasi Email/Push Pelanggan Vertikal, CSP Nonce & Multi-Currency
+
+- **QR code lokal (tanpa layanan eksternal)**: `QrCodeService` memakai `chillerlan/php-qrcode` 5.0; halaman workspace RestO menampilkan thumbnail QR per meja, halaman cetak `/app/workspace/vertical/pos-resto/tables/{table}/qr` berisi QR SVG + URL pemesanan bertanda tangan, tautan Cetak QR/Link Pesan di panel meja; test `VerticalPublicLinksTest`.
+- **Notifikasi pelanggan vertikal via email + push**: `VerticalCustomerNotifier::notify` menerima email opsional, mengirim channel `email` (white-label footer) dan `push` bila `saas.push_endpoint` dikonfigurasi; reservasi RestO, booking/konfirmasi/batal/konversi Bengkel, perubahan status work order, order & transisi status Laundry menyimpan dan memakai email pelanggan; migrasi `reservations.email` + `service_bookings.email`; form publik reservasi & booking menambah field email, form order laundry menambah email pelanggan; workspace menampilkan email reservasi. Test `VerticalWorkspaceUiTest` (`test_vertical_customer_notifications_email_and_push_outbox`).
+- **CSP berbasis nonce**: `SecurityHeaders` membuat nonce per-request dan mengirim header `Content-Security-Policy` untuk respons HTML (`default-src 'self'`, `script-src/-elem 'self' 'nonce-...'`, `object-src 'none'`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self' https:`, `style-src 'self' 'unsafe-inline'`, gambar/koneksi/font https); seluruh 101 tag `<script>` di 79 view Blade memakai `nonce="{{ csp_nonce() }}"`; helper `csp_nonce()`; test `SecurityHardeningTest::test_html_responses_send_nonce_based_content_security_policy`. Catatan: handler atribut (`onclick`/`onsubmit`) masih diizinkan lewat `script-src-attr 'unsafe-inline'` sebagai fase transisi.
+- **Multi-currency POS**: `CurrencyService` (kurs terbaru `effective_date <= tanggal`, konversi lintas mata uang, daftar mata uang); `CheckoutService` menerima `currency` (default IDR), mengambil kurs server-side dari `exchange_rates` (menolak mata uang tanpa kurs), menyimpan `orders.currency` + `orders.exchange_rate`, mengonversi pembayaran ke rupiah untuk tabel `payments`; `/pos/checkout` memvalidasi `currency`, mengembalikan `currency`, `exchange_rate`, `paid_base`, `change` (mata uang tender), `change_base`; halaman POS menambah pilihan Mata Uang di modal bayar (prefill & kembalian terkonversi); struk menampilkan kurs & nominal dibayar mata uang asing; split bill mewarisi kurs induk. Test `MultiCurrencyTest` (2 test / 33 assertion).
+- **Verifikasi**: targeted `CheckoutService`, `MultiCurrency`, `ProductOutletPrice`, `SecurityHardening`, `VerticalPublicLinks`, `VerticalWorkspaceUi` = 27 test / 498 assertion lulus; `view:cache` OK.
+- **Versi**: `VERSION` & `config/saas.php` → 2.57.0.
+
+## [2.56.0] - 2026-12-26
+
+### Harga Produk per Outlet (Price Override)
+
+- **Migrasi tenant** `2026_12_26_000001_create_product_outlet_prices_table.php`: tabel `product_outlet_prices` (`product_id`, `outlet_id`, `selling_price`, `member_price`, `wholesale_price`, unique product+outlet).
+- **Model & resolver**: `ProductOutletPrice` + `ProductPriceResolver` (`sellingPrice`, `memberPrice`, `wholesalePrice`, `override`) dengan urutan prioritas override outlet → harga varian → harga produk dasar.
+- **Checkout server-side** (`CheckoutService`): harga jual memakai resolver per outlet (tetap anti price-tampering; harga klien diabaikan).
+- **POS API**: `/api/pos/products?outlet_id=` dan `/api/pos/barcode/{barcode}?outlet_id=` menampilkan harga sesuai override outlet (fallback outlet pertama yang dapat diakses user).
+- **UI `/app/product-pricing`**: kartu **Harga per Outlet (Override)** — form pilih produk + outlet + harga jual/member/grosir, tabel daftar override (ter-scope outlet yang dapat diakses user), hapus override. Route `tillora.outlet-price.store` / `tillora.outlet-price.destroy`, permission `edit-inventori` + `authorizeOutlet` (anti tulis lintas outlet).
+- **Test**: `ProductOutletPriceTest` (CRUD UI, checkout outlet A pakai override 18.000, outlet B tetap 15.000, API POS menampilkan harga per outlet, upsert & hapus) + regresi checkout/POS/Tillora **35 test / 154 assertion lulus**.
+- **Versi**: `VERSION` & `config/saas.php` → 2.56.0.
+
+## [2.55.0] - 2026-12-26
+
+### Reservasi Meja RestO Online & Reseller Multi-Tier + Auto Payout
+
+- **Reservasi Meja RestO Online** (memakai tabel `reservations` yang sudah ada di Product Tenant RestO):
+  - `RestoService::createReservation` (validasi meja aktif, kapasitas tamu, bentrok jadwal ±2 jam, set meja `reserved`) dan `updateReservationStatus` (`booked → seated → cancelled/no_show`, meja otomatis `occupied`/`available`).
+  - Halaman publik bertanda tangan **`/reservasi/{productTenant}`**: form nama, WA, jumlah tamu, pilih meja, tanggal & jam, catatan; notifikasi WhatsApp konfirmasi reservasi via `VerticalCustomerNotifier`.
+  - Panel RestO: tombol **Link Reservasi Online**, tabel reservasi + aksi ubah status (seated/cancelled/no_show). Test `VerticalWorkspaceUiTest` (conflict ±2 jam & kapasitas ditolak, meja reserved→occupied→available, notifikasi tercatat).
+- **Reseller Multi-Tier + Payout Otomatis**:
+  - Migrasi central `2026_12_25_000003_add_multi_tier_to_resellers.php`: kolom `parent_reseller_id`, `parent_commission_percent`; relasi `parent()`/`children()` di model `Reseller`.
+  - `ResellerService::commissionForInvoice` membuat komisi reseller utama **dan** komisi overriding untuk parent aktif (persentase terpisah, idempoten per invoice+reseller); `ResellerController` validasi parent + cegah siklus/self-parent; form create/update reseller menambah pilihan parent & komisi parent.
+  - **Auto payout**: `ResellerService::autoPayoutApproved()` mengelompokkan komisi `approved` per reseller → membuat `ResellerPayout` (`method=auto_payout`) + menandai komisi `paid` + audit `reseller.auto_payout`; tombol **Auto payout komisi approved** di `/saas/resellers` dan route `POST /saas/resellers/auto-payout`.
+  - Test `InternalGapClosureTest`: invoice 100rb → komisi child 10rb + parent 3rb, auto payout 2 payout/2 komisi/Rp13.000, status paid & payout tercatat.
+- **Test**: targeted suite vertikal + public links + gap internal **20 test / 502 assertion lulus**; `view:cache` sukses.
+- **Versi**: `VERSION` & `config/saas.php` → 2.55.0.
+
 ## [2.54.0] - 2026-12-25
 
 ### Notifikasi Pelanggan Vertikal, Booking Servis Online & Recall Batch Lanjutan

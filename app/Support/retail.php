@@ -10,6 +10,21 @@ if (! function_exists('tillora_rp')) {
     }
 }
 
+if (! function_exists('csp_nonce')) {
+    /**
+     * Nonce CSP per-request (dibuat middleware SecurityHeaders).
+     * Dipakai pada atribut nonce script inline/eksternal di Blade.
+     */
+    function csp_nonce(): string
+    {
+        if (! app()->bound('csp.nonce')) {
+            app()->instance('csp.nonce', base64_encode(random_bytes(16)));
+        }
+
+        return (string) app('csp.nonce');
+    }
+}
+
 if (! function_exists('tillora_pimg')) {
     function tillora_pimg($img): string
     {

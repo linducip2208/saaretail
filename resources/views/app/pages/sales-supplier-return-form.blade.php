@@ -79,7 +79,7 @@
 @push('scripts')
 @php($__srProducts = $products->map(fn($p) => ['id' => $p->id, 'label' => $p->name]))
 @php($__srOld = old('items', [['product_id' => '', 'quantity' => '', 'unit_price' => '']]))
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var products = @json($__srProducts);
   var old = @json($__srOld);

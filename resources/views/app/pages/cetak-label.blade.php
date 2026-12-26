@@ -74,7 +74,7 @@
                     }
                 </style>
 
-                <script>
+                <script nonce="{{ csp_nonce() }}">
                 (function(){
                     function printLabel(btn) {
                         document.getElementById('printName').textContent = btn.getAttribute('data-name');

@@ -160,6 +160,17 @@
         <span>Rp {{ number_format($pay['amount'], 0, ',', '.') }}</span>
     </div>
     @endforeach
+    @if(($order['currency'] ?? 'IDR') !== 'IDR' && (float) ($order['exchange_rate'] ?? 1) > 0)
+    @php $fxRate = (float) $order['exchange_rate']; @endphp
+    <div class="line text-sm">
+        <span>Kurs {{ $order['currency'] }}</span>
+        <span>Rp {{ number_format($fxRate, 0, ',', '.') }}</span>
+    </div>
+    <div class="line text-sm">
+        <span>Dibayar ({{ $order['currency'] }})</span>
+        <span>{{ number_format($totalPaid / $fxRate, 2, ',', '.') }} {{ $order['currency'] }}</span>
+    </div>
+    @endif
     @if(count($payments) > 1)
     <div class="line">
         <span>Dibayar</span>
@@ -190,7 +201,7 @@
         <button onclick="window.print()" style="padding:8px 24px">Cetak</button>
         <a href="?size={{ ($size ?? '80') === '58' ? '80' : '58' }}{{ !empty($isReprint) ? '&reprint=1' : '' }}" style="margin-left:8px">Ukuran {{ ($size ?? '80') === '58' ? '80mm' : '58mm' }}</a>
     </div>
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         const auto = new URLSearchParams(location.search).get('auto');
         if (auto !== '0') { window.onload = function(){ window.print(); }; }
     </script>

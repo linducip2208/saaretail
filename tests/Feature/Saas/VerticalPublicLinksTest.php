@@ -82,7 +82,12 @@ class VerticalPublicLinksTest extends SaasTestCase
             'menu' => (int) $pdo->query('SELECT id FROM menu_items LIMIT 1')->fetchColumn(),
         ]);
 
-        $this->get('/app/workspace/vertical/pos-resto')->assertOk()->assertSee('QR / Link Pesan', false);
+        $this->get('/app/workspace/vertical/pos-resto')->assertOk()
+            ->assertSee('Cetak QR', false)->assertSee('Link Pesan', false)
+            ->assertSee('alt="QR M01"', false);
+        $this->get(route('workspace.vertical.resto.table.qr', $ids['table']))->assertOk()
+            ->assertSee('QR Meja', false)->assertSee('data:image/svg+xml;base64,', false)
+            ->assertSee('/pesan/', false);
 
         $url = URL::temporarySignedRoute('vertical.public.resto', now()->addHour(), [
             'productTenant' => $pt->slug, 'table' => $ids['table'],

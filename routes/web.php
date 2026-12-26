@@ -129,6 +129,10 @@ Route::middleware(['signed', 'throttle:60,1'])->group(function () {
         ->whereNumber('table')->name('vertical.public.resto');
     Route::post('/pesan/{productTenant}/{table}', [App\Http\Controllers\VerticalPublicController::class, 'restoOrder'])
         ->whereNumber('table')->name('vertical.public.resto.order');
+    Route::get('/reservasi/{productTenant}', [App\Http\Controllers\VerticalPublicController::class, 'restoReservationForm'])
+        ->name('vertical.public.resto.reservation');
+    Route::post('/reservasi/{productTenant}', [App\Http\Controllers\VerticalPublicController::class, 'restoReservationStore'])
+        ->name('vertical.public.resto.reservation.store');
     Route::get('/booking/{productTenant}', [App\Http\Controllers\VerticalPublicController::class, 'bengkelBookingForm'])
         ->name('vertical.public.bengkel.booking');
     Route::post('/booking/{productTenant}', [App\Http\Controllers\VerticalPublicController::class, 'bengkelBookingStore'])
@@ -426,6 +430,8 @@ Route::prefix('/app/workspace/vertical')->middleware('auth')->name('workspace.ve
         Route::post('/orders/{order}/transition', [App\Http\Controllers\TenantVerticalController::class, 'restoOrderTransition'])->whereNumber('order')->name('order.transition');
         Route::post('/orders/{order}/pay', [App\Http\Controllers\TenantVerticalController::class, 'restoOrderPay'])->whereNumber('order')->name('order.pay');
         Route::post('/kitchen/{ticket}/transition', [App\Http\Controllers\TenantVerticalController::class, 'restoKitchenTransition'])->whereNumber('ticket')->name('kitchen.transition');
+        Route::post('/reservations/{reservation}/status', [App\Http\Controllers\TenantVerticalController::class, 'restoReservationStatus'])->whereNumber('reservation')->name('reservation.status');
+        Route::get('/tables/{table}/qr', [App\Http\Controllers\TenantVerticalController::class, 'restoTableQr'])->whereNumber('table')->name('table.qr');
     });
     Route::prefix('pos-bengkel')->name('bengkel.')->group(function () {
         Route::post('/work-orders', [App\Http\Controllers\TenantVerticalController::class, 'bengkelWorkOrderStore'])->name('work-order.store');
@@ -759,6 +765,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/app/import', [App\Http\Controllers\ImportController::class, 'index'])->name('import.index');
     Route::get('/app/import/template/{type}', [App\Http\Controllers\ImportController::class, 'template'])->name('import.template');
     Route::post('/app/import/products', [App\Http\Controllers\ImportController::class, 'importProducts'])->name('import.products');
+    Route::post('/app/product-outlet-prices', [App\Http\Controllers\RetailStoreController::class, 'storeOutletPrice'])->name('tillora.outlet-price.store');
+    Route::delete('/app/product-outlet-prices/{outletPrice}', [App\Http\Controllers\RetailStoreController::class, 'destroyOutletPrice'])->name('tillora.outlet-price.destroy');
     Route::post('/app/import/customers', [App\Http\Controllers\ImportController::class, 'importCustomers'])->name('import.customers');
 });
 

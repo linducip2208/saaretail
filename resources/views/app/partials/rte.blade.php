@@ -48,7 +48,7 @@
 </style>
 @endpush
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   function words(el){ var t = (el.innerText || '').trim(); return t ? t.split(/\s+/).length : 0; }
   function sync(box){

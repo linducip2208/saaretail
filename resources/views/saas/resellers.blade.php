@@ -15,6 +15,8 @@
 <div><label>Email<input type="email" name="email"></label></div>
 <div><label>Telepon<input name="phone"></label></div>
 <div><label>Komisi (%)<input type="number" name="commission_percent" value="10" min="0" max="100" step="0.01" required></label></div>
+<div><label>Parent reseller (upliner, opsional)<select name="parent_reseller_id"><option value="">-</option>@foreach($resellers as $pr)<option value="{{ $pr->id }}">{{ $pr->name }} ({{ $pr->code }})</option>@endforeach</select></label></div>
+<div><label>Komisi parent (%)<input type="number" name="parent_commission_percent" value="0" min="0" max="100" step="0.01"></label></div>
 <div><label>User login (opsional)<select name="user_id"><option value="">-</option>@foreach($resellerUsers as $u)<option value="{{ $u->id }}">{{ $u->name }} ({{ $u->email }})</option>@endforeach</select></label></div>
 <div><label>Brand name (white-label)<input name="brand_name"></label></div>
 <div><label>Brand tagline<input name="brand_tagline"></label></div>
@@ -55,6 +57,14 @@
 <div><label>Email<input name="email" value="{{ $r->email }}"></label></div>
 <div><label>Telepon<input name="phone" value="{{ $r->phone }}"></label></div>
 <div><label>Komisi (%)<input type="number" name="commission_percent" value="{{ $r->commission_percent }}" min="0" max="100" step="0.01"></label></div>
+<div><label>Parent reseller<select name="parent_reseller_id"><option value="">-</option>
+@foreach($resellers as $pr)
+@if($pr->id !== $r->id)
+<option value="{{ $pr->id }}" @selected((int) $r->parent_reseller_id === (int) $pr->id)>{{ $pr->name }} ({{ $pr->code }})</option>
+@endif
+@endforeach
+</select></label></div>
+<div><label>Komisi parent (%)<input type="number" name="parent_commission_percent" value="{{ $r->parent_commission_percent }}" min="0" max="100" step="0.01"></label></div>
 <div><label>User login<select name="user_id"><option value="">-</option>@foreach($resellerUsers as $u)<option value="{{ $u->id }}" @selected($r->user_id===$u->id)>{{ $u->name }} ({{ $u->email }})</option>@endforeach</select></label></div>
 <div><label>Brand name<input name="brand_name" value="{{ $r->brand_name }}"></label></div>
 <div><label>Tagline<input name="brand_tagline" value="{{ $r->brand_tagline }}"></label></div>
@@ -91,6 +101,10 @@
 </div>
 
 <div class="card"><h2>Komisi</h2>
+<form method="POST" action="{{ route('saas.resellers.auto-payout') }}" style="margin-bottom:10px">@csrf
+<button class="btn" type="submit" onclick="return confirm('Buat payout untuk semua komisi approved dan tandai lunas?')">Auto payout komisi approved</button>
+<span class="mut" style="margin-left:8px">Mengelompokkan komisi approved per reseller menjadi satu payout otomatis.</span>
+</form>
 <table><tr><th>#</th><th>Reseller</th><th>Tenant</th><th>Nominal</th><th>Rate</th><th>Status</th><th>Aksi</th></tr>
 @forelse($commissions as $c)
 <tr><td>{{ $c->id }}</td><td>{{ $c->reseller?->name }}</td><td>{{ $c->tenant?->slug }}</td><td>Rp{{ number_format($c->amount) }}</td><td>{{ $c->rate }}%</td><td><span class="badge">{{ $c->status }}</span></td>

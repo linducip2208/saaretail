@@ -50,7 +50,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
-<script type="application/ld+json">{!! $organizationSchema !!}</script>
+<script nonce="{{ csp_nonce() }}" type="application/ld+json">{!! $organizationSchema !!}</script>
 <style>
 :root{--navy:#0b2559;--navy2:#123a86;--blue:#1668e8;--blue2:#2f7cf6;--sky:#eef6ff;--sky2:#e3f0ff;--ink:#10254a;--mut:#5b6b82;--line:#dce8f7;--white:#fff;--ok:#12a56a;--radius:20px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.55;overflow-x:hidden}a{color:inherit;text-decoration:none}img{max-width:100%;height:auto}button{font-family:inherit}.wrap{max-width:1380px;margin:0 auto;padding:0 24px}
@@ -954,7 +954,7 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
 
 <a class="wa-float" href="{{ $whatsappHref }}" @if($whatsappDigits !== '') target="_blank" rel="noopener" @endif aria-label="Hubungi {{ $siteName }}"><i class="bi bi-chat-dots-fill"></i></a>
 
-<script>
+<script nonce="{{ csp_nonce() }}">
 function setCycle(mode) {
   var monthly = mode === 'monthly';
   var btnMonthly = document.getElementById('btnMonthly');
@@ -1046,7 +1046,7 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 @if(!empty($landingSectionLayout))
-<script id="landing-section-layout-script">
+<script nonce="{{ csp_nonce() }}" id="landing-section-layout-script">
 (function () {
   var layout = @json($landingSectionLayout);
   if (!Array.isArray(layout) || !layout.length) return;
@@ -1063,6 +1063,6 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 @endif
-@if(!empty($landingJsEnabled) && !empty($landingJs))<script id="landing-custom-js">{!! $landingJs !!}</script>@endif
+@if(!empty($landingJsEnabled) && !empty($landingJs))<script nonce="{{ csp_nonce() }}" id="landing-custom-js">{!! $landingJs !!}</script>@endif
 </body>
 </html>

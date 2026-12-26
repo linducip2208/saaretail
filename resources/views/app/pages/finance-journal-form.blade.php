@@ -62,7 +62,7 @@ $__jeOld = old('items', $entry->exists
     ? $entry->items->map(fn($i) => ['account_id' => $i->account_id, 'description' => $i->description, 'debit' => $i->debit, 'credit' => $i->credit])->values()
     : [['account_id' => '', 'description' => '', 'debit' => '', 'credit' => ''], ['account_id' => '', 'description' => '', 'debit' => '', 'credit' => '']]);
 @endphp
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var accounts = @json($__jeAccounts);
   var oldItems = @json($__jeOld);

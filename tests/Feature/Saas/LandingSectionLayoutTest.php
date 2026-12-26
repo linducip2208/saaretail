@@ -48,7 +48,8 @@ class LandingSectionLayoutTest extends SaasTestCase
         foreach (['hero', 'products', 'architecture', 'pricing', 'addons', 'cta'] as $section) {
             $this->assertStringContainsString('data-landing-section="'.$section.'"', $html);
         }
-        $this->assertStringContainsString('<script id="landing-section-layout-script">', $html);
+        $this->assertStringContainsString('id="landing-section-layout-script"', $html);
+        $this->assertMatchesRegularExpression('/<script[^>]*nonce="[^"]+"[^>]*id="landing-section-layout-script"/', $html);
         $this->assertStringContainsString('"key":"pricing"', $html);
         $this->assertStringContainsString('"key":"products","label":"Ekosistem Produk","visible":false', $html);
 

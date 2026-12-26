@@ -64,7 +64,7 @@
 @push('scripts')
 @php($__trProducts = $products->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'stock' => $p->current_stock]))
 @php($__trOld = old('items', [['product_id' => '', 'quantity' => '']]))
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var products = @json($__trProducts);
   var old = @json($__trOld);

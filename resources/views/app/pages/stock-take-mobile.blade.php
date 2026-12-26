@@ -77,7 +77,7 @@
                     </div>
                 </div>
 
-                <script>
+                <script nonce="{{ csp_nonce() }}">
                 (function(){
                     var productOptions = @json($productOptions);
                     var stockMap = @json($stockMap);

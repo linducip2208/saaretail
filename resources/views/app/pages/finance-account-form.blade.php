@@ -90,7 +90,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var map = {asset:'debit', liability:'credit', equity:'credit', revenue:'credit', expense:'debit', cogs:'debit'};
   var t = document.getElementById('accType'), n = document.getElementById('accNormal');

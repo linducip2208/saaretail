@@ -78,7 +78,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
     var tbody = document.querySelector('#itemsTable tbody');
     var idx = 1;

@@ -109,9 +109,7 @@ class CheckoutService
                 }
 
                 // Harga server — abaikan harga dari client (anti price-tampering)
-                $unitPrice = $variant && (float) $variant->selling_price > 0
-                    ? (float) $variant->selling_price
-                    : (float) $product->selling_price;
+                $unitPrice = app(\App\Services\ProductPriceResolver::class)->sellingPrice($product, $variant, $outletId);
 
                 $lineSubtotal = $unitPrice * $qty;
                 $lineDisc = round($lineSubtotal * $discPct / 100, 2);
@@ -166,16 +164,33 @@ class CheckoutService
             $taxAmount = round($taxable * $taxPercent / 100, 2);
             $totalAmount = round($taxable + $taxAmount, 2);
 
-            $payments = collect($paymentsInput)->map(fn ($p) => [
-                'payment_method_id' => (int) ($p['payment_method_id'] ?? 0),
-                'amount' => (float) ($p['amount'] ?? 0),
-            ])->values();
+            // Mata uang pembayaran (tender): default rupiah. Kurs selalu diambil
+            // dari tabel exchange_rates server-side (anti manipulasi klien).
+            $tenderCurrency = strtoupper(trim((string) ($payload['currency'] ?? CurrencyService::BASE))) ?: CurrencyService::BASE;
+            if (! preg_match('/^[A-Z]{3}$/', $tenderCurrency)) {
+                throw ValidationException::withMessages(['currency' => 'Kode mata uang tidak valid.']);
+            }
+            $exchangeRate = app(CurrencyService::class)->rate($tenderCurrency);
+            if ($exchangeRate === null || $exchangeRate <= 0) {
+                throw ValidationException::withMessages(['currency' => 'Kurs mata uang '.$tenderCurrency.' belum tersedia.']);
+            }
+
+            $payments = collect($paymentsInput)->map(function ($p) use ($exchangeRate) {
+                $amount = (float) ($p['amount'] ?? 0);
+
+                return [
+                    'payment_method_id' => (int) ($p['payment_method_id'] ?? 0),
+                    'amount' => $amount,
+                    // Nominal yang disimpan di tabel payments selalu dalam rupiah (base).
+                    'base_amount' => round($amount * $exchangeRate, 2),
+                ];
+            })->values();
             foreach ($payments as $p) {
                 if ($p['payment_method_id'] <= 0 || $p['amount'] < 0) {
                     throw ValidationException::withMessages(['payments' => 'Pembayaran tidak valid.']);
                 }
             }
-            $totalPaid = (float) $payments->sum('amount');
+            $totalPaid = (float) $payments->sum('base_amount');
             $deposit = (float) ($payload['deposit_amount'] ?? 0);
             $isPending = $payments->isEmpty() && $deposit <= 0; // QR self-order tanpa bayar
 
@@ -204,6 +219,8 @@ class CheckoutService
                 'discount_amount' => $totalDiscount,
                 'tax_amount' => $taxAmount,
                 'total_amount' => $totalAmount,
+                'currency' => $tenderCurrency,
+                'exchange_rate' => $exchangeRate,
                 'deposit_amount' => $deposit,
                 'remaining_amount' => max(0, $totalAmount - $totalPaid - $deposit),
                 'is_installment' => (bool) ($payload['is_installment'] ?? false),
@@ -289,7 +306,7 @@ class CheckoutService
                 Payment::create([
                     'order_id' => $order->id,
                     'payment_method_id' => $p['payment_method_id'],
-                    'amount' => $p['amount'],
+                    'amount' => $p['base_amount'],
                     'split_index' => $idx,
                     'status' => 'success',
                     'paid_at' => now(),
@@ -404,6 +421,8 @@ class CheckoutService
                 'discount_amount' => $childDiscount,
                 'tax_amount' => $childTax,
                 'total_amount' => $childTotal,
+                'currency' => $order->currency ?? CurrencyService::BASE,
+                'exchange_rate' => $order->exchange_rate ?? 1,
                 'deposit_amount' => 0,
                 'remaining_amount' => $childTotal,
                 'payment_status' => 'pending',

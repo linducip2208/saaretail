@@ -20,7 +20,7 @@
     <meta name="theme-color" content="#3b82f6">
     @fonts
     @vite('resources/css/portal.css')
-    <script type="application/ld+json"><?php echo json_encode(['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $seoMeta['title'], 'description' => $seoMeta['description'], 'inLanguage' => 'id']); ?></script>
+    <script nonce="{{ csp_nonce() }}" type="application/ld+json"><?php echo json_encode(['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $seoMeta['title'], 'description' => $seoMeta['description'], 'inLanguage' => 'id']); ?></script>
     <style>
         html{scroll-behavior:smooth}
         .gradient-hero{background:linear-gradient(160deg,#0c1d4a 0%,#1e3a8a 20%,#1e40af 40%,#2563eb 60%,#3b82f6 80%,#60a5fa 100%)}

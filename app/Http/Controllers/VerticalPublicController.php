@@ -132,6 +132,70 @@ class VerticalPublicController extends Controller
             ->with('success', 'Pesanan '.$result['number'].' dibuat. Total Rp'.number_format((int) $result['total']).'. Mohon tunggu di meja.');
     }
 
+    // ── RestO reservation ───────────────────────────────────────────────────
+
+    public function restoReservationForm(string $productTenant)
+    {
+        [$pt, $tenant] = $this->resolveProductTenant($productTenant, 'pos-resto');
+        $tables = $this->withPdo($pt, function (PDO $pdo) {
+            $outletId = $this->outletId($pdo);
+
+            return $pdo->query('SELECT id, code, name, area, capacity, status FROM resto_tables WHERE outlet_id = '.$outletId.' AND active = 1 ORDER BY area ASC, code ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        });
+
+        return view('vertical-public.resto-reservation', [
+            'tenantName' => $tenant->company_name,
+            'tables' => $tables,
+            'actionUrl' => request()->fullUrl(),
+        ]);
+    }
+
+    public function restoReservationStore(Request $request, string $productTenant)
+    {
+        [$pt] = $this->resolveProductTenant($productTenant, 'pos-resto');
+        $data = $request->validate([
+            'customer_name' => 'required|string|max:190',
+            'phone' => 'nullable|string|max:40',
+            'email' => 'nullable|email|max:190',
+            'table_id' => 'nullable|integer|min:1',
+            'party_size' => 'required|integer|min:1|max:50',
+            'reserved_date' => 'required|date_format:Y-m-d',
+            'reserved_time' => ['required', 'string', 'regex:/^\d{2}:\d{2}$/'],
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $reservation = $this->withPdo($pt, function (PDO $pdo) use ($data) {
+                $outletId = $this->outletId($pdo);
+                $tableId = ! empty($data['table_id']) ? (int) $data['table_id'] : null;
+
+                return (new RestoService($pdo))->createReservation(
+                    $outletId, $tableId, $data['customer_name'], $data['phone'] ?? null,
+                    (int) $data['party_size'], $data['reserved_date'].' '.$data['reserved_time'].':00', $data['notes'] ?? null,
+                    $data['email'] ?? null
+                );
+            });
+        } catch (\RuntimeException $e) {
+            $message = match ($e->getMessage()) {
+                'TABLE_ALREADY_RESERVED' => 'Meja yang dipilih sudah direservasi pada jam tersebut (selisih ±2 jam). Pilih meja atau jam lain.',
+                'TABLE_CAPACITY_EXCEEDED' => 'Jumlah tamu melebihi kapasitas meja yang dipilih.',
+                'TABLE_NOT_FOUND' => 'Meja yang dipilih tidak tersedia.',
+                default => 'Reservasi tidak dapat dibuat: '.$e->getMessage(),
+            };
+            throw ValidationException::withMessages(['table_id' => $message]);
+        }
+        app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
+            $pt, $data['phone'] ?? null, 'vertical.resto.reservation_created',
+            'Reservasi meja diterima',
+            'Halo '.$data['customer_name'].', reservasi meja untuk '.$data['party_size'].' orang pada '.$data['reserved_date'].' pukul '.$data['reserved_time'].' sudah kami terima. Mohon datang tepat waktu.',
+            ['reservation_id' => $reservation['reservation_id'], 'reserved_at' => $reservation['reserved_at']],
+            $data['email'] ?? null
+        );
+
+        return redirect()->to(request()->fullUrl())
+            ->with('success', 'Reservasi berhasil dikirim. Kami menunggu kedatangan Anda pada '.$data['reserved_date'].' pukul '.$data['reserved_time'].'.');
+    }
+
     // ── Bengkel approval ────────────────────────────────────────────────────
 
     public function bengkelBookingForm(string $productTenant)
@@ -150,6 +214,7 @@ class VerticalPublicController extends Controller
         $data = $request->validate([
             'customer_name' => 'required|string|max:190',
             'phone' => 'required|string|max:40',
+            'email' => 'nullable|email|max:190',
             'plate_number' => 'required|string|max:30',
             'brand' => 'nullable|string|max:80',
             'complaint' => 'nullable|string|max:1000',
@@ -163,14 +228,16 @@ class VerticalPublicController extends Controller
             return (new BengkelService($pdo))->createBooking(
                 $branchId, $data['customer_name'], $data['phone'], $data['plate_number'],
                 $data['brand'] ?? null, $data['complaint'] ?? null,
-                $data['preferred_date'] ?? null, $data['preferred_time'] ?? null
+                $data['preferred_date'] ?? null, $data['preferred_time'] ?? null,
+                $data['email'] ?? null
             );
         });
         app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
             $pt, $data['phone'], 'vertical.bengkel.booking_created',
             'Booking servis diterima',
             'Booking servis '.$booking['number'].' untuk kendaraan '.strtoupper($data['plate_number']).' sudah kami terima. Kami akan menghubungi Anda untuk konfirmasi jadwal.',
-            ['booking_id' => $booking['booking_id'], 'number' => $booking['number']]
+            ['booking_id' => $booking['booking_id'], 'number' => $booking['number']],
+            $data['email'] ?? null
         );
 
         return redirect()->to(request()->fullUrl())
@@ -206,7 +273,7 @@ class VerticalPublicController extends Controller
         $data = $request->validate(['decision' => 'required|in:approve,reject']);
 
         $this->withPdo($pt, function (PDO $pdo) use ($workOrder, $data, $pt) {
-            $stmt = $pdo->prepare('SELECT wo.status, wo.number, c.phone FROM work_orders wo JOIN customers c ON c.id = wo.customer_id WHERE wo.id = ?');
+            $stmt = $pdo->prepare('SELECT wo.status, wo.number, c.phone, c.email FROM work_orders wo JOIN customers c ON c.id = wo.customer_id WHERE wo.id = ?');
             $stmt->execute([$workOrder]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             abort_unless($row, 404);
@@ -223,7 +290,8 @@ class VerticalPublicController extends Controller
                 $data['decision'] === 'approve'
                     ? 'Terima kasih, estimasi servis '.$row['number'].' telah Anda setujui. Mekanik akan segera mengerjakan kendaraan Anda.'
                     : 'Estimasi servis '.$row['number'].' telah Anda tolak. Silakan hubungi bengkel untuk informasi lanjutan.',
-                ['work_order_id' => $workOrder, 'number' => $row['number'], 'status' => $next]
+                ['work_order_id' => $workOrder, 'number' => $row['number'], 'status' => $next],
+                $row['email'] ?? null
             );
         });
 

@@ -223,6 +223,14 @@
                 @endforeach
             </select>
 
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Mata Uang</label>
+            <select id="payCurrency" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm" onchange="onCurrencyChange()">
+                <option value="IDR" data-rate="1">IDR (Rupiah)</option>
+                @foreach(($currencies ?? []) as $cur)
+                <option value="{{ $cur['currency'] }}" data-rate="{{ $cur['rate'] }}">{{ $cur['currency'] }} (1 {{ $cur['currency'] }} = Rp {{ number_format((float) $cur['rate'], 0, ',', '.') }})</option>
+                @endforeach
+            </select>
+
             <label class="block text-sm font-semibold text-gray-700 mb-1">Jumlah Dibayar</label>
             <input type="number" id="paidAmount" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-2 text-lg font-mono" placeholder="Rp 0" oninput="calculateChange()" onkeydown="if(event.key==='Enter')processPayment()" inputmode="numeric">
             <div id="changeDisplay" class="text-sm font-semibold text-[#2fb344] mb-4 hidden">Kembalian: <span id="changeAmount" class="font-mono">Rp 0</span></div>
@@ -267,7 +275,7 @@
 
     {{-- RECEIPT PRINT IFRAME — menghindari popup blocker --}}
     <iframe id="printFrame" name="printFrame" style="display:none" title="Print Receipt"></iframe>
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         const API = '/api/pos';
         let cart = [];
         let heldCarts = [];
@@ -735,8 +743,11 @@
             paymentUuid = newPaymentUuid();
             const total = getTotal();
             document.getElementById('paymentTotal').textContent = formatRupiah(total);
+            const payCurrency = document.getElementById('payCurrency');
+            if (payCurrency) payCurrency.value = 'IDR';
             document.getElementById('paymentModal').classList.remove('hidden');
             const paidInput = document.getElementById('paidAmount');
+            paidInput.step = '1';
             paidInput.value = Math.ceil(total / 1000) * 1000;
             setTimeout(() => { paidInput.focus(); paidInput.select(); }, 100);
             calculateChange();
@@ -747,16 +758,36 @@
             document.getElementById('changeDisplay').classList.add('hidden');
         }
 
+        function payCurrencyInfo() {
+            const sel = document.getElementById('payCurrency');
+            const opt = sel && sel.options[sel.selectedIndex];
+            return { code: sel ? sel.value : 'IDR', rate: opt ? (parseFloat(opt.dataset.rate) || 1) : 1 };
+        }
+
+        function onCurrencyChange() {
+            const { code, rate } = payCurrencyInfo();
+            const total = getTotal();
+            const paidInput = document.getElementById('paidAmount');
+            paidInput.step = code === 'IDR' ? '1' : '0.01';
+            paidInput.placeholder = code === 'IDR' ? 'Rp 0' : code + ' 0';
+            paidInput.value = code === 'IDR' ? Math.ceil(total / 1000) * 1000 : Math.ceil((total / rate) * 100) / 100;
+            calculateChange();
+        }
+
         function calculateChange() {
             const total = getTotal();
-            const paid = parseInt(document.getElementById('paidAmount').value) || 0;
-            const change = paid - total;
+            const { code, rate } = payCurrencyInfo();
+            const paid = parseFloat(document.getElementById('paidAmount').value) || 0;
+            const paidBase = paid * rate;
+            const changeBase = paidBase - total;
 
             const display = document.getElementById('changeDisplay');
             if (paid > 0) {
                 display.classList.remove('hidden');
-                document.getElementById('changeAmount').textContent = formatRupiah(change);
-                display.className = `text-sm font-semibold mb-4 ${change >= 0 ? 'text-[#2fb344]' : 'text-[#d63939]'}`;
+                document.getElementById('changeAmount').textContent = code === 'IDR'
+                    ? formatRupiah(changeBase)
+                    : code + ' ' + (changeBase / rate).toFixed(2) + ' (Rp ' + Math.round(changeBase).toLocaleString('id-ID') + ')';
+                display.className = `text-sm font-semibold mb-4 ${changeBase >= 0 ? 'text-[#2fb344]' : 'text-[#d63939]'}`;
             } else {
                 display.classList.add('hidden');
             }
@@ -767,8 +798,9 @@
             if (isProcessing) return;
             const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
             const total = getTotal();
-            const paid = parseInt(document.getElementById('paidAmount').value) || 0;
-            if (paid < total) { alert('Jumlah dibayar kurang!'); return; }
+            const { code: payCode, rate: payRate } = payCurrencyInfo();
+            const paid = parseFloat(document.getElementById('paidAmount').value) || 0;
+            if (paid * payRate < total) { alert('Jumlah dibayar kurang!'); return; }
 
             const outletId = document.getElementById('outletId').value;
             if (!outletId) { alert('Anda belum memiliki akses outlet. Hubungi admin.'); return; }
@@ -786,6 +818,7 @@
                 items: cart.map(i => ({ id: i.id, qty: i.qty, price: i.price, serial_numbers: i.serials || [] })),
                 payment_method_id: document.getElementById('paymentMethod').value,
                 paid_amount: paid,
+                currency: payCode,
                 use_tax: document.getElementById('useTax').checked,
                 voucher_code: voucherCode || null,
             };
@@ -1120,16 +1153,16 @@
         // Show shortcuts hint
         console.log('POS Shortcuts: F1=Search F2=Bayar F3=Scan F4=Clear F5=Hold F8=Print Esc=Tutup');
     </script>
-    <script src="{{ asset('js/pos-offline.js') }}"></script>
-    <script src="{{ asset('js/pos-printer.js') }}"></script>
-    <script>
+    <script nonce="{{ csp_nonce() }}" src="{{ asset('js/pos-offline.js') }}"></script>
+    <script nonce="{{ csp_nonce() }}" src="{{ asset('js/pos-printer.js') }}"></script>
+    <script nonce="{{ csp_nonce() }}">
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(function(err) {
                 console.log('PWA Service Worker failed:', err);
             });
         }
     </script>
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         /* Handoff keranjang dari Katalog Tillora (/app/pos): tawarkan muat sekali klik. */
         (function () {
             try {

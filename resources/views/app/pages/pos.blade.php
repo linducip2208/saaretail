@@ -150,7 +150,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   const TAX = parseFloat(@json($taxPercent)) || 0;
   const KEY = 'posretail_app_cart';

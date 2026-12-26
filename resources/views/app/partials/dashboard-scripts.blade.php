@@ -1,4 +1,4 @@
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   const fmtRp = v => 'Rp ' + Number(v||0).toLocaleString('id-ID');
   const labels = @json($labels);

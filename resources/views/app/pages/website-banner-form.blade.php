@@ -91,7 +91,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var input = document.getElementById('bnImage'), img = document.getElementById('bnPreview');
   function sync(){

@@ -47,14 +47,15 @@ class ResellerService
         if (! $reseller || ! $reseller->active) {
             return null;
         }
-        $existing = ResellerCommission::where('subscription_invoice_id', $invoice->getKey())->first();
+        $existing = ResellerCommission::where('subscription_invoice_id', $invoice->getKey())
+            ->where('reseller_id', $reseller->getKey())->first();
         if ($existing) {
             return $existing;
         }
         $rate = (float) $reseller->commission_percent;
         $amount = (int) floor(((int) $invoice->amount) * $rate / 100);
 
-        return ResellerCommission::create([
+        $commission = ResellerCommission::create([
             'reseller_id' => $reseller->getKey(),
             'tenant_id' => $tenant->getKey(),
             'subscription_invoice_id' => $invoice->getKey(),
@@ -62,6 +63,28 @@ class ResellerService
             'rate' => $rate,
             'status' => 'pending',
         ]);
+
+        // Multi-tier: komisi overriding untuk parent reseller (upliner).
+        if ($reseller->parent_reseller_id) {
+            $parent = Reseller::find($reseller->parent_reseller_id);
+            $parentRate = (float) ($reseller->parent_commission_percent ?? 0);
+            if ($parent && $parent->active && $parent->getKey() !== $reseller->getKey() && $parentRate > 0) {
+                $already = ResellerCommission::where('subscription_invoice_id', $invoice->getKey())
+                    ->where('reseller_id', $parent->getKey())->exists();
+                if (! $already) {
+                    ResellerCommission::create([
+                        'reseller_id' => $parent->getKey(),
+                        'tenant_id' => $tenant->getKey(),
+                        'subscription_invoice_id' => $invoice->getKey(),
+                        'amount' => (int) floor(((int) $invoice->amount) * $parentRate / 100),
+                        'rate' => $parentRate,
+                        'status' => 'pending',
+                    ]);
+                }
+            }
+        }
+
+        return $commission;
     }
 
     public function approve(ResellerCommission $commission): ResellerCommission
@@ -80,5 +103,50 @@ class ResellerService
         }
 
         return $commission->fresh();
+    }
+
+    /**
+     * Batch payout: kumpulkan semua komisi approved per reseller, buat satu
+     * payout, dan tandai komisi paid.
+     *
+     * @return array{payouts:int,commissions:int,total:int}
+     */
+    public function autoPayoutApproved(?int $actorId = null): array
+    {
+        $stats = ['payouts' => 0, 'commissions' => 0, 'total' => 0];
+        $commissions = ResellerCommission::where('status', 'approved')->orderBy('reseller_id')->orderBy('id')->get();
+        foreach ($commissions->groupBy('reseller_id') as $resellerId => $group) {
+            $reseller = Reseller::find($resellerId);
+            if (! $reseller) {
+                continue;
+            }
+            $total = (int) $group->sum('amount');
+            if ($total < 1) {
+                continue;
+            }
+            \Illuminate\Support\Facades\DB::connection('central')->transaction(function () use ($group, $reseller, $total, $actorId, &$stats) {
+                \App\Models\Saas\ResellerPayout::create([
+                    'reseller_id' => $reseller->getKey(),
+                    'amount' => $total,
+                    'method' => 'auto_payout',
+                    'reference' => 'AUTO-'.now()->format('YmdHis'),
+                    'notes' => 'Payout otomatis '.$group->count().' komisi approved ('.$group->pluck('id')->implode(',').').',
+                    'paid_at' => now(),
+                ]);
+                ResellerCommission::whereIn('id', $group->pluck('id')->all())
+                    ->update(['status' => 'paid', 'paid_at' => now()]);
+                \App\Models\Saas\SaasAuditLog::create([
+                    'saas_user_id' => $actorId,
+                    'action' => 'reseller.auto_payout',
+                    'detail' => 'Auto payout Rp'.number_format($total).' untuk '.$reseller->code.' ('.$group->count().' komisi).',
+                    'ip' => request()->ip(),
+                ]);
+                $stats['payouts']++;
+                $stats['commissions'] += $group->count();
+                $stats['total'] += $total;
+            });
+        }
+
+        return $stats;
     }
 }

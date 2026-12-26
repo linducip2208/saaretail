@@ -63,7 +63,7 @@
     <meta name="twitter:image" content="{{ asset('brand/logo-posretail.png') }}">
     @fonts
     @vite(['resources/css/portal.css', 'resources/js/portal.js'])
-    <script type="application/ld+json">
+    <script nonce="{{ csp_nonce() }}" type="application/ld+json">
     {
         "@@context": "https://schema.org",
         "@@type": "SoftwareApplication",
@@ -1000,7 +1000,7 @@
 @include('components.purchase-cta')
 
 {{-- SCRIPTS --}}
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function() {
     // Particle effect in hero
     var container = document.getElementById('particles');
@@ -1070,7 +1070,7 @@
     }, 500);
 })();
 </script>
-<script>
+<script nonce="{{ csp_nonce() }}">
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(function(err) {
             console.log('PWA Service Worker failed:', err);

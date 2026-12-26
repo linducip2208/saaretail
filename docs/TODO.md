@@ -1,3 +1,23 @@
+## 2026-12-26 - QR Lokal, Email/Push Pelanggan Vertikal, CSP Nonce & Multi-Currency (v2.57.0)
+
+- [x] **QR kode gambar lokal**: `QrCodeService` (chillerlan/php-qrcode) + thumbnail QR per meja RestO + halaman cetak QR (`/app/workspace/vertical/pos-resto/tables/{table}/qr`) bertanda tangan; test `VerticalPublicLinksTest`.
+- [x] **Notifikasi email/push pelanggan vertikal**: `VerticalCustomerNotifier` mendukung email (footer white-label) + push (bila `saas.push_endpoint` aktif); field email di reservasi RestO, booking Bengkel, order Laundry; notifikasi status reservasi/work order/laundry memakai email pelanggan; migrasi email `reservations` & `service_bookings`; test `VerticalWorkspaceUiTest`.
+- [x] **CSP nonce**: middleware `SecurityHeaders` mengirim `Content-Security-Policy` HTML berbasis nonce; 101 tag script di 79 view memakai `nonce="{{ csp_nonce() }}"`; test `SecurityHardeningTest`. Sisa transisi: handler atribut (`onclick`/`onsubmit`) masih `script-src-attr 'unsafe-inline'` sampai direfaktor ke `addEventListener`.
+- [x] **Multi-currency POS**: `CurrencyService` + checkout `currency` server-side rate dari `exchange_rates`, simpan `orders.currency`/`exchange_rate`, konversi payment ke rupiah, pilihan mata uang & kembalian di modal POS, kurs di struk, split bill mewarisi kurs; test `MultiCurrencyTest`.
+- [x] **Verifikasi**: 27 test / 498 assertion lulus (`CheckoutService`, `MultiCurrency`, `ProductOutletPrice`, `SecurityHardening`, `VerticalPublicLinks`, `VerticalWorkspaceUi`); `view:cache` OK.
+- [ ] Lanjutan backlog: refactor inline `onclick`/`onsubmit` ke listener (CSP tanpa `script-src-attr`), kurs otomatis/API kurs, multi-currency laporan lintas kurs, push device token per pelanggan, QR untuk tautan Bengkel/Laundry.
+
+## 2026-12-26 - Harga Produk per Outlet (v2.56.0)
+
+- [x] **Harga per outlet (override)**: tabel `product_outlet_prices`, model + `ProductPriceResolver`, checkout server-side memakai harga override outlet, endpoint POS products/barcode menampilkan harga per outlet, UI kelola override di `/app/product-pricing` dengan permission + isolasi outlet.
+- [x] **Verifikasi**: `ProductOutletPriceTest` + regresi Checkout/SplitBill/RetailPrdGap/POS/Api/Tillora = 35 test / 154 assertion lulus; view cache OK.
+- [ ] Lanjutan backlog: QR image lokal, notifikasi email/push pelanggan vertikal, CSP nonce, multi-currency.
+## 2026-12-26 - Reservasi Meja RestO & Reseller Multi-Tier (v2.55.0)
+
+- [x] **Reservasi Meja RestO Online**: signed URL `/reservasi/{productTenant}`, validasi kapasitas & bentrok ±2 jam, status booked/seated/cancelled/no_show + sinkron status meja, notifikasi WA, panel reservasi di workspace; test end-to-end.
+- [x] **Reseller multi-tier + auto payout**: parent reseller & persen komisi override, komisi otomatis 2 level, form admin + pencegahan siklus, batch payout komisi approved (`auto_payout`), audit; test perhitungan & payout.
+- [x] **Verifikasi**: 20 test / 502 assertion lulus (VerticalWorkspaceUi, VerticalPublicLinks, InternalGapClosure); view cache OK.
+- [ ] Lanjutan backlog: QR image lokal, notifikasi email/push pelanggan vertikal, price per outlet, CSP nonce, multi-currency/price list lanjutan.
 ## 2026-12-25 - Notifikasi Pelanggan Vertikal & Booking Servis Online (v2.54.0)
 
 - [x] **Notifikasi WhatsApp otomatis pelanggan Laundry & Bengkel** via `VerticalCustomerNotifier` + NotificationService (outbox `saas_notifications`; adapter eksternal tetap opsional/tidak hardcode). Laundry menyimpan nama/no. WA pelanggan dan mengirim link tracking tiap perubahan status; Bengkel mengirim update status + link approval saat `estimated` serta notifikasi booking.

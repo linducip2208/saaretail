@@ -93,6 +93,14 @@ class ResellerController extends Controller
         return back()->with('success', 'Komisi ditandai sudah dibayar.');
     }
 
+    public function autoPayout(ResellerService $resellers)
+    {
+        $stats = $resellers->autoPayoutApproved(Auth::guard('saas')->id());
+
+        return back()->with('success', 'Auto payout selesai: '.$stats['payouts'].' payout, '
+            .$stats['commissions'].' komisi, total Rp'.number_format($stats['total']).'.');
+    }
+
     public function storePayout(Request $request)
     {
         $data = $request->validate([
@@ -121,6 +129,8 @@ class ResellerController extends Controller
             'phone' => 'nullable|string|max:40',
             'commission_percent' => 'required|numeric|min:0|max:100',
             'user_id' => 'nullable|exists:central.saas_users,id',
+            'parent_reseller_id' => 'nullable|exists:central.resellers,id',
+            'parent_commission_percent' => 'nullable|numeric|min:0|max:100',
             'brand_name' => 'nullable|string|max:150',
             'brand_tagline' => 'nullable|string|max:190',
             'brand_description' => 'nullable|string|max:2000',
@@ -145,6 +155,19 @@ class ResellerController extends Controller
             'white_label_enabled' => 'nullable|boolean',
             'hide_platform_branding' => 'nullable|boolean',
         ]);
+        if (! empty($data['parent_reseller_id']) && $reseller && (int) $data['parent_reseller_id'] === (int) $reseller->getKey()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['parent_reseller_id' => 'Reseller tidak bisa menjadi parent dirinya sendiri.']);
+        }
+        $parentChain = ! empty($data['parent_reseller_id']) ? Reseller::find($data['parent_reseller_id']) : null;
+        $guard = 0;
+        while ($parentChain && $reseller && $guard++ < 20) {
+            if ((int) $parentChain->getKey() === (int) $reseller->getKey() || (int) $parentChain->parent_reseller_id === (int) $reseller->getKey()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['parent_reseller_id' => 'Relasi parent reseller membentuk siklus.']);
+            }
+            $parentChain = $parentChain->parent_reseller_id ? Reseller::find($parentChain->parent_reseller_id) : null;
+        }
+        $data['parent_reseller_id'] = ! empty($data['parent_reseller_id']) ? (int) $data['parent_reseller_id'] : null;
+        $data['parent_commission_percent'] = (float) ($data['parent_commission_percent'] ?? 0);
         $data['active'] = $request->boolean('active', $reseller?->active ?? true);
         $data['white_label_enabled'] = $request->boolean('white_label_enabled', $reseller?->white_label_enabled ?? true);
         $data['hide_platform_branding'] = $request->boolean('hide_platform_branding', $reseller?->hide_platform_branding ?? false);

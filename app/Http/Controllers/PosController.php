@@ -43,8 +43,9 @@ class PosController extends Controller
         $receiptShowFooter = SystemSetting::getBool('receipt_show_footer', true);
         $orderTypes = SystemSetting::getOrderTypes();
         $categories = Category::where('active', true)->orderBy('name')->get(['id', 'name']);
+        $currencies = app(\App\Services\CurrencyService::class)->currencies();
 
-        return view('pos.index', compact('outlets', 'paymentMethods', 'taxPercent', 'appName', 'appLogo', 'receiptFooter', 'storeAddress', 'storePhone', 'receiptShowLogo', 'receiptShowName', 'receiptShowAddress', 'receiptShowPhone', 'receiptShowFooter', 'orderTypes', 'categories'));
+        return view('pos.index', compact('outlets', 'paymentMethods', 'taxPercent', 'appName', 'appLogo', 'receiptFooter', 'storeAddress', 'storePhone', 'receiptShowLogo', 'receiptShowName', 'receiptShowAddress', 'receiptShowPhone', 'receiptShowFooter', 'orderTypes', 'categories', 'currencies'));
     }
 
     public function products(Request $request): JsonResponse
@@ -65,11 +66,47 @@ class PosController extends Controller
         }
 
         $products = $query->orderByRaw('current_stock <= 0')->orderBy('name')->paginate(24);
+        $outletId = $this->posOutletId($request);
+        if ($outletId) {
+            $resolver = app(\App\Services\ProductPriceResolver::class);
+            $products->getCollection()->transform(function (Product $p) use ($resolver, $outletId) {
+                $override = $resolver->override((int) $p->getKey(), $outletId);
+                if ($override) {
+                    $p->setAttribute('selling_price', $override->selling_price);
+                    if ($override->member_price !== null) {
+                        $p->setAttribute('member_price', $override->member_price);
+                    }
+                    if ($override->wholesale_price !== null) {
+                        $p->setAttribute('wholesale_price', $override->wholesale_price);
+                    }
+                    foreach ($p->variants as $v) {
+                        $v->setAttribute('selling_price', $override->selling_price);
+                    }
+                }
+
+                return $p;
+            });
+        }
 
         return response()->json($products);
     }
 
-    public function barcode(string $barcode): JsonResponse
+    private function posOutletId(Request $request): ?int
+    {
+        $user = auth()->user();
+        $accessible = $user?->getAccessibleOutletIds() ?? [];
+        $requested = (int) $request->input('outlet_id', 0);
+        if ($requested > 0 && in_array($requested, $accessible, true)) {
+            return $requested;
+        }
+        if ($accessible !== []) {
+            return (int) $accessible[0];
+        }
+
+        return $requested > 0 ? $requested : null;
+    }
+
+    public function barcode(Request $request, string $barcode): JsonResponse
     {
         // Varian tidak punya outlet sendiri — batasi via produk induk
         // (global scope outlet berlaku di dalam whereHas) + grup OR
@@ -78,8 +115,13 @@ class PosController extends Controller
             ->whereHas('product')
             ->where(fn ($q) => $q->where('barcode', $barcode)->orWhere('sku', $barcode))
             ->first();
+        $outletId = $this->posOutletId($request);
+        $resolver = app(\App\Services\ProductPriceResolver::class);
 
         if ($variant) {
+            $price = $outletId
+                ? $resolver->sellingPrice($variant->product, $variant, $outletId)
+                : ($variant->selling_price ?: $variant->product->selling_price);
             return response()->json([
                 'id' => $variant->product_id,
                 'variant_id' => $variant->id,
@@ -87,7 +129,7 @@ class PosController extends Controller
                 'name' => $variant->product->name.' ('.$variant->name.')',
                 'sku' => $variant->sku,
                 'barcode' => $variant->barcode,
-                'selling_price' => $variant->selling_price ?: $variant->product->selling_price,
+                'selling_price' => $price,
                 'current_stock' => $variant->current_stock,
                 'serial_tracking' => $variant->product->serial_tracking ?? 'none',
                 'category' => $variant->product->category,
@@ -102,6 +144,12 @@ class PosController extends Controller
 
         if (! $product) {
             return response()->json(['message' => 'Produk tidak ditemukan'], 404);
+        }
+        if ($outletId) {
+            $override = $resolver->override((int) $product->getKey(), $outletId);
+            if ($override) {
+                $product->setAttribute('selling_price', $override->selling_price);
+            }
         }
 
         return response()->json($product);
@@ -152,6 +200,7 @@ class PosController extends Controller
             'use_tax' => 'nullable|boolean',
             'voucher_code' => 'nullable|string|max:100',
             'client_uuid' => 'nullable|string|max:100',
+            'currency' => 'nullable|string|size:3',
         ]);
 
         $user = auth()->user();
@@ -196,6 +245,7 @@ class PosController extends Controller
             'client_uuid' => $clientUuid,
             'outlet_id' => (int) $request->outlet_id,
             'items' => $items,
+            'currency' => strtoupper((string) ($request->input('currency') ?: \App\Services\CurrencyService::BASE)),
             'payments' => [['payment_method_id' => (int) $request->payment_method_id, 'amount' => (float) $request->paid_amount]],
             'customer_id' => is_numeric($request->customer_id) ? (int) $request->customer_id : null,
             'order_type' => $request->order_type,
@@ -228,13 +278,21 @@ class PosController extends Controller
             throw $e;
         }
 
+        $rate = (float) ($order->exchange_rate ?: 1);
+        $paidBase = round((float) $request->paid_amount * $rate, 2);
+        $changeBase = max(0, round($paidBase - (float) $order->total_amount, 2));
+
         return response()->json([
             'success' => true,
             'id' => $order->id,
             'order_number' => $order->order_number,
             'queue_number' => $order->queue_number,
             'total' => $order->total_amount,
-            'change' => $request->paid_amount - $order->total_amount,
+            'currency' => $order->currency ?: 'IDR',
+            'exchange_rate' => $rate,
+            'paid_base' => $paidBase,
+            'change' => $rate > 0 ? round($changeBase / $rate, 2) : 0.0,
+            'change_base' => $changeBase,
         ]);
     }
 

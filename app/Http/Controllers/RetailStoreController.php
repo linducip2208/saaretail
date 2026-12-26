@@ -51,6 +51,39 @@ class RetailStoreController extends Controller
         return redirect('/app/product-details?id='.$product->id)->with('success', 'Produk "'.$product->name.'" berhasil ditambahkan.');
     }
 
+    public function storeOutletPrice(Request $request)
+    {
+        $this->need('edit-inventori');
+        $data = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'outlet_id' => 'required|exists:outlets,id',
+            'selling_price' => 'required|numeric|min:0',
+            'member_price' => 'nullable|numeric|min:0',
+            'wholesale_price' => 'nullable|numeric|min:0',
+        ]);
+        $this->authorizeOutlet($data['outlet_id']);
+
+        \App\Models\ProductOutletPrice::updateOrCreate(
+            ['product_id' => $data['product_id'], 'outlet_id' => $data['outlet_id']],
+            [
+                'selling_price' => $data['selling_price'],
+                'member_price' => $data['member_price'] ?? null,
+                'wholesale_price' => $data['wholesale_price'] ?? null,
+            ]
+        );
+
+        return back()->with('success', 'Harga per outlet disimpan.');
+    }
+
+    public function destroyOutletPrice(\App\Models\ProductOutletPrice $outletPrice)
+    {
+        $this->need('edit-inventori');
+        $this->authorizeOutlet($outletPrice->outlet_id);
+        $outletPrice->delete();
+
+        return back()->with('success', 'Override harga outlet dihapus.');
+    }
+
     public function storeCustomer(Request $request)
     {
         $this->need('create-master-data');

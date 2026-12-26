@@ -265,6 +265,52 @@ class InternalGapClosureTest extends SaasTestCase
         $this->actingAs($super, 'saas')->get(route('saas.billing'))->assertOk()->assertSee('Wallet Prabayar Tenant', false)->assertSee('Top-up Wallet', false);
     }
 
+    public function test_reseller_multi_tier_override_commission_and_auto_payout(): void
+    {
+        $tenant = $this->makeTenant('toko_res');
+        $parent = \App\Models\Saas\Reseller::create([
+            'name' => 'Reseller Pusat', 'code' => 'PUSAT', 'commission_percent' => 5, 'active' => true,
+        ]);
+        $child = \App\Models\Saas\Reseller::create([
+            'name' => 'Reseller Cabang', 'code' => 'CABANG', 'commission_percent' => 10, 'active' => true,
+            'parent_reseller_id' => $parent->getKey(), 'parent_commission_percent' => 3,
+        ]);
+        $tenant->update(['reseller_id' => $child->getKey()]);
+        $sub = $tenant->activeSubscription;
+
+        $billing = app(\App\Services\Saas\BillingService::class);
+        $invoice = $billing->createInvoice($sub->fresh(), 100000, 7, null, 0, 'Langganan');
+        $this->assertSame('pending', $invoice->fresh()->status);
+        $payment = $invoice->payments()->where('status', 'pending')->firstOrFail();
+        $billing->verifyPayment($payment);
+        $this->assertSame('paid', $invoice->fresh()->status);
+
+        $childComm = \App\Models\Saas\ResellerCommission::where('subscription_invoice_id', $invoice->getKey())
+            ->where('reseller_id', $child->getKey())->firstOrFail();
+        $parentComm = \App\Models\Saas\ResellerCommission::where('subscription_invoice_id', $invoice->getKey())
+            ->where('reseller_id', $parent->getKey())->firstOrFail();
+        $this->assertSame(10000, (int) $childComm->amount);
+        $this->assertSame(3000, (int) $parentComm->amount);
+        $this->assertSame('pending', $childComm->status);
+
+        $svc = app(\App\Services\Saas\ResellerService::class);
+        $svc->approve($childComm);
+        $svc->approve($parentComm);
+        $stats = $svc->autoPayoutApproved();
+        $this->assertSame(2, $stats['payouts']);
+        $this->assertSame(2, $stats['commissions']);
+        $this->assertSame(13000, $stats['total']);
+        $this->assertSame('paid', $childComm->fresh()->status);
+        $this->assertSame('paid', $parentComm->fresh()->status);
+        $this->assertDatabaseHas('reseller_payouts', ['reseller_id' => $child->getKey(), 'amount' => 10000, 'method' => 'auto_payout'], 'central');
+        $this->assertDatabaseHas('reseller_payouts', ['reseller_id' => $parent->getKey(), 'amount' => 3000, 'method' => 'auto_payout'], 'central');
+
+        // Update lewat admin dengan parent valid + tolak parent diri sendiri saat create? Cek form index render.
+        $super = $this->makeSuperadmin();
+        $this->actingAs($super, 'saas')->get(route('saas.resellers'))->assertOk()
+            ->assertSee('Parent reseller', false)->assertSee('Auto payout komisi approved', false);
+    }
+
     public function test_license_grace_period_allows_offline_continuation_until_grace_ends(): void
     {
         $tenant = $this->makeTenant('toko_grace');

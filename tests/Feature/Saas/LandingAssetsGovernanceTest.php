@@ -47,7 +47,8 @@ class LandingAssetsGovernanceTest extends SaasTestCase
             $this->get('/')->assertOk()
                 ->assertSee('<style id="landing-custom-css">', false)
                 ->assertSee('.hero{background:red', false)
-                ->assertSee('<script id="landing-custom-js">', false)
+                ->assertSee('id="landing-custom-js"', false)
+                ->assertSee('landing-ok', false)
                 ->assertSee("console.log('landing-ok')", false)
                 ->assertDontSee('</style><script', false)
                 ->assertDontSee('<script>alert(2)', false);
@@ -65,7 +66,7 @@ class LandingAssetsGovernanceTest extends SaasTestCase
         $this->get('/')->assertOk()
             ->assertSee('<style id="landing-custom-css">', false)
             ->assertSee('.hero{color:#111}', false)
-            ->assertDontSee('<script id="landing-custom-js">', false)
+            ->assertDontSee('id="landing-custom-js"', false)
             ->assertDontSee('should-not-render', false);
 
         // Reset landing menghapus custom CSS/JS/enabled.

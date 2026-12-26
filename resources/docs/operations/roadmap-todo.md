@@ -1,15 +1,22 @@
 ---
 title: Roadmap Rilis & TODO Pengembangan
-description: Status rilis terkini SAARetail v2.51.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
+description: Status rilis terkini SAARetail v2.57.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
 order: 2
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teruji, serta apa yang masih menjadi TODO.
 
-> Versi saat ini: **v2.51.0** — transaksi host POS Retail & 4 aplikasi vertikal otomatis mengirim event ke Event Bus SAAS CORE (ledger konsolidasi + outbox webhook), audit 13 kategori aplikasi disinkronkan, dan smoke beban lokal 80 request / 0 error lulus.
+> Versi saat ini: **v2.57.0** — QR meja lokal, notifikasi email/push pelanggan vertikal (reservasi RestO, booking Bengkel, Laundry), CSP nonce, multi-currency POS, harga produk per outlet, reservasi meja RestO online, dan reseller multi-tier dengan auto payout.
 
-## Baru-baru ini selesai
+## Baru-baru ini selesai (v2.52.0–v2.57.0)
+
+- [x] **Harga per outlet (v2.56.0)**: override harga jual/member/grosir per outlet dipakai checkout server-side & endpoint POS (`ProductOutletPriceTest`).
+- [x] **Reservasi meja RestO online + reseller multi-tier & auto payout (v2.55.0)**: halaman reservasi bertanda tangan, validasi kapasitas/bentrok ±2 jam, komisi 2 level + payout batch.
+- [x] **QR lokal, email/push pelanggan vertikal, CSP nonce, multi-currency (v2.57.0)**: `QrCodeService`, email/push di `VerticalCustomerNotifier`, header `Content-Security-Policy` nonce, `CurrencyService` + checkout mata uang asing & struk kurs (`MultiCurrencyTest`, `SecurityHardeningTest`).
+- [x] **Gap internal v2.52.0–v2.53.0**: anti-spam registrasi, riwayat login, rotasi secret webhook, rate limit API Core, grace period lisensi, rekonsiliasi bank manual, SEO audit CMS, laporan harian HTML, monitoring antrian, import wizard, tautan publik vertikal, prepaid wallet.
+
+## Baru-baru ini selesai (v2.50.0–v2.51.0)
 
 - **Tema admin Metronic untuk `/saas`** — sidebar fixed, header sticky, dropdown akun, collapse sidebar, drawer mobile, tabel & form konsisten via bridge CSS, serta verifikasi 26 halaman/3 viewport tanpa overflow dan tanpa error console.
 - **Dokumentasi publik `/docs`** — portal dokumentasi dengan pencarian, kategori, TOC, screenshot asli, lightbox, halaman kategori, navigasi prev/next, dan demo account dinamis saat mode demo.
@@ -52,7 +59,8 @@ Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teru
 - [ ] **Supervisor queue worker produksi** — konfigurasi tersedia di `DEPLOYMENT.md`; belum dijalankan di staging/produksi.
 - [ ] **Core Web Vitals lapangan** — Lighthouse lokal sudah ada; data lapangan (CrUX/RUM) butuh trafik produksi.
 - [ ] **Pentest & load test menyeluruh** — pengujian beban dan keamanan independen di staging.
-- [ ] **CSP strict berbasis nonce** — security headers global sudah ada; migrasi inline script/handler ke nonce belum.
+- [ ] **CSP strict penuh** — header CSP nonce + seluruh tag `<script>` sudah memakai `nonce="{{ csp_nonce() }}"`; sisa refactor handler atribut `onclick`/`onsubmit` ke `addEventListener` agar `script-src-attr 'unsafe-inline'` dapat dihapus.
+- [ ] **Kurs otomatis & multi-currency laporan** — input kurs manual + konversi checkout sudah berjalan; integrasi API kurs eksternal & konsolidasi laporan lintas kurs belum.
 - [ ] **Pengayaan fitur vertikal lanjutan** — modul akuntansi/laporan khusus industri, fitur lanjutan RestO/Bengkel/Laundry/Apotek, dan aplikasi standalone di `apps/*`.
 - [ ] **Uji perangkat fisik** — HP, printer thermal, scanner kamera/BLE, offline sync nyata.
 

@@ -59,7 +59,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         const API = '/api/pos';
         let lastOrderId = null;
         // Dibuka dari halaman /pos dengan ?outlet_id=... — batasi ke outlet itu.

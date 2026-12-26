@@ -68,7 +68,7 @@
 @push('scripts')
 @php($__asmMats = $materials->map(fn($m) => ['id' => $m->id, 'label' => $m->name]))
 @php($__asmOld = old('items', [['raw_material_id' => '', 'quantity' => '']]))
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var mats = @json($__asmMats);
   var old = @json($__asmOld);

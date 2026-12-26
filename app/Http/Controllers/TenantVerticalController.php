@@ -168,6 +168,63 @@ class TenantVerticalController extends Controller
         });
     }
 
+    public function restoTableQr(Request $request, int $table)
+    {
+        $this->resolve($request, 'pos-resto');
+        // Ambil ulang product tenant untuk dipakai di URL publik & query tabel.
+        $tenant = \App\Support\Saas\TenantContext::get() ?? $request->attributes->get('tenant');
+        $model = Product::where('slug', 'pos-resto')->first();
+        $pt = $model ? \App\Models\Saas\ProductTenant::where('tenant_id', $tenant->getKey())->where('product_id', $model->getKey())->first() : null;
+        abort_unless($pt, 409);
+        $manager = app(\App\Services\Saas\ProductTenantDatabaseManager::class);
+        $manager->use($pt);
+        try {
+            $pdo = DB::connection('product_tenant')->getPdo();
+            $stmt = $pdo->prepare('SELECT * FROM resto_tables WHERE id = ?');
+            $stmt->execute([$table]);
+            $tableRow = $stmt->fetch(PDO::FETCH_ASSOC);
+            abort_unless($tableRow, 404);
+        } finally {
+            $manager->restore();
+        }
+        $orderUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.resto', now()->addDays(7), [
+            'productTenant' => $pt->slug, 'table' => $table,
+        ]);
+        $qr = app(\App\Services\QrCodeService::class);
+
+        return view('vertical-public.resto-qr', [
+            'tenantName' => $tenant->company_name,
+            'table' => $tableRow,
+            'orderUrl' => $orderUrl,
+            'qrSvg' => $qr->svg($orderUrl, 6),
+            'qrDataUri' => $qr->svgDataUri($orderUrl, 6),
+        ]);
+    }
+
+    public function restoReservationStatus(Request $request, int $reservation): RedirectResponse
+    {
+        $data = $request->validate(['status' => 'required|in:seated,cancelled,no_show']);
+
+        return $this->withProduct($request, 'pos-resto', function (PDO $pdo, $pt = null) use ($reservation, $data) {
+            $stmt = $pdo->prepare('SELECT customer_name, phone, email, reserved_at FROM reservations WHERE id = ?');
+            $stmt->execute([$reservation]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $next = (new RestoService($pdo))->updateReservationStatus($reservation, $data['status']);
+            if ($pt && $row) {
+                $labels = ['seated' => 'Anda sudah kami catat duduk. Selamat menikmati hidangan Anda.', 'cancelled' => 'Reservasi Anda telah dibatalkan.', 'no_show' => 'Reservasi ditandai tidak hadir.'];
+                app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
+                    $pt, $row['phone'] ?? null, 'vertical.resto.reservation_status',
+                    'Update reservasi meja',
+                    'Halo '.($row['customer_name'] ?? 'Pelanggan').', reservasi meja '.($row['reserved_at'] ?? '').': '.($labels[$next] ?? $next),
+                    ['reservation_id' => $reservation, 'status' => $next],
+                    $row['email'] ?? null
+                );
+            }
+
+            return 'Reservasi #'.$reservation.' menjadi '.$next.'.';
+        });
+    }
+
     // ── POS Bengkel ──────────────────────────────────────────────────────────
 
     public function bengkelWorkOrderStore(Request $request): RedirectResponse
@@ -228,14 +285,15 @@ class TenantVerticalController extends Controller
             $svc = new BengkelService($pdo);
             $next = $svc->updateBookingStatus($booking, 'confirmed');
             if ($pt) {
-                $stmt = $pdo->prepare('SELECT number, phone FROM service_bookings WHERE id = ?');
+                $stmt = $pdo->prepare('SELECT number, phone, email FROM service_bookings WHERE id = ?');
                 $stmt->execute([$booking]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
                 app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
                     $pt, (string) ($row['phone'] ?? ''), 'vertical.bengkel.booking_confirmed',
                     'Booking servis dikonfirmasi',
                     'Booking servis '.($row['number'] ?? '#'.$booking).' sudah dikonfirmasi. Silakan datang sesuai jadwal yang disepakati.',
-                    ['booking_id' => $booking]
+                    ['booking_id' => $booking],
+                    $row['email'] ?? null
                 );
             }
 
@@ -251,14 +309,15 @@ class TenantVerticalController extends Controller
             $svc = new BengkelService($pdo);
             $next = $svc->updateBookingStatus($booking, 'cancelled', $data['reason'] ?? null);
             if ($pt) {
-                $stmt = $pdo->prepare('SELECT number, phone FROM service_bookings WHERE id = ?');
+                $stmt = $pdo->prepare('SELECT number, phone, email FROM service_bookings WHERE id = ?');
                 $stmt->execute([$booking]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
                 app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
                     $pt, (string) ($row['phone'] ?? ''), 'vertical.bengkel.booking_cancelled',
                     'Booking servis dibatalkan',
                     'Booking servis '.($row['number'] ?? '#'.$booking).' dibatalkan.'.(! empty($data['reason']) ? ' Alasan: '.$data['reason'] : ''),
-                    ['booking_id' => $booking]
+                    ['booking_id' => $booking],
+                    $row['email'] ?? null
                 );
             }
 
@@ -282,14 +341,15 @@ class TenantVerticalController extends Controller
             ]];
             $res = (new BengkelService($pdo))->convertBookingToWorkOrder($booking, $items);
             if ($pt) {
-                $stmt = $pdo->prepare('SELECT number, phone FROM service_bookings WHERE id = ?');
+                $stmt = $pdo->prepare('SELECT number, phone, email FROM service_bookings WHERE id = ?');
                 $stmt->execute([$booking]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
                 app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify(
                     $pt, (string) ($row['phone'] ?? ''), 'vertical.bengkel.booking_converted',
                     'Work order servis dibuat',
                     'Booking '.($row['number'] ?? '#'.$booking).' sudah menjadi work order '.$res['number'].'. Kami akan mengirim estimasi untuk persetujuan Anda.',
-                    ['booking_id' => $booking, 'work_order_id' => $res['work_order_id']]
+                    ['booking_id' => $booking, 'work_order_id' => $res['work_order_id']],
+                    $row['email'] ?? null
                 );
             }
 
@@ -299,10 +359,10 @@ class TenantVerticalController extends Controller
 
     private function notifyBengkelStatus(PDO $pdo, \App\Models\Saas\ProductTenant $pt, int $workOrderId, string $status): void
     {
-        $stmt = $pdo->prepare('SELECT wo.number, wo.estimated_total, c.phone FROM work_orders wo JOIN customers c ON c.id = wo.customer_id WHERE wo.id = ?');
+        $stmt = $pdo->prepare('SELECT wo.number, wo.estimated_total, c.phone, c.email FROM work_orders wo JOIN customers c ON c.id = wo.customer_id WHERE wo.id = ?');
         $stmt->execute([$workOrderId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (! $row || empty($row['phone'])) {
+        if (! $row || (empty($row['phone']) && empty($row['email']))) {
             return;
         }
         $labels = [
@@ -324,7 +384,7 @@ class TenantVerticalController extends Controller
             $payload['approval_url'] = $approvalUrl;
             $title = 'Persetujuan estimasi servis '.$number;
         }
-        app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify($pt, (string) $row['phone'], 'vertical.bengkel.status_changed', $title, $body, $payload);
+        app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify($pt, (string) ($row['phone'] ?? ''), 'vertical.bengkel.status_changed', $title, $body, $payload, $row['email'] ?? null);
     }
 
     // ── POS Laundry ──────────────────────────────────────────────────────────
@@ -354,6 +414,7 @@ class TenantVerticalController extends Controller
             'express' => 'nullable|boolean', 'deposit' => 'nullable|integer|min:0',
             'pickup_delivery' => 'nullable|boolean', 'address' => 'nullable|string|max:500',
             'customer_name' => 'nullable|string|max:190', 'customer_phone' => 'nullable|string|max:40',
+            'customer_email' => 'nullable|email|max:190',
         ]);
 
         return $this->withProduct($request, 'pos-laundry', function (PDO $pdo, $pt = null) use ($data) {
@@ -366,16 +427,20 @@ class TenantVerticalController extends Controller
             }
             $customerId = null;
             $phone = trim((string) ($data['customer_phone'] ?? ''));
+            $email = trim((string) ($data['customer_email'] ?? ''));
             if ($phone !== '') {
                 $name = trim((string) ($data['customer_name'] ?? '')) ?: 'Pelanggan';
-                $find = $pdo->prepare('SELECT id FROM customers WHERE outlet_id = ? AND phone = ? LIMIT 1');
+                $find = $pdo->prepare('SELECT id, email FROM customers WHERE outlet_id = ? AND phone = ? LIMIT 1');
                 $find->execute([$outletId, $phone]);
-                $customerId = $find->fetchColumn();
+                $existing = $find->fetch(PDO::FETCH_ASSOC);
+                $customerId = $existing['id'] ?? null;
                 if (! $customerId) {
                     $now = gmdate('Y-m-d H:i:s');
-                    $pdo->prepare('INSERT INTO customers (outlet_id, name, phone, address, created_at, updated_at) VALUES (?,?,?,?,?,?)')
-                        ->execute([$outletId, $name, $phone, $data['address'] ?? null, $now, $now]);
+                    $pdo->prepare('INSERT INTO customers (outlet_id, name, phone, email, address, created_at, updated_at) VALUES (?,?,?,?,?,?,?)')
+                        ->execute([$outletId, $name, $phone, $email !== '' ? $email : null, $data['address'] ?? null, $now, $now]);
                     $customerId = (int) $pdo->lastInsertId();
+                } elseif ($email !== '' && empty($existing['email'])) {
+                    $pdo->prepare('UPDATE customers SET email = ?, updated_at = ? WHERE id = ?')->execute([$email, gmdate('Y-m-d H:i:s'), (int) $customerId]);
                 }
                 $customerId = (int) $customerId;
             }
@@ -415,10 +480,10 @@ class TenantVerticalController extends Controller
 
     private function notifyLaundryStatus(PDO $pdo, int $orderId, string $number, string $status, int $customerId, ?\App\Models\Saas\ProductTenant $pt = null): void
     {
-        $stmt = $pdo->prepare('SELECT phone FROM customers WHERE id = ?');
+        $stmt = $pdo->prepare('SELECT phone, email FROM customers WHERE id = ?');
         $stmt->execute([$customerId]);
-        $phone = $stmt->fetchColumn();
-        if (! $phone || ! $pt) {
+        $customer = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        if (! $pt || (empty($customer['phone']) && empty($customer['email']))) {
             return;
         }
         $trackUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.laundry', now()->addDays(30), [
@@ -432,9 +497,9 @@ class TenantVerticalController extends Controller
         ];
         $label = $labels[$status] ?? $status;
         $body = "Halo, order laundry {$number} statusnya: {$label}.\nPantau status lengkap: {$trackUrl}";
-        app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify($pt, (string) $phone, 'vertical.laundry.status_changed', 'Update order laundry '.$number, $body, [
+        app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify($pt, (string) ($customer['phone'] ?? ''), 'vertical.laundry.status_changed', 'Update order laundry '.$number, $body, [
             'order_id' => $orderId, 'number' => $number, 'status' => $status, 'tracking_url' => $trackUrl,
-        ]);
+        ], $customer['email'] ?? null);
     }
 
     public function laundryPickupStore(Request $request, int $order): RedirectResponse
@@ -693,6 +758,7 @@ class TenantVerticalController extends Controller
                 'menu' => $all('SELECT mi.*, mc.name AS category_name FROM menu_items mi LEFT JOIN menu_categories mc ON mc.id = mi.menu_category_id WHERE mi.outlet_id = '.$outletId.' ORDER BY mi.id DESC LIMIT 100'),
                 'orders' => $all('SELECT * FROM resto_orders WHERE outlet_id = '.$outletId.' ORDER BY id DESC LIMIT 20'),
                 'tickets' => $all('SELECT kt.*, ro.number AS order_number FROM kitchen_tickets kt JOIN resto_orders ro ON ro.id = kt.resto_order_id ORDER BY kt.id DESC LIMIT 20'),
+                'reservations' => $all('SELECT r.*, rt.code AS table_code, rt.name AS table_name FROM reservations r LEFT JOIN resto_tables rt ON rt.id = r.resto_table_id WHERE r.outlet_id = '.$outletId.' ORDER BY r.reserved_at DESC LIMIT 30'),
             ];
         }
         if ($product === 'pos-bengkel') {

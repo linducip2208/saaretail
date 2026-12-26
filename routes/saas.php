@@ -273,6 +273,7 @@ Route::get('/cms/seo-audit', [CmsController::class, 'seoAudit'])->name('cms.seo-
         Route::post('/resellers/commissions/{commission}/approve', [ResellerController::class, 'approveCommission'])->name('resellers.commissions.approve');
         Route::post('/resellers/commissions/{commission}/pay', [ResellerController::class, 'payCommission'])->name('resellers.commissions.pay');
         Route::post('/resellers/payouts', [ResellerController::class, 'storePayout'])->name('resellers.payouts.store');
+        Route::post('/resellers/auto-payout', [ResellerController::class, 'autoPayout'])->name('resellers.auto-payout');
         Route::post('/resellers/{reseller}/verify-domain', [ResellerController::class, 'verifyDomain'])->name('resellers.verify-domain');
     });
 

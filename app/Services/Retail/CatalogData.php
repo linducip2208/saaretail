@@ -119,11 +119,17 @@ class CatalogData
         $changes = PriceChange::with(['product', 'user'])->latest()->take(20)->get();
         $avgMargin = $products->filter(fn ($p) => (float) $p->selling_price > 0)
             ->avg(fn ($p) => ((float) $p->selling_price - (float) $p->cost_price) / (float) $p->selling_price * 100);
+        $outletIds = auth()->user()?->getAccessibleOutletIds() ?? [];
+        $outlets = Outlet::whereIn('id', $outletIds ?: [-1])->orderBy('name')->get(['id', 'name']);
+        $outletPrices = \App\Models\ProductOutletPrice::with(['product', 'outlet'])
+            ->whereIn('outlet_id', $outletIds ?: [-1])->orderByDesc('id')->get();
 
         return [
             'products' => $products,
             'changes' => $changes,
             'avgMargin' => (float) ($avgMargin ?? 0),
+            'outlets' => $outlets,
+            'outletPrices' => $outletPrices,
         ];
     }
 

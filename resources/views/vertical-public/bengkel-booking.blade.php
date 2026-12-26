@@ -33,6 +33,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:9px 10px;border:1
         <div class="card">
             <label>Nama lengkap *<input name="customer_name" required maxlength="190" value="{{ old('customer_name') }}"></label>
             <label>Nomor WhatsApp / telepon *<input name="phone" required maxlength="40" value="{{ old('phone') }}" placeholder="0812..."></label>
+            <label>Email (opsional)<input type="email" name="email" maxlength="190" value="{{ old('email') }}" placeholder="nama@email.com"></label>
             <label>Nomor polisi *<input name="plate_number" required maxlength="30" value="{{ old('plate_number') }}" placeholder="B 1234 XYZ"></label>
             <label>Merek / model kendaraan<input name="brand" maxlength="80" value="{{ old('brand') }}" placeholder="Toyota Avanza"></label>
             <label>Keluhan / layanan yang diinginkan<textarea name="complaint" rows="3" maxlength="1000" placeholder="Servis berkala, ganti oli, AC tidak dingin...">{{ old('complaint') }}</textarea></label>

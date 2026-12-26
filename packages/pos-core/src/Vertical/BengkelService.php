@@ -175,7 +175,8 @@ final class BengkelService
         ?string $brand = null,
         ?string $complaint = null,
         ?string $preferredDate = null,
-        ?string $preferredTime = null
+        ?string $preferredTime = null,
+        ?string $email = null
     ): array {
         if (trim($customerName) === '' || trim($phone) === '' || trim($plateNumber) === '') {
             throw new InvalidArgumentException('Nama, telepon, dan nomor polisi wajib diisi.');
@@ -185,19 +186,35 @@ final class BengkelService
         }
         $number = 'BK-'.gmdate('YmdHis').'-'.random_int(100, 999);
         $now = gmdate('Y-m-d H:i:s');
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO service_bookings (branch_id, number, customer_name, phone, plate_number, brand, complaint, preferred_date, preferred_time, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
-        );
-        $stmt->execute([
+        $hasEmail = $this->colExists('service_bookings', 'email');
+        $cols = 'branch_id, number, customer_name, phone, plate_number, brand, complaint, preferred_date, preferred_time, status, created_at, updated_at';
+        $vals = [
             $branchId, $number, trim($customerName), trim($phone), strtoupper(trim($plateNumber)),
             $brand !== null && trim($brand) !== '' ? trim($brand) : null,
             $complaint !== null && trim($complaint) !== '' ? trim($complaint) : null,
             $preferredDate !== null && $preferredDate !== '' ? $preferredDate : null,
             $preferredTime !== null && trim($preferredTime) !== '' ? trim($preferredTime) : null,
             'pending', $now, $now,
-        ]);
+        ];
+        if ($hasEmail) {
+            $cols .= ', email';
+            $vals[] = $email !== null && trim($email) !== '' ? trim($email) : null;
+        }
+        $placeholders = implode(',', array_fill(0, count($vals), '?'));
+        $this->pdo->prepare('INSERT INTO service_bookings ('.$cols.') VALUES ('.$placeholders.')')->execute($vals);
 
         return ['booking_id' => (int) $this->pdo->lastInsertId(), 'number' => $number, 'status' => 'pending'];
+    }
+
+    private function colExists(string $table, string $column): bool
+    {
+        try {
+            $this->pdo->query('SELECT '.$column.' FROM '.$table.' LIMIT 1');
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function updateBookingStatus(int $bookingId, string $to, ?string $notes = null): string

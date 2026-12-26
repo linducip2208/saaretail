@@ -6,6 +6,7 @@ class Reseller extends SaasModel
 {
     protected $fillable = [
         'user_id', 'name', 'code', 'email', 'phone', 'commission_percent', 'active',
+        'parent_reseller_id', 'parent_commission_percent',
         'brand_name', 'logo_url', 'primary_color', 'email_from_name',
         'brand_tagline', 'brand_description', 'favicon_url', 'login_background_url',
         'support_email', 'support_phone', 'website_url', 'secondary_color', 'accent_color',
@@ -18,9 +19,20 @@ class Reseller extends SaasModel
     {
         return [
             'active' => 'boolean', 'commission_percent' => 'decimal:2', 'theme' => 'array',
+            'parent_commission_percent' => 'decimal:2',
             'custom_domain_verified_at' => 'datetime', 'white_label_enabled' => 'boolean',
             'hide_platform_branding' => 'boolean',
         ];
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(self::class, 'parent_reseller_id');
+    }
+
+    public function children()
+    {
+        return $this->hasMany(self::class, 'parent_reseller_id');
     }
 
     public function user()

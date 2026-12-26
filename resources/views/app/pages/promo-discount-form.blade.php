@@ -113,7 +113,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   var t = document.getElementById('discType');
   function sync(){

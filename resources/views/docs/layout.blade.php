@@ -38,7 +38,7 @@
     <meta name="theme-color" content="#0b1f4b">
     @fonts
     <link rel="stylesheet" href="{{ asset('docs/docs.css') }}?v={{ @filemtime(public_path('docs/docs.css')) ?: '1' }}">
-    <script type="application/ld+json">{!! json_encode([
+    <script nonce="{{ csp_nonce() }}" type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
         'name' => 'Dokumentasi SAARetail',
@@ -177,6 +177,6 @@
     <img id="docsLightboxImg" src="" alt="" width="1440" height="900">
 </div>
 
-<script src="{{ asset('docs/docs.js') }}?v={{ @filemtime(public_path('docs/docs.js')) ?: '1' }}"></script>
+<script nonce="{{ csp_nonce() }}" src="{{ asset('docs/docs.js') }}?v={{ @filemtime(public_path('docs/docs.js')) ?: '1' }}"></script>
 </body>
 </html>

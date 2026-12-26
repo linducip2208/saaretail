@@ -409,9 +409,9 @@
     </div>
 </div>
 @endif
-<script src="{{ asset('metronic/js/core.bundle.js') }}?v={{ $assetVer('metronic/js/core.bundle.js') }}"></script>
-<script src="{{ asset('metronic/js/ktui.min.js') }}?v={{ $assetVer('metronic/js/ktui.min.js') }}"></script>
-<script src="{{ asset('metronic/js/saas-admin.js') }}?v={{ $assetVer('metronic/js/saas-admin.js') }}"></script>
+<script nonce="{{ csp_nonce() }}" src="{{ asset('metronic/js/core.bundle.js') }}?v={{ $assetVer('metronic/js/core.bundle.js') }}"></script>
+<script nonce="{{ csp_nonce() }}" src="{{ asset('metronic/js/ktui.min.js') }}?v={{ $assetVer('metronic/js/ktui.min.js') }}"></script>
+<script nonce="{{ csp_nonce() }}" src="{{ asset('metronic/js/saas-admin.js') }}?v={{ $assetVer('metronic/js/saas-admin.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

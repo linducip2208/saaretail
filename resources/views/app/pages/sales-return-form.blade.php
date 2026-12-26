@@ -73,7 +73,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   // Baris tak dicentang / qty 0 dinonaktifkan agar tidak ikut terkirim.
   document.querySelectorAll('form[action$="returns"]').forEach(function(f){

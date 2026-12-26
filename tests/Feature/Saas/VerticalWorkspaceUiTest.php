@@ -254,6 +254,63 @@ class VerticalWorkspaceUiTest extends SaasTestCase
             ->assertRedirect(route('workspace.vertical.show', 'pos-bengkel'))->assertSessionHasErrors('vertical');
     }
 
+    public function test_resto_public_table_reservation_flow_and_conflict_validation(): void
+    {
+        $tenant = $this->provisionAndLogin('pos-resto', 'ui_resto_resv', 'ui_resto_resv@vertical.test');
+        $model = Product::where('slug', 'pos-resto')->firstOrFail();
+        $pt = ProductTenant::where('tenant_id', $tenant->getKey())->where('product_id', $model->getKey())->firstOrFail();
+        $this->post(route('workspace.vertical.resto.table.store'), ['code' => 'R01', 'name' => 'Meja VIP', 'area' => 'Indoor', 'capacity' => 4]);
+        $tableId = $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM resto_tables LIMIT 1')->fetchColumn());
+
+        $this->get('/app/workspace/vertical/pos-resto')->assertOk()->assertSee('Link Reservasi Online', false);
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.resto.reservation', now()->addDay(), ['productTenant' => $pt->slug]);
+        $this->get(route('vertical.public.resto.reservation', ['productTenant' => $pt->slug]))->assertForbidden();
+
+        $this->post('/logout');
+        $this->get($url)->assertOk()->assertSee('Reservasi Meja Online', false)->assertSee('R01 - Meja VIP', false);
+        $date = now()->addDay()->toDateString();
+        $payload = [
+            'customer_name' => 'Dewi', 'phone' => '081377770000', 'email' => 'dewi@contoh.id', 'table_id' => $tableId,
+            'party_size' => 4, 'reserved_date' => $date, 'reserved_time' => '19:00', 'notes' => 'Meja dekat jendela',
+        ];
+        $this->post($url, $payload)->assertRedirect()->assertSessionHas('success');
+        $resv = $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => $pdo->query('SELECT * FROM reservations LIMIT 1')->fetch(\PDO::FETCH_ASSOC));
+        $this->assertSame('booked', $resv['status']);
+        $this->assertSame('dewi@contoh.id', $resv['email']);
+        $this->assertDatabaseHas('saas_notifications', [
+            'tenant_id' => $tenant->getKey(), 'event' => 'vertical.resto.reservation_created',
+            'channel' => 'email', 'recipient' => 'dewi@contoh.id',
+        ], 'central');
+        $this->assertSame('reserved', $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => (string) $pdo->query('SELECT status FROM resto_tables LIMIT 1')->fetchColumn()));
+        $this->assertDatabaseHas('saas_notifications', [
+            'tenant_id' => $tenant->getKey(), 'event' => 'vertical.resto.reservation_created', 'recipient' => '081377770000',
+        ], 'central');
+
+        // Bentrok jadwal ±2 jam ditolak.
+        $this->post($url, array_merge($payload, ['reserved_time' => '20:00']))->assertSessionHasErrors('table_id');
+        $this->assertSame(1, $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => (int) $pdo->query('SELECT COUNT(*) FROM reservations')->fetchColumn()));
+        // Kapasitas kurang ditolak.
+        $this->post($url, array_merge($payload, ['reserved_time' => '22:00', 'party_size' => 8]))->assertSessionHasErrors('table_id');
+
+        // Owner menandai duduk lalu batal.
+        $this->post('/login', ['email' => 'ui_resto_resv@vertical.test', 'password' => 'password'])->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
+        $this->get('/app/workspace/vertical/pos-resto')->assertOk()->assertSee('Dewi', false)->assertSee('Meja VIP', false);
+        $this->post(route('workspace.vertical.resto.reservation.status', $resv['id']), ['status' => 'seated'])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+        $this->assertDatabaseHas('saas_notifications', [
+            'tenant_id' => $tenant->getKey(), 'event' => 'vertical.resto.reservation_status',
+            'channel' => 'email', 'recipient' => 'dewi@contoh.id',
+        ], 'central');
+        $this->assertSame('seated', $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => (string) $pdo->query('SELECT status FROM reservations LIMIT 1')->fetchColumn()));
+        $this->assertSame('occupied', $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => (string) $pdo->query('SELECT status FROM resto_tables LIMIT 1')->fetchColumn()));
+        $this->post(route('workspace.vertical.resto.reservation.status', $resv['id']), ['status' => 'cancelled'])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-resto'))->assertSessionHas('success');
+        $this->assertSame('available', $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => (string) $pdo->query('SELECT status FROM resto_tables LIMIT 1')->fetchColumn()));
+        $this->post(route('workspace.vertical.resto.reservation.status', $resv['id']), ['status' => 'seated'])
+            ->assertSessionHasErrors('vertical');
+    }
+
     public function test_vertical_status_change_sends_whatsapp_outbox_for_laundry_and_bengkel(): void
     {
         config(['saas.whatsapp_endpoint' => 'https://wa.contoh.id/send', 'saas.whatsapp_token' => 'token-uji']);
@@ -302,6 +359,52 @@ class VerticalWorkspaceUiTest extends SaasTestCase
         $this->assertSame('081234500002', $notif->recipient);
         $this->assertStringContainsString('/approval/', (string) ($notif->payload['approval_url'] ?? ''));
         $this->assertStringContainsString('Setujui/tolak', (string) $notif->body);
+    }
+
+    public function test_vertical_customer_notifications_email_and_push_outbox(): void
+    {
+        config(['saas.push_endpoint' => 'https://push.contoh.id/send']);
+        \Illuminate\Support\Facades\Http::fake();
+        \Illuminate\Support\Facades\Mail::fake();
+
+        // Laundry: email pelanggan tersimpan & terkirim ke outbox email + push.
+        $tenant = $this->provisionAndLogin('pos-laundry', 'ui_laundry_email', 'ui_laundry_email@vertical.test');
+        $this->post(route('workspace.vertical.laundry.service.store'), [
+            'code' => 'CK', 'name' => 'Cuci Kering', 'type' => 'weight', 'price' => 7000, 'estimated_hours' => 24,
+        ]);
+        $serviceId = $this->withProductPdo($tenant, 'pos-laundry', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM laundry_services LIMIT 1')->fetchColumn());
+        $this->post(route('workspace.vertical.laundry.order.store'), [
+            'laundry_service_id' => $serviceId, 'qty' => 2, 'customer_name' => 'Siti',
+            'customer_phone' => '081234510001', 'customer_email' => 'siti@contoh.id',
+        ])->assertSessionHas('success');
+        $this->assertDatabaseHas('saas_notifications', [
+            'tenant_id' => $tenant->getKey(), 'event' => 'vertical.laundry.status_changed',
+            'channel' => 'email', 'recipient' => 'siti@contoh.id', 'status' => 'sent',
+        ], 'central');
+        $this->assertDatabaseHas('saas_notifications', [
+            'tenant_id' => $tenant->getKey(), 'event' => 'vertical.laundry.status_changed',
+            'channel' => 'push', 'status' => 'sent',
+        ], 'central');
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) => $request->url() === 'https://push.contoh.id/send');
+
+        // Bengkel booking online: email disimpan & notifikasi email terkirim.
+        $this->post('/logout');
+        $tenant2 = $this->provisionAndLogin('pos-bengkel', 'ui_bengkel_email', 'ui_bengkel_email@vertical.test');
+        $pt = ProductTenant::where('tenant_id', $tenant2->getKey())->whereHas('product', fn ($q) => $q->where('slug', 'pos-bengkel'))->firstOrFail();
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel.booking', now()->addDay(), ['productTenant' => $pt->slug]);
+        $this->post('/logout');
+        $this->post($url, [
+            'customer_name' => 'Budi', 'phone' => '081234510002', 'email' => 'budi@contoh.id',
+            'plate_number' => 'B 1234 EM', 'brand' => 'Honda', 'complaint' => 'Servis rutin',
+        ])->assertRedirect()->assertSessionHas('success');
+        $booking = $this->withProductPdo($tenant2, 'pos-bengkel', fn (\PDO $pdo) => $pdo->query('SELECT * FROM service_bookings LIMIT 1')->fetch(\PDO::FETCH_ASSOC));
+        $this->assertSame('budi@contoh.id', $booking['email']);
+        $this->assertDatabaseHas('saas_notifications', [
+            'tenant_id' => $tenant2->getKey(), 'event' => 'vertical.bengkel.booking_created',
+            'channel' => 'email', 'recipient' => 'budi@contoh.id', 'status' => 'sent',
+        ], 'central');
+        $this->assertSame(2, \App\Models\Saas\SaasNotification::where('channel', 'email')->where('status', 'sent')
+            ->whereIn('event', ['vertical.laundry.status_changed', 'vertical.bengkel.booking_created'])->count());
     }
 
     public function test_workspace_vertical_apotek_interaction_warning_and_batch_recall_skipped_by_fefo(): void

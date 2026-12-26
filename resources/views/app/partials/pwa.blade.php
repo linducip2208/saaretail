@@ -25,7 +25,7 @@
     <button type="button" id="pwaUpdateBtn" style="border:0;border-radius:8px;padding:7px 11px;background:#4F46E5;color:#fff;font:700 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer">Muat ulang</button>
 </div>
 
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function () {
     'use strict';
 

@@ -12,6 +12,10 @@
 @if($errors->any())<div class="alert bad"><strong>Gagal:</strong> {{ $errors->first() }}</div>@endif
 
 @if($product === 'pos-resto')
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div><h3 style="margin:0">Reservasi Meja Online</h3><p class="mut" style="margin:4px 0 0">Bagikan link reservasi ke pelanggan; reservasi masuk sebagai <code>booked</code> dan bisa ditandai duduk / batal / no-show.</p></div>
+    <a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.resto.reservation', now()->addDays(30), ['productTenant' => $productTenant->slug]) }}">Link Reservasi Online</a>
+</div>
 <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
     <div class="card">
         <h3 style="margin-top:0">Tambah Meja</h3>
@@ -84,14 +88,44 @@
     </div>
     <div class="card"><h3 style="margin-top:0">Meja</h3>
         <table><tr><th>Kode</th><th>Nama</th><th>Area</th><th>Status</th><th>Link Pelanggan</th></tr>
-        @forelse($tables as $t)<tr><td>{{ $t['code'] }}</td><td>{{ $t['name'] }}</td><td class="mut">{{ $t['area'] ?? '-' }}</td><td><span class="badge">{{ $t['status'] }}</span></td>
-        <td><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.resto', now()->addDays(7), ['productTenant' => $productTenant->slug, 'table' => $t['id']]) }}">QR / Link Pesan</a></td></tr>@empty<tr><td colspan="5" class="mut">Belum ada meja.</td></tr>@endforelse</table>
+        @forelse($tables as $t)
+        @php $orderUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.resto', now()->addDays(7), ['productTenant' => $productTenant->slug, 'table' => $t['id']]); @endphp
+        <tr><td>{{ $t['code'] }}</td><td>{{ $t['name'] }}</td><td class="mut">{{ $t['area'] ?? '-' }}</td><td><span class="badge">{{ $t['status'] }}</span></td>
+        <td style="white-space:nowrap">
+            <img src="{{ app(\App\Services\QrCodeService::class)->svgDataUri($orderUrl, 3) }}" width="56" height="56" alt="QR {{ $t['code'] }}" style="vertical-align:middle;border:1px solid #e2e8f0;border-radius:6px;background:#fff">
+            <a class="btn sec sm" target="_blank" rel="noopener" href="{{ route('workspace.vertical.resto.table.qr', $t['id']) }}">Cetak QR</a>
+            <a class="btn sec sm" target="_blank" rel="noopener" href="{{ $orderUrl }}">Link Pesan</a>
+        </td></tr>
+        @empty<tr><td colspan="5" class="mut">Belum ada meja.</td></tr>@endforelse</table>
     </div>
 </div>
 <div class="card"><h3 style="margin-top:0">Menu</h3>
     <table><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Station</th></tr>
     @forelse($menu as $m)<tr><td>{{ $m['name'] }}</td><td class="mut">{{ $m['category_name'] ?? '-' }}</td><td>Rp{{ number_format((int) $m['price']) }}</td><td class="mut">{{ $m['station'] ?? '-' }}</td></tr>@empty<tr><td colspan="4" class="mut">Belum ada menu.</td></tr>@endforelse</table>
 </div>
+<div class="card"><h3 style="margin-top:0">Reservasi Meja</h3>
+<div class="table-responsive"><table>
+    <tr><th>#</th><th>Pelanggan</th><th>Meja</th><th>Tamu</th><th>Waktu</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr>
+    @forelse($reservations as $r)
+    <tr>
+        <td>{{ $r['id'] }}</td>
+        <td>{{ $r['customer_name'] }}<br><span class="mut">{{ $r['phone'] ?? '-' }}@if(!empty($r['email'])) &middot; {{ $r['email'] }}@endif</span></td>
+        <td>{{ $r['table_code'] ?? '-' }} <span class="mut">{{ $r['table_name'] ?? '' }}</span></td>
+        <td>{{ $r['party_size'] }}</td>
+        <td class="mut">{{ $r['reserved_at'] }}</td>
+        <td class="mut">{{ \Illuminate\Support\Str::limit((string) ($r['notes'] ?? '-'), 50) }}</td>
+        <td><span class="badge">{{ $r['status'] }}</span></td>
+        <td>
+            @if(in_array($r['status'], ['booked', 'seated'], true))
+            <form class="inline" method="POST" action="{{ route('workspace.vertical.resto.reservation.status', $r['id']) }}">@csrf
+                <select name="status" style="font-size:11px"><option value="seated">seated</option><option value="cancelled">cancelled</option><option value="no_show">no_show</option></select>
+                <button class="btn sec sm" type="submit">Ubah</button>
+            </form>
+            @else<span class="mut">-</span>@endif
+        </td>
+    </tr>
+    @empty<tr><td colspan="8" class="mut">Belum ada reservasi.</td></tr>@endforelse
+</table></div></div>
 @endif
 
 @if($product === 'pos-bengkel')
@@ -129,7 +163,7 @@
             </div>
             <button class="btn sec sm" type="submit" style="margin-top:8px">Tambah Item</button>
         </form>
-        <script>
+        <script nonce="{{ csp_nonce() }}">
             (function(){var f=document.getElementById('bengkelItemForm'),s=document.getElementById('bengkelWoSelect');if(!f||!s)return;function sync(){f.action='{{ url('/app/workspace/vertical/pos-bengkel/work-orders') }}/'+encodeURIComponent(s.value||'0')+'/items';}s.addEventListener('change',sync);sync();})();
         </script>
     </div>
@@ -207,6 +241,7 @@
                 <div><label>Deposit<input type="number" name="deposit" min="0" value="0"></label></div>
                 <div><label>Nama pelanggan (opsional, untuk notifikasi)<input name="customer_name" maxlength="190" placeholder="Budi"></label></div>
                 <div><label>No. WA pelanggan (opsional)<input name="customer_phone" maxlength="40" placeholder="0812..."></label></div>
+                <div><label>Email pelanggan (opsional)<input type="email" name="customer_email" maxlength="190" placeholder="nama@email.com"></label></div>
                 <div><label><input type="checkbox" name="express" value="1" style="width:auto"> Express (+50%)</label></div>
                 <div><label><input type="checkbox" name="pickup_delivery" value="1" style="width:auto"> Pickup / delivery</label></div>
                 <div><label>Alamat<input name="address" maxlength="500"></label></div>
@@ -225,7 +260,7 @@
             </div>
             <button class="btn sec sm" type="submit" style="margin-top:8px">Simpan Jadwal</button>
         </form>
-        <script>
+        <script nonce="{{ csp_nonce() }}">
             (function(){var f=document.getElementById('laundryPickupForm'),s=document.getElementById('laundryOrderSelect');if(!f||!s)return;function sync(){f.action='{{ url('/app/workspace/vertical/pos-laundry/orders') }}/'+encodeURIComponent(s.value||'0')+'/pickup';}s.addEventListener('change',sync);sync();})();
         </script>
     </div>

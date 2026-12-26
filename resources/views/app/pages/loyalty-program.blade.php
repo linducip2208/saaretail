@@ -106,7 +106,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
     if (!window.Chart) return;
     var el = document.getElementById('tierChart');

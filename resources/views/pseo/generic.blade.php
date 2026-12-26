@@ -20,7 +20,7 @@
     @fonts
     @vite('resources/css/portal.css')
     <style>body{font-family:Inter,sans-serif}</style>
-    <script type="application/ld+json">
+    <script nonce="{{ csp_nonce() }}" type="application/ld+json">
     {
         "@@context": "https://schema.org",
         "@type": "{{ $seoMeta['schemaType'] ?? 'SoftwareApplication' }}",

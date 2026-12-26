@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="{{ \App\Services\BrandService::name() }}">
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         (function () {
             try {
                 var prefs = JSON.parse(localStorage.getItem("posretail.theme") || "{}");
@@ -141,9 +141,9 @@
 </div>
 @include('app.partials.mobile-nav')
 @include('app.partials.customizer')
-<script src="{{ asset('app-assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('app-assets/vendor/chart.js/chart.umd.min.js') }}"></script>
-<script>
+<script nonce="{{ csp_nonce() }}" src="{{ asset('app-assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script nonce="{{ csp_nonce() }}" src="{{ asset('app-assets/vendor/chart.js/chart.umd.min.js') }}"></script>
+<script nonce="{{ csp_nonce() }}">
 /* Fallback gambar produk yang hilang di storage: ganti placeholder inline (sekali saja per <img>). */
 document.addEventListener('error', function (e) {
     var t = e.target;
@@ -153,7 +153,7 @@ document.addEventListener('error', function (e) {
     }
 }, true);
 </script>
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function () {
     /* Customizer: terapkan preferensi + wire kontrol [data-cz-*]. */
     var KEY = 'posretail.theme';

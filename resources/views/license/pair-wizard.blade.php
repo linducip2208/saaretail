@@ -86,7 +86,7 @@
   </p>
 </div>
 
-<script>
+<script nonce="{{ csp_nonce() }}">
   document.querySelector('form').addEventListener('submit', function() {
     const btn  = document.getElementById('submitBtn');
     const text = document.getElementById('submitText');

@@ -93,7 +93,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   if (!window.Chart) return;
   new Chart(document.getElementById('budChart'), {type:'bar',

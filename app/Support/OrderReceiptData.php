@@ -28,6 +28,8 @@ final class OrderReceiptData
             'promo_name' => $m[1] ?? null,
             'tax_amount' => $order->tax_amount,
             'total_amount' => $order->total_amount,
+            'currency' => $order->currency ?: 'IDR',
+            'exchange_rate' => (float) ($order->exchange_rate ?? 1),
             'remaining_amount' => $order->remaining_amount,
             'customer' => $order->customer ? ['name' => $order->customer->name] : null,
             'items' => $order->orderItems->map(fn ($i) => [

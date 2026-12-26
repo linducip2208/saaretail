@@ -91,7 +91,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function(){
   if (!window.Chart) return;
   const fmtRp = v => 'Rp ' + Number(v||0).toLocaleString('id-ID');

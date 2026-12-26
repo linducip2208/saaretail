@@ -23,7 +23,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="{{ asset('pwa/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
-<script type="application/ld+json">{!! $articleSchema !!}</script>
+<script nonce="{{ csp_nonce() }}" type="application/ld+json">{!! $articleSchema !!}</script>
 <style>
 :root{--navy:#0b1f4b;--blue:#1d4ed8;--mut:#5b6b82;--line:#e4ebf5}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;line-height:1.6;background:#fff}a{color:inherit;text-decoration:none}.wrap{max-width:920px;margin:0 auto;padding:0 22px}
