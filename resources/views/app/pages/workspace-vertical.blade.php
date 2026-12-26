@@ -129,9 +129,14 @@
 @endif
 
 @if($product === 'pos-bengkel')
-<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+@php $bookingPublicUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel.booking', now()->addDays(30), ['productTenant' => $productTenant->slug]); @endphp
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <div><h3 style="margin:0">Booking Servis Online</h3><p class="mut" style="margin:4px 0 0">Bagikan link booking ke pelanggan; booking masuk sebagai <code>pending</code> lalu konfirmasi &amp; jadikan work order.</p></div>
-    <a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel.booking', now()->addDays(30), ['productTenant' => $productTenant->slug]) }}">Link Booking Online</a>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <img src="{{ app(\App\Services\QrCodeService::class)->svgDataUri($bookingPublicUrl, 3) }}" width="56" height="56" alt="QR Booking Servis" style="border:1px solid #e2e8f0;border-radius:6px;background:#fff">
+        <a class="btn sec sm" target="_blank" rel="noopener" href="{{ route('workspace.vertical.bengkel.booking.qr') }}">Cetak QR Booking</a>
+        <a class="btn sec sm" target="_blank" rel="noopener" href="{{ $bookingPublicUrl }}">Link Booking Online</a>
+    </div>
 </div>
 <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
     <div class="card">
@@ -181,7 +186,8 @@
         <td><form class="inline" method="POST" action="{{ route('workspace.vertical.bengkel.work-order.transition', $w['id']) }}">@csrf
             <select name="status" style="font-size:11px"><option value="estimated">estimated</option><option value="approved">approved</option><option value="in_progress">in_progress</option><option value="qc">qc</option><option value="rework">rework</option><option value="completed">completed</option><option value="invoiced">invoiced</option><option value="paid">paid</option><option value="cancelled">cancelled</option></select>
             <button class="btn sec sm" type="submit">Transisi</button></form></td>
-        <td><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel', now()->addDays(7), ['productTenant' => $productTenant->slug, 'workOrder' => $w['id']]) }}">Link Approval</a></td>
+        <td style="white-space:nowrap"><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel', now()->addDays(7), ['productTenant' => $productTenant->slug, 'workOrder' => $w['id']]) }}">Link Approval</a>
+            <a class="btn sec sm" target="_blank" rel="noopener" href="{{ route('workspace.vertical.bengkel.work-order.qr', $w['id']) }}">QR</a></td>
     </tr>
     @empty<tr><td colspan="8" class="mut">Belum ada work order.</td></tr>@endforelse
 </table></div></div>
@@ -274,7 +280,8 @@
     <td><form class="inline" method="POST" action="{{ route('workspace.vertical.laundry.order.transition', $o['id']) }}">@csrf
         <select name="status" style="font-size:11px"><option value="washing">washing</option><option value="drying">drying</option><option value="ironing">ironing</option><option value="packing">packing</option><option value="qc">qc</option><option value="rewash">rewash</option><option value="ready">ready</option><option value="delivered">delivered</option><option value="picked_up">picked_up</option><option value="paid">paid</option><option value="cancelled">cancelled</option></select>
         <button class="btn sec sm" type="submit">Transisi</button></form></td>
-    <td><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.laundry', now()->addDays(30), ['productTenant' => $productTenant->slug, 'order' => $o['id']]) }}">Link Tracking</a></td></tr>
+    <td style="white-space:nowrap"><a class="btn sec sm" target="_blank" rel="noopener" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.laundry', now()->addDays(30), ['productTenant' => $productTenant->slug, 'order' => $o['id']]) }}">Link Tracking</a>
+        <a class="btn sec sm" target="_blank" rel="noopener" href="{{ route('workspace.vertical.laundry.order.qr', $o['id']) }}">QR</a></td></tr>
     @empty<tr><td colspan="8" class="mut">Belum ada order laundry.</td></tr>@endforelse
 </table></div></div>
 <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
@@ -355,7 +362,7 @@
             @if(empty($b['recalled_at']))
             <form class="inline" method="POST" action="{{ route('workspace.vertical.apotek.batch.recall', $b['id']) }}">@csrf
                 <input name="reason" required maxlength="255" placeholder="Alasan recall" style="width:110px;font-size:11px">
-                <button class="btn danger sm" type="submit" onclick="return confirm('Tandai batch ini recall? Batch tidak akan dipakai FEFO.')">Recall</button>
+                <button class="btn danger sm" type="submit" data-confirm="Tandai batch ini recall? Batch tidak akan dipakai FEFO.">Recall</button>
             </form>
             @else<span class="mut">{{ $b['recall_reason'] ?? 'recalled' }}</span>
             <form class="inline" method="POST" action="{{ route('workspace.vertical.apotek.batch.unrecall', $b['id']) }}">@csrf<button class="btn sec sm" type="submit">Pulihkan</button></form>@endif

@@ -1,5 +1,12 @@
 # PRD Gap Analysis — audit 2026-12-06 (v2.23.0)
 
+> **Pembaruan v2.59.0 (2026-12-26):** tabel di bawah adalah jejak audit historis v2.23.0.
+> Sejak itu: **3.5.3 Harga per outlet (override) SELESAI** di v2.56.0 (`product_outlet_prices`,
+> `ProductPriceResolver`, checkout server-side, UI `/app/product-pricing`, API POS, `ProductOutletPriceTest`).
+> Email struk & aging AP juga sudah selesai (v2.24.0). Sisa yang masih terbuka: approval transfer
+> (3.5.2), batch-FEFO khusus kasir retail (3.2.6), barcode label fisik (3.4.1), segmentasi
+> dormant/churned (3.3.1), dan sisi Flutter/HP fisik.
+
 Metode: baca `docs/PRD.md` Fitur Inti per baris, verifikasi di kode + tes.
 Legenda: ✅ ada & teruji · 🟡 sebagian · ❌ belum ada (dengan rencana).
 
@@ -27,7 +34,7 @@ WA receipt (`WhatsAppService::sendReceipt`), PO approval threshold
 | 3.1.5 Email struk | ✅ v2.24.0 (`email-receipt`, PDF template = cetak thermal) | WA sudah ada |
 | 3.4.4 Laporan aging AP 0-30/31-60/... | ✅ v2.24.0 (`supplier-payables/aging`, ter-scope outlet) | reminder + payable ter-track |
 | 3.5.2 Approval transfer (request→approved) | 🟡 draft→sent→received berjalan | Alur ritel menyederhanakan approval; bila enterprise butuh, tambah status `approved` + guard (backend-only, estimasi kecil) |
-| 3.5.3 Harga per outlet (override) | ❌ | Butuh tabel + resolusi harga di checkout + UI; tanpa app Flutter yang memakai = dead code. Ditunda hingga kontrak Flutter disepakati |
+| 3.5.3 Harga per outlet (override) | ✅ v2.56.0 | `product_outlet_prices` + `ProductPriceResolver` + checkout/API POS + UI `/app/product-pricing`; test `ProductOutletPriceTest` |
 | 3.2.6 Batch-FEFO di kasir | 🟡 alert per-produk ada | Batch tracking per lot butuh skema baru; exipry per-produk menutup kasus ritel umum |
 | 3.4.1 Generate barcode label | ❌ | Cetak label = domain printer fisik (Flutter); backend sudah sediakan nilai barcode |
 | 3.3.1 Segmentasi dormant/churned | 🟡 `total_spent` + riwayat ada | Kueri segmentasi belum sebagai fitur; data mentah cukup |

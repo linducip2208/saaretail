@@ -44,5 +44,6 @@
     </footer>
 
     @include('app.partials.pwa')
+@include('partials.safe-ui')
 </body>
 </html>

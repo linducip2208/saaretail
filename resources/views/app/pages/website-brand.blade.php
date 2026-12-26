@@ -66,7 +66,7 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="wbPrimary">Primer</label>
                             <div class="d-flex gap-2">
-                                <input type="color" id="wbPrimaryC" value="{{ old('primary_color', $brand['primary_color']) }}" class="form-control form-control-color" oninput="document.getElementById('wbPrimary').value=this.value">
+                                <input type="color" id="wbPrimaryC" value="{{ old('primary_color', $brand['primary_color']) }}" class="form-control form-control-color" data-mirror="#wbPrimary">
                                 <input id="wbPrimary" name="primary_color" class="form-control @error('primary_color') is-invalid @enderror" value="{{ old('primary_color', $brand['primary_color']) }}" maxlength="7" required>
                             </div>
                             @error('primary_color')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
@@ -74,7 +74,7 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="wbSecondary">Sekunder</label>
                             <div class="d-flex gap-2">
-                                <input type="color" id="wbSecondaryC" value="{{ old('secondary_color', $brand['secondary_color']) }}" class="form-control form-control-color" oninput="document.getElementById('wbSecondary').value=this.value">
+                                <input type="color" id="wbSecondaryC" value="{{ old('secondary_color', $brand['secondary_color']) }}" class="form-control form-control-color" data-mirror="#wbSecondary">
                                 <input id="wbSecondary" name="secondary_color" class="form-control @error('secondary_color') is-invalid @enderror" value="{{ old('secondary_color', $brand['secondary_color']) }}" maxlength="7" required>
                             </div>
                             @error('secondary_color')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
@@ -82,7 +82,7 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="wbAccent">Aksen</label>
                             <div class="d-flex gap-2">
-                                <input type="color" id="wbAccentC" value="{{ old('accent_color', $brand['accent_color']) }}" class="form-control form-control-color" oninput="document.getElementById('wbAccent').value=this.value">
+                                <input type="color" id="wbAccentC" value="{{ old('accent_color', $brand['accent_color']) }}" class="form-control form-control-color" data-mirror="#wbAccent">
                                 <input id="wbAccent" name="accent_color" class="form-control @error('accent_color') is-invalid @enderror" value="{{ old('accent_color', $brand['accent_color']) }}" maxlength="7" required>
                             </div>
                             @error('accent_color')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror

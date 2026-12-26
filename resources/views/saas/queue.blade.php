@@ -31,7 +31,7 @@
                             <button class="btn sm" type="submit">Retry</button>
                         </form>
                         <form class="inline" method="POST" action="{{ route('saas.queue.forget', $job->uuid) }}">@csrf @method('DELETE')
-                            <button class="btn danger sm" type="submit" onclick="return confirm('Hapus job gagal ini?')">Hapus</button>
+                            <button class="btn danger sm" type="submit" data-confirm="Hapus job gagal ini?">Hapus</button>
                         </form>
                     </td>
                 </tr>

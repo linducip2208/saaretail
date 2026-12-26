@@ -154,7 +154,7 @@
                             <div class="browser-dot red"></div><div class="browser-dot yellow"></div><div class="browser-dot green"></div>
                             <div class="browser-url">pos-retail/app/{{ $item['screenshot'] ?? 'dashboard' }}</div>
                         </div>
-                        <img src="/marketing/screens/{{ $item['screenshot'] ?? 'dashboard' }}.png?v=20261020c" alt="{{ $item['title'] }}" class="w-full" loading="lazy" onerror="this.style.display='none'">
+                        <img src="/marketing/screens/{{ $item['screenshot'] ?? 'dashboard' }}.png?v=20261020c" alt="{{ $item['title'] }}" class="w-full" loading="lazy" data-hide-on-error="1">
                     </div>
                 </div>
                 <div class="md:w-1/2">
@@ -189,5 +189,6 @@
         <div class="flex justify-center gap-6 mt-3"><a href="/" class="hover:text-white">Beranda</a><a href="/sitemap" class="hover:text-white">Sitemap</a></div>
     </div>
 </footer>
+@include('partials.safe-ui')
 </body>
 </html>

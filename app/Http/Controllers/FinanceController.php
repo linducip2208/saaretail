@@ -443,6 +443,18 @@ class FinanceController extends Controller
         return redirect('/app/exchange-rates')->with('success', 'Kurs dihapus.');
     }
 
+    public function rateSync()
+    {
+        $this->need('create-finance');
+        try {
+            $result = app(\App\Services\ExchangeRateSyncService::class)->sync();
+        } catch (\RuntimeException $e) {
+            return redirect('/app/exchange-rates')->withErrors(['sync' => $e->getMessage()]);
+        }
+
+        return redirect('/app/exchange-rates')->with('success', 'Kurs tersinkron (provider '.$result['provider'].'): '.$result['count'].' mata uang ('.implode(', ', array_keys($result['saved'])).').');
+    }
+
     public const ASSET_CATEGORIES = ['equipment', 'furniture', 'vehicle', 'building', 'it'];
     public const ASSET_STATUSES = ['active', 'maintenance', 'disposed'];
 

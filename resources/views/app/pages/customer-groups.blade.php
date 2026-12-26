@@ -49,7 +49,7 @@
                     <div class="d-flex gap-1 align-items-center">
                         <span class="status-badge status-primary no-dot">{{ $g->discount_percent }}% off</span>
                         <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('ops.groups.edit', $g) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('ops.groups.destroy', $g) }}" class="d-inline" onsubmit="return confirm('Hapus grup {{ $g->name }}?')">
+                        <form method="POST" action="{{ route('ops.groups.destroy', $g) }}" class="d-inline" data-confirm="Hapus grup {{ $g->name }}?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-icon btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                     </div>

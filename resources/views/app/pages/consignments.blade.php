@@ -84,7 +84,7 @@
                             <td class="text-end text-nowrap">
                                 @if($c->status === 'active')
                                 <a class="btn btn-ghost btn-sm" href="{{ route('supply.consignments.edit', $c) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('supply.consignments.destroy', $c) }}" class="d-inline" onsubmit="return confirm('Hapus konsinyasi {{ $c->consignment_number }}?')">
+                                <form method="POST" action="{{ route('supply.consignments.destroy', $c) }}" class="d-inline" data-confirm="Hapus konsinyasi {{ $c->consignment_number }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                                 @endif

@@ -58,17 +58,17 @@
                                     <td><span class="status-badge {{ $t->status === 'completed' ? 'status-success' : ($t->status === 'pending' ? 'status-warning' : 'status-info') }}">{{ ucfirst(str_replace('_',' ',$t->status)) }}</span></td>
                                     <td class="text-end text-nowrap">
                                         @if($t->status === 'draft')
-                                        <form method="POST" action="{{ route('supply.transfers.send', $t) }}" class="d-inline" onsubmit="return confirm('Kirim {{ $t->transfer_number }}?')">
+                                        <form method="POST" action="{{ route('supply.transfers.send', $t) }}" class="d-inline" data-confirm="Kirim {{ $t->transfer_number }}?">
                                             @csrf<button class="btn btn-ghost btn-sm text-primary" type="submit" title="Kirim"><i class="bi bi-send"></i></button>
                                         </form>
-                                        <form method="POST" action="{{ route('supply.transfers.destroy', $t) }}" class="d-inline" onsubmit="return confirm('Hapus draft?')">
+                                        <form method="POST" action="{{ route('supply.transfers.destroy', $t) }}" class="d-inline" data-confirm="Hapus draft?">
                                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                         </form>
                                         @elseif($t->status === 'sent')
-                                        <form method="POST" action="{{ route('supply.transfers.receive', $t) }}" class="d-inline" onsubmit="return confirm('Tandai {{ $t->transfer_number }} diterima? Mutasi stok tercatat.')">
+                                        <form method="POST" action="{{ route('supply.transfers.receive', $t) }}" class="d-inline" data-confirm="Tandai {{ $t->transfer_number }} diterima? Mutasi stok tercatat.">
                                             @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Terima"><i class="bi bi-box-arrow-in-down"></i></button>
                                         </form>
-                                        <form method="POST" action="{{ route('supply.transfers.cancel', $t) }}" class="d-inline" onsubmit="return confirm('Batalkan transfer?')">
+                                        <form method="POST" action="{{ route('supply.transfers.cancel', $t) }}" class="d-inline" data-confirm="Batalkan transfer?">
                                             @csrf<button class="btn btn-ghost btn-sm text-warning" type="submit" title="Batalkan"><i class="bi bi-x-circle"></i></button>
                                         </form>
                                         @endif

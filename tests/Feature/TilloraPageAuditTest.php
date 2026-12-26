@@ -42,6 +42,10 @@ class TilloraPageAuditTest extends TestCase
             if (str_contains($uri, '{') || str_contains($uri, 'telescope') || str_contains($uri, '_debugbar')) {
                 continue;
             }
+            // Halaman vertikal membutuhkan provisioning/entitlement produk (diuji terpisah di VerticalWorkspaceUiTest).
+            if (str_contains($uri, '/workspace/vertical/')) {
+                continue;
+            }
             $urls[] = $uri;
         }
 

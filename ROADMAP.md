@@ -1,5 +1,11 @@
 # SAAS CORE Monorepo — Roadmap
 
+> **Catatan status v2.59.0 (2026-12-26):** fase di bawah adalah arsip rencana awal monorepo.
+> Fitur host (control plane SaaS, POS Retail `/app`, 4 vertikal di `/app/workspace/vertical/*`,
+> provisioning produk, event bus, report center, CMS, white-label, billing, dll.) sudah berjalan
+> dan teruji di repo `saaretail`. Yang benar-benar belum: aplikasi standalone di `apps/*` (baru
+> README + 2 file control-plane) dan integrasi runtime repo POS eksternal.
+
 Blueprint utama: `MASTER_SAAS_CORE_MONOREPO_BLUEPRINT.md`.
 Laporan implementasi: `docs/SAAS_CORE/FINAL_IMPLEMENTATION_REPORT.md`.
 

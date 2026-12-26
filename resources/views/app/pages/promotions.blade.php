@@ -55,7 +55,7 @@
                     <td class="text-muted">{{ $b->start_date ? \Carbon\Carbon::parse($b->start_date)->format('d M Y') : '—' }} – {{ $b->end_date ? \Carbon\Carbon::parse($b->end_date)->format('d M Y') : '—' }}</td>
                     <td><span class="status-badge {{ $b->active ? 'status-success' : 'status-neutral' }}">{{ $b->active ? 'Active' : 'Inactive' }}</span></td>
                     <td class="text-end">
-                        <form method="POST" action="{{ route('promo.bundles.destroy', $b) }}" class="d-inline" onsubmit="return confirm('Hapus bundling {{ $b->name }}?')">
+                        <form method="POST" action="{{ route('promo.bundles.destroy', $b) }}" class="d-inline" data-confirm="Hapus bundling {{ $b->name }}?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>

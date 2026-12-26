@@ -64,7 +64,7 @@
             <input name="notes" class="form-control" value="{{ old('notes') }}" maxlength="1000">
         </div>
         <div class="mt-3 d-flex gap-2">
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Catat write-off? Stok langsung berkurang dan tidak bisa dibatalkan.')"><i class="bi bi-check-lg"></i>Catat write-off</button>
+            <button type="submit" class="btn btn-danger" data-confirm="Catat write-off? Stok langsung berkurang dan tidak bisa dibatalkan."><i class="bi bi-check-lg"></i>Catat write-off</button>
             <a href="/app/stock-adjustments" class="btn btn-light">Batal</a>
         </div>
     </form>

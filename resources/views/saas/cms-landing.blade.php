@@ -350,7 +350,7 @@
 </div>
 </form>
 
-<form method="POST" action="{{ route('saas.cms.landing.reset') }}" onsubmit="return confirm('Kembalikan seluruh teks, template & section kustom landing ke default?')">@csrf
+<form method="POST" action="{{ route('saas.cms.landing.reset') }}" data-confirm="Kembalikan seluruh teks, template & section kustom landing ke default?">@csrf
     <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button class="btn danger" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Reset ke Default (Mockup SAAS CORE)</button>
         <span class="mut" style="font-size:11.5px">Menghapus override teks landing, section kustom, dan mengembalikan template aktif ke <code>mockup</code>.</span>

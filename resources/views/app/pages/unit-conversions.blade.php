@@ -48,7 +48,7 @@
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <a class="btn btn-ghost btn-sm" href="{{ route('supply.conversions.edit', $c) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('supply.conversions.destroy', $c) }}" class="d-inline" onsubmit="return confirm('Hapus konversi ini?')">
+                                        <form method="POST" action="{{ route('supply.conversions.destroy', $c) }}" class="d-inline" data-confirm="Hapus konversi ini?">
                                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>

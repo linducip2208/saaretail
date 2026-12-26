@@ -132,7 +132,7 @@
                 <ul class="stock-alerts">
                     @forelse($lowStock as $p)
                     <li class="stock-alert {{ $p->current_stock<=0?'sev-out':($p->current_stock <= ($p->min_stock/2) ? 'sev-critical':'sev-low') }}">
-                        <span class="sa-thumb">@php $imgUrl = $p->image_url ?: asset('app-assets/images/products/mug.svg'); @endphp<img src="{{ $imgUrl }}" onerror="this.onerror=null;this.src='{{ asset('app-assets/images/products/mug.svg') }}'" alt=""></span>
+                        <span class="sa-thumb">@php $imgUrl = $p->image_url ?: asset('app-assets/images/products/mug.svg'); @endphp<img src="{{ $imgUrl }}" data-fallback-src="{{ asset('app-assets/images/products/mug.svg') }}" alt=""></span>
                         <div class="min-w-0">
                             <div class="sa-top"><span class="sa-name" title="{{ $p->name }}">{{ $p->name }}</span></div>
                             <div class="sa-meta">{{ $p->sku }} · {{ $p->category?->name ?? 'Tanpa kategori' }}</div>

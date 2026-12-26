@@ -233,7 +233,7 @@
         <div class="flex items-center justify-between h-16">
             <a href="/" class="flex items-center gap-2.5 group">
                 @if($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="{{ $appName }}" class="h-8 w-auto" onerror="this.onerror=null;this.src='{{ asset('assets/posretail/01-logo-posretail.png') }}'">
+                    <img src="{{ $logoUrl }}" alt="{{ $appName }}" class="h-8 w-auto" data-fallback-src="{{ asset('assets/posretail/01-logo-posretail.png') }}">
                 @else
                     <img src="{{ asset('assets/posretail/01-logo-posretail.png') }}" alt="POS Retail — Mudah, Cepat, Terpercaya" class="h-8 w-auto">
                 @endif
@@ -450,7 +450,7 @@
                         <div class="browser-dot green"></div>
                         <div class="browser-url">pos-retail/app/products</div>
                     </div>
-                    <img src="{{ asset('marketing/screens/products.png') }}?v={{ $shotV }}" alt="Manajemen Produk POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Manajemen Produk</div>')">
+                    <img src="{{ asset('marketing/screens/products.png') }}?v={{ $shotV }}" alt="Manajemen Produk POS Retail" class="w-full" loading="lazy" data-error-placeholder="Screenshot: Manajemen Produk" data-placeholder-class="bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -480,7 +480,7 @@
                         <div class="browser-dot green"></div>
                         <div class="browser-url">pos-retail/app/orders/create</div>
                     </div>
-                    <img src="{{ asset('marketing/screens/pos-web.png') }}?v={{ $shotV }}" alt="Point of Sale POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Point of Sale</div>')">
+                    <img src="{{ asset('marketing/screens/pos-web.png') }}?v={{ $shotV }}" alt="Point of Sale POS Retail" class="w-full" loading="lazy" data-error-placeholder="Screenshot: Point of Sale" data-placeholder-class="bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -510,7 +510,7 @@
                         <div class="browser-dot green"></div>
                         <div class="browser-url">pos-retail/app/stock-opnames</div>
                     </div>
-                    <img src="{{ asset('marketing/screens/stock-opnames.png') }}?v={{ $shotV }}" alt="Manajemen Inventori POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Manajemen Inventori</div>')">
+                    <img src="{{ asset('marketing/screens/stock-opnames.png') }}?v={{ $shotV }}" alt="Manajemen Inventori POS Retail" class="w-full" loading="lazy" data-error-placeholder="Screenshot: Manajemen Inventori" data-placeholder-class="bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -539,7 +539,7 @@
                         <div class="browser-dot green"></div>
                         <div class="browser-url">pos-retail/app/purchase-orders</div>
                     </div>
-                    <img src="{{ asset('marketing/screens/purchase-orders.png') }}?v={{ $shotV }}" alt="Purchase Order POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Purchase Order</div>')">
+                    <img src="{{ asset('marketing/screens/purchase-orders.png') }}?v={{ $shotV }}" alt="Purchase Order POS Retail" class="w-full" loading="lazy" data-error-placeholder="Screenshot: Purchase Order" data-placeholder-class="bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -567,7 +567,7 @@
                         <div class="browser-dot green"></div>
                         <div class="browser-url">pos-retail/app/loyalty-rewards</div>
                     </div>
-                    <img src="{{ asset('marketing/screens/loyalty-rewards.png') }}?v={{ $shotV }}" alt="Program Loyalitas POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Program Loyalitas</div>')">
+                    <img src="{{ asset('marketing/screens/loyalty-rewards.png') }}?v={{ $shotV }}" alt="Program Loyalitas POS Retail" class="w-full" loading="lazy" data-error-placeholder="Screenshot: Program Loyalitas" data-placeholder-class="bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -596,7 +596,7 @@
                         <div class="browser-dot green"></div>
                         <div class="browser-url">pos-retail/app/reports</div>
                     </div>
-                    <img src="{{ asset('marketing/screens/laporan-penjualan.png') }}?v={{ $shotV }}" alt="Laporan & Analisis POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Laporan &amp; Analisis</div>')">
+                    <img src="{{ asset('marketing/screens/laporan-penjualan.png') }}?v={{ $shotV }}" alt="Laporan & Analisis POS Retail" class="w-full" loading="lazy" data-error-placeholder="Screenshot: Laporan &amp; Analisis" data-placeholder-class="bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -761,35 +761,35 @@
         <p class="text-center text-gray-500 max-w-xl mx-auto mb-14 text-lg">Hal-hal yang sering ditanyakan tentang POS Retail.</p>
         <div class="space-y-4">
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
-                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" data-action="accordion">
                     <span>Apa bedanya POS Retail dengan aplikasi kasir lainnya?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
                 <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">POS Retail adalah sistem yang dibangun khusus untuk toko retail Indonesia dengan fokus pada multi-outlet, inventori real-time, purchase order, dan program loyalitas. Berbeda dengan aplikasi kasir pada umumnya yang hanya mencatat transaksi, POS Retail mengelola seluruh aspek bisnis retail &mdash; dari data master, stok, pembelian ke supplier, hingga analisis penjualan dan laporan keuangan.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
-                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" data-action="accordion">
                     <span>Apakah POS Retail bisa digunakan untuk banyak outlet?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
                 <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Ya, POS Retail dirancang untuk multi-outlet. Setiap outlet memiliki data stok, transaksi, dan laporan yang terpisah namun bisa dipantau dari satu dashboard pusat. Transfer stok antar outlet juga didukung. Paket Growth mendukung hingga 5 outlet, dan paket Enterprise unlimited.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
-                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" data-action="accordion">
                     <span>Metode pembayaran apa saja yang didukung?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
                 <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">POS Retail mendukung multi-pembayaran dalam satu transaksi: Tunai, Debit/Kartu, QR, dan Transfer Bank. Anda juga bisa menambah metode pembayaran kustom seperti voucher atau kredit toko. Sistem akan otomatis menghitung total, diskon, pajak, dan kembalian.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
-                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" data-action="accordion">
                     <span>Apakah data saya aman? Bagaimana backup datanya?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
                 <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Keamanan data adalah prioritas kami. POS Retail menggunakan Laravel dengan enkripsi data, audit trail untuk setiap perubahan, dan role-based access control. Backup database bisa dijadwalkan harian otomatis. Untuk deployment on-premise, data 100% di server Anda sendiri.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
-                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" data-action="accordion">
                     <span>Apakah ada aplikasi mobile untuk kasir?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
@@ -1078,5 +1078,6 @@
     }
 </script>
 
+@include('partials.safe-ui')
 </body>
 </html>

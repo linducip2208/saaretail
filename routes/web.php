@@ -143,6 +143,8 @@ Route::middleware(['signed', 'throttle:60,1'])->group(function () {
         ->whereNumber('workOrder')->name('vertical.public.bengkel.respond');
     Route::get('/tracking/{productTenant}/{order}', [App\Http\Controllers\VerticalPublicController::class, 'laundryTrack'])
         ->whereNumber('order')->name('vertical.public.laundry');
+    Route::post('/push-token/{productTenant}', [App\Http\Controllers\VerticalPublicController::class, 'pushTokenRegister'])
+        ->name('vertical.public.push-token');
 });
 
 Route::prefix('portal')->name('portal.')->group(function () {
@@ -440,12 +442,15 @@ Route::prefix('/app/workspace/vertical')->middleware('auth')->name('workspace.ve
         Route::post('/bookings/{booking}/confirm', [App\Http\Controllers\TenantVerticalController::class, 'bengkelBookingConfirm'])->whereNumber('booking')->name('booking.confirm');
         Route::post('/bookings/{booking}/convert', [App\Http\Controllers\TenantVerticalController::class, 'bengkelBookingConvert'])->whereNumber('booking')->name('booking.convert');
         Route::post('/bookings/{booking}/cancel', [App\Http\Controllers\TenantVerticalController::class, 'bengkelBookingCancel'])->whereNumber('booking')->name('booking.cancel');
+        Route::get('/booking-qr', [App\Http\Controllers\TenantVerticalController::class, 'bengkelBookingQr'])->name('booking.qr');
+        Route::get('/work-orders/{workOrder}/qr', [App\Http\Controllers\TenantVerticalController::class, 'bengkelWorkOrderQr'])->whereNumber('workOrder')->name('work-order.qr');
     });
     Route::prefix('pos-laundry')->name('laundry.')->group(function () {
         Route::post('/services', [App\Http\Controllers\TenantVerticalController::class, 'laundryServiceStore'])->name('service.store');
         Route::post('/orders', [App\Http\Controllers\TenantVerticalController::class, 'laundryOrderStore'])->name('order.store');
         Route::post('/orders/{order}/transition', [App\Http\Controllers\TenantVerticalController::class, 'laundryTransition'])->whereNumber('order')->name('order.transition');
         Route::post('/orders/{order}/pickup', [App\Http\Controllers\TenantVerticalController::class, 'laundryPickupStore'])->whereNumber('order')->name('order.pickup');
+        Route::get('/orders/{order}/qr', [App\Http\Controllers\TenantVerticalController::class, 'laundryOrderQr'])->whereNumber('order')->name('order.qr');
     });
     Route::prefix('pos-apotek')->name('apotek.')->group(function () {
         Route::post('/medicines', [App\Http\Controllers\TenantVerticalController::class, 'apotekMedicineStore'])->name('medicine.store');
@@ -491,6 +496,7 @@ Route::prefix('/app/finance')->middleware('auth')->name('finance.')->group(funct
 
     Route::get('/rates/baru', [App\Http\Controllers\FinanceController::class, 'rateCreate'])->name('rates.create');
     Route::post('/rates', [App\Http\Controllers\FinanceController::class, 'rateStore'])->name('rates.store');
+    Route::post('/rates/sync', [App\Http\Controllers\FinanceController::class, 'rateSync'])->name('rates.sync');
     Route::get('/rates/{rate}/ubah', [App\Http\Controllers\FinanceController::class, 'rateEdit'])->name('rates.edit');
     Route::put('/rates/{rate}', [App\Http\Controllers\FinanceController::class, 'rateUpdate'])->name('rates.update');
     Route::delete('/rates/{rate}', [App\Http\Controllers\FinanceController::class, 'rateDestroy'])->name('rates.destroy');

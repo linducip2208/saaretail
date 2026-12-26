@@ -62,7 +62,7 @@
             </div>
         </form>
         <hr>
-        <form method="POST" action="{{ route('tillora.store.customer.destroy', $customer) }}" onsubmit="return confirm('Hapus pelanggan ini? Batalkan bila ia punya riwayat transaksi.')">
+        <form method="POST" action="{{ route('tillora.store.customer.destroy', $customer) }}" data-confirm="Hapus pelanggan ini? Batalkan bila ia punya riwayat transaksi.">
             @csrf @method('DELETE')
             <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Hapus pelanggan</button>
             <span class="form-text ms-2">Ditolak bila masih punya transaksi.</span>

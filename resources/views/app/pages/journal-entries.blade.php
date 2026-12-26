@@ -91,14 +91,14 @@
                     <td class="text-end text-nowrap">
                         @if($j->status === 'draft')
                         <a class="btn btn-ghost btn-sm" href="{{ route('finance.journals.edit', $j) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('finance.journals.post', $j) }}" class="d-inline" onsubmit="return confirm('Posting jurnal {{ $j->journal_number }}?')">
+                        <form method="POST" action="{{ route('finance.journals.post', $j) }}" class="d-inline" data-confirm="Posting jurnal {{ $j->journal_number }}?">
                             @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Posting"><i class="bi bi-check-circle"></i></button>
                         </form>
-                        <form method="POST" action="{{ route('finance.journals.destroy', $j) }}" class="d-inline" onsubmit="return confirm('Hapus draft {{ $j->journal_number }}?')">
+                        <form method="POST" action="{{ route('finance.journals.destroy', $j) }}" class="d-inline" data-confirm="Hapus draft {{ $j->journal_number }}?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                         @elseif($j->status === 'posted')
-                        <form method="POST" action="{{ route('finance.journals.void', $j) }}" class="d-inline" onsubmit="return confirm('Void jurnal {{ $j->journal_number }}?')">
+                        <form method="POST" action="{{ route('finance.journals.void', $j) }}" class="d-inline" data-confirm="Void jurnal {{ $j->journal_number }}?">
                             @csrf<button class="btn btn-ghost btn-sm text-warning" type="submit" title="Void"><i class="bi bi-x-circle"></i></button>
                         </form>
                         @endif

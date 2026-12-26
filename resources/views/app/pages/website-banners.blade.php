@@ -36,7 +36,7 @@
                     <td class="text-muted">{{ $banner->sort_order }}</td>
                     <td class="col-actions text-end">
                         <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('website.banners.edit', $banner) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('website.banners.destroy', $banner) }}" class="d-inline" onsubmit="return confirm('Hapus banner ini?')">
+                        <form method="POST" action="{{ route('website.banners.destroy', $banner) }}" class="d-inline" data-confirm="Hapus banner ini?">
                             @csrf @method('DELETE')
                             <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>

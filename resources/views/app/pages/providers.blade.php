@@ -73,7 +73,7 @@
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <a class="btn btn-ghost btn-sm" href="{{ route('ops.providers.edit', $p) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('ops.providers.destroy', $p) }}" class="d-inline" onsubmit="return confirm('Hapus provider {{ $p->name }}?')">
+                                        <form method="POST" action="{{ route('ops.providers.destroy', $p) }}" class="d-inline" data-confirm="Hapus provider {{ $p->name }}?">
                                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>

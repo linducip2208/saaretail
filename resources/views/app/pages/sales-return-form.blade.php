@@ -22,7 +22,7 @@
     <form method="GET" action="/app/sales/returns/baru" class="row g-3 mb-3">
         <div class="col-md-6">
             <label class="form-label">Order sumber</label>
-            <select name="order_id" class="form-select" onchange="this.form.submit()">
+            <select name="order_id" class="form-select" data-autosubmit="1">
                 <option value="">— Pilih order —</option>
                 @foreach($orders as $o)
                 <option value="{{ $o->id }}" {{ (int) request('order_id') === (int) $o->id ? 'selected' : '' }}>{{ $o->order_number }}</option>

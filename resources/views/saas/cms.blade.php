@@ -64,7 +64,7 @@
     </details>
     @endif
 </div>
-<form class="inline" method="POST" action="{{ route('saas.cms.pages.destroy', $p->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" onclick="return confirm('Hapus halaman?')">Hapus {{ $p->slug }}</button></form>
+<form class="inline" method="POST" action="{{ route('saas.cms.pages.destroy', $p->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" data-confirm="Hapus halaman?">Hapus {{ $p->slug }}</button></form>
 </td></tr>
 @empty<tr><td colspan="5" class="mut">Belum ada halaman.</td></tr>@endforelse</table></div>
 
@@ -132,7 +132,7 @@
 <textarea name="content" rows="2">{{ $post->content }}</textarea>
 <label style="display:inline"><input type="checkbox" name="featured" value="1" @checked($post->featured)> featured</label>
 <button class="btn sec" type="submit">Simpan</button></form>
-<form class="inline" method="POST" action="{{ route('saas.cms.posts.destroy', $post->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" onclick="return confirm('Hapus artikel?')">Hapus {{ $post->slug }}</button></form>
+<form class="inline" method="POST" action="{{ route('saas.cms.posts.destroy', $post->getKey()) }}">@csrf @method('DELETE')<button class="btn danger" type="submit" data-confirm="Hapus artikel?">Hapus {{ $post->slug }}</button></form>
 <span class="mut">{{ $post->views }} views &middot; {{ $post->revisions_count }} revisi</span>
 @if($post->revisions->isNotEmpty())
 <div style="margin-top:6px;font-size:11px">
@@ -312,7 +312,7 @@
             <button class="btn sec sm" type="submit">Simpan</button>
         </div>
         </form>
-        <form class="inline" method="POST" action="{{ route('saas.cms.redirects.destroy', $r->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit" onclick="return confirm('Hapus redirect {{ $r->source_path }}?')">Hapus</button></form>
+        <form class="inline" method="POST" action="{{ route('saas.cms.redirects.destroy', $r->getKey()) }}">@csrf @method('DELETE')<button class="btn danger sm" type="submit" data-confirm="Hapus redirect {{ $r->source_path }}?">Hapus</button></form>
         <span class="mut" style="font-size:11px">{{ number_format((int) $r->hits) }} hits</span>
     </td>
 </tr>

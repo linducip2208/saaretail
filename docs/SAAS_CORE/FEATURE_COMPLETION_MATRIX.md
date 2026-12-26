@@ -1,5 +1,15 @@
 # FEATURE COMPLETION MATRIX & SCORING — SAAS CORE v2.36.0
 
+> **Catatan pembaruan v2.59.0 (2026-12-26):** tabel skor di bawah adalah baseline audit v2.36.0.
+> Fitur yang selesai setelah baseline ini sudah tersedia dan teruji: grace period lisensi (v2.52),
+> rekonsiliasi bank manual + SEO audit CMS + monitoring antrian (v2.52), prepaid wallet + auto-pay (v2.53),
+> booking servis online + notifikasi pelanggan vertikal (v2.54), reservasi RestO + reseller multi-tier &
+> auto payout (v2.55), harga per outlet (v2.56), QR lokal + email/push pelanggan + CSP nonce (v2.57),
+> QR Bengkel/Laundry + push token + sinkron kurs API + laporan lintas kurs (v2.58), CSP strict penuh +
+> Web Push VAPID + event alert plan (v2.59). Skor historis tidak diubah; bukti terbaru ada di
+> `CHANGELOG.md`, `TEST_EVIDENCE.md`, dan `docs/TODO.md`. Blocker eksternal (repo POS eksternal,
+> live sandbox, MySQL prod/PITR, device/Flutter, pentest/load staging) tetap terbuka.
+
 Metode: skor berbasis bukti (implementasi + test + keamanan + dokumentasi). Bobot: functional
 25, backend/DB 20, security/isolation 20, automated test 15, UI/UX 10, docs/ops 10.
 Tidak ada skor 100 untuk fitur yang belum terverifikasi eksternal. Target 100/100.

@@ -1,5 +1,12 @@
 # PRODUCTION READINESS — SAAS CORE v2.36.1
 
+> **Catatan pembaruan v2.59.0 (2026-12-26):** daftar di bawah adalah snapshot v2.36.1. Status host
+> kini mencakup lisensi grace period, rekonsiliasi bank manual, pre-paid wallet, QR lokal/Bengkel/
+> Laundry, notifikasi email/push pelanggan + Web Push VAPID, CSP strict penuh (`script-src-attr
+> 'none'`), multi-currency + sinkron kurs + laporan lintas kurs, event alert plan, serta harga per
+> outlet. Blocker eksternal/operasional (live payment/SMTP, MySQL prod/PITR, Supervisor staging,
+> repo POS eksternal, Flutter/device, load/pentest staging, CI MySQL) tetap belum selesai.
+
 Status keseluruhan: **READY WITH BLOCKERS (host SAAS CORE + POS Retail); bukan 100/100 penuh.**
 Sumber kebenaran: `MASTER_FINALIZATION_100.md`, `FINAL_AUDIT.md`, `FEATURE_COMPLETION_MATRIX.md`.
 

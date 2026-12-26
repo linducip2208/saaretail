@@ -33,3 +33,5 @@ Schedule::command('saas:billing-cycle')->dailyAt('00:30'); // lifecycle + schedu
 Schedule::command('saas:notifications:retry')->everyFiveMinutes(); // retry notifikasi failed (maks 3x)
 Schedule::command('saas:monitor')->everyFifteenMinutes(); // monitoring DB/queue/provisioning + alert
 Schedule::command('saas:events:process')->everyMinute()->withoutOverlapping(); // outbox event -> webhook company
+Schedule::command('saas:for-each-tenant finance:sync-rates')->dailyAt('01:45')
+    ->when(fn () => trim((string) config('saas.exchange_rate_sync.url', '')) !== ''); // sinkron kurs API eksternal (opsional)

@@ -42,7 +42,7 @@
                             <td>{!! $r->active ? '<span class="badge bg-success">Ya</span>' : '<span class="badge bg-secondary">Tidak</span>' !!}</td>
                             <td class="col-actions text-end">
                                 <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('master.brands', ['q' => request('q'), 'edit' => $r->id]) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('master.brands.destroy', $r) }}" class="d-inline" onsubmit="return confirm('Hapus brand ini?')">
+                                <form method="POST" action="{{ route('master.brands.destroy', $r) }}" class="d-inline" data-confirm="Hapus brand ini?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>

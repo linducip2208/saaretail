@@ -16,7 +16,7 @@
                         <p class="page-subtitle">Struk penjualan asli dari database.</p>
                     </div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-light" onclick="window.print()"><i class="bi bi-printer"></i>Print</button>
+                        <button type="button" class="btn btn-light" data-action="print"><i class="bi bi-printer"></i>Print</button>
                         <a class="btn btn-primary" href="/pos"><i class="bi bi-upc-scan"></i>Buka Kasir</a>
                     </div>
                 </div>

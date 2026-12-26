@@ -376,8 +376,10 @@ class TenantPlanService
         }
         $quote = $this->quote($tenant, $plan->product_slug, $plan->slug, $cycle, $outletIds);
         $isChange = $current !== null;
+        $oldPlanSlug = $current?->plan?->slug;
+        $oldPrice = (int) ($current?->plan?->price_monthly ?? 0);
 
-        return DB::connection('central')->transaction(function () use ($tenant, $plan, $cycle, $outletIds, $meta, $quote, $current, $isChange, $actorId, $startTrial) {
+        $result = DB::connection('central')->transaction(function () use ($tenant, $plan, $cycle, $outletIds, $meta, $quote, $current, $isChange, $actorId, $startTrial) {
             $previousCount = ProductSubscription::where('tenant_id', $tenant->getKey())
                 ->where('product_slug', $plan->product_slug)->count();
             if ($current) {
@@ -462,6 +464,25 @@ class TenantPlanService
                 'quote' => $quote, 'invoice' => $invoice, 'credit_note' => $creditNote,
             ];
         });
+
+        $newPrice = (int) $plan->price_monthly;
+        $event = $isChange && $newPrice < $oldPrice ? 'plan.downgraded' : 'plan.upgraded';
+        try {
+            app(PlanAlertService::class)->dispatchPlanChange($tenant, $event, [
+                'product_slug' => $plan->product_slug,
+                'plan_slug' => $plan->slug,
+                'plan_name' => $plan->name,
+                'billing_cycle' => $cycle,
+                'from_plan' => $oldPlanSlug,
+                'from_plan_price' => $oldPrice,
+                'to_plan_price' => $newPrice,
+                'status' => $result['subscription']->status,
+                'invoice_number' => $result['invoice']?->number,
+            ]);
+        } catch (\Throwable) {
+        }
+
+        return $result;
     }
 
     public function changePlan(Tenant $tenant, string $productSlug, string $planSlug, string $cycle = 'monthly', ?array $outletIds = null, ?int $actorId = null): array
@@ -592,7 +613,9 @@ class TenantPlanService
         if (! $current) {
             return null;
         }
-        return DB::connection('central')->transaction(function () use ($tenant, $current, $productSlug, $actorId) {
+        $planSlug = $current->plan?->slug;
+        $planName = $current->plan?->name;
+        $cancelled = DB::connection('central')->transaction(function () use ($tenant, $current, $productSlug, $actorId) {
             $current->update(['status' => 'cancelled', 'cancelled_at' => now()]);
             ProductBranchSeat::where('product_subscription_id', $current->getKey())
                 ->where('status', 'active')->update(['status' => 'cancelled', 'cancelled_at' => now()]);
@@ -610,6 +633,17 @@ class TenantPlanService
 
             return $current->fresh();
         });
+        try {
+            app(PlanAlertService::class)->dispatchPlanChange($tenant, 'plan.cancelled', [
+                'product_slug' => $productSlug,
+                'plan_slug' => $planSlug,
+                'plan_name' => $planName,
+                'from_plan' => $planSlug,
+            ]);
+        } catch (\Throwable) {
+        }
+
+        return $cancelled;
     }
 
     /**
@@ -802,6 +836,7 @@ class TenantPlanService
             }
         }
         $soft = (int) ($plan->soft_limit_percent ?: 80);
+        $spendCap = $plan->max_overage_amount !== null ? (int) $plan->max_overage_amount : null;
         $branchCount = $sub->activeSeats()->count();
         $metrics = [];
         $add = function (string $key, string $label, int $used, ?int $limit, int $overagePrice = 0, string $unit = '') use (&$metrics, $soft) {
@@ -826,12 +861,16 @@ class TenantPlanService
         $add('transactions', 'Transaksi bulan ini', $transactions, $plan->max_transactions_monthly === null ? null : (int) $plan->max_transactions_monthly, (int) $plan->overage_transaction_price);
         $add('storage_mb', 'Storage (MB)', $sum('storage_mb'), $plan->max_storage_mb === null ? null : (int) $plan->max_storage_mb);
         $add('api_calls', 'API call', $sum('api_calls'), $plan->api_quota_monthly === null ? null : (int) $plan->api_quota_monthly);
+        $estimatedOverage = (int) array_sum(array_column($metrics, 'overage_estimate'));
 
         return [
             'product_slug' => $productSlug, 'plan_slug' => $plan->slug, 'plan_name' => $plan->name,
             'status' => $sub->status, 'period' => $period, 'soft_limit_percent' => $soft,
             'metrics' => $metrics,
-            'estimated_overage_total' => (int) array_sum(array_column($metrics, 'overage_estimate')),
+            'estimated_overage_total' => $estimatedOverage,
+            'overage_price_per_transaction' => (int) $plan->overage_transaction_price,
+            'spend_cap' => $spendCap,
+            'spend_cap_reached' => $spendCap !== null && $spendCap > 0 && $estimatedOverage >= $spendCap,
             'active_branches' => $branchCount, 'included_outlets' => (int) $plan->included_outlets,
         ];
     }

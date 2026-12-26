@@ -58,6 +58,76 @@ class MultiCurrencyTest extends TestCase
         $this->assertSame(['SGD', 'USD'], $codes);
     }
 
+    public function test_exchange_rate_sync_from_external_api_command_and_ui(): void
+    {
+        $owner = $this->owner();
+        config([
+            'saas.exchange_rate_sync.url' => 'https://kurs.contoh.id/latest',
+            'saas.exchange_rate_sync.api_key' => 'rahasia-kurs',
+            'saas.exchange_rate_sync.key_param' => 'apikey',
+            'saas.exchange_rate_sync.rates_path' => 'rates',
+        ]);
+        $idrRate = 16000;
+        \Illuminate\Support\Facades\Http::fake(function ($request) use (&$idrRate) {
+            return \Illuminate\Support\Facades\Http::response([
+                'base' => 'USD',
+                'rates' => ['USD' => 1, 'IDR' => $idrRate, 'SGD' => 1.25, 'JPY' => 100],
+            ], 200);
+        });
+
+        // Tombol UI: sinkron kurs lewat controller (izin create-finance).
+        $this->actingAs($owner)->post(route('finance.rates.sync'))
+            ->assertRedirect('/app/exchange-rates')->assertSessionHas('success');
+        $usd = ExchangeRate::where('currency', 'USD')->firstOrFail();
+        $sgd = ExchangeRate::where('currency', 'SGD')->firstOrFail();
+        $this->assertEquals(16000, (float) $usd->rate);
+        $this->assertEquals(12800, (float) $sgd->rate); // 16000 / 1.25
+        $this->assertNull(ExchangeRate::where('currency', 'IDR')->first());
+        $this->assertEqualsWithDelta(160, (float) ExchangeRate::where('currency', 'JPY')->value('rate'), 0.001);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) => str_contains($request->url(), 'apikey=rahasia-kurs'));
+
+        // Command artisan memakai service yang sama + memperbarui kurs tanggal sama (upsert).
+        $idrRate = 16500;
+        $this->artisan('finance:sync-rates')->assertSuccessful();
+        $this->assertEquals(16500, (float) $usd->fresh()->rate);
+        $this->assertSame(1, ExchangeRate::where('currency', 'USD')->whereDate('effective_date', now()->toDateString())->count());
+
+        // URL belum dikonfigurasi: UI menolak dengan pesan, command gagal aman.
+        config(['saas.exchange_rate_sync.url' => '']);
+        $this->actingAs($owner)->post(route('finance.rates.sync'))
+            ->assertRedirect('/app/exchange-rates')->assertSessionHasErrors('sync');
+        $this->artisan('finance:sync-rates')->assertFailed();
+    }
+
+    public function test_exchange_rate_sync_falls_back_to_secondary_provider(): void
+    {
+        config([
+            'saas.exchange_rate_sync.url' => 'https://primary.contoh.id/latest',
+            'saas.exchange_rate_sync.fallback.url' => 'https://fallback.contoh.id/latest',
+            'saas.exchange_rate_sync.fallback.api_key' => 'fb-key',
+            'saas.exchange_rate_sync.fallback.key_param' => 'token',
+        ]);
+        \Illuminate\Support\Facades\Http::fake([
+            'primary.contoh.id/*' => \Illuminate\Support\Facades\Http::response('down', 503),
+            'fallback.contoh.id/*' => \Illuminate\Support\Facades\Http::response([
+                'base' => 'USD', 'rates' => ['USD' => 1, 'IDR' => 15500, 'SGD' => 1.24],
+            ], 200),
+        ]);
+
+        $result = app(\App\Services\ExchangeRateSyncService::class)->sync(now()->toDateString());
+        $this->assertSame('fallback', $result['provider']);
+        $this->assertSame(2, $result['attempts']);
+        $this->assertStringContainsString('primary', $result['failed_providers'][0]);
+        $this->assertEquals(15500, (float) ExchangeRate::where('currency', 'USD')->firstOrFail()->rate);
+        $this->assertEqualsWithDelta(12500, (float) ExchangeRate::where('currency', 'SGD')->firstOrFail()->rate, 0.01);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) => str_contains($request->url(), 'fallback.contoh.id') && str_contains($request->url(), 'token=fb-key'));
+
+        // Semua provider gagal -> error jelas.
+        config(['saas.exchange_rate_sync.fallback.url' => '']);
+        $this->expectException(\RuntimeException::class);
+        app(\App\Services\ExchangeRateSyncService::class)->sync(now()->toDateString());
+    }
+
     public function test_pos_checkout_foreign_currency_uses_server_rate_and_stores_conversion(): void
     {
         ExchangeRate::create(['currency' => 'USD', 'rate' => 16000, 'effective_date' => now()->toDateString()]);

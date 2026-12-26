@@ -14,9 +14,14 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/bank-statements"><i class="bi bi-bank"></i> Mutasi bank</a>
+        <form method="POST" action="{{ route('finance.rates.sync') }}" class="d-inline">@csrf<button class="btn btn-light" type="submit"><i class="bi bi-cloud-arrow-down"></i> Sinkron kurs API</button></form>
         <a class="btn btn-primary" href="/app/finance/rates/baru"><i class="bi bi-plus-lg"></i> Tambah kurs</a>
     </div>
 </div>
+
+@if($errors->any())
+<div class="alert-strip is-danger mb-4"><i class="bi bi-exclamation-triangle"></i><div><strong>Gagal sinkron kurs.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div></div>
+@endif
 
 <div class="row g-app mb-4">
     <div class="col-6 col-xl-4">
@@ -69,7 +74,7 @@
                             <td>{{ $x->effective_date ? $x->effective_date->format('d M Y') : '-' }}</td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('finance.rates.edit', $x) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('finance.rates.destroy', $x) }}" class="d-inline" onsubmit="return confirm('Hapus kurs ini?')">
+                                <form method="POST" action="{{ route('finance.rates.destroy', $x) }}" class="d-inline" data-confirm="Hapus kurs ini?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

@@ -49,7 +49,7 @@
     <div class="table-toolbar">
         <form method="GET" action="{{ route('website.media') }}" class="d-flex gap-2">
             <input name="q" class="form-control" placeholder="Cari nama file..." value="{{ request('q') }}">
-            <select name="type" class="form-select" onchange="this.form.submit()">
+            <select name="type" class="form-select" data-autosubmit="1">
                 <option value="">Semua tipe</option>
                 <option value="image" {{ request('type') === 'image' ? 'selected' : '' }}>Gambar</option>
                 <option value="video" {{ request('type') === 'video' ? 'selected' : '' }}>Video</option>
@@ -84,7 +84,7 @@
                         </form>
                     </td>
                     <td class="col-actions text-end">
-                        <form method="POST" action="{{ route('website.media.destroy', $file) }}" class="d-inline" onsubmit="return confirm('Hapus file ini?')">
+                        <form method="POST" action="{{ route('website.media.destroy', $file) }}" class="d-inline" data-confirm="Hapus file ini?">
                             @csrf @method('DELETE')
                             <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>

@@ -35,7 +35,7 @@
 <label><input type="checkbox" name="published" value="1" @checked($a->published) style="width:auto"> terbit</label>
 <button class="btn sec" type="submit">Simpan</button>
 </form>
-<form method="POST" action="{{ route('saas.support.kb.destroy', $a->getKey()) }}" class="inline">@csrf @method('DELETE')<button class="btn danger" type="submit" onclick="return confirm('Hapus artikel?')">Hapus {{ $a->slug }}</button></form>
+<form method="POST" action="{{ route('saas.support.kb.destroy', $a->getKey()) }}" class="inline">@csrf @method('DELETE')<button class="btn danger" type="submit" data-confirm="Hapus artikel?">Hapus {{ $a->slug }}</button></form>
 @endforeach
 </div>
 @endsection

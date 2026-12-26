@@ -45,7 +45,7 @@ const PosPrinter = {
 
         let headerHtml = '';
         if (this.config.showLogo && this.config.appLogo) {
-            headerHtml += `<div class="center" style="margin-bottom:2mm"><img src="${this.config.appLogo}" style="max-width:60mm; max-height:20mm; display:block; margin:0 auto;" onerror="this.style.display='none'"></div>`;
+            headerHtml += `<div class="center" style="margin-bottom:2mm"><img src="${this.config.appLogo}" style="max-width:60mm; max-height:20mm; display:block; margin:0 auto;" data-hide-on-error="1"></div>`;
         }
         if (this.config.showName) {
             headerHtml += `<div class="center bold">${this._esc(this.config.appName)}</div>`;
@@ -63,6 +63,7 @@ const PosPrinter = {
         <html>
         <head>
             <meta charset="UTF-8">
+            <script src="${window.location.origin}/app-assets/js/safe-ui.js"></script>
             <style>
                 @page { margin: 0; size: 80mm auto; }
                 body { font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.4; width: 72mm; margin: 4mm auto; }
@@ -98,13 +99,17 @@ const PosPrinter = {
             <hr>
             ${this.config.showFooter ? `<div class="center" style="font-size:10px">${this._esc(this.config.receiptFooter)}</div>` : ''}
             <br>
-            <script>window.onload = function() { window.print(); setTimeout(function() { window.close(); }, 500); }</` + `script>
         </body>
         </html>`;
 
         const printWindow = window.open('', '_blank', 'width=300,height=600');
         printWindow.document.write(html);
         printWindow.document.close();
+        printWindow.focus();
+        setTimeout(function () {
+            try { printWindow.print(); } catch (e) {}
+            setTimeout(function () { try { printWindow.close(); } catch (e) {} }, 500);
+        }, 150);
     },
 
     _esc: function(str) {

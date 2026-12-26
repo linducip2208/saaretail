@@ -126,5 +126,6 @@
             <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} &middot; Powered by Laravel</p>
         </div>
     </footer>
+@include('partials.safe-ui')
 </body>
 </html>

@@ -55,6 +55,14 @@ class CollectUsage extends Command
                 );
             }
             $this->syncUserDirectory($tenant);
+            try {
+                $slugs = \App\Models\Saas\ProductSubscription::where('tenant_id', $tenant->getKey())
+                    ->whereIn('status', ['trial', 'active', 'past_due'])->distinct()->pluck('product_slug');
+                foreach ($slugs as $slug) {
+                    app(\App\Services\Saas\PlanAlertService::class)->checkProductQuota($tenant, (string) $slug);
+                }
+            } catch (\Throwable) {
+            }
             $count++;
         }
         SaasAuditLog::create(['action' => 'usage.collected', 'detail' => "Snapshot usage {$count} tenant periode {$period}."]);

@@ -32,6 +32,12 @@ class EnforceApiQuota
         }
         $used = (int) cache()->increment($key);
         $cap = ($cap === null || $cap === '' || ! is_numeric($cap)) ? null : (int) $cap;
+        if ($cap !== null && $cap > 0) {
+            try {
+                app(\App\Services\Saas\PlanAlertService::class)->checkApiQuota($tenant, $used, $cap);
+            } catch (\Throwable) {
+            }
+        }
         if ($cap !== null && $cap > 0 && $used > $cap) {
             return response()->json([
                 'message' => 'Kuota API bulanan plan tercapai ('.$cap.').',

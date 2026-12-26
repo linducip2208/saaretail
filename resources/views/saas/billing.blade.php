@@ -84,7 +84,7 @@
 <form class="inline" method="POST" action="{{ route('saas.billing.refund', $p->getKey()) }}">@csrf
 <input type="number" name="amount" min="1" max="{{ $p->amount - $p->refunded_amount }}" value="{{ $p->amount - $p->refunded_amount }}" style="width:110px;display:inline-block;margin:0" required>
 <input name="reason" placeholder="alasan refund" style="width:140px;display:inline-block;margin:0">
-<button class="btn danger" type="submit" onclick="return confirm('Proses refund & terbitkan credit note?')">Refund</button></form>
+<button class="btn danger" type="submit" data-confirm="Proses refund & terbitkan credit note?">Refund</button></form>
 @endif
 </td></tr>
 @endforeach</table></div>

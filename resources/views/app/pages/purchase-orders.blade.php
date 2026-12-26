@@ -55,17 +55,17 @@
                         <a class="btn btn-ghost btn-icon btn-sm" href="/app/purchase-order-details?id={{ $po->id }}" aria-label="View details"><i class="bi bi-eye"></i></a>
                         @if($po->status === 'draft')
                         <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('supply.po.edit', $po) }}" aria-label="Ubah"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('supply.po.order', $po) }}" class="d-inline" onsubmit="return confirm('Pesan ke supplier?')">
+                        <form method="POST" action="{{ route('supply.po.order', $po) }}" class="d-inline" data-confirm="Pesan ke supplier?">
                             @csrf<button class="btn btn-ghost btn-icon btn-sm text-primary" type="submit" aria-label="Order" title="Pesan"><i class="bi bi-send"></i></button>
                         </form>
-                        <form method="POST" action="{{ route('supply.po.destroy', $po) }}" class="d-inline" onsubmit="return confirm('Hapus draft {{ $po->po_number }}?')">
+                        <form method="POST" action="{{ route('supply.po.destroy', $po) }}" class="d-inline" data-confirm="Hapus draft {{ $po->po_number }}?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-icon btn-sm text-danger" type="submit" aria-label="Hapus" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                         @elseif($po->status === 'ordered')
-                        <form method="POST" action="{{ route('supply.po.receive', $po) }}" class="d-inline" onsubmit="return confirm('Tandai {{ $po->po_number }} diterima? Stok & jurnal tercatat.')">
+                        <form method="POST" action="{{ route('supply.po.receive', $po) }}" class="d-inline" data-confirm="Tandai {{ $po->po_number }} diterima? Stok & jurnal tercatat.">
                             @csrf<button class="btn btn-ghost btn-icon btn-sm text-success" type="submit" aria-label="Terima" title="Terima barang"><i class="bi bi-box-arrow-in-down"></i></button>
                         </form>
-                        <form method="POST" action="{{ route('supply.po.cancel', $po) }}" class="d-inline" onsubmit="return confirm('Batalkan {{ $po->po_number }}?')">
+                        <form method="POST" action="{{ route('supply.po.cancel', $po) }}" class="d-inline" data-confirm="Batalkan {{ $po->po_number }}?">
                             @csrf<button class="btn btn-ghost btn-icon btn-sm text-warning" type="submit" aria-label="Batal" title="Batalkan"><i class="bi bi-x-circle"></i></button>
                         </form>
                         @endif

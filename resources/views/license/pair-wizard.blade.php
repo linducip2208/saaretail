@@ -55,7 +55,7 @@
           autocomplete="off"
           autofocus
           class="block w-full px-4 py-3.5 bg-white border border-slate-300 rounded-lg font-mono uppercase tracking-wider text-center text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[#206bc4] focus:border-[#206bc4]"
-          oninput="this.value = this.value.toUpperCase()"
+          data-uppercase="1"
         >
         <p class="text-xs text-slate-500 mt-1.5">Format: 4 grup × 5 karakter, dipisahkan tanda hubung.</p>
       </div>
@@ -95,5 +95,6 @@
   });
 </script>
 
+@include('partials.safe-ui')
 </body>
 </html>

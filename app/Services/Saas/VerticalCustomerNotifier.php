@@ -36,13 +36,26 @@ class VerticalCustomerNotifier
         if ($channels === []) {
             return null;
         }
-        if ((string) config('saas.push_endpoint', '') !== '') {
-            $channels[] = 'push';
-        }
         $tenant = $pt->tenant ?? Tenant::find($pt->tenant_id);
         if (! $tenant) {
             return null;
         }
+        $pushTokens = app(PushTokenService::class)->tokensFor(
+            $tenant, $pt->product?->slug, $email !== '' ? $email : null, $phone !== '' ? $phone : null
+        );
+        if ((string) config('saas.push_endpoint', '') !== '' || $pushTokens !== []) {
+            if (! in_array('push', $channels, true)) {
+                $channels[] = 'push';
+            }
+        }
+        $dispatchPayload = $payload;
+        if ($pushTokens !== []) {
+            $dispatchPayload['device_tokens'] = $pushTokens;
+        }
+        $dispatchPayload += [
+            'product' => $pt->product?->slug,
+            'product_tenant' => $pt->slug,
+        ];
         try {
             $results = $this->notifications->dispatch($event, [
                 'tenant' => $tenant,
@@ -51,10 +64,7 @@ class VerticalCustomerNotifier
                 'email' => $email !== '' ? $email : null,
                 'title' => $title,
                 'body' => $body,
-                'payload' => $payload + [
-                    'product' => $pt->product?->slug,
-                    'product_tenant' => $pt->slug,
-                ],
+                'payload' => $dispatchPayload,
             ]);
             $first = $results[0] ?? null;
 

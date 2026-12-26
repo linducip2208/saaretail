@@ -1,15 +1,25 @@
 ---
 title: Roadmap Rilis & TODO Pengembangan
-description: Status rilis terkini SAARetail v2.57.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
+description: Status rilis terkini SAARetail v2.59.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
 order: 2
 updated: 2026-12-26
 ---
 
 Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teruji, serta apa yang masih menjadi TODO.
 
-> Versi saat ini: **v2.57.0** — QR meja lokal, notifikasi email/push pelanggan vertikal (reservasi RestO, booking Bengkel, Laundry), CSP nonce, multi-currency POS, harga produk per outlet, reservasi meja RestO online, dan reseller multi-tier dengan auto payout.
+> Versi saat ini: **v2.59.0** — CSP strict penuh (`script-src-attr 'none'`), Web Push VAPID + service worker, event alert plan proaktif (`plan.limit_approached/reached/upgraded/downgraded/cancelled`), plus seluruh fitur v2.52.0–v2.58.0 (QR Bengkel/Laundry, push device token, sinkron kurs API, laporan lintas kurs, QR lokal, email/push pelanggan vertikal, CSP nonce, multi-currency POS, harga per outlet, reservasi meja RestO online, reseller multi-tier + auto payout).
 
-## Baru-baru ini selesai (v2.52.0–v2.57.0)
+## Baru-baru ini selesai (v2.59.0)
+
+- [x] **CSP strict penuh**: handler inline direfaktor ke delegasi `safe-ui.js` (`data-confirm/call/action/...`), POS memakai event delegation, header `script-src-attr 'none'`.
+- [x] **Web Push VAPID + service worker**: `WebPushService` (aes128gcm + VAPID ES256), `php artisan push:vapid-keys`, pendaftaran otomatis dari halaman publik reservasi/booking, `sw.js` v9 `push`/`notificationclick`.
+- [x] **Event alert plan**: notifikasi `plan.limit_approached`, `plan.limit_reached`, `plan.upgraded`, `plan.downgraded`, `plan.cancelled` (in_app + email, dedupe).
+- [x] **Provider kurs fallback + metered spend cap**: fallback provider kurs otomatis (`SAAS_EXCHANGE_RATE_FALLBACK_*`); `product_plans.max_overage_amount` + overage diizinkan sampai spend cap lalu hard-block; kuota transaksi POS Retail mengikuti plan aplikasi.
+- [x] **Sinkronisasi dokumen MD stale** dengan status implementasi v2.59.0.
+
+## Baru-baru ini selesai (v2.52.0–v2.58.0)
+
+- [x] **QR Bengkel/Laundry, push device token, sinkron kurs API, laporan lintas kurs (v2.58.0)**: `vertical-public/link-qr`, `saas_push_tokens` + `PushTokenService` + endpoint signed push-token, `ExchangeRateSyncService` + `finance:sync-rates` + tombol sinkron kurs, konversi kurs historis di `FinancialReportService` (`MultiCurrencyTest`, `EventReportingTest`, `VerticalWorkspaceUiTest`).
 
 - [x] **Harga per outlet (v2.56.0)**: override harga jual/member/grosir per outlet dipakai checkout server-side & endpoint POS (`ProductOutletPriceTest`).
 - [x] **Reservasi meja RestO online + reseller multi-tier & auto payout (v2.55.0)**: halaman reservasi bertanda tangan, validasi kapasitas/bentrok ±2 jam, komisi 2 level + payout batch.
@@ -59,8 +69,10 @@ Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teru
 - [ ] **Supervisor queue worker produksi** — konfigurasi tersedia di `DEPLOYMENT.md`; belum dijalankan di staging/produksi.
 - [ ] **Core Web Vitals lapangan** — Lighthouse lokal sudah ada; data lapangan (CrUX/RUM) butuh trafik produksi.
 - [ ] **Pentest & load test menyeluruh** — pengujian beban dan keamanan independen di staging.
-- [ ] **CSP strict penuh** — header CSP nonce + seluruh tag `<script>` sudah memakai `nonce="{{ csp_nonce() }}"`; sisa refactor handler atribut `onclick`/`onsubmit` ke `addEventListener` agar `script-src-attr 'unsafe-inline'` dapat dihapus.
-- [ ] **Kurs otomatis & multi-currency laporan** — input kurs manual + konversi checkout sudah berjalan; integrasi API kurs eksternal & konsolidasi laporan lintas kurs belum.
+- [ ] **Kurs real-time & multi-provider >2** — fallback dua provider sudah berjalan; integrasi kurs real-time/webhook & lebih dari dua provider belum.
+- [ ] **Metered billing lanjutan** — tagihan overage otomatis ke invoice periodik, top-up kuota mandiri penuh, bundle/shared-branch discount, template fitur industri detail, reseller plan hierarchy/pool kuota, analitik MRR/churn, eksperimen pricing per region.
+- [ ] **Fitur enterprise lanjutan** — SSO/OIDC penuh, customer portal pembayaran, SLA/monitoring eksternal, export/migrasi data.
+- [ ] **Laporan lanjutan** — laporan pajak detail, chunk query jutaan baris, page number PDF eksplisit.
 - [ ] **Pengayaan fitur vertikal lanjutan** — modul akuntansi/laporan khusus industri, fitur lanjutan RestO/Bengkel/Laundry/Apotek, dan aplikasi standalone di `apps/*`.
 - [ ] **Uji perangkat fisik** — HP, printer thermal, scanner kamera/BLE, offline sync nyata.
 

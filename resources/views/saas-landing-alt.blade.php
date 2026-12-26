@@ -278,7 +278,7 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
       <div class="tabs">
         @foreach($products as $product)<a class="{{ $product->slug === $productSlug ? 'active' : '' }}" href="{{ route('saas.pricing', ['product' => $product->slug]) }}">{{ $product->name }}</a>@endforeach
       </div>
-      <div class="toggle" role="group" aria-label="Siklus billing"><button type="button" id="btnMonthly" class="active" onclick="setCycle('monthly')">Bulanan</button><button type="button" id="btnYearly" onclick="setCycle('yearly')">Tahunan</button></div>
+      <div class="toggle" role="group" aria-label="Siklus billing"><button type="button" id="btnMonthly" class="active" data-action="cycle" data-cycle="monthly">Bulanan</button><button type="button" id="btnYearly" data-action="cycle" data-cycle="yearly">Tahunan</button></div>
     </div>
     <div class="plans">
       @foreach($cards as $card)
@@ -503,5 +503,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </script>
 @endif
 @if(!empty($landingJsEnabled) && !empty($landingJs))<script nonce="{{ csp_nonce() }}" id="landing-custom-js">{!! $landingJs !!}</script>@endif
+@include('partials.safe-ui')
 </body>
 </html>

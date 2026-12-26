@@ -94,7 +94,7 @@
                             <td>{{ $ct->start_date?->format('d M Y') ?? '—' }} – {{ $ct->end_date?->format('d M Y') ?? '—' }}</td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('supply.contracts.edit', $ct) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('supply.contracts.destroy', $ct) }}" class="d-inline" onsubmit="return confirm('Hapus kontrak {{ $ct->contract_number }}?')">
+                                <form method="POST" action="{{ route('supply.contracts.destroy', $ct) }}" class="d-inline" data-confirm="Hapus kontrak {{ $ct->contract_number }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

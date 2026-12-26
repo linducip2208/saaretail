@@ -652,8 +652,8 @@ footer.site{background:linear-gradient(180deg,#09255b,#061a42);color:#c8d8ee;pad
         @endforeach
       </div>
       <div class="billing-toggle" role="group" aria-label="Siklus billing">
-        <button type="button" id="btnMonthly" class="active" onclick="setCycle('monthly')">Bulanan</button>
-        <button type="button" id="btnYearly" onclick="setCycle('yearly')">Tahunan</button>
+        <button type="button" id="btnMonthly" class="active" data-action="cycle" data-cycle="monthly">Bulanan</button>
+        <button type="button" id="btnYearly" data-action="cycle" data-cycle="yearly">Tahunan</button>
       </div>
     </div>
     <div class="plans-grid">
@@ -1064,5 +1064,6 @@ if ('serviceWorker' in navigator) {
 </script>
 @endif
 @if(!empty($landingJsEnabled) && !empty($landingJs))<script nonce="{{ csp_nonce() }}" id="landing-custom-js">{!! $landingJs !!}</script>@endif
+@include('partials.safe-ui')
 </body>
 </html>

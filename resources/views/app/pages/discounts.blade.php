@@ -58,7 +58,7 @@
                     <td><span class="status-badge {{ $t->active ? 'status-success' : 'status-neutral' }}">{{ $t->active ? 'Active' : 'Inactive' }}</span></td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-ghost btn-sm" href="{{ route('promo.discounts.edit', $t) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('promo.discounts.destroy', $t) }}" class="d-inline" onsubmit="return confirm('Hapus template ini?')">
+                        <form method="POST" action="{{ route('promo.discounts.destroy', $t) }}" class="d-inline" data-confirm="Hapus template ini?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>
@@ -88,7 +88,7 @@
                     <td><span class="status-badge {{ $v->active ? 'status-success' : 'status-neutral' }}">{{ $v->active ? 'Active' : 'Inactive' }}</span></td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-ghost btn-sm" href="{{ route('promo.volumes.edit', $v) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('promo.volumes.destroy', $v) }}" class="d-inline" onsubmit="return confirm('Hapus aturan ini?')">
+                        <form method="POST" action="{{ route('promo.volumes.destroy', $v) }}" class="d-inline" data-confirm="Hapus aturan ini?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>

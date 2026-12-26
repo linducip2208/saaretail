@@ -127,6 +127,46 @@ class EventReportingTest extends SaasTestCase
         $this->assertSame('reconciled_by_source_events', $report['meta']['reconciliation_status']);
     }
 
+    public function test_consolidated_report_converts_foreign_currency_when_rate_available(): void
+    {
+        $tenant = $this->makeTenant('toko_fxrep');
+        app(ProductRegistryService::class)->ensureDefaults();
+        \App\Models\ExchangeRate::create(['currency' => 'USD', 'rate' => 16000, 'effective_date' => now()->toDateString()]);
+        $productId = Product::where('slug', 'pos-retail')->value('id');
+        $service = app(EventBusService::class);
+        $today = now()->toDateString();
+
+        // Entri IDR lengkap.
+        $service->ingest('sale.completed', [
+            'outlet_id' => '1', 'currency' => 'IDR', 'gross_sales' => 100000, 'discounts' => 0,
+            'tax' => 0, 'cogs' => 60000, 'cash_collected' => 100000,
+            'occurred_at' => $today,
+        ], ['company_tenant_id' => $tenant->getKey(), 'product_id' => $productId]);
+        $service->ingest('expense.recorded', [
+            'outlet_id' => '1', 'currency' => 'IDR', 'amount' => 5000, 'occurred_at' => $today,
+        ], ['company_tenant_id' => $tenant->getKey(), 'product_id' => $productId]);
+        // Entri USD dikonversi memakai kurs 16.000 (historis <= tanggal transaksi).
+        $service->ingest('sale.completed', [
+            'outlet_id' => '1', 'currency' => 'USD', 'gross_sales' => 10, 'discounts' => 0,
+            'tax' => 0, 'cogs' => 4, 'cash_collected' => 10,
+            'occurred_at' => $today,
+        ], ['company_tenant_id' => $tenant->getKey(), 'product_id' => $productId]);
+        $service->ingest('expense.recorded', [
+            'outlet_id' => '1', 'currency' => 'USD', 'amount' => 1, 'occurred_at' => $today,
+        ], ['company_tenant_id' => $tenant->getKey(), 'product_id' => $productId]);
+
+        $report = app(FinancialReportService::class)->consolidated(
+            $tenant->fresh(), now()->startOfMonth()->toDateString(), $today, 'IDR'
+        );
+        $this->assertSame(260000.0, $report['totals']['gross_sales']);
+        $this->assertSame(124000.0, $report['totals']['cogs']); // 60.000 + 4*16.000
+        $this->assertSame(21000.0, $report['totals']['operating_expenses']); // 5.000 + 1*16.000
+        $this->assertSame('complete', $report['meta']['data_completeness']);
+        $this->assertContains('USD', $report['meta']['converted_currencies']);
+        $this->assertSame([], $report['meta']['excluded_currencies']);
+        $this->assertSame(16000.0, $report['meta']['fx_rates']['USD']);
+    }
+
     public function test_consolidated_report_marks_missing_product_as_incomplete_not_zero(): void
     {
         $tenant = $this->makeTenant('toko_miss');

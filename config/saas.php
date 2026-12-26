@@ -69,7 +69,7 @@ return [
 
     // Versi kontrak API Core (dikirim ke produk untuk validasi kompatibilitas).
     'core_api_version' => env('SAAS_CORE_API_VERSION', '1.0.0'),
-    'app_version' => env('SAAS_APP_VERSION', '2.57.0'),
+    'app_version' => env('SAAS_APP_VERSION', '2.59.0'),
 
     // Rate limit default per API key / tenant untuk API Core v1 (request/menit).
     'core_api_rate_limit_per_minute' => (int) env('SAAS_CORE_API_RATE_LIMIT', 120),
@@ -85,11 +85,33 @@ return [
     // Masa tenggang lisensi setelah expires_at sebelum dianggap tidak berlaku.
     'license_grace_days' => (int) env('SAAS_LICENSE_GRACE_DAYS', 7),
 
+    // Sinkronisasi kurs otomatis dari API JSON eksternal (opsional; kosong = nonaktif).
+    'exchange_rate_sync' => [
+        'url' => env('SAAS_EXCHANGE_RATE_URL', ''),
+        'api_key' => env('SAAS_EXCHANGE_RATE_KEY', ''),
+        'key_param' => env('SAAS_EXCHANGE_RATE_KEY_PARAM', 'apikey'),
+        'rates_path' => env('SAAS_EXCHANGE_RATE_PATH', 'rates'),
+        'base' => env('SAAS_EXCHANGE_RATE_BASE', 'IDR'),
+        'fallback' => [
+            'url' => env('SAAS_EXCHANGE_RATE_FALLBACK_URL', ''),
+            'api_key' => env('SAAS_EXCHANGE_RATE_FALLBACK_KEY', ''),
+            'key_param' => env('SAAS_EXCHANGE_RATE_FALLBACK_KEY_PARAM', 'apikey'),
+            'rates_path' => env('SAAS_EXCHANGE_RATE_FALLBACK_PATH', 'rates'),
+            'base' => env('SAAS_EXCHANGE_RATE_FALLBACK_BASE', 'IDR'),
+        ],
+    ],
+
     // Adapter notifikasi eksternal (kosong = channel skipped, tidak pernah hardcode).
     'notification_webhook_url' => env('SAAS_NOTIFICATION_WEBHOOK_URL', ''),
     'whatsapp_endpoint' => env('SAAS_WHATSAPP_ENDPOINT', ''),
     'whatsapp_token' => env('SAAS_WHATSAPP_TOKEN', ''),
     'push_endpoint' => env('SAAS_PUSH_ENDPOINT', ''),
+    // Web Push (VAPID) untuk perangkat pelanggan: private key PEM (wajib), public key opsional (diturunkan dari private).
+    'web_push' => [
+        'public_key' => env('SAAS_VAPID_PUBLIC_KEY', ''),
+        'private_key' => env('SAAS_VAPID_PRIVATE_KEY', ''),
+        'subject' => env('SAAS_VAPID_SUBJECT', ''),
+    ],
     'notification_rate_limit_per_minute' => (int) env('SAAS_NOTIFICATION_RATE_LIMIT', 60),
 
     // Adapter migrasi produk untuk provisioning Product Tenant terisolasi.

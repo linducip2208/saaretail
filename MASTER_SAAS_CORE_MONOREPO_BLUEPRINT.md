@@ -1,5 +1,12 @@
 # MASTER SAAS CORE MONOREPO BLUEPRINT
 
+> **Catatan status v2.59.0 (2026-12-26):** checklist di bagian akhir adalah target blueprint awal.
+> Sebagian besar fitur host sudah diimplementasikan di repo `saaretail` (SaaS core `/saas`, POS
+> Retail `/app`, 4 vertikal `/app/workspace/vertical/*`, provisioning, billing, event bus, report,
+> CMS, white-label, keamanan/CSP, Web Push, test suite). Yang masih terbuka: enam aplikasi
+> standalone di `apps/*`, remote `linducip2208/saas-core`, integrasi repo POS eksternal, live
+> sandbox/SMTP, operasi MySQL produksi/PITR, dan device/Flutter.
+
 Versi blueprint: 1.0.0 · Tanggal: 2026-12-19
 Target repositori: `https://github.com/linducip2208/saas-core` (**belum ada/404 saat audit —
 BLOCKED untuk push ke remote tersebut; implementasi awal disimpan di working tree repo host**).

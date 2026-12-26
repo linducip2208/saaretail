@@ -169,8 +169,32 @@ class FinancialReportService
                 $query->whereIn('outlet_id', $allowed);
             }
         }
-        $otherCurrencies = (clone $query)->where('currency', '!=', $currency)->distinct()->pluck('currency')->all();
-        $entries = (clone $query)->where('currency', $currency)->get();
+        // Konversi entri mata uang lain ke mata uang laporan memakai kurs
+        // historis (effective_date <= tanggal transaksi). Tanpa kurs, entri
+        // tetap dikecualikan dan dicatat di excluded_currencies (bukan nol).
+        $entriesAll = (clone $query)->get();
+        $currencyService = app(\App\Services\CurrencyService::class);
+        $entries = collect();
+        $convertedCurrencies = [];
+        $excludedCurrencies = [];
+        foreach ($entriesAll as $entry) {
+            $entryCurrency = strtoupper((string) $entry->currency) ?: 'IDR';
+            if ($entryCurrency === $currency) {
+                $entries->push($entry);
+                continue;
+            }
+            $entryDate = $entry->occurred_on ? $entry->occurred_on->toDateString() : $toDate;
+            $rate = $currencyService->rate($entryCurrency, $entryDate);
+            if ($rate === null) {
+                $excludedCurrencies[$entryCurrency] = true;
+                continue;
+            }
+            $converted = clone $entry;
+            $converted->setAttribute('amount', round((float) $entry->amount * $rate, 2));
+            $entries->push($converted);
+            $convertedCurrencies[$entryCurrency] = $rate;
+        }
+        $otherCurrencies = array_keys($excludedCurrencies);
 
         $productTenants = ProductTenant::with('product')->where('tenant_id', $company->getKey())
             ->when($productId, fn ($q) => $q->where('product_id', $productId))->get();
@@ -285,6 +309,8 @@ class FinancialReportService
                 'included_products' => collect($rows)->pluck('product')->unique()->values()->all(),
                 'included_outlets' => array_values(array_unique($includedOutlets)),
                 'excluded_currencies' => $otherCurrencies,
+                'converted_currencies' => array_keys($convertedCurrencies),
+                'fx_rates' => $convertedCurrencies,
                 'data_completeness' => $status,
                 'reconciliation_status' => $status === 'complete' ? 'reconciled_by_source_events' : 'unreconciled_incomplete_sources',
                 'last_synchronization' => $lastSync ? Carbon::parse($lastSync)->toIso8601String() : null,

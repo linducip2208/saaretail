@@ -57,7 +57,7 @@
                             <td class="table-num">×{{ $t->point_multiplier }}</td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('promo.tiers.edit', $t) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('promo.tiers.destroy', $t) }}" class="d-inline" onsubmit="return confirm('Hapus tier {{ $t->name }}?')">
+                                <form method="POST" action="{{ route('promo.tiers.destroy', $t) }}" class="d-inline" data-confirm="Hapus tier {{ $t->name }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
@@ -84,7 +84,7 @@
                             <td><span class="status-badge {{ $rw->active ? 'status-success' : 'status-neutral' }}">{{ $rw->active ? 'Active' : 'Inactive' }}</span></td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('promo.rewards.edit', $rw) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('promo.rewards.destroy', $rw) }}" class="d-inline" onsubmit="return confirm('Hapus reward {{ $rw->name }}?')">
+                                <form method="POST" action="{{ route('promo.rewards.destroy', $rw) }}" class="d-inline" data-confirm="Hapus reward {{ $rw->name }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

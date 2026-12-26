@@ -1,5 +1,10 @@
 # SaaS Gap Analysis — apa yang hilang dari target database-per-tenant
 
+> **ARSIP HISTORIS (diperbarui v2.59.0, 2026-12-26):** dokumen ini mencatat kondisi awal sebelum
+> pembangunan. Seluruh gap G1–G9 (central DB, provisioning, tenant resolver/isolasi, migrasi per
+> tenant, subscription/billing, panel `/saas`, backup/restore, keamanan, dan suite uji SaaS) sudah
+> diimplementasikan dan diuji; lihat `CHANGELOG.md`, `docs/TODO.md`, dan `docs/SAAS_CORE/TEST_EVIDENCE.md`.
+
 ## G1. Central database (0 → 16 tabel)
 
 Hilang: `tenants`, `tenant_domains`, `tenant_database_servers`,

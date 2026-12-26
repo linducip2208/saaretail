@@ -12,9 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Script inline/eksternal di Blade wajib memakai atribut
  * nonce="{{ csp_nonce() }}"; style inline masih diizinkan (banyak
- * komponen UI tema memakai style attribute). Handler atribut
- * (onclick/onsubmit) masih diizinkan lewat script-src-attr sebagai
- * fase transisi sebelum direfaktor ke addEventListener.
+ * komponen UI tema memakai style attribute). Handler atribut inline
+ * (onclick/onsubmit/onchange/onerror) sudah direfaktor ke delegasi
+ * addEventListener (public/app-assets/js/safe-ui.js) sehingga
+ * script-src-attr dikunci ke 'none'.
  */
 class SecurityHeaders
 {
@@ -47,7 +48,7 @@ class SecurityHeaders
                 "default-src 'self'",
                 "script-src 'self' 'nonce-{$nonce}'",
                 "script-src-elem 'self' 'nonce-{$nonce}'",
-                "script-src-attr 'unsafe-inline'",
+                "script-src-attr 'none'",
                 "style-src 'self' 'unsafe-inline'",
                 "img-src 'self' data: blob: https:",
                 "font-src 'self' data: https:",

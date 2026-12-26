@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reservasi Meja — {{ $tenantName }}</title>
+@if(!empty($pushPublicKey) && !empty($pushTokenUrl))
+<meta name="vapid-public-key" content="{{ $pushPublicKey }}">
+<meta name="push-token-url" content="{{ $pushTokenUrl }}">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+@endif
 <style>
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#f6f8fb;color:#0f172a}
 .wrap{max-width:560px;margin:0 auto;padding:16px}
@@ -27,6 +32,13 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:9px 10px;border:1
 
     @if(session('success'))<div class="alert ok">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert err">{{ $errors->first() }}</div>@endif
+
+    @if(!empty($pushPublicKey) && !empty($pushTokenUrl))
+    <div class="card" style="padding:12px 16px">
+        <button type="button" id="pushEnableBtn" class="btn" style="background:#0f766e;margin-bottom:6px">Aktifkan Notifikasi Perangkat</button>
+        <div id="pushStatus" class="muted">Isi email/WhatsApp di form lalu aktifkan notifikasi agar update reservasi langsung masuk ke perangkat Anda.</div>
+    </div>
+    @endif
 
     <form method="POST" action="{{ $actionUrl }}">
         @csrf
@@ -53,5 +65,8 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:9px 10px;border:1
         <p class="muted" style="text-align:center;margin-top:10px">Reservasi dikonfirmasi oleh tim kami. Meja ditahan setelah konfirmasi.</p>
     </form>
 </div>
+@if(!empty($pushPublicKey) && !empty($pushTokenUrl))
+<script nonce="{{ csp_nonce() }}" src="{{ asset('app-assets/js/vertical-push.js') }}"></script>
+@endif
 </body>
 </html>

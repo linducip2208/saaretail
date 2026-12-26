@@ -84,7 +84,7 @@
                                     <td>{{ $s->warranty_expires_at ? $s->warranty_expires_at->format('d M Y') : '-' }}</td>
                                     <td class="text-end text-nowrap">
                                         <a class="btn btn-ghost btn-sm" href="{{ route('supply.serials.edit', $s) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('supply.serials.destroy', $s) }}" class="d-inline" onsubmit="return confirm('Hapus seri ini?')">
+                                        <form method="POST" action="{{ route('supply.serials.destroy', $s) }}" class="d-inline" data-confirm="Hapus seri ini?">
                                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>

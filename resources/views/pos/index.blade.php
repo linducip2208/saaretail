@@ -69,7 +69,7 @@
         </div>
         <div class="flex-1"></div>
         <span id="syncQueueBadge" class="bg-[#f59f00] text-white px-2 py-0.5 rounded-full text-xs font-bold mr-1 hidden" title="Transaksi offline pending sync">0</span>
-        <button onclick="window.open('/pos/display?outlet_id=' + (document.getElementById('outletId')?.value || ''),'_blank','width=1024,height=768')" aria-label="Buka customer display" class="px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 mr-1 border min-h-[40px]" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)" title="Customer Display">
+        <button data-call="openCustomerDisplay" aria-label="Buka customer display" class="px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 mr-1 border min-h-[40px]" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)" title="Customer Display">
             <x-ti name="device-desktop" class="w-4 h-4" />
             <span class="btn-text">Display</span>
         </button>
@@ -78,11 +78,11 @@
         @else
         <a href="/login" class="bg-[#d63939] hover:bg-[#c22f2f] text-white px-3 py-1.5 rounded-lg text-sm font-bold">LOGIN DULU</a>
         @endauth
-        <button onclick="toggleScanner()" aria-label="Scan barcode kamera" class="px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 border min-h-[40px]" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)">
+        <button data-call="toggleScanner" aria-label="Scan barcode kamera" class="px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 border min-h-[40px]" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)">
             <x-ti name="barcode" class="w-4 h-4" />
             <span class="btn-text">Scan</span>
         </button>
-        <button onclick="connectPrinter()" aria-label="Hubungkan printer" class="px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 border min-h-[40px]" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)">
+        <button data-call="connectPrinter" aria-label="Hubungkan printer" class="px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 border min-h-[40px]" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)">
             <x-ti name="printer" class="w-4 h-4" />
             <span class="btn-text">Print</span>
         </button>
@@ -93,11 +93,11 @@
     <div id="mainLayout" style="display:flex;flex:1;min-height:0;overflow:hidden">
         {{-- CATEGORY RAIL (LEFT) --}}
         <aside id="categoryRail" class="hidden md:flex flex-col bg-white border-r border-slate-200 py-2 px-2 gap-1 overflow-y-auto" style="flex-shrink:0;width:11rem" aria-label="Kategori produk">
-            <button onclick="filterCategory('')" data-cat="" class="cat-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] font-semibold text-left bg-[#EEF2FF] text-[#4F46E5]">
+            <button data-call="filterCategory" data-cat="" class="cat-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] font-semibold text-left bg-[#EEF2FF] text-[#4F46E5]">
                 <x-ti name="layout-grid" class="w-4 h-4 shrink-0" />Semua
             </button>
             @foreach($categories as $c)
-            <button onclick="filterCategory('{{ $c->id }}')" data-cat="{{ $c->id }}" class="cat-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] font-medium text-left text-slate-600 hover:bg-slate-100">
+            <button data-call="filterCategory" data-call-arg="{{ $c->id }}" data-cat="{{ $c->id }}" class="cat-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] font-medium text-left text-slate-600 hover:bg-slate-100">
                 <x-ti name="tag" class="w-4 h-4 shrink-0 text-slate-400" />{{ $c->name }}
             </button>
             @endforeach
@@ -110,7 +110,7 @@
                         <x-ti name="search" class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input type="text" id="searchInput" placeholder="Cari produk atau scan barcode... (F1)" aria-label="Cari produk" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#4F46E5]/30 focus:border-[#4F46E5] outline-none text-sm bg-white">
                     </div>
-                    <select id="categoryFilter" aria-label="Filter kategori" onchange="syncCategoryRail(this.value);loadProducts(1)" class="md:hidden border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-white text-slate-700 outline-none focus:border-[#4F46E5] max-w-[10rem]">
+                    <select id="categoryFilter" aria-label="Filter kategori"  class="md:hidden border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-white text-slate-700 outline-none focus:border-[#4F46E5] max-w-[10rem]">
                         <option value="">Semua Kategori</option>
                         @foreach($categories as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
@@ -137,7 +137,7 @@
         </div>
 
         {{-- CART DRAWER BACKDROP (mobile) --}}
-        <div id="cartBackdrop" onclick="closeCart()" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+        <div id="cartBackdrop" data-call="closeCart" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
 
         {{-- CART PANEL --}}
         <div id="cartPanel" class="fixed md:static inset-y-0 right-0 z-40 w-[88vw] max-w-sm md:w-[380px] md:max-w-[380px] bg-white border-l shadow-2xl md:shadow-lg translate-x-full md:translate-x-0 transition-transform duration-300" style="display:flex;flex-direction:column;overflow:hidden;flex-shrink:0">
@@ -146,11 +146,11 @@
                     <h2 class="font-bold text-lg">Keranjang</h2>
                     <div class="flex items-center gap-2">
                         <span id="cartCount" class="bg-[#4F46E5]/10 text-[#4F46E5] px-2 py-0.5 rounded-full text-xs font-bold">0</span>
-                        <button onclick="closeCart()" class="md:hidden text-gray-400 hover:text-[#d63939] text-2xl leading-none">&times;</button>
+                        <button data-call="closeCart" class="md:hidden text-gray-400 hover:text-[#d63939] text-2xl leading-none">&times;</button>
                     </div>
                 </div>
                 <div id="cartCustomer" class="mt-2 text-xs text-gray-500">
-                    <select id="customerSelect" class="w-full border border-gray-200 rounded px-2 py-1 text-xs" onchange="updateCustomer()">
+                    <select id="customerSelect" class="w-full border border-gray-200 rounded px-2 py-1 text-xs" data-change-call="updateCustomer">
                         <option value="">Walk-in Customer</option>
                     </select>
                 </div>
@@ -164,8 +164,8 @@
             {{-- Cart Summary --}}
             <div id="cartSummary" class="border-t bg-gray-50 p-4 hidden" style="flex-shrink:0">
                 <div class="flex gap-2 mb-2">
-                    <input type="text" id="voucherInput" placeholder="Kode voucher" class="flex-1 border border-gray-200 rounded px-2 py-1.5 text-sm uppercase" onkeydown="if(event.key==='Enter'){event.preventDefault();applyVoucher();}">
-                    <button onclick="applyVoucher()" class="bg-gray-800 text-white px-3 py-1.5 rounded text-sm font-semibold hover:bg-gray-700">Pakai</button>
+                    <input type="text" id="voucherInput" placeholder="Kode voucher" class="flex-1 border border-gray-200 rounded px-2 py-1.5 text-sm uppercase" data-enter-click="#applyVoucherBtn">
+                    <button id="applyVoucherBtn" data-call="applyVoucher" class="bg-gray-800 text-white px-3 py-1.5 rounded text-sm font-semibold hover:bg-gray-700">Pakai</button>
                 </div>
                 <div id="voucherStatus" class="hidden text-xs mb-2"></div>
                 <div class="space-y-1 text-sm">
@@ -173,7 +173,7 @@
                     <div class="flex justify-between"><span>Diskon</span><span id="discount" class="font-mono text-[#d63939]">Rp 0</span></div>
                     <div class="flex justify-between items-center">
                         <span class="flex items-center gap-2">
-                            <input type="checkbox" id="useTax" checked onchange="updateSummary()" class="w-4 h-4 rounded border-gray-300 text-[#4F46E5] focus:ring-[#4F46E5]">
+                            <input type="checkbox" id="useTax" checked data-change-call="updateSummary" class="w-4 h-4 rounded border-gray-300 text-[#4F46E5] focus:ring-[#4F46E5]">
                             <span>Pajak (<span id="taxRateLabel">{{ $taxPercent }}</span>%)</span>
                         </span>
                         <span id="tax" class="font-mono">Rp 0</span>
@@ -181,17 +181,17 @@
                     <div class="flex justify-between items-center font-bold text-lg border-t-2 border-[#4F46E5] bg-[#4F46E5]/5 -mx-4 px-4 pt-2 pb-1 mt-2"><span>TOTAL</span><span id="total" class="font-mono text-[#4338CA] text-xl">Rp 0</span></div>
                 </div>
                 <div class="flex gap-2 mt-3">
-                    <button onclick="showPayment()" id="payBtn" class="flex-1 bg-[#4F46E5] text-white py-3 rounded-lg font-bold hover:bg-[#4338CA] active:scale-[0.98] transition-all shadow-sm">Bayar</button>
-                    <button onclick="holdCart()" class="bg-[#f59f00] text-white px-4 py-3 rounded-lg font-bold hover:bg-[#e89400] active:scale-[0.98] transition-all text-sm shadow-sm" title="Tahan Transaksi">Hold</button>
+                    <button data-call="showPayment" id="payBtn" class="flex-1 bg-[#4F46E5] text-white py-3 rounded-lg font-bold hover:bg-[#4338CA] active:scale-[0.98] transition-all shadow-sm">Bayar</button>
+                    <button data-call="holdCart" class="bg-[#f59f00] text-white px-4 py-3 rounded-lg font-bold hover:bg-[#e89400] active:scale-[0.98] transition-all text-sm shadow-sm" title="Tahan Transaksi">Hold</button>
                 </div>
-                <button onclick="showHeldCarts()" id="heldBadge" class="w-full mt-1.5 text-xs text-[#4F46E5] hover:text-[#4338CA] py-1 hidden">0 transaksi ditahan</button>
-                <button onclick="clearCart()" class="w-full mt-1.5 text-xs text-gray-500 hover:text-[#d63939] py-1">Kosongkan Keranjang</button>
+                <button data-call="showHeldCarts" id="heldBadge" class="w-full mt-1.5 text-xs text-[#4F46E5] hover:text-[#4338CA] py-1 hidden">0 transaksi ditahan</button>
+                <button data-call="clearCart" class="w-full mt-1.5 text-xs text-gray-500 hover:text-[#d63939] py-1">Kosongkan Keranjang</button>
             </div>
         </div>
     </div>
 
     {{-- MOBILE CART FAB --}}
-    <button id="cartFab" onclick="openCart()" style="bottom:calc(1rem + env(safe-area-inset-bottom))" class="md:hidden fixed right-4 z-30 bg-[#4F46E5] text-white rounded-full shadow-xl px-5 py-3 flex items-center gap-2 font-bold hover:bg-[#4338CA] active:scale-95 transition">
+    <button id="cartFab" data-call="openCart" style="bottom:calc(1rem + env(safe-area-inset-bottom))" class="md:hidden fixed right-4 z-30 bg-[#4F46E5] text-white rounded-full shadow-xl px-5 py-3 flex items-center gap-2 font-bold hover:bg-[#4338CA] active:scale-95 transition">
         <x-ti name="shopping-cart" class="w-6 h-6" />
         <span id="cartFabCount" class="bg-white text-[#4338CA] rounded-full w-6 h-6 flex items-center justify-center text-xs">0</span>
         <span id="cartFabTotal" class="font-mono text-sm">Rp 0</span>
@@ -200,7 +200,7 @@
         <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-lg">Scan Barcode</h3>
-                <button onclick="stopScanner()" class="text-gray-500 hover:text-[#d63939] text-2xl">&times;</button>
+                <button data-call="stopScanner" class="text-gray-500 hover:text-[#d63939] text-2xl">&times;</button>
             </div>
             <div id="scannerView" class="bg-black rounded-xl overflow-hidden" style="height: 250px;">
                 <video id="scannerVideo" class="w-full h-full object-cover"></video>
@@ -211,8 +211,8 @@
     </div>
 
     {{-- PAYMENT MODAL --}}
-    <div id="paymentModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden modal-overlay" onclick="hidePayment()">
-        <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4" onclick="event.stopPropagation()">
+    <div id="paymentModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden modal-overlay" data-call="hidePayment">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4" data-stop-propagation="1">
             <h3 class="font-bold text-xl mb-4">Pembayaran</h3>
             <div id="paymentTotal" class="text-3xl font-extrabold text-[#4338CA] mb-4 font-mono">Rp 0</div>
 
@@ -224,7 +224,7 @@
             </select>
 
             <label class="block text-sm font-semibold text-gray-700 mb-1">Mata Uang</label>
-            <select id="payCurrency" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm" onchange="onCurrencyChange()">
+            <select id="payCurrency" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm" data-change-call="onCurrencyChange">
                 <option value="IDR" data-rate="1">IDR (Rupiah)</option>
                 @foreach(($currencies ?? []) as $cur)
                 <option value="{{ $cur['currency'] }}" data-rate="{{ $cur['rate'] }}">{{ $cur['currency'] }} (1 {{ $cur['currency'] }} = Rp {{ number_format((float) $cur['rate'], 0, ',', '.') }})</option>
@@ -232,22 +232,22 @@
             </select>
 
             <label class="block text-sm font-semibold text-gray-700 mb-1">Jumlah Dibayar</label>
-            <input type="number" id="paidAmount" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-2 text-lg font-mono" placeholder="Rp 0" oninput="calculateChange()" onkeydown="if(event.key==='Enter')processPayment()" inputmode="numeric">
+            <input type="number" id="paidAmount" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-2 text-lg font-mono" placeholder="Rp 0" data-input-call="calculateChange" data-enter-click="#processPayBtn" inputmode="numeric">
             <div id="changeDisplay" class="text-sm font-semibold text-[#2fb344] mb-4 hidden">Kembalian: <span id="changeAmount" class="font-mono">Rp 0</span></div>
 
             <div class="flex gap-2">
-                <button onclick="hidePayment()" class="flex-1 border border-gray-300 py-2.5 rounded-lg font-semibold hover:bg-gray-50">Batal</button>
-                <button onclick="processPayment()" id="processPayBtn" class="flex-1 bg-[#4F46E5] text-white py-2.5 rounded-lg font-bold hover:bg-[#4338CA] disabled:opacity-60">Proses</button>
+                <button data-call="hidePayment" class="flex-1 border border-gray-300 py-2.5 rounded-lg font-semibold hover:bg-gray-50">Batal</button>
+                <button data-call="processPayment" id="processPayBtn" class="flex-1 bg-[#4F46E5] text-white py-2.5 rounded-lg font-bold hover:bg-[#4338CA] disabled:opacity-60">Proses</button>
             </div>
         </div>
     </div>
 
     {{-- HELD CARTS MODAL --}}
-    <div id="heldModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden modal-overlay" onclick="hideHeldCarts()">
-        <div class="bg-white rounded-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div id="heldModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden modal-overlay" data-call="hideHeldCarts">
+        <div class="bg-white rounded-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto" data-stop-propagation="1">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-xl">Transaksi Ditahan</h3>
-                <button onclick="hideHeldCarts()" class="text-gray-400 hover:text-[#d63939] text-2xl">&times;</button>
+                <button data-call="hideHeldCarts" class="text-gray-400 hover:text-[#d63939] text-2xl">&times;</button>
             </div>
             <div id="heldList" class="space-y-2">
                 <div class="text-center text-gray-400 py-6">Tidak ada transaksi ditahan</div>
@@ -256,19 +256,19 @@
     </div>
 
     {{-- SERIAL / IMEI MODAL --}}
-    <div id="serialModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden modal-overlay" onclick="cancelSerials()">
-        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4" onclick="event.stopPropagation()">
+    <div id="serialModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden modal-overlay" data-call="cancelSerials">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4" data-stop-propagation="1">
             <div class="flex items-center justify-between mb-2">
                 <h3 class="font-bold text-lg">Input IMEI / Serial</h3>
-                <button onclick="cancelSerials()" class="text-gray-500 hover:text-[#d63939] text-2xl">&times;</button>
+                <button data-call="cancelSerials" class="text-gray-500 hover:text-[#d63939] text-2xl">&times;</button>
             </div>
             <p class="text-sm text-gray-600 mb-3">Produk: <span id="serialProductName" class="font-semibold text-gray-900"></span></p>
             <textarea id="serialInput" rows="5" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono" placeholder="Satu IMEI per baris.&#10;Contoh:&#10;356789012345678&#10;356789012345679"></textarea>
             <p class="text-xs text-gray-400 mt-1 mb-4">Scan barcode IMEI langsung atau paste dari Excel.</p>
             <div class="flex gap-2">
-                <button onclick="cancelSerials()" class="flex-1 border border-gray-300 py-2.5 rounded-lg font-semibold hover:bg-gray-50">Batal</button>
-                <button id="serialSkip" onclick="skipSerials()" class="border border-gray-300 py-2.5 px-3 rounded-lg font-semibold hover:bg-gray-50 text-gray-600" style="display:none">Lewati</button>
-                <button onclick="confirmSerials()" class="flex-1 bg-[#4F46E5] text-white py-2.5 rounded-lg font-bold hover:bg-[#4338CA]">Simpan</button>
+                <button data-call="cancelSerials" class="flex-1 border border-gray-300 py-2.5 rounded-lg font-semibold hover:bg-gray-50">Batal</button>
+                <button id="serialSkip" data-call="skipSerials" class="border border-gray-300 py-2.5 px-3 rounded-lg font-semibold hover:bg-gray-50 text-gray-600" style="display:none">Lewati</button>
+                <button data-call="confirmSerials" class="flex-1 bg-[#4F46E5] text-white py-2.5 rounded-lg font-bold hover:bg-[#4338CA]">Simpan</button>
             </div>
         </div>
     </div>
@@ -335,7 +335,7 @@
         });
         // Only auto-focus barcode input when clicking on body (not modals/inputs)
         document.addEventListener('click', function(e) {
-            if (document.getElementById('paymentModal').classList.contains('hidden') &&
+            if (!e.target.closest('[data-stop-propagation]') && document.getElementById('paymentModal').classList.contains('hidden') &&
                 e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' &&
                 e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') {
                 barcodeInput.focus();
@@ -381,7 +381,7 @@
                 renderPagination(data);
                 currentPage = page;
             } catch (e) {
-                grid.innerHTML = '<div class="col-span-full text-center py-16 px-4"><div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/></svg></div><div class="font-bold text-slate-700 mb-1">Gagal memuat produk</div><div class="text-sm text-slate-500 mb-4">Periksa koneksi lalu coba lagi.</div><button onclick="loadProducts(' + page + ')" class="bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-sm px-5 py-2.5 rounded-lg min-h-[42px]">Coba Lagi</button></div>';
+                grid.innerHTML = '<div class="col-span-full text-center py-16 px-4"><div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/></svg></div><div class="font-bold text-slate-700 mb-1">Gagal memuat produk</div><div class="text-sm text-slate-500 mb-4">Periksa koneksi lalu coba lagi.</div><button data-retry-page="' + page + '" class="bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-sm px-5 py-2.5 rounded-lg min-h-[42px]">Coba Lagi</button></div>';
             }
         }
 
@@ -400,15 +400,15 @@
                     ? 'bg-white rounded-lg border border-slate-200 overflow-hidden relative opacity-60 grayscale'
                     : 'product-card bg-white rounded-lg border border-slate-200 overflow-hidden hover:border-[#4F46E5] hover:shadow-md relative';
                 const clickAttr = out
-                    ? 'style="cursor:not-allowed" onclick="alert(\'Stok habis — tidak bisa ditambahkan\')"'
-                    : `onclick="addToCart(${p.id}, '${escapeHtml(p.name)}', ${p.selling_price}, '${p.serial_tracking || 'none'}')"`;
+                    ? 'style="cursor:not-allowed" data-out-of-stock="1"'
+                    : `data-add-product="${p.id}" data-add-name="${escAttr(p.name)}" data-add-price="${p.selling_price}" data-add-serial="${escAttr(p.serial_tracking || 'none')}"`;
                 const badge = out ? '<div class="absolute top-1 right-1 bg-[#d63939] text-white text-[9px] font-bold px-1.5 py-0.5 rounded z-10">HABIS</div>'
                     : ((p.variants && p.variants.length > 0) ? '<div class="absolute top-1 right-1 bg-[#4F46E5] text-white text-[9px] font-bold px-1.5 py-0.5 rounded z-10">' + p.variants.length + ' VARIAN</div>' : '');
                 return `
                 <div class="${cardClass}" ${clickAttr}>
                     ${badge}
                     <div class="h-24 bg-gray-100 flex items-center justify-center overflow-hidden">
-                        <img src="${p.image_url || p.image || '/marketing/screens/default-product.png'}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23e2e8f0%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%2394a3b8%22 font-size=%2212%22>No Image</text></svg>'">
+                        <img src="${p.image_url || p.image || '/marketing/screens/default-product.png'}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" data-fallback-src="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23e2e8f0%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%2394a3b8%22 font-size=%2212%22>No Image</text></svg>">
                     </div>
                     <div class="p-2">
                         <div class="text-xs font-semibold text-gray-800 line-clamp-2 leading-tight">${escapeHtml(p.name)}</div>
@@ -430,7 +430,7 @@
             }
             let html = '';
             for (let i = 1; i <= data.last_page; i++) {
-                html += `<button onclick="loadProducts(${i})" class="px-3 py-1 rounded-md text-sm font-medium ${i === currentPage ? 'bg-[#4F46E5] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${i}</button>`;
+                html += `<button data-load-page="${i}" class="px-3 py-1 rounded-md text-sm font-medium ${i === currentPage ? 'bg-[#4F46E5] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${i}</button>`;
             }
             container.innerHTML = html;
         }
@@ -631,22 +631,22 @@
                             <div class="text-sm font-semibold text-gray-800 truncate">${escapeHtml(item.name)}</div>
                             <div class="text-xs text-gray-500 font-mono">${formatRupiah(item.price)}</div>
                         </div>
-                        <button onclick="removeFromCart(${i})" class="text-[#e57373] hover:text-[#d63939] ml-1">
+                        <button data-cart-remove="${i}" class="text-[#e57373] hover:text-[#d63939] ml-1">
                             <x-ti name="x" class="w-4 h-4" />
                         </button>
                     </div>
                     <div class="flex items-center justify-between mt-2">
                         <div class="flex items-center gap-1">
-                            <button onclick="updateQty(${i}, -1)" class="w-6 h-6 rounded bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-sm font-bold">-</button>
+                            <button data-cart-index="${i}" data-cart-delta="-1" class="w-6 h-6 rounded bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-sm font-bold">-</button>
                             <span class="w-8 text-center font-mono text-sm">${item.qty}</span>
-                            <button onclick="updateQty(${i}, 1)" class="w-6 h-6 rounded bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-sm font-bold">+</button>
+                            <button data-cart-index="${i}" data-cart-delta="1" class="w-6 h-6 rounded bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-sm font-bold">+</button>
                         </div>
                         <span class="font-mono font-bold text-sm text-[#4338CA]">${formatRupiah(item.price * item.qty)}</span>
                     </div>
                     ${(item.serials && item.serials.length)
                         ? `<div class="mt-1 text-[10px] text-gray-500 font-mono truncate">IMEI: ${item.serials.map(s => escapeHtml(s)).join(', ')}</div>`
                         : (item.serialTracking === 'optional'
-                            ? `<div class="mt-1"><button onclick="addImeiToItem(${i})" class="text-[10px] text-[#4F46E5] hover:text-[#4338CA] font-semibold">+ Tambah IMEI</button></div>`
+                            ? `<div class="mt-1"><button data-cart-imei="${i}" class="text-[10px] text-[#4F46E5] hover:text-[#4338CA] font-semibold">+ Tambah IMEI</button></div>`
                             : '')}
                 </div>
             `).join('');
@@ -910,7 +910,7 @@
 
             let headerHtml = '';
             if (RECEIPT.showLogo && RECEIPT.appLogo) {
-                headerHtml += `<div class="c" style="margin-bottom:2mm"><img src="${RECEIPT.appLogo}" style="max-width:60mm; max-height:20mm; display:block; margin:0 auto;" onerror="this.style.display='none'"></div>`;
+                headerHtml += `<div class="c" style="margin-bottom:2mm"><img src="${RECEIPT.appLogo}" style="max-width:60mm; max-height:20mm; display:block; margin:0 auto;" data-hide-on-error="1"></div>`;
             }
             if (RECEIPT.showName) {
                 headerHtml += `<div class="c b">${escapeHtml(RECEIPT.appName)}</div>`;
@@ -925,7 +925,7 @@
 
             const receiptHtml = `
                 <!DOCTYPE html>
-                <html><head><meta charset="UTF-8"><style>
+                <html><head><meta charset="UTF-8"><script src="${location.origin}/app-assets/js/safe-ui.js"></script><style>
                     @page { margin: 0; size: 80mm auto; }
                     body { font-family: 'Courier New', monospace; font-size: 12px; width: 72mm; margin: 4mm auto; -webkit-print-color-adjust: exact; }
                     .c { text-align: center; } .r { text-align: right; } .b { font-weight: bold; }
@@ -987,6 +987,16 @@
             return div.innerHTML;
         }
 
+        function escAttr(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function openCustomerDisplay() {
+            const id = document.getElementById('outletId')?.value || '';
+            window.open('/pos/display?outlet_id=' + encodeURIComponent(id), '_blank', 'width=1024,height=768');
+        }
+
         // === HOLD & RECALL ===
         function holdCart() {
             if (cart.length === 0) return;
@@ -1036,8 +1046,8 @@
                         <div class="text-sm text-gray-500 mb-2">${h.items.length} item &bull; ${h.items.map(i=>i.qty).reduce((a,b)=>a+b,0)} pcs</div>
                         <div class="font-mono font-bold text-[#4F46E5] mb-3">${formatRupiah(total)}</div>
                         <div class="flex gap-2">
-                            <button onclick="recallHeld(${h.id})" class="bg-[#4F46E5] text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-[#4338CA]">Lanjutkan</button>
-                            <button onclick="removeHeld(${h.id})" class="border border-[#e8a3a3] text-[#d63939] px-4 py-1.5 rounded-lg text-sm hover:bg-[#d63939]/8">Hapus</button>
+                            <button data-held-recall="${h.id}" class="bg-[#4F46E5] text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-[#4338CA]">Lanjutkan</button>
+                            <button data-held-remove="${h.id}" class="border border-[#e8a3a3] text-[#d63939] px-4 py-1.5 rounded-lg text-sm hover:bg-[#d63939]/8">Hapus</button>
                         </div>
                     </div>`;
                 }).join('');
@@ -1060,6 +1070,46 @@
         }
 
         // === INIT ===
+        document.getElementById('productGrid').addEventListener('click', function (e) {
+            const retry = e.target.closest('[data-retry-page]');
+            if (retry) { loadProducts(parseInt(retry.dataset.retryPage, 10) || 1); return; }
+            const out = e.target.closest('[data-out-of-stock]');
+            if (out) { alert('Stok habis — tidak bisa ditambahkan'); return; }
+            const card = e.target.closest('[data-add-product]');
+            if (card) {
+                addToCart(
+                    parseInt(card.dataset.addProduct, 10),
+                    card.dataset.addName || '',
+                    parseFloat(card.dataset.addPrice) || 0,
+                    card.dataset.addSerial || 'none'
+                );
+            }
+        });
+        document.getElementById('pagination').addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-load-page]');
+            if (btn) loadProducts(parseInt(btn.dataset.loadPage, 10) || 1);
+        });
+        document.getElementById('cartItems').addEventListener('click', function (e) {
+            const rm = e.target.closest('[data-cart-remove]');
+            if (rm) { removeFromCart(parseInt(rm.dataset.cartRemove, 10)); return; }
+            const qty = e.target.closest('[data-cart-delta]');
+            if (qty) { updateQty(parseInt(qty.dataset.cartIndex, 10), parseInt(qty.dataset.cartDelta, 10)); return; }
+            const imei = e.target.closest('[data-cart-imei]');
+            if (imei) addImeiToItem(parseInt(imei.dataset.cartImei, 10));
+        });
+        document.getElementById('heldList').addEventListener('click', function (e) {
+            const rec = e.target.closest('[data-held-recall]');
+            if (rec) { recallHeld(parseInt(rec.dataset.heldRecall, 10)); return; }
+            const rem = e.target.closest('[data-held-remove]');
+            if (rem) removeHeld(parseInt(rem.dataset.heldRemove, 10));
+        });
+        const categoryFilterEl = document.getElementById('categoryFilter');
+        if (categoryFilterEl) {
+            categoryFilterEl.addEventListener('change', function () {
+                syncCategoryRail(this.value);
+                loadProducts(1);
+            });
+        }
         document.getElementById('searchInput').addEventListener('input', function() {
             loadProducts(1);
         });

@@ -102,7 +102,7 @@
 
 <div class="card"><h2>Komisi</h2>
 <form method="POST" action="{{ route('saas.resellers.auto-payout') }}" style="margin-bottom:10px">@csrf
-<button class="btn" type="submit" onclick="return confirm('Buat payout untuk semua komisi approved dan tandai lunas?')">Auto payout komisi approved</button>
+<button class="btn" type="submit" data-confirm="Buat payout untuk semua komisi approved dan tandai lunas?">Auto payout komisi approved</button>
 <span class="mut" style="margin-left:8px">Mengelompokkan komisi approved per reseller menjadi satu payout otomatis.</span>
 </form>
 <table><tr><th>#</th><th>Reseller</th><th>Tenant</th><th>Nominal</th><th>Rate</th><th>Status</th><th>Aksi</th></tr>

@@ -54,10 +54,10 @@
                     <td class="text-muted small">{{ $rt->created_at?->format('d M Y') }}</td>
                     <td class="text-end text-nowrap">
                         @if($rt->status === 'draft')
-                        <form method="POST" action="{{ route('sales.supplier-returns.receive', $rt) }}" class="d-inline" onsubmit="return confirm('Tandai {{ $rt->return_number }} diterima? Stok berkurang.') ">
+                        <form method="POST" action="{{ route('sales.supplier-returns.receive', $rt) }}" class="d-inline" data-confirm="Tandai {{ $rt->return_number }} diterima? Stok berkurang.">
                             @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Terima"><i class="bi bi-box-arrow-in-down"></i></button>
                         </form>
-                        <form method="POST" action="{{ route('sales.supplier-returns.destroy', $rt) }}" class="d-inline" onsubmit="return confirm('Hapus draft {{ $rt->return_number }}?')">
+                        <form method="POST" action="{{ route('sales.supplier-returns.destroy', $rt) }}" class="d-inline" data-confirm="Hapus draft {{ $rt->return_number }}?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                         @endif

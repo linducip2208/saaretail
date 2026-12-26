@@ -198,12 +198,13 @@
     <div class="center text-sm">WiFi: tanya kasir</div>
     <br>
     <div class="center no-print">
-        <button onclick="window.print()" style="padding:8px 24px">Cetak</button>
+        <button data-action="print" style="padding:8px 24px">Cetak</button>
         <a href="?size={{ ($size ?? '80') === '58' ? '80' : '58' }}{{ !empty($isReprint) ? '&reprint=1' : '' }}" style="margin-left:8px">Ukuran {{ ($size ?? '80') === '58' ? '80mm' : '58mm' }}</a>
     </div>
     <script nonce="{{ csp_nonce() }}">
         const auto = new URLSearchParams(location.search).get('auto');
         if (auto !== '0') { window.onload = function(){ window.print(); }; }
     </script>
+@include('partials.safe-ui')
 </body>
 </html>

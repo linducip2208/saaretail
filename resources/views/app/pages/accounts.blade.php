@@ -86,7 +86,7 @@
                             <td class="table-num fw-semibold">{{ tillora_rp($a->saldo) }}</td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('finance.accounts.edit', $a) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('finance.accounts.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ $a->code }}?')">
+                                <form method="POST" action="{{ route('finance.accounts.destroy', $a) }}" class="d-inline" data-confirm="Hapus akun {{ $a->code }}?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>

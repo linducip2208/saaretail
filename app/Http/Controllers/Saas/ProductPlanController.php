@@ -81,6 +81,9 @@ class ProductPlanController extends Controller
             'max_transactions_monthly' => 'nullable|integer|min:1',
             'max_storage_mb' => 'nullable|integer|min:0',
             'api_quota_monthly' => 'nullable|integer|min:1',
+            'overage_transaction_price' => 'nullable|integer|min:0',
+            'max_overage_amount' => 'nullable|integer|min:0',
+            'soft_limit_percent' => 'nullable|integer|min:1|max:100',
             'trial_days' => 'nullable|integer|min:0|max:90',
             'grace_days' => 'nullable|integer|min:0|max:90',
             'features' => 'nullable|string|max:4000',
@@ -105,6 +108,9 @@ class ProductPlanController extends Controller
         $data['extra_outlet_price_yearly'] = (int) ($data['extra_outlet_price_yearly'] ?? $monthlyExtra * 10);
         $data['trial_days'] = (int) ($data['trial_days'] ?? 14);
         $data['grace_days'] = (int) ($data['grace_days'] ?? 7);
+        $data['overage_transaction_price'] = (int) ($data['overage_transaction_price'] ?? 0);
+        $data['max_overage_amount'] = isset($data['max_overage_amount']) && $data['max_overage_amount'] !== '' ? (int) $data['max_overage_amount'] : null;
+        $data['soft_limit_percent'] = (int) ($data['soft_limit_percent'] ?? 80);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         $features = trim((string) ($data['features'] ?? ''));
         $data['features'] = $features === '' ? [] : array_values(array_filter(array_map('trim', explode(',', $features))));

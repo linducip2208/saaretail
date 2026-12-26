@@ -44,6 +44,9 @@
                             <div><label>Max transaksi/bln<input type="number" name="max_transactions_monthly" value="{{ $p->max_transactions_monthly }}" min="1"></label></div>
                             <div><label>Storage MB<input type="number" name="max_storage_mb" value="{{ $p->max_storage_mb }}" min="0"></label></div>
                             <div><label>API quota/bln<input type="number" name="api_quota_monthly" value="{{ $p->api_quota_monthly }}" min="1"></label></div>
+                            <div><label>Harga overage/transaksi (Rp)<input type="number" name="overage_transaction_price" value="{{ $p->overage_transaction_price }}" min="0"></label></div>
+                            <div><label>Spend cap overage/bln (Rp, kosong = hard block)<input type="number" name="max_overage_amount" value="{{ $p->max_overage_amount }}" min="0"></label></div>
+                            <div><label>Soft limit (%)<input type="number" name="soft_limit_percent" value="{{ $p->soft_limit_percent ?? 80 }}" min="1" max="100"></label></div>
                             <div><label>Trial (hari)<input type="number" name="trial_days" value="{{ $p->trial_days }}" min="0" max="90"></label></div>
                             <div><label>Grace (hari)<input type="number" name="grace_days" value="{{ $p->grace_days }}" min="0" max="90"></label></div>
                             <div><label>Urutan<input type="number" name="sort_order" value="{{ $p->sort_order }}" min="0"></label></div>
@@ -86,6 +89,9 @@
             <div><label>Max transaksi/bulan<input type="number" name="max_transactions_monthly" min="1" value="3000"></label></div>
             <div><label>Storage MB<input type="number" name="max_storage_mb" min="0" value="1024"></label></div>
             <div><label>API quota/bulan<input type="number" name="api_quota_monthly" min="1" value="10000"></label></div>
+            <div><label>Harga overage/transaksi (Rp)<input type="number" name="overage_transaction_price" min="0" value="500"></label></div>
+            <div><label>Spend cap overage/bln (Rp, kosong = hard block)<input type="number" name="max_overage_amount" min="0"></label></div>
+            <div><label>Soft limit (%)<input type="number" name="soft_limit_percent" min="1" max="100" value="80"></label></div>
             <div><label>Trial hari<input type="number" name="trial_days" min="0" value="14"></label></div>
             <div><label>Grace hari<input type="number" name="grace_days" min="0" value="7"></label></div>
             <div><label>Urutan<input type="number" name="sort_order" min="0" max="1000" value="0"></label></div>

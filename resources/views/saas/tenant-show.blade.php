@@ -6,15 +6,15 @@
 <div class="nav">
 <form class="inline" method="POST" action="{{ route('saas.tenants.retry', $tenant->getKey()) }}">@csrf<button class="btn sec" type="submit">Ulangi provisioning</button></form>
 @if($tenant->status !== 'suspended')
-<form class="inline" method="POST" action="{{ route('saas.tenants.suspend', $tenant->getKey()) }}">@csrf<input type="hidden" name="reason" value="Suspended via panel"><button class="btn danger" type="submit" onclick="return confirm('Suspend tenant? Data tetap utuh.')">Suspend</button></form>
+<form class="inline" method="POST" action="{{ route('saas.tenants.suspend', $tenant->getKey()) }}">@csrf<input type="hidden" name="reason" value="Suspended via panel"><button class="btn danger" type="submit" data-confirm="Suspend tenant? Data tetap utuh.">Suspend</button></form>
 @else
 <form class="inline" method="POST" action="{{ route('saas.tenants.reactivate', $tenant->getKey()) }}">@csrf<button class="btn" type="submit">Aktifkan kembali</button></form>
 @endif
 @if($tenant->status !== 'archived' && $tenant->status !== 'deletion_pending')
-<form class="inline" method="POST" action="{{ route('saas.tenants.archive', $tenant->getKey()) }}">@csrf<input type="hidden" name="reason" value="Diarsipkan via panel"><button class="btn sec" type="submit" onclick="return confirm('Arsipkan tenant? Data tetap tersimpan.')">Arsipkan</button></form>
+<form class="inline" method="POST" action="{{ route('saas.tenants.archive', $tenant->getKey()) }}">@csrf<input type="hidden" name="reason" value="Diarsipkan via panel"><button class="btn sec" type="submit" data-confirm="Arsipkan tenant? Data tetap tersimpan.">Arsipkan</button></form>
 @endif
 @if($tenant->status === 'archived')
-<form class="inline" method="POST" action="{{ route('saas.tenants.deletion', $tenant->getKey()) }}">@csrf<input type="hidden" name="reason" value="Diajukan via panel"><button class="btn danger" type="submit" onclick="return confirm('Ajukan penghapusan tenant?')">Ajukan penghapusan</button></form>
+<form class="inline" method="POST" action="{{ route('saas.tenants.deletion', $tenant->getKey()) }}">@csrf<input type="hidden" name="reason" value="Diajukan via panel"><button class="btn danger" type="submit" data-confirm="Ajukan penghapusan tenant?">Ajukan penghapusan</button></form>
 @endif
 </div>
 <div class="card"><h2>Profil Perusahaan</h2>

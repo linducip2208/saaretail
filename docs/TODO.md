@@ -1,3 +1,21 @@
+## 2026-12-26 - CSP Strict Penuh, Web Push VAPID & Event Alert Plan (v2.59.0)
+
+- [x] **CSP strict penuh**: 162 handler inline direfaktor ke delegasi `safe-ui.js` (`data-confirm/call/action/...`) + event delegation POS; `SecurityHeaders` kini `script-src-attr 'none'`; tidak ada atribut `onclick/onsubmit/onchange/onerror` tersisa di view; test `SecurityHardeningTest` + `TilloraPageAuditTest` (skip route workspace vertikal yang butuh entitlement).
+- [x] **Web Push VAPID + service worker**: `WebPushService` (aes128gcm RFC8291 + VAPID ES256), command `push:vapid-keys`, config `SAAS_VAPID_*`, kolom `p256dh`/`auth` di `saas_push_tokens`, `vertical-push.js` registrasi otomatis dari halaman publik reservasi/booking, `sw.js` v9 `push` + `notificationclick`; test `WebPushTest`, `VerticalWorkspaceUiTest`.
+- [x] **Event alert plan**: `PlanAlertService` (`plan.limit_approached`, `plan.limit_reached`, `plan.upgraded`, `plan.downgraded`, `plan.cancelled`) terhubung ke subscribe/change/cancel, kuota transaksi, kuota API, dan `saas:collect-usage`; dedupe cache; test `PlanAlertTest`.
+- [x] **Provider kurs berlapis/fallback**: provider fallback (`SAAS_EXCHANGE_RATE_FALLBACK_*`) dicoba otomatis bila provider utama gagal; hasil memuat provider/attempts/failed_providers; test `MultiCurrencyTest`.
+- [x] **Metered spend cap + hard-block**: `product_plans.max_overage_amount`, field admin harga overage/spend cap/soft limit, `EntitlementService::transactionOverageDecision` (overage diizinkan selama ≤ spend cap, hard-block bila cap kosong/terlampaui), kuota transaksi POS Retail memakai plan aplikasi + fallback plan dasar, `quotaSummary` memuat spend cap; test `MeteredBillingTest`.
+- [x] **Sinkronisasi dokumen MD stale**: catatan pembaruan status di `PRD_GAP_ANALYSIS.md`, `FEATURE_COMPLETION_MATRIX.md`, `MASTER_FINALIZATION_100.md`, `PRODUCTION_READINESS.md`, `SAAS_GAP_ANALYSIS.md`, `ROADMAP.md`, `roadmap-todo.md`.
+- [ ] Lanjutan backlog: top-up kuota mandiri/self-service penuh, tagihan overage otomatis ke invoice periodik, laporan pajak detail/chunk jutaan baris, SSO/OIDC, reseller plan hierarchy/pool kuota, template fitur industri detail, customer portal pembayaran, aplikasi standalone `apps/*`, eksternal live payment/SMTP/device/MySQL PITR.
+
+## 2026-12-26 - QR Bengkel/Laundry, Push Token, Sinkron Kurs & Laporan Lintas Kurs (v2.58.0)
+
+- [x] **QR tautan Bengkel & Laundry**: view `vertical-public/link-qr`, route QR booking/work order Bengkel + QR tracking Laundry (signed URL), thumbnail & tombol QR di workspace; test `VerticalWorkspaceUiTest`.
+- [x] **Push device token per pelanggan**: migrasi central `saas_push_tokens`, model `SaasPushToken`, `PushTokenService`, endpoint signed `POST /push-token/{productTenant}`, payload `device_tokens` di `VerticalCustomerNotifier`/`NotificationService`, isolasi token per pelanggan; test `VerticalWorkspaceUiTest`.
+- [x] **Sinkron kurs API eksternal**: `ExchangeRateSyncService` (config env `SAAS_EXCHANGE_RATE_*`), command `finance:sync-rates`, tombol Sinkron kurs API di `/app/exchange-rates`, jadwal harian opsional; test `MultiCurrencyTest`.
+- [x] **Laporan lintas kurs**: konversi `FinancialReportService::consolidated` memakai kurs historis + meta `converted_currencies`/`fx_rates`, fallback `excluded_currencies` bila kurs belum ada; test `EventReportingTest`.
+- [ ] Lanjutan backlog: refactor inline `onclick`/`onsubmit` ke `addEventListener` (hapus `script-src-attr 'unsafe-inline'`), registrasi token push otomatis dari JS halaman publik + VAPID/service worker push, provider kurs berlapis/fallback, export laporan PDF multi-kurs.
+
 ## 2026-12-26 - QR Lokal, Email/Push Pelanggan Vertikal, CSP Nonce & Multi-Currency (v2.57.0)
 
 - [x] **QR kode gambar lokal**: `QrCodeService` (chillerlan/php-qrcode) + thumbnail QR per meja RestO + halaman cetak QR (`/app/workspace/vertical/pos-resto/tables/{table}/qr`) bertanda tangan; test `VerticalPublicLinksTest`.

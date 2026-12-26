@@ -11,7 +11,7 @@ class ProductPlan extends SaasModel
         'extra_outlet_price_monthly', 'extra_outlet_price_quarterly', 'extra_outlet_price_yearly',
         'included_outlets', 'max_users_per_outlet', 'max_devices_per_outlet',
         'max_transactions_monthly', 'max_storage_mb', 'api_quota_monthly',
-        'overage_transaction_price', 'soft_limit_percent',
+        'overage_transaction_price', 'max_overage_amount', 'soft_limit_percent',
         'trial_days', 'grace_days', 'features', 'active', 'sort_order',
     ];
 
@@ -27,6 +27,7 @@ class ProductPlan extends SaasModel
             'max_storage_mb' => 'integer',
             'api_quota_monthly' => 'integer',
             'overage_transaction_price' => 'integer',
+            'max_overage_amount' => 'integer',
             'soft_limit_percent' => 'integer',
             'trial_days' => 'integer',
             'grace_days' => 'integer',

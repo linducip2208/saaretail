@@ -34,7 +34,7 @@
     <form class="inline" method="POST" action="{{ route('saas.product-tenants.retry', $pt->getKey()) }}">@csrf<button class="btn" type="submit">Retry Provisioning</button></form>
     @endif
     @if($pt->status === 'active')
-    <form class="inline" method="POST" action="{{ route('saas.product-tenants.suspend', $pt->getKey()) }}">@csrf<button class="btn danger" type="submit" onclick="return confirm('Suspend product tenant ini? Produk lain tidak terpengaruh.')">Suspend</button></form>
+    <form class="inline" method="POST" action="{{ route('saas.product-tenants.suspend', $pt->getKey()) }}">@csrf<button class="btn danger" type="submit" data-confirm="Suspend product tenant ini? Produk lain tidak terpengaruh.">Suspend</button></form>
     @elseif($pt->status === 'suspended')
     <form class="inline" method="POST" action="{{ route('saas.product-tenants.reactivate', $pt->getKey()) }}">@csrf<button class="btn" type="submit">Reactivate</button></form>
     @endif

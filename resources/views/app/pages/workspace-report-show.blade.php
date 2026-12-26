@@ -11,7 +11,7 @@
     <a class="btn sec" href="{{ $exportBase }}?{{ http_build_query(array_merge(request()->query(), ['format' => 'pdf'])) }}">PDF</a>
     <a class="btn sec" href="{{ $exportBase }}?{{ http_build_query(array_merge(request()->query(), ['format' => 'xlsx'])) }}">XLSX</a>
     <a class="btn sec" href="{{ $exportBase }}?{{ http_build_query(array_merge(request()->query(), ['format' => 'csv'])) }}">CSV</a>
-    <button class="btn" type="button" onclick="window.print()">Print</button>
+    <button class="btn" type="button" data-action="print">Print</button>
 </div>
 <div class="card no-print">
 <div class="grid-2">

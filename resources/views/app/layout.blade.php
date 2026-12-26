@@ -230,5 +230,6 @@ document.addEventListener('error', function (e) {
 </script>
 @stack('scripts')
 @include('app.partials.pwa')
+@include('partials.safe-ui')
 </body>
 </html>

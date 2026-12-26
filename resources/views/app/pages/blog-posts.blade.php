@@ -76,7 +76,7 @@
                 <span class="legend-dot"></span>
                 <span class="legend-label">{{ $cat->name }}</span>
                 <span class="legend-value">{{ number_format($cat->posts_count) }} artikel</span>
-                <form method="POST" action="{{ route('website.blog-categories.destroy', $cat) }}" class="d-inline ms-2" onsubmit="return confirm('Hapus kategori ini? Artikel tidak ikut terhapus.')">
+                <form method="POST" action="{{ route('website.blog-categories.destroy', $cat) }}" class="d-inline ms-2" data-confirm="Hapus kategori ini? Artikel tidak ikut terhapus.">
                     @csrf @method('DELETE')
                     <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                 </form>
@@ -123,7 +123,7 @@
                         <div class="mt-3 d-flex gap-2">
                             <a class="btn btn-ghost btn-sm" href="/blog/{{ $p->slug }}" target="_blank"><i class="bi bi-eye"></i>Lihat</a>
                             <a class="btn btn-ghost btn-sm" href="{{ route('website.blog.edit', $p) }}"><i class="bi bi-pencil"></i>Edit</a>
-                            <form method="POST" action="{{ route('website.blog.destroy', $p) }}" class="d-inline" onsubmit="return confirm('Hapus artikel ini?')">
+                            <form method="POST" action="{{ route('website.blog.destroy', $p) }}" class="d-inline" data-confirm="Hapus artikel ini?">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-ghost btn-sm text-danger" type="submit"><i class="bi bi-trash"></i></button>
                             </form>

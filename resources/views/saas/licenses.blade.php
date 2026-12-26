@@ -18,7 +18,7 @@
 <form class="inline" method="POST" action="{{ route('saas.licenses.suspend', $l->getKey()) }}">@csrf<button class="btn sec" type="submit">Suspend</button></form>
 @endif
 @if($l->status !== 'revoked')
-<form class="inline" method="POST" action="{{ route('saas.licenses.revoke', $l->getKey()) }}">@csrf<button class="btn danger" type="submit" onclick="return confirm('Cabut lisensi?')">Cabut</button></form>
+<form class="inline" method="POST" action="{{ route('saas.licenses.revoke', $l->getKey()) }}">@csrf<button class="btn danger" type="submit" data-confirm="Cabut lisensi?">Cabut</button></form>
 @endif
 </td>
 </tr>

@@ -41,7 +41,7 @@
                             <td class="table-num">{{ $r->products_count }}</td>
                             <td class="col-actions text-end">
                                 <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('master.units', ['q' => request('q'), 'edit' => $r->id]) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('master.units.destroy', $r) }}" class="d-inline" onsubmit="return confirm('Hapus satuan ini?')">
+                                <form method="POST" action="{{ route('master.units.destroy', $r) }}" class="d-inline" data-confirm="Hapus satuan ini?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>

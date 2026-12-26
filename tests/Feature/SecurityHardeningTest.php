@@ -83,6 +83,8 @@ class SecurityHardeningTest extends TestCase
         $csp = (string) $res->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("default-src 'self'", $csp);
         $this->assertStringContainsString("script-src-elem 'self' 'nonce-", $csp);
+        $this->assertStringContainsString("script-src-attr 'none'", $csp);
+        $this->assertStringNotContainsString("script-src-attr 'unsafe-inline'", $csp);
         $this->assertStringContainsString("object-src 'none'", $csp);
         $this->assertMatchesRegularExpression("/'nonce-([A-Za-z0-9+\/=]+)'/", $csp);
         preg_match("/'nonce-([A-Za-z0-9+\/=]+)'/", $csp, $m);
@@ -101,6 +103,9 @@ class SecurityHardeningTest extends TestCase
             $this->assertStringContainsString('nonce="'.$nonce.'"', $attrs);
         }
         $this->assertGreaterThan(0, $inlineChecked);
+        // Tidak ada handler event inline tersisa & helper delegasi dimuat.
+        $this->assertStringContainsString('app-assets/js/safe-ui.js', $html);
+        $this->assertDoesNotMatchRegularExpression('/\son(?:click|change|submit|input|keydown|keyup|error)\s*=/i', $html);
 
         // Respons JSON/API tidak diberi CSP HTML dan tidak membocorkan nonce.
         $json = $this->getJson('/api/v1/health');

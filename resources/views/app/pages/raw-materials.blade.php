@@ -83,7 +83,7 @@
                             </td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('supply.materials.edit', $m) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('supply.materials.destroy', $m) }}" class="d-inline" onsubmit="return confirm('Hapus {{ $m->name }}?')">
+                                <form method="POST" action="{{ route('supply.materials.destroy', $m) }}" class="d-inline" data-confirm="Hapus {{ $m->name }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

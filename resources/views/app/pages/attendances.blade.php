@@ -118,7 +118,7 @@
                     <td>{{ optional($a->outlet)->name ?: '—' }}</td>
                     <td><span class="status-badge {{ $badge }}">{{ ucfirst($a->status ?: '—') }}</span></td>
                     <td class="text-end">
-                        <form method="POST" action="{{ route('ops.attendances.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus catatan ini?')">
+                        <form method="POST" action="{{ route('ops.attendances.destroy', $a) }}" class="d-inline" data-confirm="Hapus catatan ini?">
                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>

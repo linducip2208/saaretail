@@ -58,7 +58,7 @@
                                     @csrf
                                     <div class="mb-3">
                                         <label class="form-label" for="bwGroup">Grup customer</label>
-                                        <select name="customer_group_id" id="bwGroup" class="form-select @error('customer_group_id') is-invalid @enderror" onchange="if(!document.getElementById('bwMessage').value.trim()||confirm('Ganti grup? Pesan yang sudah diketik akan hilang.'))window.location='/app/broadcast-wa?customer_group_id='+this.value;else this.value='{{ $selectedGroupId }}';">
+                                        <select name="customer_group_id" id="bwGroup" class="form-select @error('customer_group_id') is-invalid @enderror" data-bw-group="{{ $selectedGroupId }}">
                                             <option value="">Semua customer ({{ number_format($totalRecipients) }} penerima)</option>
                                             @foreach($groupOptions as $g)
                                             <option value="{{ $g['id'] }}" @selected((string)old('customer_group_id', $selectedGroupId) === (string)$g['id'])>{{ $g['name'] }} ({{ number_format($g['count']) }} penerima)</option>
@@ -87,3 +87,21 @@
                     </div>
                 </div>
 @endsection
+
+@push('scripts')
+<script nonce="{{ csp_nonce() }}">
+(function () {
+    var sel = document.getElementById('bwGroup');
+    if (!sel) return;
+    var prev = sel.getAttribute('data-bw-group') || '';
+    sel.addEventListener('change', function () {
+        var msg = document.getElementById('bwMessage');
+        if (!msg || !msg.value.trim() || confirm('Ganti grup? Pesan yang sudah diketik akan hilang.')) {
+            window.location = '/app/broadcast-wa?customer_group_id=' + encodeURIComponent(sel.value);
+        } else {
+            sel.value = prev;
+        }
+    });
+})();
+</script>
+@endpush

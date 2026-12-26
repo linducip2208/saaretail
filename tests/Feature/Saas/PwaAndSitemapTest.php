@@ -46,7 +46,7 @@ class PwaAndSitemapTest extends SaasTestCase
             ->assertSee("navigator.serviceWorker.register('/sw.js')", false);
 
         $sw = (string) file_get_contents(public_path('sw.js'));
-        $this->assertStringContainsString("pos-retail-v8", $sw);
+        $this->assertStringContainsString("pos-retail-v9", $sw);
         $this->assertStringContainsString('/manifest.webmanifest', $sw);
     }
 

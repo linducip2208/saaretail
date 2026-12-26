@@ -82,10 +82,10 @@
                             <td>{{ $pr->date_needed?->format('d M Y') ?? '—' }}</td>
                             <td class="text-end text-nowrap">
                                 @if($pr->status === 'draft')
-                                <form method="POST" action="{{ route('supply.pr.submit', $pr) }}" class="d-inline" onsubmit="return confirm('Ajukan PR {{ $pr->pr_number }}?')">
+                                <form method="POST" action="{{ route('supply.pr.submit', $pr) }}" class="d-inline" data-confirm="Ajukan PR {{ $pr->pr_number }}?">
                                     @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Ajukan"><i class="bi bi-send"></i></button>
                                 </form>
-                                <form method="POST" action="{{ route('supply.pr.destroy', $pr) }}" class="d-inline" onsubmit="return confirm('Hapus draft PR {{ $pr->pr_number }}?')">
+                                <form method="POST" action="{{ route('supply.pr.destroy', $pr) }}" class="d-inline" data-confirm="Hapus draft PR {{ $pr->pr_number }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                                 @endif

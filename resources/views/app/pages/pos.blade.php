@@ -75,7 +75,7 @@
                                 @forelse($products as $p)
                                 <div class="card pos-item" data-id="{{ $p->id }}" data-cat="{{ $p->category_id }}" data-name="{{ strtolower($p->name.' '.$p->sku) }}">
                                     <div class="pos-item-media">
-                                        <img src="{{ tillora_pimg($p->image_url) }}" alt="{{ $p->name }}" loading="lazy" onerror="this.onerror=null;this.src='/app-assets/images/products/mug.svg'">
+                                        <img src="{{ tillora_pimg($p->image_url) }}" alt="{{ $p->name }}" loading="lazy" data-fallback-src="/app-assets/images/products/mug.svg">
                                     </div>
                                     <div class="pos-item-body">
                                         <span class="pos-item-name">{{ $p->name }}</span>
@@ -250,7 +250,7 @@
   function cardHtml(p){
     const inCart = (cart.items.find(i => i.id === p.id) || {}).qty || 0;
     return '<div class="card pos-item" data-id="'+p.id+'" data-cat="'+(p.cat||'')+'" data-name="'+esc(((p.name||'')+' '+(p.sku||'')).toLowerCase())+'">' +
-      '<div class="pos-item-media"><img src="'+esc(imgUrl(p.img))+'" alt="'+esc(p.name||'Produk')+'" loading="lazy" onerror="this.onerror=null;this.src=\'/app-assets/images/products/mug.svg\'"></div>' +
+      '<div class="pos-item-media"><img src="'+esc(imgUrl(p.img))+'" alt="'+esc(p.name||'Produk')+'" loading="lazy" data-fallback-src="/app-assets/images/products/mug.svg"></div>' +
       '<div class="pos-item-body"><span class="pos-item-name">'+esc(p.name)+'</span>' +
       '<span class="pos-item-meta">'+esc(p.sku||'')+(p.catName?' · '+esc(p.catName):'')+'</span>' +
       '<span class="pos-item-meta">Stok: '+p.stock+(inCart?' · di keranjang: '+inCart:'')+'</span></div>' +

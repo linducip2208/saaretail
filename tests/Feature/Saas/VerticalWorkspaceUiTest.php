@@ -259,6 +259,11 @@ class VerticalWorkspaceUiTest extends SaasTestCase
         $tenant = $this->provisionAndLogin('pos-resto', 'ui_resto_resv', 'ui_resto_resv@vertical.test');
         $model = Product::where('slug', 'pos-resto')->firstOrFail();
         $pt = ProductTenant::where('tenant_id', $tenant->getKey())->where('product_id', $model->getKey())->firstOrFail();
+        $vapid = \App\Services\Saas\WebPushService::generateKeyPair();
+        config([
+            'saas.web_push.private_key' => $vapid['private_key'],
+            'saas.web_push.public_key' => $vapid['public_key'],
+        ]);
         $this->post(route('workspace.vertical.resto.table.store'), ['code' => 'R01', 'name' => 'Meja VIP', 'area' => 'Indoor', 'capacity' => 4]);
         $tableId = $this->withProductPdo($tenant, 'pos-resto', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM resto_tables LIMIT 1')->fetchColumn());
 
@@ -267,7 +272,9 @@ class VerticalWorkspaceUiTest extends SaasTestCase
         $this->get(route('vertical.public.resto.reservation', ['productTenant' => $pt->slug]))->assertForbidden();
 
         $this->post('/logout');
-        $this->get($url)->assertOk()->assertSee('Reservasi Meja Online', false)->assertSee('R01 - Meja VIP', false);
+        $this->get($url)->assertOk()->assertSee('Reservasi Meja Online', false)->assertSee('R01 - Meja VIP', false)
+            ->assertSee('pushEnableBtn', false)->assertSee('vapid-public-key', false)
+            ->assertSee('app-assets/js/vertical-push.js', false);
         $date = now()->addDay()->toDateString();
         $payload = [
             'customer_name' => 'Dewi', 'phone' => '081377770000', 'email' => 'dewi@contoh.id', 'table_id' => $tableId,
@@ -359,6 +366,90 @@ class VerticalWorkspaceUiTest extends SaasTestCase
         $this->assertSame('081234500002', $notif->recipient);
         $this->assertStringContainsString('/approval/', (string) ($notif->payload['approval_url'] ?? ''));
         $this->assertStringContainsString('Setujui/tolak', (string) $notif->body);
+    }
+
+    public function test_bengkel_and_laundry_public_links_have_qr_pages(): void
+    {
+        $tenant = $this->provisionAndLogin('pos-bengkel', 'ui_bengkel_qr', 'ui_bengkel_qr@vertical.test');
+        $this->get('/app/workspace/vertical/pos-bengkel')->assertOk()
+            ->assertSee('Cetak QR Booking', false)->assertSee('alt="QR Booking Servis"', false);
+        $this->get(route('workspace.vertical.bengkel.booking.qr'))->assertOk()
+            ->assertSee('data:image/svg+xml;base64,', false)->assertSee('/booking/', false);
+        $this->post(route('workspace.vertical.bengkel.work-order.store'), [
+            'customer_name' => 'Budi QR', 'phone' => '081200001111', 'plate_number' => 'B 1111 QR',
+            'brand' => 'Honda', 'labor_name' => 'Jasa servis', 'labor_price' => 100000,
+        ])->assertSessionHas('success');
+        $woId = $this->withProductPdo($tenant, 'pos-bengkel', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM work_orders LIMIT 1')->fetchColumn());
+        $this->get(route('workspace.vertical.bengkel.work-order.qr', $woId))->assertOk()
+            ->assertSee('data:image/svg+xml;base64,', false)->assertSee('/approval/', false);
+
+        $this->post('/logout');
+        $tenant2 = $this->provisionAndLogin('pos-laundry', 'ui_laundry_qr', 'ui_laundry_qr@vertical.test');
+        $this->post(route('workspace.vertical.laundry.service.store'), [
+            'code' => 'CK', 'name' => 'Cuci Kering', 'type' => 'weight', 'price' => 7000, 'estimated_hours' => 24,
+        ])->assertSessionHas('success');
+        $serviceId = $this->withProductPdo($tenant2, 'pos-laundry', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM laundry_services LIMIT 1')->fetchColumn());
+        $this->post(route('workspace.vertical.laundry.order.store'), [
+            'laundry_service_id' => $serviceId, 'qty' => 2, 'customer_name' => 'Siti QR', 'customer_phone' => '081234567890',
+        ])->assertSessionHas('success');
+        $orderId = $this->withProductPdo($tenant2, 'pos-laundry', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM laundry_orders LIMIT 1')->fetchColumn());
+        $this->get(route('workspace.vertical.laundry.order.qr', $orderId))->assertOk()
+            ->assertSee('data:image/svg+xml;base64,', false)->assertSee('/tracking/', false);
+    }
+
+    public function test_vertical_push_device_tokens_filtered_per_customer_and_sent_to_push_endpoint(): void
+    {
+        config(['saas.push_endpoint' => 'https://push.contoh.id/send']);
+        \Illuminate\Support\Facades\Http::fake();
+        \Illuminate\Support\Facades\Mail::fake();
+
+        $tenant = $this->provisionAndLogin('pos-laundry', 'ui_laundry_push', 'ui_laundry_push@vertical.test');
+        $this->post(route('workspace.vertical.laundry.service.store'), [
+            'code' => 'CK', 'name' => 'Cuci Kering', 'type' => 'weight', 'price' => 7000, 'estimated_hours' => 24,
+        ]);
+        $serviceId = $this->withProductPdo($tenant, 'pos-laundry', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM laundry_services LIMIT 1')->fetchColumn());
+        $this->post(route('workspace.vertical.laundry.order.store'), [
+            'laundry_service_id' => $serviceId, 'qty' => 2, 'customer_name' => 'Siti Push',
+            'customer_phone' => '081234520001', 'customer_email' => 'siti.push@contoh.id',
+        ])->assertSessionHas('success');
+        $orderId = $this->withProductPdo($tenant, 'pos-laundry', fn (\PDO $pdo) => (int) $pdo->query('SELECT id FROM laundry_orders LIMIT 1')->fetchColumn());
+        $pt = ProductTenant::where('tenant_id', $tenant->getKey())->whereHas('product', fn ($q) => $q->where('slug', 'pos-laundry'))->firstOrFail();
+        $signed = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.push-token', now()->addHour(), ['productTenant' => $pt->slug]);
+        $this->post('/logout');
+
+        // Signed URL wajib.
+        $this->postJson(route('vertical.public.push-token', ['productTenant' => $pt->slug]), [
+            'email' => 'siti.push@contoh.id', 'token' => 'dev-tanpa-sign',
+        ])->assertForbidden();
+
+        $this->postJson($signed, ['email' => 'siti.push@contoh.id', 'token' => 'dev-siti', 'platform' => 'web'])
+            ->assertOk()->assertJsonPath('ok', true)->assertJsonPath('contact_type', 'email');
+        $this->postJson($signed, ['phone' => '081234520001', 'token' => 'dev-phone', 'platform' => 'android'])
+            ->assertOk()->assertJsonPath('contact_type', 'phone');
+        $this->postJson($signed, ['email' => 'orang.lain@contoh.id', 'token' => 'dev-lain'])
+            ->assertOk();
+        $this->postJson($signed, ['token' => 'dev-no-contact'])->assertStatus(422);
+
+        // Login kembali lalu transisi order -> push memakai token milik pelanggan ini saja.
+        $this->post('/login', ['email' => 'ui_laundry_push@vertical.test', 'password' => 'password'])->assertRedirect(route('tenant.continue'));
+        $this->get('/lanjut')->assertRedirect('/app');
+        $this->post(route('workspace.vertical.laundry.order.transition', $orderId), ['status' => 'washing'])
+            ->assertRedirect(route('workspace.vertical.show', 'pos-laundry'))->assertSessionHas('success');
+
+        $push = \App\Models\Saas\SaasNotification::where('tenant_id', $tenant->getKey())
+            ->where('channel', 'push')->latest('id')->firstOrFail();
+        $tokens = (array) ($push->payload['device_tokens'] ?? []);
+        $this->assertContains('dev-siti', $tokens);
+        $this->assertContains('dev-phone', $tokens);
+        $this->assertNotContains('dev-lain', $tokens);
+        \Illuminate\Support\Facades\Http::assertSent(function ($request) use ($tokens) {
+            if ($request->url() !== 'https://push.contoh.id/send') {
+                return false;
+            }
+            $sent = $request->data()['device_tokens'] ?? [];
+
+            return in_array('dev-siti', $sent, true) && ! in_array('dev-lain', $sent, true);
+        });
     }
 
     public function test_vertical_customer_notifications_email_and_push_outbox(): void

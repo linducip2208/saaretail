@@ -33,7 +33,7 @@
                             <td class="text-muted">{{ $item->url }}</td>
                             <td class="text-muted">{{ $item->parent?->label ?? '—' }}</td>
                             <td class="col-actions text-end">
-                                <form method="POST" action="{{ route('website.menu-items.destroy', [$menu, $item]) }}" class="d-inline" onsubmit="return confirm('Hapus item ini?')">
+                                <form method="POST" action="{{ route('website.menu-items.destroy', [$menu, $item]) }}" class="d-inline" data-confirm="Hapus item ini?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>

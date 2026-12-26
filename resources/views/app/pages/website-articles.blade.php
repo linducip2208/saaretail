@@ -43,7 +43,7 @@
                             <td class="col-actions text-end">
                                 <a class="btn btn-ghost btn-icon btn-sm" target="_blank" href="{{ route('website.articles.preview', $article) }}" title="Pratinjau (termasuk draf)"><i class="bi bi-eye"></i></a>
                                 <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('website.articles.edit', $article) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('website.articles.destroy', $article) }}" class="d-inline" onsubmit="return confirm('Hapus artikel ini?')">
+                                <form method="POST" action="{{ route('website.articles.destroy', $article) }}" class="d-inline" data-confirm="Hapus artikel ini?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
@@ -78,7 +78,7 @@
                 <ul class="legend-list mb-3">
                     @foreach($categories as $cat)
                     <li><span>{{ $cat->name }} <small class="text-muted">({{ $cat->articles_count ?? $cat->articles()->count() }})</small></span>
-                        <form method="POST" action="{{ route('website.categories.destroy', $cat) }}" class="d-inline" onsubmit="return confirm('Hapus kategori ini? Artikelnya tidak ikut terhapus.')">
+                        <form method="POST" action="{{ route('website.categories.destroy', $cat) }}" class="d-inline" data-confirm="Hapus kategori ini? Artikelnya tidak ikut terhapus.">
                             @csrf @method('DELETE')
                             <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>

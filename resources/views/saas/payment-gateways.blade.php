@@ -64,7 +64,7 @@
         </div>
         <button class="btn sec" type="submit">Simpan Perubahan</button>
     </form>
-    <form method="POST" action="{{ route('saas.gateways.destroy', $g->getKey()) }}" style="margin-top:8px" onsubmit="return confirm('Hapus gateway {{ $g->code }}?')">@csrf @method('DELETE')
+    <form method="POST" action="{{ route('saas.gateways.destroy', $g->getKey()) }}" style="margin-top:8px" data-confirm="Hapus gateway {{ $g->code }}?">@csrf @method('DELETE')
         <button class="btn danger sm" type="submit">Hapus Gateway</button>
     </form>
 </div>

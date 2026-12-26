@@ -177,14 +177,30 @@ class NotificationService
                 ]);
                 return true;
             case 'push':
+                $sent = false;
                 $endpoint = (string) config('saas.push_endpoint', '');
-                if ($endpoint === '') {
-                    return false;
+                $tokens = array_values((array) ($payload['device_tokens'] ?? []));
+                if ($endpoint !== '') {
+                    Http::timeout(5)->post($endpoint, [
+                        'title' => $title, 'body' => $body, 'event' => $event, 'tenant_id' => $tenant?->getKey(),
+                        'device_tokens' => $tokens,
+                    ]);
+                    $sent = true;
                 }
-                Http::timeout(5)->post($endpoint, [
-                    'title' => $title, 'body' => $body, 'event' => $event, 'tenant_id' => $tenant?->getKey(),
-                ]);
-                return true;
+                if ($tokens !== [] && $tenant) {
+                    $webPush = app(\App\Services\Saas\WebPushService::class);
+                    if ($webPush->enabled()) {
+                        $records = \App\Models\Saas\SaasPushToken::where('tenant_id', $tenant->getKey())
+                            ->whereIn('token', $tokens)
+                            ->whereNotNull('p256dh')->whereNotNull('auth')->get();
+                        foreach ($records as $record) {
+                            if ($webPush->sendToRecord($record, $title, $body, ['url' => $payload['tracking_url'] ?? $payload['approval_url'] ?? '/', 'event' => $event] + $payload)) {
+                                $sent = true;
+                            }
+                        }
+                    }
+                }
+                return $sent;
         }
 
         return false;

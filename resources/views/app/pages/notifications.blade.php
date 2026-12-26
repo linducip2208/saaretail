@@ -17,7 +17,7 @@
     </div>
     <div class="page-actions">
         <a class="btn btn-light" href="/app/audit-logs"><i class="bi bi-clock-history"></i>Audit logs</a>
-        <form method="POST" action="{{ route('ops.notifications.read-all') }}" class="d-inline" onsubmit="return confirm('Tandai semua dibaca?')">
+        <form method="POST" action="{{ route('ops.notifications.read-all') }}" class="d-inline" data-confirm="Tandai semua dibaca?">
             @csrf<button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-envelope-open"></i>Tandai semua dibaca</button>
         </form>
     </div>

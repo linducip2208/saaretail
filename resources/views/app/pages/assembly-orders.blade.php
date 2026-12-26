@@ -77,7 +77,7 @@
                             <td>{{ $a->completed_at?->format('d M Y') ?? '—' }}</td>
                             <td class="text-end">
                                 @if($a->status === 'draft')
-                                <form method="POST" action="{{ route('supply.assembly.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus draft {{ $a->assembly_number }}?')">
+                                <form method="POST" action="{{ route('supply.assembly.destroy', $a) }}" class="d-inline" data-confirm="Hapus draft {{ $a->assembly_number }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                                 @endif

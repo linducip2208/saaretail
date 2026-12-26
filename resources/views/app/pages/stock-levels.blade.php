@@ -28,7 +28,7 @@
                             <i class="bi bi-search"></i>
                             <input type="search" name="q" class="form-control" placeholder="Search product…" value="{{ $q }}" aria-label="Search product…">
                         </div>
-                        <select class="form-select" name="outlet" aria-label="All outlets" onchange="this.form.submit()">
+                        <select class="form-select" name="outlet" aria-label="All outlets" data-autosubmit="1">
                             <option value="">All outlets</option>
                             @foreach($outlets as $o)
                             <option value="{{ $o->id }}" @selected((string)$outlet === (string)$o->id)>{{ $o->name }}</option>

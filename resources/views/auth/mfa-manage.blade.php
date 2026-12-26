@@ -55,7 +55,7 @@
                     </div>
                     <button type="submit" class="w-full py-3 bg-red-600 text-white font-semibold rounded-lg min-h-[48px]">Nonaktifkan MFA</button>
                 </form>
-                <form method="POST" action="{{ route('central.mfa.logout_others') }}" class="mt-4" onsubmit="return confirm('Cabut semua token API di semua perangkat?')">
+                <form method="POST" action="{{ route('central.mfa.logout_others') }}" class="mt-4" data-confirm="Cabut semua token API di semua perangkat?">
                     @csrf
                     <button class="w-full py-3 bg-slate-800 text-white font-semibold rounded-lg min-h-[48px]">Keluar dari semua perangkat</button>
                 </form>
@@ -64,5 +64,6 @@
             <p class="mt-6 text-sm text-slate-500"><a href="/app" class="text-[#206bc4] font-semibold hover:underline">&larr; Kembali ke dashboard</a></p>
         </div>
     </div>
+@include('partials.safe-ui')
 </body>
 </html>

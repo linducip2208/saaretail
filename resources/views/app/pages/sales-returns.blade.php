@@ -73,10 +73,10 @@
                                     <td><span class="status-badge {{ $badge }}">{{ ucfirst($rt->status) }}</span></td>
                                     <td class="text-end text-nowrap">
                                         @if($rt->status === 'pending')
-                                        <form method="POST" action="{{ route('sales.returns.complete', $rt) }}" class="d-inline" onsubmit="return confirm('Selesaikan retur {{ $rt->return_number }}? Stok kembali & jurnal tercatat.')">
+                                        <form method="POST" action="{{ route('sales.returns.complete', $rt) }}" class="d-inline" data-confirm="Selesaikan retur {{ $rt->return_number }}? Stok kembali & jurnal tercatat.">
                                             @csrf<button class="btn btn-ghost btn-sm text-success" type="submit" title="Selesaikan"><i class="bi bi-check-circle"></i></button>
                                         </form>
-                                        <form method="POST" action="{{ route('sales.returns.destroy', $rt) }}" class="d-inline" onsubmit="return confirm('Hapus retur pending ini?')">
+                                        <form method="POST" action="{{ route('sales.returns.destroy', $rt) }}" class="d-inline" data-confirm="Hapus retur pending ini?">
                                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                         </form>
                                         @endif

@@ -84,7 +84,7 @@
                             <td class="small text-muted">{{ $a->location ?: ($a->outlet ? $a->outlet->name : '-') }}</td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('finance.assets.edit', $a) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('finance.assets.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus aset {{ $a->asset_code }}?')">
+                                <form method="POST" action="{{ route('finance.assets.destroy', $a) }}" class="d-inline" data-confirm="Hapus aset {{ $a->asset_code }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

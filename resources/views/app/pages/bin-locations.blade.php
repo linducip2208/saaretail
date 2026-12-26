@@ -75,7 +75,7 @@
                             </td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-ghost btn-sm" href="{{ route('supply.bins.edit', $b) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="{{ route('supply.bins.destroy', $b) }}" class="d-inline" onsubmit="return confirm('Hapus bin {{ $b->code }}?')">
+                                <form method="POST" action="{{ route('supply.bins.destroy', $b) }}" class="d-inline" data-confirm="Hapus bin {{ $b->code }}?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

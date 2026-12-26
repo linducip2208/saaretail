@@ -26,7 +26,7 @@
         <form method="GET" action="{{ route('team.roles') }}" class="d-flex gap-2 align-items-end">
             <div class="flex-grow-1">
                 <label class="form-label">Role</label>
-                <select name="role" class="form-select" onchange="this.form.submit()">
+                <select name="role" class="form-select" data-autosubmit="1">
                     @foreach($roles as $r)
                     <option value="{{ $r->slug }}" {{ $selected && $selected->id === $r->id ? 'selected' : '' }}>{{ $r->name }} ({{ $r->permissions->count() }} hak)</option>
                     @endforeach

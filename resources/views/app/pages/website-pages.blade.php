@@ -39,7 +39,7 @@
                     <td class="col-actions text-end">
                         <a class="btn btn-ghost btn-icon btn-sm" target="_blank" href="{{ route('website.pages.preview', $page) }}" title="Pratinjau (termasuk draf)"><i class="bi bi-eye"></i></a>
                         <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('website.pages.edit', $page) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('website.pages.destroy', $page) }}" class="d-inline" onsubmit="return confirm('Hapus halaman ini?')">
+                        <form method="POST" action="{{ route('website.pages.destroy', $page) }}" class="d-inline" data-confirm="Hapus halaman ini?">
                             @csrf @method('DELETE')
                             <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>

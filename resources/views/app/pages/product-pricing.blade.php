@@ -76,7 +76,7 @@
                                     <td class="table-num">{{ $op->member_price ? tillora_rp($op->member_price) : '-' }}</td>
                                     <td class="table-num">{{ $op->wholesale_price ? tillora_rp($op->wholesale_price) : '-' }}</td>
                                     <td class="text-end">
-                                        <form method="POST" action="{{ route('tillora.outlet-price.destroy', $op) }}" onsubmit="return confirm('Hapus override harga outlet ini?')">@csrf @method('DELETE')
+                                        <form method="POST" action="{{ route('tillora.outlet-price.destroy', $op) }}" data-confirm="Hapus override harga outlet ini?">@csrf @method('DELETE')
                                             <button class="btn btn-ghost btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>

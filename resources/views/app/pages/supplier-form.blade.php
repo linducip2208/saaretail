@@ -58,7 +58,7 @@
         </form>
         @if($supplier->exists)
         <hr>
-        <form method="POST" action="{{ route('tillora.store.supplier.destroy', $supplier) }}" onsubmit="return confirm('Hapus supplier ini? Batalkan bila ia punya order/hutang.')">
+        <form method="POST" action="{{ route('tillora.store.supplier.destroy', $supplier) }}" data-confirm="Hapus supplier ini? Batalkan bila ia punya order/hutang.">
             @csrf @method('DELETE')
             <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Hapus supplier</button>
             <span class="form-text ms-2">Ditolak bila masih punya order pembelian atau hutang.</span>

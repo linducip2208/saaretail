@@ -86,7 +86,7 @@
                     @if(!$i->accepted_at)
                         <form method="POST" action="{{ route('team.invitations.revoke', $i->getKey()) }}" class="inline">
                             @csrf
-                            <button class="btn sec" type="submit" onclick="return confirm('Batalkan undangan?')">Batalkan</button>
+                            <button class="btn sec" type="submit" data-confirm="Batalkan undangan?">Batalkan</button>
                         </form>
                     @endif
                 </td>

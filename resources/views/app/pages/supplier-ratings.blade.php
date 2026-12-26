@@ -93,7 +93,7 @@
                             <td class="table-num fw-semibold">{{ number_format($rt->avg_score, 1) }} / 5</td>
                             <td>{{ $rt->created_at?->format('d M Y') }}</td>
                             <td class="text-end">
-                                <form method="POST" action="{{ route('supply.ratings.destroy', $rt) }}" class="d-inline" onsubmit="return confirm('Hapus penilaian ini?')">
+                                <form method="POST" action="{{ route('supply.ratings.destroy', $rt) }}" class="d-inline" data-confirm="Hapus penilaian ini?">
                                     @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

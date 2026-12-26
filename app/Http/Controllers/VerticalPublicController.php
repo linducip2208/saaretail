@@ -147,7 +147,7 @@ class VerticalPublicController extends Controller
             'tenantName' => $tenant->company_name,
             'tables' => $tables,
             'actionUrl' => request()->fullUrl(),
-        ]);
+        ] + $this->pushViewData($pt));
     }
 
     public function restoReservationStore(Request $request, string $productTenant)
@@ -205,7 +205,7 @@ class VerticalPublicController extends Controller
         return view('vertical-public.bengkel-booking', [
             'tenantName' => $tenant->company_name,
             'actionUrl' => request()->fullUrl(),
-        ]);
+        ] + $this->pushViewData($pt));
     }
 
     public function bengkelBookingStore(Request $request, string $productTenant)
@@ -326,6 +326,72 @@ class VerticalPublicController extends Controller
             'order' => $data['order'],
             'items' => $data['items'],
             'histories' => $data['histories'],
+        ]);
+    }
+
+    /** @return array{pushPublicKey:?string,pushTokenUrl:?string} */
+    private function pushViewData(ProductTenant $pt): array
+    {
+        $webPush = app(\App\Services\Saas\WebPushService::class);
+        if (! $webPush->enabled()) {
+            return ['pushPublicKey' => null, 'pushTokenUrl' => null];
+        }
+
+        return [
+            'pushPublicKey' => $webPush->publicKey(),
+            'pushTokenUrl' => \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                'vertical.public.push-token', now()->addDays(7), ['productTenant' => $pt->slug]
+            ),
+        ];
+    }
+
+    // ── Push device token pelanggan ─────────────────────────────────────────
+
+    /**
+     * Registrasi token push perangkat pelanggan lewat signed URL (tanpa login).
+     * Token dipakai VerticalCustomerNotifier saat mengirim notifikasi channel push.
+     */
+    public function pushTokenRegister(Request $request, string $productTenant)
+    {
+        $pt = ProductTenant::with(['product', 'tenant'])->where('slug', $productTenant)->where('status', 'active')->firstOrFail();
+        $tenant = $pt->tenant;
+        abort_unless($tenant instanceof Tenant && $tenant->status === 'active', 404);
+        abort_unless($pt->product, 404);
+        try {
+            abort_unless(app(EntitlementService::class)->hasProduct($tenant, $pt->product->slug), 404);
+        } catch (\Throwable) {
+            abort(404);
+        }
+        $data = $request->validate([
+            'token' => 'required|string|max:500',
+            'p256dh' => 'nullable|string|max:255',
+            'auth' => 'nullable|string|max:255',
+            'platform' => 'nullable|in:web,android,ios',
+            'email' => 'nullable|email|max:190',
+            'phone' => 'nullable|string|max:40',
+        ]);
+        $contact = trim((string) ($data['email'] ?? ''));
+        if ($contact === '') {
+            $contact = trim((string) ($data['phone'] ?? ''));
+        }
+        if ($contact === '') {
+            $message = 'Email atau nomor telepon pelanggan wajib diisi.';
+
+            return response()->json(['message' => $message, 'errors' => ['email' => [$message]]], 422);
+        }
+        try {
+            $record = app(\App\Services\Saas\PushTokenService::class)->register(
+                $tenant, $pt->product->slug, $contact, $data['token'], $data['platform'] ?? 'web',
+                $data['p256dh'] ?? null, $data['auth'] ?? null
+            );
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage(), 'errors' => ['token' => [$e->getMessage()]]], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'contact_type' => $record->contact_type,
+            'platform' => $record->platform,
         ]);
     }
 }

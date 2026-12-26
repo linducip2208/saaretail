@@ -59,7 +59,7 @@
                                     <td class="table-num">{{ number_format((int)$v->current_stock) }}</td>
                                     <td class="text-end text-nowrap">
                                         <a class="btn btn-ghost btn-sm" href="{{ route('promo.variants.edit', $v) }}" title="Ubah"><i class="bi bi-pencil"></i></a>
-                                        <form method="POST" action="{{ route('promo.variants.destroy', $v) }}" class="d-inline" onsubmit="return confirm('Hapus varian {{ $v->name }}?')">
+                                        <form method="POST" action="{{ route('promo.variants.destroy', $v) }}" class="d-inline" data-confirm="Hapus varian {{ $v->name }}?">
                                             @csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>

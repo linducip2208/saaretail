@@ -413,5 +413,6 @@
 <script nonce="{{ csp_nonce() }}" src="{{ asset('metronic/js/ktui.min.js') }}?v={{ $assetVer('metronic/js/ktui.min.js') }}"></script>
 <script nonce="{{ csp_nonce() }}" src="{{ asset('metronic/js/saas-admin.js') }}?v={{ $assetVer('metronic/js/saas-admin.js') }}"></script>
 @stack('scripts')
+@include('partials.safe-ui')
 </body>
 </html>

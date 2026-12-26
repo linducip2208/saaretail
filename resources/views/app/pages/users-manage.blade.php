@@ -60,7 +60,7 @@
                             @csrf
                             <button class="btn btn-ghost btn-icon btn-sm" title="{{ $u->active ? 'Nonaktifkan' : 'Aktifkan' }}"><i class="bi bi-{{ $u->active ? 'pause-circle' : 'play-circle' }}"></i></button>
                         </form>
-                        <form method="POST" action="{{ route('team.users.destroy', $u) }}" class="d-inline" onsubmit="return confirm('Hapus {{ $u->name }}?')">
+                        <form method="POST" action="{{ route('team.users.destroy', $u) }}" class="d-inline" data-confirm="Hapus {{ $u->name }}?">
                             @csrf @method('DELETE')
                             <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>

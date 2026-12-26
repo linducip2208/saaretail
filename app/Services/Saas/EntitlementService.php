@@ -103,9 +103,36 @@ class EntitlementService
         }
     }
 
+    private function retailProductSubscription(Tenant $tenant): ?ProductSubscription
+    {
+        try {
+            $subs = ProductSubscription::with('plan')
+                ->where('tenant_id', $tenant->getKey())
+                ->where('product_slug', 'pos-retail')
+                ->whereIn('status', ['trial', 'active', 'past_due'])
+                ->orderByDesc('id')->get();
+
+            return $subs->first(fn (ProductSubscription $s) => $s->isUsable());
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     public function transactionCap(Tenant $tenant): ?int
     {
+        $sub = $this->retailProductSubscription($tenant);
+        if ($sub && $sub->plan) {
+            $base = $sub->plan->max_transactions_monthly;
+            if ($base === null) {
+                return null;
+            }
+            $bonus = (int) $this->addonActiveFor($tenant, 'max_transactions_monthly')
+                ->sum(fn ($ta) => is_numeric($ta->addon->limit_value) ? (int) $ta->addon->limit_value : 0);
+
+            return (int) $base + $bonus;
+        }
         $cap = $this->limit($tenant, 'max_transactions_monthly');
+
         return $cap === null ? null : (int) $cap;
     }
 
@@ -120,6 +147,41 @@ class EntitlementService
         );
     }
 
+    /**
+     * Keputusan metered untuk transaksi berikutnya: hard-block di batas plan,
+     * kecuali plan mengizinkan overage (harga overage > 0) dan masih di bawah
+     * spend cap bulanan (product_plans.max_overage_amount).
+     *
+     * @return array{limited:bool,allowed:bool,cap:?int,used:int,over_limit_units:int,overage_price:int,overage_estimate:int,spend_cap:?int,spend_cap_reached:bool}
+     */
+    public function transactionOverageDecision(Tenant $tenant, ?int $used = null): array
+    {
+        $cap = $this->transactionCap($tenant);
+        $used ??= $this->monthlyOrderCount($tenant);
+        if ($cap === null) {
+            return [
+                'limited' => false, 'allowed' => true, 'cap' => null, 'used' => $used,
+                'over_limit_units' => 0, 'overage_price' => 0, 'overage_estimate' => 0,
+                'spend_cap' => null, 'spend_cap_reached' => false,
+            ];
+        }
+        $plan = $this->retailProductSubscription($tenant)?->plan ?: $this->planOf($tenant);
+        $price = (int) ($plan?->overage_transaction_price ?? 0);
+        $spendCap = $plan?->max_overage_amount !== null ? (int) $plan->max_overage_amount : null;
+        $overLimitUnits = max(0, $used - $cap);
+        $overageEstimate = $overLimitUnits * $price;
+        $metered = $price > 0 && $spendCap !== null && $spendCap > 0;
+        $nextOverageUnits = max(0, ($used + 1) - $cap);
+        $allowed = $used < $cap || ($metered && ($nextOverageUnits * $price) <= $spendCap);
+
+        return [
+            'limited' => true, 'allowed' => $allowed, 'cap' => $cap, 'used' => $used,
+            'over_limit_units' => $overLimitUnits, 'overage_price' => $price,
+            'overage_estimate' => $overageEstimate, 'spend_cap' => $spendCap,
+            'spend_cap_reached' => $metered && $overageEstimate >= $spendCap,
+        ];
+    }
+
     /** @throws QuotaExceededException */
     public function assertTransactionAllowed(Tenant $tenant): void
     {
@@ -127,7 +189,22 @@ class EntitlementService
         if ($cap === null) {
             return;
         }
-        if ($this->monthlyOrderCount($tenant) >= $cap) {
+        $used = $this->monthlyOrderCount($tenant);
+        $soft = (float) ($this->planOf($tenant)?->getAttribute('soft_limit_percent') ?? 80);
+        try {
+            app(PlanAlertService::class)->checkTransactionQuota($tenant, $used, $cap, $soft > 0 ? $soft : 80);
+        } catch (\Throwable) {
+        }
+        $decision = $this->transactionOverageDecision($tenant, $used);
+        if (! $decision['allowed']) {
+            $overagePrice = (int) $decision['overage_price'];
+            $spendCap = $decision['spend_cap'];
+            if ($overagePrice > 0 && $spendCap !== null && $spendCap > 0) {
+                throw new QuotaExceededException(
+                    QuotaExceededException::TRANSACTION,
+                    'Spend cap overage transaksi bulan ini tercapai (batas kuota '.$cap.' transaksi, spend cap Rp'.number_format($spendCap).'/bulan). Upgrade plan atau tambah kuota.'
+                );
+            }
             throw new QuotaExceededException(
                 QuotaExceededException::TRANSACTION,
                 'Batas transaksi bulanan plan tercapai ('.$cap.'/bulan). Hubungi pemilik tenant untuk upgrade plan.'

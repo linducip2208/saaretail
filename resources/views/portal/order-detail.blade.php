@@ -31,7 +31,7 @@
             <x-ti name="chevron-left" class="w-4 h-4" />
             Kembali ke Dashboard
         </a>
-        <button onclick="window.print()" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#206bc4] hover:text-[#1a569d] bg-[#206bc4]/8 hover:bg-[#206bc4]/10 px-3 py-1.5 rounded-lg transition">
+        <button data-action="print" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#206bc4] hover:text-[#1a569d] bg-[#206bc4]/8 hover:bg-[#206bc4]/10 px-3 py-1.5 rounded-lg transition">
             <x-ti name="shopping-cart" class="w-4 h-4" />
             Cetak
         </button>

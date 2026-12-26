@@ -33,7 +33,7 @@
                     <td class="text-muted">{{ $menu->items_count }}</td>
                     <td class="col-actions text-end">
                         <a class="btn btn-ghost btn-icon btn-sm" href="{{ route('website.menus.edit', $menu) }}" title="Kelola item"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('website.menus.destroy', $menu) }}" class="d-inline" onsubmit="return confirm('Hapus menu beserta itemnya?')">
+                        <form method="POST" action="{{ route('website.menus.destroy', $menu) }}" class="d-inline" data-confirm="Hapus menu beserta itemnya?">
                             @csrf @method('DELETE')
                             <button class="btn btn-ghost btn-icon btn-sm text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>

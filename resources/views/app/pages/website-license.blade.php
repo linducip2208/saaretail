@@ -37,7 +37,7 @@
             <li><span>Offline sejak</span><strong>{{ $heartbeat['offline_since'] ? date('Y-m-d H:i:s', $heartbeat['offline_since']) : '—' }}</strong></li>
         </ul>
         <p class="text-muted small mt-3">Kasir tetap berjalan offline selama grace period ({{ (int) ($heartbeat['grace'] ?? 604800) / 86400 }} hari) bila server lisensi tidak terjangkau. Pindah domain = pairing ulang.</p>
-        <form method="POST" action="{{ route('website.license.deactivate') }}" onsubmit="return confirm('Nonaktifkan lisensi? Aplikasi akan meminta pairing ulang.')">
+        <form method="POST" action="{{ route('website.license.deactivate') }}" data-confirm="Nonaktifkan lisensi? Aplikasi akan meminta pairing ulang.">
             @csrf
             <button type="submit" class="btn btn-danger"><i class="bi bi-key"></i>Nonaktifkan lisensi</button>
         </form>

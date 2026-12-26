@@ -279,6 +279,47 @@ class TenantVerticalController extends Controller
         });
     }
 
+    public function bengkelBookingQr(Request $request)
+    {
+        [$tenant, $pt] = $this->resolve($request, 'pos-bengkel');
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel.booking', now()->addDays(30), [
+            'productTenant' => $pt->slug,
+        ]);
+
+        return $this->qrLinkView($tenant->company_name, 'Booking Servis Online', 'Scan untuk mengisi form booking servis kendaraan Anda.', $url);
+    }
+
+    public function bengkelWorkOrderQr(Request $request, int $workOrder)
+    {
+        [$tenant, $pt, $manager] = $this->resolve($request, 'pos-bengkel');
+        $manager->use($pt);
+        try {
+            $pdo = DB::connection('product_tenant')->getPdo();
+            $stmt = $pdo->prepare('SELECT id, number FROM work_orders WHERE id = ?');
+            $stmt->execute([$workOrder]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            abort_unless($row, 404);
+        } finally {
+            $manager->restore();
+        }
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.bengkel', now()->addDays(7), [
+            'productTenant' => $pt->slug, 'workOrder' => $workOrder,
+        ]);
+
+        return $this->qrLinkView($tenant->company_name, 'Persetujuan Servis '.$row['number'], 'Scan untuk menyetujui atau menolak estimasi perbaikan.', $url);
+    }
+
+    private function qrLinkView(string $tenantName, string $title, string $subtitle, string $url): View
+    {
+        return view('vertical-public.link-qr', [
+            'tenantName' => $tenantName,
+            'title' => $title,
+            'subtitle' => $subtitle,
+            'url' => $url,
+            'qrDataUri' => app(\App\Services\QrCodeService::class)->svgDataUri($url, 6),
+        ]);
+    }
+
     public function bengkelBookingConfirm(Request $request, int $booking): RedirectResponse
     {
         return $this->withProduct($request, 'pos-bengkel', function (PDO $pdo, $pt = null) use ($booking) {
@@ -500,6 +541,26 @@ class TenantVerticalController extends Controller
         app(\App\Services\Saas\VerticalCustomerNotifier::class)->notify($pt, (string) ($customer['phone'] ?? ''), 'vertical.laundry.status_changed', 'Update order laundry '.$number, $body, [
             'order_id' => $orderId, 'number' => $number, 'status' => $status, 'tracking_url' => $trackUrl,
         ], $customer['email'] ?? null);
+    }
+
+    public function laundryOrderQr(Request $request, int $order)
+    {
+        [$tenant, $pt, $manager] = $this->resolve($request, 'pos-laundry');
+        $manager->use($pt);
+        try {
+            $pdo = DB::connection('product_tenant')->getPdo();
+            $stmt = $pdo->prepare('SELECT id, number FROM laundry_orders WHERE id = ?');
+            $stmt->execute([$order]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            abort_unless($row, 404);
+        } finally {
+            $manager->restore();
+        }
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('vertical.public.laundry', now()->addDays(30), [
+            'productTenant' => $pt->slug, 'order' => $order,
+        ]);
+
+        return $this->qrLinkView($tenant->company_name, 'Tracking Order '.$row['number'], 'Scan untuk memantau status pencucian order Anda.', $url);
     }
 
     public function laundryPickupStore(Request $request, int $order): RedirectResponse
