@@ -1,13 +1,17 @@
 ---
 title: Roadmap Rilis & TODO Pengembangan
-description: Status rilis terkini SAARetail v2.61.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
+description: Status rilis terkini SAARetail v2.62.0, ringkasan fitur yang sudah selesai, dan daftar TODO/pekerjaan lanjutan yang masih berjalan atau menunggu lingkungan/kredensial eksternal.
 order: 2
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Halaman ini merangkum status jujur pengembangan: apa yang sudah selesai dan teruji, serta apa yang masih menjadi TODO.
 
 > Versi saat ini: **v2.60.0** — tagihan overage otomatis ke invoice perpanjangan, top-up kuota/add-on mandiri dari saldo wallet, provider kurs berlapis >2, plus CSP strict penuh, Web Push VAPID, event alert plan, dan seluruh fitur v2.52.0–v2.58.0.
+
+## Baru-baru ini selesai (v2.62.0)
+
+- [x] **Revamp visual**: landing publik (mockup/minimal/bold) dengan palet editorial forest/teal + font lokal Manrope/Plus Jakarta, halaman login dirapikan, token tema dashboard `/app` diperbarui (termasuk dark mode).
 
 ## Baru-baru ini selesai (v2.61.0)
 

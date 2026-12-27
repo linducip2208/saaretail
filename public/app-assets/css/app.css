@@ -3,36 +3,44 @@
    00 TOKENS & BASE — kontrak desain untuk semua file skin-*.css
    Semua agen WAJIB memakai variabel di bawah ini. Jangan hardcode warna
    di luar daftar ini kecuali rgba() dari *-rgb yang tersedia.
+   Revamp v2.62: palet editorial forest + font lokal Manrope/Plus Jakarta.
    ========================================================================== */
+@font-face{font-family:"Manrope";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/manrope-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/manrope-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/manrope-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/manrope-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url("../fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2")}
 :root {
-  --app-primary: #4F46E5;
-  --app-primary-rgb: 79, 70, 229;
-  --app-primary-hover: #4338CA;
-  --app-primary-soft: #EEF0FF;
-  --app-accent: #06B6D4;
-  --app-accent-rgb: 6, 182, 216;
-  --app-teal: #0D9488;
-  --app-teal-rgb: 13, 148, 133;
-  --app-navy: #0B1530;
-  --app-navy-2: #111D3D;
-  --app-navy-3: #1B2A52;
-  --app-success: #047857;
-  --app-success-rgb: 5, 150, 105;
-  --app-warning: #D97706;
-  --app-warning-rgb: 245, 158, 11;
-  --app-danger: #E11D48;
-  --app-danger-rgb: 225, 17, 72;
-  --app-info: #0284C7;
-  --app-violet: #7C3AED;
-  --app-heading: #0F1E3D;
-  --app-body: #334155;
-  --app-muted: #556377;
-  --app-subtle: #5B6B82;
-  --app-surface: #FFFFFF;
-  --app-bg: #F2F5FB;
-  --app-border: #E6EAF4;
-  --app-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --app-font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --app-primary: #1F6F5C;
+  --app-primary-rgb: 31, 111, 92;
+  --app-primary-hover: #175A4A;
+  --app-primary-soft: #E8F1ED;
+  --app-accent: #B98A3E;
+  --app-accent-rgb: 185, 138, 62;
+  --app-teal: #1F6F5C;
+  --app-teal-rgb: 31, 111, 92;
+  --app-navy: #10231C;
+  --app-navy-2: #163128;
+  --app-navy-3: #1E4336;
+  --app-success: #1E8A5F;
+  --app-success-rgb: 30, 138, 95;
+  --app-warning: #B7791F;
+  --app-warning-rgb: 183, 121, 31;
+  --app-danger: #C0392B;
+  --app-danger-rgb: 192, 57, 43;
+  --app-info: #256D85;
+  --app-violet: #6B5B95;
+  --app-heading: #14231D;
+  --app-body: #3D5048;
+  --app-muted: #5C6F67;
+  --app-subtle: #6B7D75;
+  --app-surface: #FFFDF9;
+  --app-bg: #F6F5F0;
+  --app-border: #DFE6E1;
+  --app-font: "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --app-font-display: "Plus Jakarta Sans", "Manrope", "Inter", system-ui, sans-serif;
   --app-radius-xs: 7px;
   --app-radius-sm: 10px;
   --app-radius: 14px;
@@ -56,13 +64,13 @@ h1, h2, h3, .card-title, .page-title {
 
 /* Dark mode: ganti surface/bg saja, komponen menyesuaikan via var. */
 [data-bs-theme="dark"] {
-  --app-heading: #F1F5F9;
-  --app-body: #CBD5E1;
-  --app-muted: #94A3B8;
-  --app-subtle: #94A3B8;
-  --app-surface: #141D33;
-  --app-bg: #0B1226;
-  --app-border: #26314d;
+  --app-heading: #EEF4F0;
+  --app-body: #C8D6D0;
+  --app-muted: #93A79E;
+  --app-subtle: #93A79E;
+  --app-surface: #12211B;
+  --app-bg: #0B1511;
+  --app-border: #243A31;
   --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 

@@ -1,3 +1,10 @@
+## 2026-12-27 - Revamp Visual Landing, Login & Token Dashboard (v2.62.0)
+
+- [x] **Revamp landing publik**: palet editorial forest/teal, font lokal Manrope + Plus Jakarta Sans, tipografi hero tegas, kartu/shadow tinted, tombol hover/active/focus-visible, CTA/footer deep forest, reduced-motion; brand kustom tetap dihormati; varian mockup/minimal/bold.
+- [x] **Revamp login**: panel hero forest aksen brand, form input/focus ring, tombol polish, latar krem hangat.
+- [x] **Revamp token dashboard `/app`**: primary forest, accent gold, surface/background warm-neutral, dark mode, font lokal Manrope/Plus Jakarta.
+- [ ] Lanjutan backlog: aplikasi standalone `apps/*`, link menu halaman bukti pembayaran, eksternal live payment/SMTP/device/MySQL PITR.
+
 ## 2026-12-26 - Verifikasi Bukti Pembayaran Portal & Laporan Chunked (v2.61.0)
 
 - [x] **Portal pembayaran pelanggan**: upload bukti transfer (metode/nominal/catatan/file) + riwayat status di `/portal/order/{id}`; halaman tenant `/app/payment-proofs` verifikasi/tolak bukti (permission `view-transaksi`/`edit-transaksi`, scope outlet), verifikasi membuat `Payment`, update `remaining_amount`/`payment_status`/`order_status`, anti dobel; migrasi kolom verifikasi `payment_proofs`; test `PaymentProofVerificationTest`.

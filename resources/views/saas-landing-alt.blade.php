@@ -78,6 +78,77 @@ html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f8fbff,#f
 .custom-block.style-dark{background:radial-gradient(circle at 85% 20%,rgba(60,142,255,.32),transparent 35%),linear-gradient(140deg,#0f347c,#071d4a);color:#fff;border-color:transparent}
 .custom-block.style-dark h2{color:#fff}.custom-block.style-dark .custom-body{color:#dbeafe}
 .custom-block.align-center{text-align:center}.custom-block.align-center .custom-body{margin-left:auto;margin-right:auto;max-width:820px}
+
+/* === Revamp v2.62: editorial forest palette, local display fonts, refined depth === */
+@font-face{font-family:"Manrope";font-style:normal;font-weight:400;font-display:swap;src:url("/app-assets/fonts/manrope-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:500;font-display:swap;src:url("/app-assets/fonts/manrope-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:600;font-display:swap;src:url("/app-assets/fonts/manrope-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:700;font-display:swap;src:url("/app-assets/fonts/manrope-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url("/app-assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url("/app-assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url("/app-assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2")}
+:root{--bg:#f7f6f2;--surface:#efece5;--ink:#15231e;--mut:#5c6f67;--line:#dbe5e0;--blue:#1f6f5c;--blue2:#2f8a72;--sky:#edf4f0;--ok:#1e8a5f;--dark:#11281f}
+html{scroll-behavior:smooth}
+body{font-family:"Manrope","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.brand,.btn,.head h2{font-family:"Plus Jakarta Sans","Manrope","Segoe UI",sans-serif}
+::selection{background:var(--blue);color:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1220px;padding:0 26px}
+header.top{background:rgba(247,246,242,.88);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(18,38,31,.08)}
+.top-inner{min-height:72px}
+.brand{color:var(--ink);letter-spacing:-.3px}
+.top-nav{color:#33453e;font-weight:600}
+.top-nav a{border-radius:10px;padding:9px 13px}
+.top-nav a:hover{color:var(--blue);background:rgba(31,111,92,.08)}
+.top-nav a.active{background:var(--ink);color:#fff}
+.btn{border-radius:12px;font-weight:700;letter-spacing:-.1px;transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .2s,color .2s,border-color .2s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--ink);box-shadow:0 12px 26px rgba(18,38,31,.22)}
+.btn.primary:hover{background:var(--blue);transform:translateY(-2px);box-shadow:0 16px 32px rgba(31,111,92,.24)}
+.btn.ghost{background:transparent;border:1px solid rgba(18,38,31,.18);color:var(--ink)}
+.btn.ghost:hover{background:rgba(31,111,92,.07);border-color:var(--blue);color:var(--blue)}
+.btn.soft{background:var(--sky);color:var(--blue)}
+.hero{padding:64px 0 52px;background:radial-gradient(820px 480px at 86% 10%,rgba(31,111,92,.13),transparent 60%),radial-gradient(620px 420px at 6% 88%,rgba(185,138,62,.11),transparent 64%)}
+.kicker{background:rgba(31,111,92,.1);color:var(--blue);border:1px solid rgba(31,111,92,.18);border-radius:9px;letter-spacing:.09em}
+.hero h1{font-size:clamp(38px,4.6vw,58px);line-height:1.03;letter-spacing:-.045em;color:var(--ink);text-wrap:balance}
+.hero h1 .accent{color:var(--blue)}
+.hero .lead{color:#465a51;font-size:15px;line-height:1.7;max-width:550px;text-wrap:pretty}
+.checks{color:#2a3f36;font-weight:600;font-size:12.5px}
+.checks i{background:var(--paper,#fffdf9);border-color:rgba(31,111,92,.18);color:var(--blue)}
+.hero-card{background:linear-gradient(145deg,#fffdf9,#eef3ee);border-color:rgba(18,38,31,.09);box-shadow:0 24px 50px rgba(18,44,35,.12);border-radius:26px}
+.hero-card:after{background:radial-gradient(circle,rgba(47,138,114,.22),transparent 70%)}
+.hc-kpi,.hc-bars{background:#fffdf9;border-color:rgba(18,38,31,.09)}
+.hc-kpi strong{color:var(--ink)}
+.hc-bars span{background:linear-gradient(180deg,#3f9c82,#1f6f5c)}
+.band{background:var(--surface);border-color:rgba(18,38,31,.08)}
+section.block{padding:64px 0}
+.head h2{font-size:31px;letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
+.head .eyebrow{color:var(--blue)}
+.eco-item,.info-card,.trust-card,.plan,.addon,.post,.faq,.contact-card,.custom-block{background:var(--paper,#fffdf9);border-color:rgba(18,38,31,.09);box-shadow:0 12px 28px rgba(18,44,35,.05)}
+.eco-item:hover{box-shadow:0 16px 30px rgba(18,44,35,.12);transform:translateY(-3px);border-color:rgba(31,111,92,.25)}
+.eco-item .ico{background:var(--sky);color:var(--blue)}
+.info-card.arch{background:radial-gradient(circle at 82% 18%,rgba(47,138,114,.38),transparent 40%),linear-gradient(140deg,#173a2f,#0b1f18)}
+.trust-card.price{background:linear-gradient(135deg,#fffdf9,#edf2ec);border-color:rgba(18,38,31,.09)}
+.tabs a.active,.toggle button.active{color:var(--blue)}
+.tabs a.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.plan.recommended{border:2px solid var(--blue);box-shadow:0 22px 46px rgba(31,111,92,.18)}
+.plan .tag{color:var(--blue)}
+.compare{background:var(--paper,#fffdf9);border-color:rgba(18,38,31,.09)}
+.cta-band{background:radial-gradient(circle at 78% 18%,rgba(47,138,114,.38),transparent 38%),linear-gradient(140deg,#173a2f,#0b1f18);box-shadow:0 28px 56px rgba(18,38,31,.22)}
+footer.site{background:linear-gradient(180deg,#11281f,#0a1813);color:#c7d7cf}
+footer a,footer p,footer .copy{color:#a7bdb3}
+footer.site h3{color:#fff}
+.wa{background:var(--ink);border-color:var(--paper,#fffdf9);box-shadow:0 14px 28px rgba(18,38,31,.28)}
+html[data-template="bold"] body{background:var(--ink)}
+html[data-template="bold"] .hero{background:radial-gradient(circle at 82% 25%,rgba(47,138,114,.4),transparent 40%),linear-gradient(135deg,#0f241d,#173a2f 58%,#0a1813)}
+html[data-template="bold"] .hero h1 .accent{color:#7fcbb8}
+html[data-template="bold"] .kicker{background:rgba(255,255,255,.1);color:#b9e2d7;border-color:transparent}
+html[data-template="bold"] .hero-card,html[data-template="bold"] .hc-kpi,html[data-template="bold"] .hc-bars{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+html[data-template="bold"] .info-card.arch{background:linear-gradient(140deg,#173a2f,#0a1813)}
+html[data-template="minimal"] .hero{background:linear-gradient(180deg,#f9f8f4,#f7f6f2)}
+html[data-template="minimal"] .hero-card{background:var(--paper,#fffdf9)}
+@media(max-width:680px){section.block{padding:44px 0}.wrap{padding:0 18px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 @if($brandCustom):root{--blue:{{ $brandPrimary }};--blue2:{{ $brandAccent }};--ink:{{ $brandSecondary }};--dark:{{ $brandSecondary }}} .btn.primary{background:linear-gradient(180deg,{{ $brandAccent }},{{ $brandPrimary }})} .brand img{height:38px;width:auto;object-fit:contain;border-radius:8px}@endif
 </style>
 @if(!empty($landingCss))<style id="landing-custom-css">{!! $landingCss !!}</style>@endif

@@ -20,6 +20,22 @@
     @fonts
     @vite('resources/css/portal.css')
     <style>
+        @font-face{font-family:"Manrope";font-style:normal;font-weight:400;font-display:swap;src:url("/app-assets/fonts/manrope-latin-400-normal.woff2") format("woff2")}
+        @font-face{font-family:"Manrope";font-style:normal;font-weight:500;font-display:swap;src:url("/app-assets/fonts/manrope-latin-500-normal.woff2") format("woff2")}
+        @font-face{font-family:"Manrope";font-style:normal;font-weight:600;font-display:swap;src:url("/app-assets/fonts/manrope-latin-600-normal.woff2") format("woff2")}
+        @font-face{font-family:"Manrope";font-style:normal;font-weight:700;font-display:swap;src:url("/app-assets/fonts/manrope-latin-700-normal.woff2") format("woff2")}
+        @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url("/app-assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2")}
+        @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url("/app-assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2")}
+        body { font-family: "Manrope", "Inter", system-ui, -apple-system, sans-serif; background: #f7f6f2; color: #15231e; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3 { font-family: "Plus Jakarta Sans", "Manrope", sans-serif; letter-spacing: -.03em; }
+        .auth-hero { background-color: #0e1f19; }
+        .auth-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 40px 40px; -webkit-mask-image: linear-gradient(160deg,#000,transparent 72%); mask-image: linear-gradient(160deg,#000,transparent 72%); }
+        .auth-form { background: radial-gradient(620px 420px at 100% 0%, rgba(31,111,92,.08), transparent 62%), #f7f6f2; }
+        .auth-form input[type="email"], .auth-form input[type="password"] { border-radius: 12px; border-color: #d5dfda; background: #fffdf9; transition: border-color .2s, box-shadow .2s; }
+        .auth-form input[type="email"]:focus, .auth-form input[type="password"]:focus { border-color: #1f6f5c; box-shadow: 0 0 0 4px rgba(31,111,92,.12); }
+        .auth-form button[type="submit"]:hover { filter: brightness(.94); transform: translateY(-1px); }
+        .auth-form button[type="submit"]:active { transform: scale(.98); }
+        .auth-form button[type="submit"] { transition: transform .2s, filter .2s, box-shadow .2s; box-shadow: 0 12px 24px rgba(18,38,31,.18); border-radius: 12px; }
         .animate-fade-slide { animation: fadeSlideUp .7s cubic-bezier(.16,1,.3,1) both; }
         .animate-fade-slide:nth-child(2) { animation-delay: .15s; }
         .animate-fade-slide:nth-child(3) { animation-delay: .3s; }
@@ -37,9 +53,9 @@
 <body class="font-sans bg-slate-50 antialiased">
     <div class="min-h-screen grid lg:grid-cols-2 gap-0">
         {{-- Left: Hero Brand Panel --}}
-        <div class="hidden lg:flex relative bg-gradient-to-br from-[#1a569d] via-[#1a569d] to-slate-900 p-12 flex-col justify-between overflow-hidden" style="background-image:linear-gradient(135deg, {{ $brandColor }} 0%, #0f172a 100%)">
-            <div class="absolute inset-0 opacity-30"
-                 style="background-image: radial-gradient(circle at 30% 20%, rgba(59,130,246,.4), transparent 50%), radial-gradient(circle at 70% 80%, rgba(37,99,235,.3), transparent 50%);"></div>
+        <div class="auth-hero hidden lg:flex relative p-12 flex-col justify-between overflow-hidden" style="background-image:radial-gradient(circle at 18% 16%, color-mix(in srgb, {{ $brandColor }} 46%, transparent), transparent 46%), radial-gradient(circle at 82% 82%, rgba(47,138,114,.34), transparent 48%), linear-gradient(135deg, #12261f 0%, #0a1712 100%)">
+            <div class="absolute inset-0 opacity-25"
+                 style="background-image: radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 46%), radial-gradient(circle at 70% 80%, rgba(201,164,94,.16), transparent 48%);"></div>
             <div class="absolute -bottom-20 -right-20 opacity-10"><x-ti name="building-store" class="w-[20rem] h-[20rem] text-white" /></div>
 
             <div class="relative">
@@ -54,8 +70,8 @@
             </div>
 
             <div class="relative text-white">
-                <h2 class="text-5xl font-extrabold leading-tight mb-4">Kelola Bisnis Retail<br>Dalam Satu Aplikasi</h2>
-                <p class="text-blue-200 text-lg leading-relaxed mb-10 max-w-md">Point of Sale lengkap dengan inventori, pembelian, laporan keuangan, dan program loyalitas pelanggan.</p>
+                <h2 class="text-5xl font-extrabold leading-[1.04] tracking-tight mb-4">Kelola Bisnis Retail<br>Dalam Satu Aplikasi</h2>
+                <p class="text-emerald-50/80 text-lg leading-relaxed mb-10 max-w-md">Point of Sale lengkap dengan inventori, pembelian, laporan keuangan, dan program loyalitas pelanggan.</p>
                 <div class="grid grid-cols-3 gap-4 max-w-md">
                     <div class="bg-white/10 backdrop-blur p-4 rounded-2xl animate-fade-slide">
                         <div class="mb-1 text-white"><x-ti name="shopping-cart" class="w-8 h-8" /></div>
@@ -78,7 +94,7 @@
         </div>
 
         {{-- Right: Login Form --}}
-        <div class="flex items-center justify-center p-8 lg:p-16">
+        <div class="auth-form flex items-center justify-center p-8 lg:p-16">
             <div class="w-full max-w-md">
                 <h1 class="text-4xl font-extrabold text-slate-900 mb-2">Masuk</h1>
                 <p class="text-slate-500 mb-8">Akun dibuatkan oleh owner/admin via menu Users &amp; Tim.</p>

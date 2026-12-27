@@ -30,7 +30,20 @@ class WebPushTest extends SaasTestCase
         $this->assertSame(87, strlen($publicKey)); // 65 byte uncompressed P-256 -> base64url
 
         // Subscription browser: kunci UA P-256 + auth secret 16 byte.
-        $uaKey = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $cnfCandidates = [
+            (string) (getenv('OPENSSL_CONF') ?: ''),
+            dirname(PHP_BINARY).DIRECTORY_SEPARATOR.'extras'.DIRECTORY_SEPARATOR.'ssl'.DIRECTORY_SEPARATOR.'openssl.cnf',
+            '/etc/ssl/openssl.cnf',
+            '/usr/lib/ssl/openssl.cnf',
+        ];
+        $opensslOpts = [];
+        foreach ($cnfCandidates as $cnf) {
+            if ($cnf !== '' && is_file($cnf)) {
+                $opensslOpts = ['config' => $cnf];
+                break;
+            }
+        }
+        $uaKey = openssl_pkey_new($opensslOpts + ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
         $det = openssl_pkey_get_details($uaKey);
         $uaPublic = "\x04".str_pad($det['ec']['x'], 32, "\x00", STR_PAD_LEFT).str_pad($det['ec']['y'], 32, "\x00", STR_PAD_LEFT);
         $p256dh = $this->b64url($uaPublic);

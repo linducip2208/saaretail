@@ -124,9 +124,28 @@ class WebPushService
         return ['Authorization' => 'vapid t='.$jwt.', k='.$publicKey];
     }
 
+    /** @return array<string,string> */
+    private static function opensslOptions(): array
+    {
+        $candidates = [
+            (string) (getenv('OPENSSL_CONF') ?: ''),
+            dirname(PHP_BINARY).DIRECTORY_SEPARATOR.'extras'.DIRECTORY_SEPARATOR.'ssl'.DIRECTORY_SEPARATOR.'openssl.cnf',
+            dirname(PHP_BINARY).DIRECTORY_SEPARATOR.'extras'.DIRECTORY_SEPARATOR.'openssl.cnf',
+            '/etc/ssl/openssl.cnf',
+            '/usr/lib/ssl/openssl.cnf',
+        ];
+        foreach ($candidates as $path) {
+            if ($path !== '' && is_file($path)) {
+                return ['config' => $path];
+            }
+        }
+
+        return [];
+    }
+
     private function encrypt(string $plaintext, string $uaPublic, string $authSecret): string
     {
-        $ephemeral = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $ephemeral = openssl_pkey_new(self::opensslOptions() + ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
         if (! $ephemeral) {
             throw new RuntimeException('Gagal membuat kunci ephemeral.');
         }
@@ -176,11 +195,12 @@ class WebPushService
 
     public static function generateKeyPair(): array
     {
-        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $opts = self::opensslOptions();
+        $key = openssl_pkey_new($opts + ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
         if (! $key) {
             throw new RuntimeException('Gagal membuat kunci VAPID.');
         }
-        openssl_pkey_export($key, $privatePem);
+        openssl_pkey_export($key, $privatePem, null, $opts);
         $details = openssl_pkey_get_details($key);
         $raw = "\x04".str_pad($details['ec']['x'], 32, "\x00", STR_PAD_LEFT).str_pad($details['ec']['y'], 32, "\x00", STR_PAD_LEFT);
 

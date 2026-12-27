@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.62.0] - 2026-12-27
+
+### Revamp Visual: Landing Publik, Login & Token Tema Dashboard
+
+- **Landing publik (template `mockup`, `minimal`, `bold`)**: lapisan CSS revamp di `saas-landing.blade.php` & `saas-landing-alt.blade.php` — font lokal Manrope + Plus Jakarta Sans (`public/app-assets/fonts`), palet editorial forest/teal (menggantikan indigo/blue default), kanvas krem hangat, judul hero lebih tegas (`clamp(40px,4.4vw,64px)`, letter-spacing `-.045em`, `text-wrap: balance`), kartu dengan radius bervariasi + shadow tinted, tombol `transform` hover/active, `:focus-visible` jelas, permukaan kaca/glass dirapikan, CTA & footer deep forest, dukungan `prefers-reduced-motion`, varian `bold`/`minimal` disesuaikan; warna brand kustom tetap menang karena override brand berada setelah lapisan revamp.
+- **Halaman login (`auth/login.blade.php`)**: panel hero forest dengan aksen warna brand (`color-mix`), font lokal, form input radius 12 + focus ring, tombol dengan shadow/aktif, latar kanan krem hangat; tombol SSO OIDC tetap tampil.
+- **Token tema dashboard `/app` (`public/app-assets/css/app.css`)**: primary forest `#1F6F5C`, aksen gold `#B98A3E`, surface `#FFFDF9`, background `#F6F5F0`, border `#DFE6E1`, heading/body/muted warm-neutral, dark mode disesuaikan, `@font-face` lokal Manrope + Plus Jakarta Sans menggantikan fallback sistem.
+- **Stabilitas Web Push**: `WebPushService` + test `WebPushTest` kini mendeteksi `openssl.cnf` (env `OPENSSL_CONF`, `extras/ssl/openssl.cnf` PHP, `/etc/ssl/openssl.cnf`) agar pembuatan kunci VAPID tetap bekerja di lingkungan tanpa config default OpenSSL (mis. Windows/Laragon setelah restart).
+- **Verifikasi**: targeted branding/landing/PWA/security 36 test / 414 assertion lulus; full suite **740 test / 7.556 assertion lulus**; `view:cache` OK.
+- **Versi**: `VERSION` & `config/saas.php` → 2.62.0.
+
 ## [2.61.0] - 2026-12-26
 
 ### Verifikasi Bukti Pembayaran Portal & Query Laporan Chunked
